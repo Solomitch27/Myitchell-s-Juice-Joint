@@ -204,3 +204,36 @@ window.JJ_ARTWORK = {
 };
 
 console.log("JJ ARTWORK SYSTEM READY");
+/* PROMPT 024 - FEATURED GAME INTEGRATION */
+
+function renderGames() {
+  const featured = document.getElementById("jj-featured-games");
+  const lobby = document.getElementById("jj-casino-lobby");
+
+  if (!featured || !lobby) return;
+
+  const games = window.JJ_GAMES || [];
+
+  const featuredGames = games.filter(
+    game => game.featured
+  );
+
+  featured.innerHTML = featuredGames
+    .map(game => gameCard(game, true))
+    .join("");
+
+  lobby.innerHTML = `
+    <div class="jj-game-grid">
+      ${games.map(game => gameCard(game)).join("")}
+    </div>
+  `;
+
+  featured.querySelectorAll(".jj-game-art").forEach((art, index) => {
+    window.JJ_ARTWORK?.prepare(art, featuredGames[index]);
+  });
+
+  lobby.querySelectorAll(".jj-game-card").forEach((card, index) => {
+    const art = card.querySelector(".jj-game-art");
+    if (art) window.JJ_ARTWORK?.prepare(art, games[index]);
+  });
+}
