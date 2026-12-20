@@ -237,3 +237,47 @@ function renderGames() {
     if (art) window.JJ_ARTWORK?.prepare(art, games[index]);
   });
 }
+/* PROMPT 027 - GAME CATEGORY FILTERS */
+
+function JJ_setupGameFilters() {
+  const lobby = document.getElementById("jj-casino-lobby");
+  if (!lobby || lobby.querySelector(".jj-game-filters")) return;
+
+  const categories = ["All Games", "Slots", "Table Games"];
+
+  const filters = document.createElement("div");
+  filters.className = "jj-game-filters";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category;
+    button.dataset.category = category;
+
+    if (category === "All Games") {
+      button.classList.add("active");
+    }
+
+    button.addEventListener("click", () => {
+      filters.querySelectorAll("button").forEach(item => {
+        item.classList.toggle("active", item === button);
+      });
+
+      lobby.querySelectorAll(".jj-game-card").forEach(card => {
+        const game = window.JJ_GAMES.find(item =>
+          card.textContent.includes(item.name)
+        );
+
+        card.hidden = !!game &&
+          category !== "All Games" &&
+          game.category !== category;
+      });
+    });
+
+    filters.appendChild(button);
+  });
+
+  lobby.prepend(filters);
+}
+
+document.addEventListener("DOMContentLoaded", JJ_setupGameFilters);
