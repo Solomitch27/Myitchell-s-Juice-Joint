@@ -1,49 +1,169 @@
+/* MYITCHELL'S JUICE JOINT
+   THE MIDNIGHT LOUNGE — APP ENGINE
+*/
 
-document.addEventListener("DOMContentLoaded", () => {
-  const grid = document.getElementById("gameGrid");
+(() => {
+  "use strict";
 
-  window.JJ_GAMES.forEach(game => {
-    const card = document.createElement("article");
-    card.className = "game-card";
+  const games = window.JJ_GAMES || [];
+  const wallet = window.JJ_WALLET;
+  const jokes = window.JJ_JOKES;
 
-    card.innerHTML = `
-      <span class="game-tag">${game.tag}</span>
-      <h3>${game.name}</h3>
-      <p>${game.description}</p>
-      <button class="outline-btn">
-        ${game.status === "BUILDING" ? "IN DEVELOPMENT" : "COMING SOON"}
-      </button>
+  const $ = (selector) => document.querySelector(selector);
+
+  function money(value) {
+    return "$" + Number(value || 0).toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function updateWallet() {
+    if (!wallet) return;
+
+    const balance = money(wallet.getBalance());
+    const vault = money(wallet.getVault());
+
+    document.querySelectorAll(
+      "#jj-wallet-balance, [data-jj-balance]"
+    ).forEach(el => el.textContent = balance);
+
+    document.querySelectorAll(
+      "#jj-vault-balance, [data-jj-vault]"
+    ).forEach(el => el.textContent = vault);
+  }
+
+  function gameCard(game) {
+    const available = game.status === "live";
+
+    return `
+      <article class="jj-game-card" data-game="${game.id}">
+        <div class="jj-game-art">
+          <img
+            src="${game.image}"
+            alt="${game.name}"
+            loading="lazy"
+            onerror="this.style.display='none'"
+          >
+          <span class="jj-game-status">
+            ${available ? "PLAY NOW" : "COMING SOON"}
+          </span>
+        </div>
+        <div class="jj-game-info">
+          <h3>${game.name}</h3>
+          <p>${game.type || game.category}</p>
+          <button
+            class="jj-game-button"
+            ${available ? "" : "disabled"}
+            data-launch="${game.id}"
+          >
+            ${available ? "ENTER GAME" : "COMING SOON"}
+          </button>
+        </div>
+      </article>
     `;
+  }
 
-    grid.appendChild(card);
-  });
+  function renderGames() {
+    const featured = $("#jj-featured-games");
+    const lobby = $("#jj-casino-lobby");
 
-  document.getElementById("menuBtn")
-    .addEventListener("click", () => {
-      document.getElementById("mainNav")
-        .classList.toggle("open");
-    });
+    if (featured) {
+      featured.innerHTML = games.slice(0, 3)
+        .map(gameCard).join("");
+    }
 
-  document.getElementById("addCredits")
-    .addEventListener("click", () => {
-      JJ_WALLET.demoAdd(1000);
-      alert("1,000 demo credits added.");
-    });
+    if (lobby) {
+      lobby.innerHTML = `
+        <div class="jj-game-grid">
+          ${games.map(gameCard).join("")}
+        </div>
+      `;
+    }
+  }
 
-  document.getElementById("vaultBtn")
-    .addEventListener("click", () => {
-      const amount = Number(
-        prompt("How many virtual credits would you like to vault?")
-      );
-      if(!Number.isFinite(amount) || amount <= 0) return;
+  function renderNavigation() {
+    const sidebar = $("#jj-sidebar");
+    if (!sidebar || !window.JJ_NAVIGATION) return;
 
-      if(!JJ_WALLET.transferToVault(amount)){
-        alert("Insufficient available credits.");
+    const nav = sidebar.querySelector(
+      "[data-jj-navigation]"
+    );
+
+    if (!nav) return;
+
+    nav.innerHTML = window.JJ_NAVIGATION.map(item => `
+      <button
+        class="jj-nav-item"
+        data-section="${item.target}"
+      >
+        ${item.label}
+      </button>
+    `).join("");
+  }
+
+  function showJoke(category = "welcome") {
+    const target = $("#jj-joke");
+    if (!target || !jokes) return;
+
+    target.textContent = jokes.get(category);
+  }
+
+  function navigate(target) {
+    document.dispatchEvent(new CustomEvent("jj:navigate", {
+      detail: { target }
+    }));
+
+    const heading = $("#jj-section-title");
+    if (heading) {
+      heading.textContent = target
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+    }
+
+    showJoke("welcome");
+  }
+
+  function bindEvents() {
+    document.addEventListener("click", event => {
+      const navButton = event.target.closest("[data-section]");
+
+      if (navButton) {
+        navigate(navButton.dataset.section);
+        return;
+      }
+
+      const gameButton = event.target.closest("[data-launch]");
+
+      if (gameButton && !gameButton.disabled) {
+        const gameId = gameButton.dataset.launch;
+
+        document.dispatchEvent(new CustomEvent("jj:launchGame", {
+          detail: { gameId }
+        }));
       }
     });
 
-  document.getElementById("socialBtn")
-    .addEventListener("click", () => {
-      alert("The social lounge is coming in Phase 2.");
+    document.addEventListener("jj:walletUpdate", updateWallet);
+    document.addEventListener("jj:navigate", event => {
+      console.log("Midnight Lounge section:", event.detail.target);
     });
-});
+  }
+
+  function start() {
+    renderGames();
+    renderNavigation();
+    updateWallet();
+    bindEvents();
+    showJoke("welcome");
+
+    console.log("MIDNIGHT LOUNGE ONLINE");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+
+})();
