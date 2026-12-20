@@ -276,8 +276,142 @@ function JJ_setupGameFilters() {
 
     filters.appendChild(button);
   });
+/* PROMPT 028 - CASINO GAME SEARCH */
 
+function JJ_setupGameSearch() {
+  const lobby = document.getElementById("jj-casino-lobby");
+  if (!lobby || lobby.querySelector(".jj-game-search")) return;
+
+  const search = document.createElement("input");
+
+  search.className = "jj-game-search";
+  search.type = "search";
+  search.placeholder = "Search games...";
+  search.setAttribute("aria-label", "Search casino games");
+
+  search.addEventListener("input", () => {
+    const query = search.value.trim().toLowerCase();
+
+    lobby.querySelectorAll(".jj-game-card").forEach(card => {
+      const game = window.JJ_GAMES.find(item =>
+        card.textContent.includes(item.name)
+      );
+
+      if (!game) return;
+
+      const searchable = [
+        game.name,
+        game.category,
+        game.type,
+        game.description
+      ].join(" ").toLowerCase();
+
+      card.hidden = !searchable.includes(query);
+    });
+  });
+
+  const filters = lobby.querySelector(".jj-game-filters");
+
+  if (filters) {
+    filters.insertAdjacentElement("afterend", search);
+  } else {
+    lobby.prepend(search);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", JJ_setupGameSearch);
   lobby.prepend(filters);
 }
 
 document.addEventListener("DOMContentLoaded", JJ_setupGameFilters);
+/* PROMPT 029 - GAME FAVORITES */
+
+window.JJ_FAVORITES = {
+  get: function() {
+    try {
+      return JSON.parse(
+        localStorage.getItem("jj_favorite_games") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  },
+
+  has: function(id) {
+    return this.get().includes(id);
+  },
+
+  toggle: function(id) {
+    const favorites = this.get();
+
+    const updated = favorites.includes(id)
+      ? favorites.filter(item => item !== id)
+      : [...favorites, id];
+
+    localStorage.setItem(
+      "jj_favorite_games",
+      JSON.stringify(updated)
+    );
+
+    document.dispatchEvent(
+      new CustomEvent("jj:favoritesUpdate", {
+        detail: { favorites: updated }
+      })
+    );
+
+    return updated;
+  }
+};
+
+console.log("JJ FAVORITES SYSTEM READY");
+/* PROMPT 030 - CONNECT GAME FAVORITES */
+
+function JJ_addFavoriteButtons() {
+  if (!window.JJ_FAVORITES) return;
+
+  document.querySelectorAll(".jj-game-card").forEach(card => {
+    const game = window.JJ_GAMES.find(item =>
+      card.textContent.includes(item.name)
+    );
+
+    if (!game || card.querySelector(".jj-favorite-button")) return;
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "jj-favorite-button";
+    button.setAttribute("aria-label", "Toggle favorite");
+
+    function update() {
+      const active = window.JJ_FAVORITES.has(game.id);
+
+      button.classList.toggle("active", active);
+      button.textContent = active ? "★" : "☆";
+      button.setAttribute(
+        "aria-pressed",
+        String(active)
+      );
+    }
+
+    button.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+
+      window.JJ_FAVORITES.toggle(game.id);
+      update();
+    });
+
+    card.appendChild(button);
+    update();
+  });
+}
+
+document.addEventListener(
+  "DOMContentLoaded",
+  JJ_addFavoriteButtons
+);
+
+document.addEventListener(
+  "jj:favoritesUpdate",
+  JJ_addFavoriteButtons
+);
