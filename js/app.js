@@ -167,3 +167,40 @@
   }
 
 })();
+/* PROMPT 023 - GAME ARTWORK FALLBACK */
+
+window.JJ_ARTWORK = {
+  fallback: function(game) {
+    const art = document.createElement("div");
+    art.className = "jj-art-fallback";
+    art.dataset.game = game.id;
+    art.innerHTML = `
+      <span class="jj-art-fallback-icon">✦</span>
+      <strong>${game.name}</strong>
+      <small>${game.type}</small>
+    `;
+    return art;
+  },
+
+  prepare: function(container, game) {
+    const img = container.querySelector("img");
+
+    if (!img) {
+      container.appendChild(this.fallback(game));
+      return;
+    }
+
+    img.alt = game.name + " game artwork";
+    img.loading = "lazy";
+
+    img.onerror = () => {
+      img.style.display = "none";
+
+      if (!container.querySelector(".jj-art-fallback")) {
+        container.appendChild(this.fallback(game));
+      }
+    };
+  }
+};
+
+console.log("JJ ARTWORK SYSTEM READY");
