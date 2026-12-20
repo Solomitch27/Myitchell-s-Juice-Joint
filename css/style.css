@@ -548,3 +548,371 @@ a {
     padding: 20px;
   }
 }
+/* PROMPT 017 - DASHBOARD SELECTOR FIX */
+
+#jj-sidebar nav button.jj-nav-item {
+  display: block;
+  width: 100%;
+  padding: 12px 13px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: #c9c0c8;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#jj-sidebar nav button.jj-nav-item:hover {
+  background: #292129;
+  border-color: #59432f;
+  color: #fff;
+}
+
+#jj-featured-games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#jj-featured-games .jj-game-card {
+  min-width: 0;
+}
+
+#jj-casino-lobby .jj-game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 650px) {
+  #jj-featured-games,
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* PROMPT 018 - GAME IDENTITY BACKGROUNDS */
+
+.jj-game-art {
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 1px solid #49382d;
+}
+
+.jj-game-card[data-game="couch-lock"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #34513b, #15231b 70%);
+}
+
+.jj-game-card[data-game="solos-stash"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #5b3a24, #1b1514 70%);
+}
+
+.jj-game-card[data-game="christmas-heist"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #7a2429, #211318 70%);
+}
+
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #526d28, #111b15 70%);
+}
+
+.jj-game-card[data-game="snowball-blitz"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #35617d, #101a2a 70%);
+}
+
+.jj-game-card[data-game="midnight-blackjack"] .jj-game-art {
+  background:
+    radial-gradient(ellipse, #59432f, #171419 70%);
+}
+
+.jj-game-art img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  object-fit: cover;
+}
+/* PROMPT 019 - FEATURED GAME PRESENTATION */
+
+#jj-featured-games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+#jj-featured-games .jj-game-card {
+  position: relative;
+  min-width: 0;
+  background: linear-gradient(
+    145deg,
+    #292129,
+    #171419 75%
+  );
+  border: 1px solid #59432f;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25);
+}
+
+#jj-featured-games .jj-game-art {
+  height: 190px;
+  min-height: 190px;
+  border-bottom: 1px solid #59432f;
+  position: relative;
+}
+
+#jj-featured-games .jj-game-art::after {
+  content: "";
+  position: absolute;
+  inset: 35% 0 0;
+  background: linear-gradient(
+    transparent,
+    rgba(15,13,16,.65)
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+#jj-featured-games .jj-game-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .35s ease;
+}
+
+#jj-featured-games .jj-game-card:hover .jj-game-art img {
+  transform: scale(1.06);
+}
+
+#jj-featured-games .jj-game-status {
+  z-index: 3;
+  background: rgba(25,20,23,.9);
+  color: #e8b36d;
+  border-color: #9b6b38;
+}
+
+#jj-featured-games .jj-game-info {
+  padding: 17px;
+}
+
+#jj-featured-games .jj-game-info h3 {
+  font-family: Georgia, serif;
+  font-size: 19px;
+  letter-spacing: .3px;
+  margin-bottom: 8px;
+}
+
+#jj-featured-games .jj-game-info p {
+  color: #b9a99a;
+  margin: 0 0 12px;
+  font-size: 12px;
+}
+
+#jj-featured-games .jj-game-button {
+  min-height: 40px;
+  background: linear-gradient(
+    110deg,
+    #4a3020,
+    #30231e
+  );
+  border: 1px solid #a8753e;
+  color: #f2c486;
+  letter-spacing: .7px;
+  font-size: 11px;
+}
+
+#jj-featured-games .jj-game-button:hover:not(:disabled) {
+  background: #654326;
+  color: #fff;
+}
+
+@media (max-width: 650px) {
+  #jj-featured-games {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  #jj-featured-games .jj-game-art {
+    height: 170px;
+    min-height: 170px;
+  }
+}
+/* PROMPT 020 - PREMIUM CASINO LOBBY */
+
+#jj-casino-lobby {
+  padding: 20px;
+  background: #151218;
+  border: 1px solid #342b32;
+  border-radius: 12px;
+  margin-bottom: 28px;
+}
+
+#jj-casino-lobby .jj-game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+#jj-casino-lobby .jj-game-card {
+  position: relative;
+  min-width: 0;
+  background: linear-gradient(145deg,#252027,#171419);
+  border: 1px solid #393039;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+
+#jj-casino-lobby .jj-game-card:hover {
+  border-color: #c58a43;
+  transform: translateY(-3px);
+}
+
+#jj-casino-lobby .jj-game-art {
+  height: 155px;
+  min-height: 155px;
+  border-bottom: 1px solid #49382d;
+}
+
+#jj-casino-lobby .jj-game-info {
+  padding: 15px;
+}
+
+#jj-casino-lobby .jj-game-info h3 {
+  color: #f4eee5;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+#jj-casino-lobby .jj-game-info p {
+  color: #a99da5;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+#jj-casino-lobby .jj-game-button {
+  width: 100%;
+  min-height: 38px;
+  background: #30251f;
+  border: 1px solid #76532f;
+  color: #e8b36d;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .7px;
+}
+
+#jj-casino-lobby .jj-game-button:disabled {
+  background: #211e22;
+  color: #92848a;
+  border-color: #494047;
+  opacity: .8;
+}
+
+@media (max-width: 900px) {
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  #jj-casino-lobby {
+    padding: 12px;
+  }
+
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #jj-casino-lobby .jj-game-art {
+    height: 180px;
+  }
+}
+/* PROMPT 021 - MOBILE NAVIGATION REFINEMENT */
+
+@media (max-width: 650px) {
+
+  #jj-sidebar {
+    width: 100%;
+    padding: 10px 12px;
+    border-right: none;
+    border-bottom: 1px solid #49382d;
+    background: #171419;
+  }
+
+  .jj-sidebar-heading {
+    margin-bottom: 10px;
+    font-size: 10px;
+  }
+
+  #jj-sidebar nav {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 9px;
+    scrollbar-width: thin;
+    scrollbar-color: #76532f #171419;
+  }
+
+  #jj-sidebar nav button.jj-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 105px;
+    padding: 11px 13px;
+    text-align: center;
+    white-space: nowrap;
+    background: #211d23;
+    border: 1px solid #393039;
+    border-radius: 7px;
+    font-size: 11px;
+  }
+
+  #jj-sidebar nav button.jj-nav-item:hover {
+    background: #493020;
+    border-color: #d58b36;
+  }
+
+  #jj-header {
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .jj-brand-name {
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .jj-brand-subtitle {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+
+  .jj-header-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .jj-wallet-display {
+    grid-column: 1 / -1;
+  }
+
+  #jj-header button {
+    min-width: 0;
+    font-size: 10px;
+    padding: 10px 7px;
+  }
+}
