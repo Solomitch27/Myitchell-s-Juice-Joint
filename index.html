@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10141b">
+  <title>Myitchell's Juice Joint | Midnight Lounge</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <header class="topbar">
+      <a class="brand" href="#home">
+        <span class="brand-mark">JJ</span>
+        <span>
+          <strong>MYITCHELL'S</strong>
+          <small>THE MIDNIGHT LOUNGE</small>
+        </span>
+      </a>
+      <button class="mobile-menu" id="menuBtn">☰</button>
+      <nav id="mainNav">
+        <a href="#home">Lounge</a>
+        <a href="#games">Gaming Floor</a>
+        <a href="#vault">The Vault</a>
+        <a href="#social">Social</a>
+      </nav>
+      <div class="account">
+        <span class="online-dot"></span>
+        <span>GUEST</span>
+        <button class="outline-btn">SIGN IN</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-copy">
+          <span class="eyebrow">WELCOME TO THE MIDNIGHT LOUNGE</span>
+          <h1>YOUR NIGHT.<br><em>YOUR GAME.</em></h1>
+          <p>
+            Enter the Juice Joint. Discover original games,
+            high-stakes-style entertainment and your own
+            virtual casino bankroll.
+          </p>
+          <a class="primary-btn" href="#games">ENTER THE LOUNGE →</a>
+        </div>
+        <div class="hero-art">
+          <div class="hero-orbit"></div>
+          <div class="hero-emblem">JJ</div>
+          <span>EST. MIDNIGHT</span>
+        </div>
+      </section>
+
+      <section class="wallet-strip">
+        <div>
+          <span class="eyebrow">AVAILABLE PLAY CREDITS</span>
+          <h2 id="balance">$10,000.00</h2>
+          <small>Virtual credits · No cash value</small>
+        </div>
+        <div class="wallet-actions">
+          <button class="primary-btn" id="addCredits">ADD CREDITS</button>
+          <a class="outline-btn" href="#vault">THE VAULT</a>
+        </div>
+      </section>
+
+      <section class="section" id="games">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">CHOOSE YOUR EXPERIENCE</span>
+            <h2>THE GAMING FLOOR</h2>
+          </div>
+          <span class="live-label">● LOUNGE OPEN</span>
+        </div>
+        <div class="game-grid" id="gameGrid"></div>
+      </section>
+
+      <section class="feature-grid" id="vault">
+        <article class="feature-panel">
+          <span class="eyebrow">PROTECT YOUR BANKROLL</span>
+          <h2>THE VAULT</h2>
+          <p>Keep virtual credits separate from your playable balance.</p>
+          <h3 id="vaultBalance">$0.00</h3>
+          <button class="primary-btn" id="vaultBtn">OPEN VAULT</button>
+        </article>
+        <article class="feature-panel" id="social">
+          <span class="eyebrow">THE COMMUNITY</span>
+          <h2>THE LOUNGE</h2>
+          <p>Friends, player profiles, chat, virtual tips and live events.</p>
+          <button class="outline-btn" id="socialBtn">ENTER SOCIAL</button>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      MYITCHELL'S JUICE JOINT · THE MIDNIGHT LOUNGE
+      <small>Entertainment using virtual play credits only.</small>
+    </footer>
+  </div>
+
+  <script src="js/games.js"></script>
+  <script src="js/wallet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+:root {
+  --mango:#f47721;
+  --gold:#e6b34d;
+  --bg:#0b1017;
+  --panel:#151e28;
+  --panel2:#1b2732;
+  --text:#f5f5f3;
+  --muted:#9ba8b4;
+  --green:#20c987;
+  --line:#394653;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.app-shell{max-width:1500px;margin:auto;padding:0 26px}
+.topbar{
+  min-height:82px;display:flex;align-items:center;
+  justify-content:space-between;gap:22px;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  background:var(--mango);color:#17191b;
+  font-size:22px;font-weight:900;padding:11px;
+  border-radius:12px;
+}
+.brand strong{display:block;letter-spacing:2px}
+.brand small{display:block;color:var(--gold);font-size:10px;margin-top:5px}
+nav{display:flex;gap:25px;color:var(--muted);font-size:13px}
+nav a:hover{color:var(--mango)}
+.account{display:flex;align-items:center;gap:10px;font-size:12px}
+.online-dot{width:8px;height:8px;background:var(--green);border-radius:50%}
+.mobile-menu{display:none}
+.primary-btn,.outline-btn{
+  display:inline-block;border:1px solid var(--mango);
+  border-radius:9px;padding:13px 19px;font-weight:800;
+}
+.primary-btn{
+  background:var(--mango);color:#17191b;
+  box-shadow:0 5px 20px #f4772122;
+}
+.outline-btn{background:transparent;color:var(--text)}
+.primary-btn:hover{filter:brightness(1.12)}
+.outline-btn:hover{background:#f4772118}
+.hero{
+  min-height:390px;display:grid;
+  grid-template-columns:1.2fr .8fr;align-items:center;
+  gap:30px;padding:45px 4%;
+  background:radial-gradient(ellipse at 80% 50%,#49301c55,transparent 48%);
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:2px}
+.hero h1{font-size:clamp(38px,6vw,70px);line-height:1.02;margin:18px 0}
+.hero h1 em{font-style:normal;color:var(--mango)}
+.hero p{max-width:470px;color:var(--muted);line-height:1.8}
+.hero-copy .primary-btn{margin-top:18px}
+.hero-art{
+  min-height:270px;border:1px solid #b97835;
+  border-radius:22px;position:relative;overflow:hidden;
+  display:grid;place-items:center;
+  background:radial-gradient(circle,#f4772144,#151e28 55%,#090d13);
+}
+.hero-orbit{
+  width:220px;height:220px;border:2px solid #f4772177;
+  border-radius:50%;position:absolute;
+  box-shadow:0 0 50px #f4772233;
+}
+.hero-emblem{
+  z-index:1;font-size:100px;font-weight:900;
+  color:var(--mango);text-shadow:0 0 35px #f4772288;
+}
+.hero-art span{position:absolute;bottom:20px;color:var(--gold);font-size:10px;letter-spacing:3px}
+.wallet-strip{
+  margin:26px 0;padding:25px;
+  border:1px solid var(--line);border-radius:15px;
+  background:linear-gradient(110deg,#18232d,#111820);
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+}
+.wallet-strip h2{font-size:32px;color:var(--green);margin:9px 0}
+.wallet-strip small{color:var(--muted)}
+.wallet-actions{display:flex;gap:12px;flex-wrap:wrap}
+.section{padding:35px 0}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.section-heading h2{font-size:26px;margin:8px 0}
+.live-label{color:var(--green);font-size:12px}
+.game-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.game-card{
+  min-height:240px;position:relative;overflow:hidden;
+  padding:20px;border:1px solid #735c38;
+  border-radius:15px;background:
+  radial-gradient(ellipse at 90% 10%,#f4772133,transparent 55%),
+  var(--panel);
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.game-card:hover{border-color:var(--mango);transform:translateY(-3px)}
+.game-card h3{font-size:21px;margin:0 0 8px}
+.game-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.game-tag{position:absolute;top:18px;left:18px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:1px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:30px 0}
+.feature-panel{padding:26px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.feature-panel h2{font-size:27px;color:var(--mango)}
+.feature-panel p{color:var(--muted);line-height:1.6}
+.feature-panel h3{color:var(--green);font-size:25px}
+footer{padding:30px 0;text-align:center;border-top:1px solid var(--line);color:var(--gold);font-size:11px;letter-spacing:1px}
+footer small{display:block;color:var(--muted);margin-top:10px;letter-spacing:0}
+@media(max-width:760px){
+  .app-shell{padding:0 15px}
+  .topbar{min-height:70px;flex-wrap:wrap}
+  nav{display:none;order:4;width:100%;padding:12px 0;flex-direction:column}
+  nav.open{display:flex}
+  .mobile-menu{display:block;background:var(--panel);color:white;border:1px solid var(--line);border-radius:8px;padding:9px}
+  .account{font-size:10px}
+  .account .outline-btn{padding:9px;font-size:10px}
+  .hero{grid-template-columns:1fr;padding:38px 4%;gap:25px}
+  .hero-art{min-height:190px}
+  .hero-emblem{font-size:75px}
+  .wallet-strip{align-items:flex-start;flex-direction:column}
+  .game-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .game-card{min-height:205px;padding:14px}
+  .game-card h3{font-size:17px}
+  .feature-grid{grid-template-columns:1fr}
+}
+@media(max-width:390px){
+  .game-grid{grid-template-columns:1fr}
+  .account{gap:5px}
+}
+window.JJ_GAMES = [
+  {
+    id:"bio-hazard",
+    name:"BIO HAZARD 1000",
+    category:"SLOTS",
+    tag:"6×5 SCATTER PAYS",
+    description:"Toxic tumbles, stacked multiplier orbs and massive bonus potential.",
+    status:"BUILDING"
+  },
+  {
+    id:"christmas-heist",
+    name:"CHRISTMAS HEIST",
+    category:"SLOTS",
+    tag:"EXPANDING WILDS",
+    description:"Santa wilds, hacker upgrades and the three-respin vault.",
+    status:"BUILDING"
+  },
+  {
+    id:"couch-lock",
+    name:"COUCH LOCK",
+    category:"SLOTS",
+    tag:"7×7 CLUSTER GRID",
+    description:"High-volatility cluster tumbles and escalating multipliers.",
+    status:"BUILDING"
+  },
+  {
+    id:"solos-stash",
+    name:"SOLO'S STASH",
+    category:"SLOTS",
+    tag:"MIDNIGHT VAULT",
+    description:"Expanding wilds and midnight free spins.",
+    status:"BUILDING"
+  },
+  {
+    id:"midnight-blackjack",
+    name:"MIDNIGHT BLACKJACK",
+    category:"TABLES",
+    tag:"CLASSIC 3:2",
+    description:"A proper blackjack table with cards and dealer.",
+    status:"BUILDING"
+  },
+  {
+    id:"roulette",
+    name:"MIDNIGHT ROULETTE",
+    category:"TABLES",
+    tag:"EUROPEAN ROULETTE",
+    description:"A premium roulette experience.",
+    status:"COMING SOON"
+  }
+];
+window.JJ_WALLET = (() => {
+  let balance = 10000;
+  let vault = 0;
+
+  const money = value =>
+    "$" + value.toLocaleString("en-US", {
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    });
+
+  function render(){
+    document.getElementById("balance").textContent =
+      money(balance);
+    document.getElementById("vaultBalance").textContent =
+      money(vault);
+  }
+
+  function demoAdd(amount){
+    balance += amount;
+    render();
+  }
+
+  function transferToVault(amount){
+    if(amount <= 0 || amount > balance) return false;
+    balance -= amount;
+    vault += amount;
+    render();
+    return true;
+  }
+
+  function withdrawFromVault(amount){
+    if(amount <= 0 || amount > vault) return false;
+    vault -= amount;
+    balance += amount;
+    render();
+    return true;
+  }
+
+  render();
+
+  return {
+    render,
+    demoAdd,
+    transferToVault,
+    withdrawFromVault,
+    getBalance:()=>balance,
+    getVault:()=>vault
+  };
+})();
+document.addEventListener("DOMContentLoaded", () => {
+  const grid = document.getElementById("gameGrid");
+
+  window.JJ_GAMES.forEach(game => {
+    const card = document.createElement("article");
+    card.className = "game-card";
+
+    card.innerHTML = `
+      <span class="game-tag">${game.tag}</span>
+      <h3>${game.name}</h3>
+      <p>${game.description}</p>
+      <button class="outline-btn">
+        ${game.status === "BUILDING" ? "IN DEVELOPMENT" : "COMING SOON"}
+      </button>
+    `;
+
+    grid.appendChild(card);
+  });
+
+  document.getElementById("menuBtn")
+    .addEventListener("click", () => {
+      document.getElementById("mainNav")
+        .classList.toggle("open");
+    });
+
+  document.getElementById("addCredits")
+    .addEventListener("click", () => {
+      JJ_WALLET.demoAdd(1000);
+      alert("1,000 demo credits added.");
+    });
+
+  document.getElementById("vaultBtn")
+    .addEventListener("click", () => {
+      const amount = Number(
+        prompt("How many virtual credits would you like to vault?")
+      );
+      if(!Number.isFinite(amount) || amount <= 0) return;
+
+      if(!JJ_WALLET.transferToVault(amount)){
+        alert("Insufficient available credits.");
+      }
+    });
+
+  document.getElementById("socialBtn")
+    .addEventListener("click", () => {
+      alert("The social lounge is coming in Phase 2.");
+    });
+});
