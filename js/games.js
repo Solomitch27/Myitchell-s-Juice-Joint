@@ -1,51 +1,71 @@
 
 window.JJ_GAMES = [
   {
-    id:"bio-hazard",
-    name:"BIO HAZARD 1000",
-    category:"SLOTS",
-    tag:"6×5 SCATTER PAYS",
-    description:"Toxic tumbles, stacked multiplier orbs and massive bonus potential.",
-    status:"BUILDING"
+    id: "couch-lock",
+    name: "Couch Lock",
+    category: "Slots",
+    type: "Cluster Pays",
+    rows: 7,
+    cols: 7,
+    status: "coming-soon",
+    image: "assets/games/couch-lock.webp",
+    description: "High-volatility cannabis cluster slot."
   },
   {
-    id:"christmas-heist",
-    name:"CHRISTMAS HEIST",
-    category:"SLOTS",
-    tag:"EXPANDING WILDS",
-    description:"Santa wilds, hacker upgrades and the three-respin vault.",
-    status:"BUILDING"
+    id: "solos-stash",
+    name: "Solo's Stash",
+    category: "Slots",
+    type: "Expanding Wilds",
+    status: "coming-soon",
+    image: "assets/games/solos-stash.webp",
+    description: "A midnight vault adventure."
   },
   {
-    id:"couch-lock",
-    name:"COUCH LOCK",
-    category:"SLOTS",
-    tag:"7×7 CLUSTER GRID",
-    description:"High-volatility cluster tumbles and escalating multipliers.",
-    status:"BUILDING"
+    id: "christmas-heist",
+    name: "Christmas Heist",
+    category: "Slots",
+    type: "Hold & Win",
+    status: "coming-soon",
+    image: "assets/games/christmas-heist.webp",
+    description: "A festive high-stakes virtual-credit heist."
   },
   {
-    id:"solos-stash",
-    name:"SOLO'S STASH",
-    category:"SLOTS",
-    tag:"MIDNIGHT VAULT",
-    description:"Expanding wilds and midnight free spins.",
-    status:"BUILDING"
+    id: "bio-hazard-1000",
+    name: "Bio Hazard 1000",
+    category: "Slots",
+    type: "Scatter Pays",
+    rows: 5,
+    cols: 6,
+    status: "coming-soon",
+    image: "assets/games/bio-hazard.webp",
+    description: "Tumbling symbols and stacked multipliers."
   },
   {
-    id:"midnight-blackjack",
-    name:"MIDNIGHT BLACKJACK",
-    category:"TABLES",
-    tag:"CLASSIC 3:2",
-    description:"A proper blackjack table with cards and dealer.",
-    status:"BUILDING"
+    id: "snowball-blitz",
+    name: "Snowball Blitz",
+    category: "Slots",
+    type: "Multiplier Slot",
+    status: "coming-soon",
+    image: "assets/games/snowball-blitz.webp",
+    description: "A winter storm of virtual-credit multipliers."
   },
   {
-    id:"roulette",
-    name:"MIDNIGHT ROULETTE",
-    category:"TABLES",
-    tag:"EUROPEAN ROULETTE",
-    description:"A premium roulette experience.",
-    status:"COMING SOON"
+    id: "midnight-blackjack",
+    name: "Midnight Blackjack",
+    category: "Table Games",
+    type: "Blackjack",
+    status: "coming-soon",
+    image: "assets/games/midnight-blackjack.webp",
+    description: "Classic blackjack at the Midnight Lounge."
   }
+];
+
+window.JJ_GAME_CATEGORIES = [
+  "All Games",
+  "Slots",
+  "Originals",
+  "Table Games",
+  "Live Casino",
+  "Favorites",
+  "Recently Played"
 ];
