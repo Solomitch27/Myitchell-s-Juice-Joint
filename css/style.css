@@ -259,3 +259,75 @@ a {
     padding: 10px 3px;
   }
 }
+/* PROMPT 013 - PREMIUM HEADER */
+
+#jj-header {
+  min-height: 76px;
+  padding: 12px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #171419;
+  border-bottom: 1px solid #42352b;
+  position: relative;
+  z-index: 10;
+}
+
+.jj-brand-name {
+  color: #f4eee5;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.jj-brand-subtitle {
+  margin-top: 5px;
+  color: #d58b36;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.jj-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.jj-wallet-display,
+#jj-vault-button {
+  padding: 10px 15px;
+  background: #211d23;
+  border: 1px solid #554333;
+  border-radius: 8px;
+  color: #eee5d9;
+}
+
+.jj-wallet-display span {
+  display: block;
+  color: #b6a99a;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.jj-wallet-display strong {
+  display: block;
+  margin-top: 4px;
+  color: #e7a34d;
+  font-size: 18px;
+}
+
+#jj-header button {
+  cursor: pointer;
+  border: 1px solid #76532f;
+  background: #292027;
+  color: #f4eee5;
+  border-radius: 7px;
+  padding: 11px 14px;
+  font-weight: 700;
+}
+
+#jj-header button:hover {
+  background: #493020;
+  border-color: #dc963e;
+}
