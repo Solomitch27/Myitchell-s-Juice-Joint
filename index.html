@@ -1,26 +1,123 @@
-<header id="jj-header">
-  <div class="jj-brand">
-    <div class="jj-brand-name">
-      MYITCHELL'S JUICE JOINT
-    </div>
-    <div class="jj-brand-subtitle">
-      THE MIDNIGHT LOUNGE
-    </div>
-  </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111014">
+  <title>Myitchell's Juice Joint | Midnight Lounge</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
 
-  <div class="jj-header-actions">
-    <div class="jj-wallet-display">
-      <span>PLAY BALANCE</span>
-      <strong id="jj-wallet-balance">$10,000.00</strong>
+<body>
+
+<div id="jj-app">
+
+  <!-- HEADER / PROMPT 012 -->
+  <header id="jj-header">
+    <div class="jj-brand">
+      <div class="jj-brand-name">
+        MYITCHELL'S JUICE JOINT
+      </div>
+      <div class="jj-brand-subtitle">
+        THE MIDNIGHT LOUNGE
+      </div>
     </div>
 
-    <button id="jj-vault-button">
-      THE VAULT
-      <strong id="jj-vault-balance">$0.00</strong>
-    </button>
+    <div class="jj-header-actions">
+      <div class="jj-wallet-display">
+        <span>PLAY BALANCE</span>
+        <strong id="jj-wallet-balance">$10,000.00</strong>
+      </div>
 
-    <button id="jj-profile-button">
-      MY PROFILE
-    </button>
-  </div>
-</header>
+      <button id="jj-vault-button">
+        THE VAULT
+        <strong id="jj-vault-balance">$0.00</strong>
+      </button>
+
+      <button id="jj-profile-button">
+        MY PROFILE
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside id="jj-sidebar">
+    <div class="jj-sidebar-heading">THE JOINT</div>
+    <nav data-jj-navigation></nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="jj-main">
+
+    <section id="jj-hero">
+      <div class="jj-hero-content">
+        <p>WELCOME TO THE JOINT</p>
+        <h1>THE MIDNIGHT LOUNGE</h1>
+        <p id="jj-joke">
+          Your seat is waiting. Let's make some noise.
+        </p>
+      </div>
+    </section>
+
+    <section class="jj-content-section">
+      <h2>FEATURED GAMES</h2>
+      <div id="jj-featured-games"></div>
+    </section>
+
+    <section class="jj-content-section">
+      <div class="jj-section-heading">
+        <h2 id="jj-section-title">CASINO LOBBY</h2>
+      </div>
+      <div id="jj-casino-lobby"></div>
+    </section>
+
+    <section id="jj-bottom-panels">
+      <article class="jj-panel">
+        <h2>THE VAULT</h2>
+        <p>Your protected virtual-credit storage.</p>
+        <strong id="jj-vault-panel-balance">$0.00</strong>
+      </article>
+
+      <article class="jj-panel">
+        <h2>THE JOKES</h2>
+        <p id="jj-bottom-joke">
+          The Joint is always open for a laugh.
+        </p>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- CHAT PANEL -->
+  <aside id="jj-chat-panel">
+    <h2>THE LOUNGE</h2>
+    <p>PLAYER CHAT</p>
+    <div id="jj-live-chat">
+      <p>Welcome to The Midnight Lounge.</p>
+    </div>
+
+    <div id="jj-ai-chat">
+      <h3>JUICE JOINT AI</h3>
+      <p>Your AI lounge companion.</p>
+    </div>
+  </aside>
+
+  <!-- FOOTER -->
+  <footer id="jj-footer">
+    <p>
+      MYITCHELL'S JUICE JOINT — THE MIDNIGHT LOUNGE
+    </p>
+    <p>Virtual credits only. No cash value.</p>
+  </footer>
+
+</div>
+
+<!-- JAVASCRIPT LOAD ORDER -->
+<script src="js/games.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/jokes.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
