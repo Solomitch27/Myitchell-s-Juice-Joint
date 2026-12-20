@@ -1,50 +1,85 @@
 
-window.JJ_WALLET = (() => {
-  let balance = 10000;
-  let vault = 0;
+window.JJ_WALLET = {
+  balance: 10000,
+  vault: 0,
+  transactions: [],
 
-  const money = value =>
-    "$" + value.toLocaleString("en-US", {
-      minimumFractionDigits:2,
-      maximumFractionDigits:2
+  format(amount) {
+    return Number(amount).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
     });
+  },
 
-  function render(){
-    document.getElementById("balance").textContent =
-      money(balance);
-    document.getElementById("vaultBalance").textContent =
-      money(vault);
-  }
+  getBalance() {
+    return this.balance;
+  },
 
-  function demoAdd(amount){
-    balance += amount;
-    render();
-  }
+  getVault() {
+    return this.vault;
+  },
 
-  function transferToVault(amount){
-    if(amount <= 0 || amount > balance) return false;
-    balance -= amount;
-    vault += amount;
-    render();
+  getTransactions() {
+    return [...this.transactions];
+  },
+
+  record(type, amount, note) {
+    this.transactions.unshift({
+      id: crypto.randomUUID(),
+      type,
+      amount,
+      note,
+      date: new Date().toISOString()
+    });
+  },
+
+  notify() {
+    window.dispatchEvent(
+      new CustomEvent("jj:walletUpdate", {
+        detail: {
+          balance: this.balance,
+          vault: this.vault
+        }
+      })
+    );
+  },
+
+  demoAdd(amount) {
+    amount = Number(amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) return false;
+
+    this.balance += amount;
+    this.record("PROMO", amount, "Demo promotional credits");
+    this.notify();
+    return true;
+  },
+
+  transferToVault(amount) {
+    amount = Number(amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) return false;
+    if (amount > this.balance) return false;
+
+    this.balance -= amount;
+    this.vault += amount;
+    this.record("VAULT IN", amount, "Transferred to Vault");
+    this.notify();
+    return true;
+  },
+
+  withdrawFromVault(amount) {
+    amount = Number(amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) return false;
+    if (amount > this.vault) return false;
+
+    this.vault -= amount;
+    this.balance += amount;
+    this.record("VAULT OUT", amount, "Transferred from Vault");
+    this.notify();
     return true;
   }
+};
 
-  function withdrawFromVault(amount){
-    if(amount <= 0 || amount > vault) return false;
-    vault -= amount;
-    balance += amount;
-    render();
-    return true;
-  }
-
-  render();
-
-  return {
-    render,
-    demoAdd,
-    transferToVault,
-    withdrawFromVault,
-    getBalance:()=>balance,
-    getVault:()=>vault
-  };
-})();
+window.JJ_WALLET.notify();
