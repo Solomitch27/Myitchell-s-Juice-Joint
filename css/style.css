@@ -998,3 +998,77 @@ a {
     height: 145px;
   }
 }
+/* PROMPT 026 - GAME CARD INFORMATION */
+
+.jj-game-card {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg,#211c22,#151318);
+  border: 1px solid #49382d;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  transition: transform .25s ease, border-color .25s ease;
+}
+
+.jj-game-card:hover {
+  transform: translateY(-4px);
+  border-color: #c58a43;
+}
+
+.jj-game-card h3 {
+  margin: 13px 14px 6px;
+  color: #f2e8dc;
+  font-family: Georgia,serif;
+  font-size: 18px;
+}
+
+.jj-game-card p {
+  margin: 0 14px 12px;
+  color: #a99da5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.jj-game-card .jj-game-type {
+  display: inline-block;
+  margin: 0 14px 12px;
+  padding: 5px 8px;
+  color: #d8ad76;
+  background: #30251f;
+  border: 1px solid #55402d;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.jj-game-card .jj-game-status {
+  display: inline-block;
+  margin: 0 14px 14px;
+  padding: 5px 9px;
+  color: #d5c4a9;
+  background: #302b25;
+  border: 1px solid #62503a;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.jj-game-card button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media(max-width:650px) {
+  .jj-game-card h3 {
+    font-size: 15px;
+  }
+
+  .jj-game-card p {
+    font-size: 11px;
+  }
+}
