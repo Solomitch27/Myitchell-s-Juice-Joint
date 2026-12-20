@@ -415,3 +415,49 @@ document.addEventListener(
   "jj:favoritesUpdate",
   JJ_addFavoriteButtons
 );
+/* PROMPT 031 - RECENTLY PLAYED */
+
+window.JJ_RECENT = {
+  get: function() {
+    try {
+      return JSON.parse(
+        localStorage.getItem("jj_recent_games") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  },
+
+  add: function(id) {
+    const games = this.get().filter(item => item !== id);
+
+    games.unshift(id);
+
+    const updated = games.slice(0, 12);
+
+    localStorage.setItem(
+      "jj_recent_games",
+      JSON.stringify(updated)
+    );
+
+    document.dispatchEvent(
+      new CustomEvent("jj:recentUpdate", {
+        detail: { games: updated }
+      })
+    );
+
+    return updated;
+  },
+
+  clear: function() {
+    localStorage.removeItem("jj_recent_games");
+
+    document.dispatchEvent(
+      new CustomEvent("jj:recentUpdate", {
+        detail: { games: [] }
+      })
+    );
+  }
+};
+
+console.log("JJ RECENT GAMES READY");
