@@ -49,3 +49,70 @@ a {
   grid-template-columns: 205px minmax(0, 1fr) 280px;
   grid-template-rows: 76px 1fr;
 }
+#jj-header {
+  grid-column: 1 / 4;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 22px;
+  background: #111014;
+  border-bottom: 1px solid var(--jj-border);
+}
+
+#jj-sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  padding: 18px 12px;
+  border-right: 1px solid var(--jj-border);
+  background: #131116;
+}
+
+#jj-main {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  padding: 18px;
+}
+
+#jj-chat-panel {
+  grid-column: 3;
+  grid-row: 2;
+  min-width: 0;
+  border-left: 1px solid var(--jj-border);
+  background: #151319;
+}
+
+.jj-logo {
+  color: var(--jj-orange);
+  font-family: Georgia, serif;
+  font-weight: bold;
+  letter-spacing: 1px;
+  font-size: 23px;
+}
+
+.jj-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.jj-nav button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--jj-text);
+  padding: 13px 12px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+.jj-nav button:hover,
+.jj-nav button.active {
+  background: #2a201b;
+  border-color: #70401f;
+  color: #ffad68;
+}
