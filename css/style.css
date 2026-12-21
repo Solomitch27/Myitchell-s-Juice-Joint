@@ -2798,14 +2798,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-cabinet-art[hidden]{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-screen-mask{
-  position:absolute;z-index:1;left:7%;top:29%;width:86%;height:53%;
+  position:absolute;z-index:1;left:3.5%;top:29%;width:93%;height:53%;
   border:2px solid #9c7844;border-radius:8px;
   background:radial-gradient(ellipse at 50% 35%,#111b12,#030604 76%);
   box-shadow:inset 0 0 28px #000,0 0 0 2px #17100b,0 0 18px #7fcb4a33;
   pointer-events:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-side-markings{
-  position:absolute;z-index:2;left:8%;right:8%;top:43%;height:20%;
+  position:absolute;z-index:2;left:4.5%;right:4.5%;top:43%;height:20%;
   display:flex;justify-content:space-between;align-items:center;pointer-events:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-side-markings span{
