@@ -55,6 +55,15 @@ async function inspectDevice(browser, name, options) {
         };
       });
       const modal = document.querySelector("#jj-multi-cabinet .jj-multi-window");
+      const mascot = modal.querySelector(".jj-couch-mascot");
+      const mascotRect = mascot.getBoundingClientRect();
+      const mascotAsset = new Image();
+      mascotAsset.src = new URL("assets/chips/couch-lock.svg?v=dog3", location.href).href;
+      await mascotAsset.decode();
+      const cabinetDogAsset = new Image();
+      cabinetDogAsset.src = new URL("assets/mascots/couch-lock-bulldog.svg?v=dog3", location.href).href;
+      await cabinetDogAsset.decode();
+      const headerBackground = getComputedStyle(modal.querySelector(".jj-multi-head")).backgroundImage;
       const rect = modal.getBoundingClientRect();
       const selectors = [".jj-multi-head",".jj-multi-wallet",".jj-multi-reel-wrap",".jj-multi-message","#jj-bonus-stage","#jj-multi-pay-panel",".jj-multi-controls",".jj-auto-row",".jj-multi-foot",".jj-multi-note"];
       const sections = selectors.map(selector => {
@@ -66,6 +75,14 @@ async function inspectDevice(browser, name, options) {
       const root = document.querySelector("#jj-multi-cabinet");
       return {
         atlas: { width: atlas.naturalWidth, height: atlas.naturalHeight },
+        dogBranding: {
+          chipAsset: mascotAsset.currentSrc,
+          chipNaturalSize: [mascotAsset.naturalWidth,mascotAsset.naturalHeight],
+          chipRenderedSize: [Number(mascotRect.width.toFixed(2)),Number(mascotRect.height.toFixed(2))],
+          cabinetDogAsset: cabinetDogAsset.currentSrc,
+          cabinetDogNaturalSize: [cabinetDogAsset.naturalWidth,cabinetDogAsset.naturalHeight],
+          headerBackground
+        },
         sections,
         rootScroll:{height:root.scrollHeight,clientHeight:root.clientHeight},
         cellCount: measurements.length,
@@ -89,6 +106,12 @@ async function inspectDevice(browser, name, options) {
     !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
     cell.backgroundSize !== "400% 200%"
   );
+  if (before.dogBranding.chipNaturalSize[0] !== 200 || before.dogBranding.chipRenderedSize[0] < 40) {
+    report.errors.push(name + ": crowned dog medallion did not load at a visible cabinet-header size");
+  }
+  if (name === "desktop" && !before.dogBranding.headerBackground.includes("couch-lock-bulldog.svg?v=dog3")) {
+    report.errors.push(name + ": cabinet portrait is not using the current original crowned dog asset");
+  }
   if (before.atlas.width !== 384 || before.atlas.height !== 192) {
     report.errors.push(name + ": sprite atlas dimensions were " + before.atlas.width + "×" + before.atlas.height);
   }
