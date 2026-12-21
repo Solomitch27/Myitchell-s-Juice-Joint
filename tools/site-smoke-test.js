@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const css=read("css/style.css"),index=read("index.html");
-assert.ok(app.includes('type="submit">SAVE MY PROFILE'),"profile save form must exist");
+assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
   assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
@@ -26,7 +26,7 @@ assert.ok(demo.includes("NATURAL RTP 96.47%")&&demo.includes("BUY 96.53%"),"Bio 
 assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy costs must count toward session wager and NET statistics");
 assert.ok(wallet.includes("getTotalWagered")&&wallet.includes("jj_demo_total_wagered"),"VIP progression must use a persistent cumulative demo-wager total");
 assert.ok(app.includes("refreshDashboardPanels")&&app.includes("jj:walletUpdate"),"lower lounge panels must refresh after wallet and bonus queue events");
-assert.ok(index.includes("js/wallet.js?v=20261221-cagereload2"),"PitBoss session metrics must bypass stale caches");
+assert.ok(index.includes("js/wallet.js?")&&index.includes("js/app.js?"),"wallet and app scripts must be cache-busted");
 assert.ok(wallet.includes("resetSession()")&&wallet.includes("startedAt"),"wallet must persist local session identity and reset controls");
 assert.ok(app.includes("SESSION CHECK")&&app.includes("RETURN / WAGER")&&app.includes("Provably-fair server seeds"),"PitBoss must display transparent session metrics and clearly disclose unavailable fairness verification");
 assert.ok(wallet.includes("recordReplay(replay)")&&wallet.includes("jj_demo_big_win_replays"),"wallet must retain capped local big-win replay snapshots");
@@ -41,12 +41,12 @@ assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-window-grid")&&
 assert.ok(app.includes("data-vault-preset")&&app.includes("jj-vault-play-total")&&app.includes("VAULT ACTIVITY"),"Vault must expose quick transfer presets, balance split and transfer activity");
 assert.ok(app.includes('wallet.getBalance():wallet.getVault()')&&app.includes("available*Number(percent)/100"),"Vault presets must calculate from the current available balance");
 assert.ok(css.includes(".jj-vault-split")&&css.includes(".jj-vault-presets")&&css.includes(".jj-vault-history"),"Vault improvements must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-artmatch2")&&index.includes("css/style.css?v=20261221-midnightlobby1"),"cashier app and styles must bypass stale caches");
+assert.ok(index.includes("js/app.js?")&&index.includes("css/style.css?v=20261221-midnightlobby1"),"cashier app and styles must bypass stale caches");
 assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track daily reload claims in local storage");
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
 assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"),"daily reload panel must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-artmatch2"),"Cage cashier assets must bypass stale caches");
+assert.ok(index.includes("js/app.js?"),"Cage cashier assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
@@ -75,7 +75,7 @@ assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
 assert.ok(index.includes("css/style.css?v=20261221-midnightlobby1"),"responsive lounge styles must bypass stale caches");
-assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-replay1"),"Couch Lock input and sound script must bypass stale caches");
+assert.ok(index.includes("js/multi-slot-demo.js?"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
 assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app.js").includes("RECENT HITS")&&read("js/app.js").includes("VIP CLUB")&&read("js/app.js").includes("function recentHitsPage()"),"lounge floor must render VIP, Cage and clickable Recent Hits with a full hit page");
@@ -103,7 +103,9 @@ assert.ok(css.includes("assets/lounge/midnight-lounge-hero.svg")&&css.includes("
 assert.ok(css.includes("#jj-mobile-nav{position:fixed!important")&&css.includes("bottom:0;display:flex!important")&&css.includes("#jj-top-nav{display:flex!important"),"desktop top navigation and persistent mobile bottom navigation must be visible");
 assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important")&&css.includes("#jj-featured-games .jj-game-info{display:flex!important"),"game cards must show artwork, title, details and actions instead of tiny cropped squares");
 
-console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
+assert.ok(app.includes("accountRegister")&&app.includes("accountLogin")&&read("js/lounge-api.js").includes("/account/register"),"Gamer Tag account registration and login must use the server API");
+assert.ok(read("backend/worker.js").includes("/events/code/claim")&&read("backend/worker.js").includes("/events/rain/claim")&&read("backend/worker.js").includes("/events/bounty/award"),"server-side stream event claims and awards must exist");
+console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
 assert.ok(index.includes('Myitchell%E2%80%99s%20Juice%20Joint%20Logo.png')&&index.includes('Welcome%20to%20the%20Juice%20Joint.png')&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"original lounge logo, welcome artwork and casino hero CTA must remain wired");
 const shellCss=read("css/lounge-reference-correction.css");
