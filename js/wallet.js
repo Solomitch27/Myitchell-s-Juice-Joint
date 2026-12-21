@@ -1,7 +1,18 @@
 
+const readDemoAmount = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    const value = Number(raw);
+    return Number.isFinite(value) && value >= 0 ? value : fallback;
+  } catch (error) {
+    return fallback;
+  }
+};
+
 window.JJ_WALLET = {
-  balance: Number(localStorage.getItem("jj_demo_balance")) || 10000,
-  vault: Number(localStorage.getItem("jj_demo_vault")) || 0,
+  balance: readDemoAmount("jj_demo_balance", 10000),
+  vault: readDemoAmount("jj_demo_vault", 0),
   transactions: (() => { try { return JSON.parse(localStorage.getItem("jj_demo_transactions") || "[]").slice(0,100); } catch { return []; } })(),
 
   format(amount) {
