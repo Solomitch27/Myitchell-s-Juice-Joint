@@ -1831,3 +1831,27 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  #jj-demo-cabinet .jj-reel-cell{border-radius:4px}
  #jj-demo-cabinet .jj-demo-controls{grid-template-columns:52px minmax(0,1fr) 52px}
 }
+
+
+/* FINAL RESPONSIVE PASS — prevent header stacking and cabinet control collisions */
+@media(max-width:650px){
+  #jj-header{min-height:62px;height:auto;flex-direction:row;align-items:center;justify-content:space-between;gap:7px;padding:7px 10px}
+  .jj-brand{flex:0 1 36%;max-width:36vw;min-width:0}
+  .jj-brand img{width:100%;max-height:42px;object-fit:contain}
+  .jj-header-actions{width:auto;flex:1 1 64%;display:flex;flex-direction:row;justify-content:flex-end;align-items:center;flex-wrap:nowrap;gap:5px;min-width:0}
+  .jj-wallet-display,#jj-vault-button{min-width:0;max-width:43%;padding:6px 7px;white-space:nowrap}
+  .jj-wallet-display span{font-size:8px;letter-spacing:.4px}
+  .jj-wallet-display strong,#jj-vault-button strong{font-size:12px}
+  #jj-profile-button{display:none}
+  #jj-main{padding:12px;min-width:0}
+  #jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .jj-game-card{min-width:0}
+}
+@media(max-width:390px){
+  .jj-brand{flex-basis:31%;max-width:31vw}
+  .jj-header-actions{flex-basis:69%;gap:4px}
+  .jj-wallet-display,#jj-vault-button{padding:5px 5px}
+  .jj-wallet-display strong,#jj-vault-button strong{font-size:11px}
+  #jj-demo-cabinet .jj-auto-row{gap:5px}
+}
+#jj-demo-cabinet button:focus-visible,#jj-header button:focus-visible,.jj-game-card button:focus-visible{outline:2px solid #f2b66e;outline-offset:2px}
