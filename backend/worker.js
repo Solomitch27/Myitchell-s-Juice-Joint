@@ -25,6 +25,8 @@ async function auth(req,e,db){
  if(!await crypto.subtle.verify("RSASSA-PKCS1-v1_5",k,Uint8Array.from(atob(t[2].replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(t[2].length/4)*4,"=")),c=>c.charCodeAt(0)),enc.encode(t[0]+"."+t[1])))throw Error("AUTH");
  return {id:c.sub,email:(c.email||"").toLowerCase(),admin:(e.ADMIN_EMAILS||"").toLowerCase().split(",").map(x=>x.trim()).includes((c.email||"").toLowerCase())};
 }
+async function streamRole(db,id){const r=await db.prepare("SELECT role FROM stream_roles WHERE player_id=?").bind(id).first();return r?.role||"";}
+async function requireStream(db,id){const role=await streamRole(db,id);if(role!=="host"&&role!=="mod")throw Error("STREAM_ROLE_REQUIRED");return role;}
 const read=async r=>{const b=await r.json();if(!b||typeof b!=="object"||Array.isArray(b))throw Error("BAD_BODY");return b;};
 const amt=x=>Number.isFinite(+x)&&+x>0&&+x<=1000000?Math.round(+x*100)/100:0;
 async function getSession(db,id){
@@ -136,6 +138,64 @@ export default {async fetch(req,env){
    if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),title=String(b.title||"").slice(0,80),desc=String(b.description||"").slice(0,240),closes=+b.closesAt;
    if(!title||!Number.isFinite(closes)||closes<=Date.now())return out({error:"INVALID_RAFFLE"},400);
    const r=await env.DB.prepare("INSERT INTO raffles(title,description,closes_at,active,created_by) VALUES(?,?,?,1,?)").bind(title,desc,closes,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);
+  }
+  if(req.method==="GET"&&p==="/events"){
+   const codes=await env.DB.prepare("SELECT id,amount,max_claims,claims,expires_at FROM stream_code_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 10").bind(Date.now()).all();
+   const rain=await env.DB.prepare("SELECT id,amount,max_claims,claims,expires_at FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(Date.now()).first();
+   const bounties=await env.DB.prepare("SELECT id,title,game_id,target_multiplier,reward,closes_at,status FROM stream_bounties WHERE status='active' AND closes_at>? ORDER BY id DESC").bind(Date.now()).all();
+   return out({codes:codes.results,rain,bounties:bounties.results});
+  }
+  if(req.method==="POST"&&p==="/events/code"){
+   await requireStream(env.DB,u.id);const b=await read(req),amount=amt(b.amount),max=Math.floor(+b.maxClaims),mins=Math.floor(+b.expiresMinutes||30);
+   if(!amount||max<1||max>10000||mins<1||mins>1440)return out({error:"INVALID_CODE_DROP"},400);
+   const code=String(b.code||("JUICE-"+rand(5).toUpperCase())).toUpperCase();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
+   const r=await env.DB.prepare("INSERT INTO stream_code_drops(code,amount,max_claims,expires_at,created_by,created_at) VALUES(?,?,?,?,?,?)").bind(code,amount,max,Date.now()+mins*60000,u.id,Date.now()).run();
+   return out({ok:true,id:r.meta.last_row_id,code,amount,maxClaims:max},201);
+  }
+  if(req.method==="POST"&&p==="/events/code/claim"){
+   const b=await read(req),code=String(b.code||"").trim().toUpperCase(),now=Date.now();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
+   const d=await env.DB.prepare("SELECT id,amount FROM stream_code_drops WHERE code=? AND active=1 AND expires_at>? AND claims<max_claims").bind(code,now).first();if(!d)return out({error:"CODE_UNAVAILABLE"},404);
+   try{const claim=await env.DB.prepare("INSERT INTO stream_code_claims(drop_id,player_id,claimed_at) VALUES(?,?,?)").bind(d.id,u.id,now).run();if(!claim.meta.changes)return out({error:"ALREADY_CLAIMED"},409);
+    const dec=await env.DB.prepare("UPDATE stream_code_drops SET claims=claims+1 WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims").bind(d.id,now).run();
+    if(!dec.meta.changes){await env.DB.prepare("DELETE FROM stream_code_claims WHERE drop_id=? AND player_id=?").bind(d.id,u.id).run();return out({error:"CODE_EXHAUSTED"},409);}
+    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(d.amount,u.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"STREAM_CODE",d.amount,"Stream code "+code,now)]);
+    return out({ok:true,amount:d.amount});
+   }catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"ALREADY_CLAIMED"},409);throw e;}
+  }
+  if(req.method==="POST"&&p==="/events/rain"){
+   await requireStream(env.DB,u.id);const b=await read(req),amount=amt(b.amount),seconds=Math.min(60,Math.max(1,Math.floor(+b.windowSeconds||60))),max=Math.min(10000,Math.max(1,Math.floor(+b.maxClaims||1000)));
+   if(!amount)return out({error:"INVALID_RAIN"},400);
+   const expiry=Date.now()+seconds*1000,r=await env.DB.prepare("INSERT INTO stream_rain_drops(amount,max_claims,expires_at,created_by,created_at) VALUES(?,?,?,?,?)").bind(amount,max,expiry,u.id,Date.now()).run();
+   return out({ok:true,id:r.meta.last_row_id,amount,expiresAt:expiry},201);
+  }
+  if(req.method==="POST"&&p==="/events/rain/claim"){
+   const now=Date.now(),drop=await env.DB.prepare("SELECT id,amount FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(now).first();if(!drop)return out({error:"RAIN_CLOSED"},404);
+   try{const ins=await env.DB.prepare("INSERT INTO stream_rain_claims(drop_id,player_id,claimed_at) VALUES(?,?,?)").bind(drop.id,u.id,now).run();if(!ins.meta.changes)return out({error:"ALREADY_CLAIMED"},409);
+    const upd=await env.DB.prepare("UPDATE stream_rain_drops SET claims=claims+1 WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims").bind(drop.id,now).run();if(!upd.meta.changes){await env.DB.prepare("DELETE FROM stream_rain_claims WHERE drop_id=? AND player_id=?").bind(drop.id,u.id).run();return out({error:"RAIN_CLOSED"},409);}
+    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(drop.amount,u.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"STREAM_RAIN",drop.amount,"Make It Rain claim",now)]);
+    return out({ok:true,amount:drop.amount});
+   }catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"ALREADY_CLAIMED"},409);throw e;}
+  }
+  if(req.method==="POST"&&p==="/events/bounty"){
+   await requireStream(env.DB,u.id);const b=await read(req),title=String(b.title||"").trim().slice(0,100),game=String(b.gameId||"").trim().slice(0,60),mult=+b.targetMultiplier,reward=amt(b.reward),mins=Math.min(10080,Math.max(1,Math.floor(+b.durationMinutes||1440)));
+   if(!title||!game||!Number.isFinite(mult)||mult<1||mult>15000||!reward)return out({error:"INVALID_BOUNTY"},400);
+   const r=await env.DB.prepare("INSERT INTO stream_bounties(title,game_id,target_multiplier,reward,closes_at,created_by,created_at) VALUES(?,?,?,?,?,?,?)").bind(title,game,mult,reward,Date.now()+mins*60000,u.id,Date.now()).run();return out({ok:true,id:r.meta.last_row_id},201);
+  }
+  if(req.method==="POST"&&p==="/events/bounty/award"){
+   await requireStream(env.DB,u.id);const b=await read(req),id=Math.floor(+b.id),tag=String(b.gamerTag||"").trim();if(!id||!tag)return out({error:"INVALID_AWARD"},400);
+   const player=await env.DB.prepare("SELECT id,display_name FROM players WHERE lower(display_name)=lower(?)").bind(tag).first();if(!player)return out({error:"PLAYER_NOT_FOUND"},404);
+   const now=Date.now(),bo=await env.DB.prepare("UPDATE stream_bounties SET status='claimed',winner_player_id=?,awarded_at=? WHERE id=? AND status='active' AND closes_at>? RETURNING reward,title").bind(player.id,now,id,now).first();if(!bo)return out({error:"BOUNTY_CLOSED_OR_CLAIMED"},409);
+   await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(bo.reward,player.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(player.id,"STREAM_BOUNTY",bo.reward,bo.title,now)]);return out({ok:true,gamerTag:player.display_name,amount:bo.reward});
+  }
+  if(req.method==="POST"&&p==="/events/raffle/draw"){
+   await requireStream(env.DB,u.id);const b=await read(req),raffleId=Math.floor(+b.raffleId),prize=amt(b.prize);if(!raffleId||!prize)return out({error:"INVALID_RAFFLE_DRAW"},400);
+   const raffle=await env.DB.prepare("SELECT id,title FROM raffles WHERE id=? AND active=1 AND closes_at>?").bind(raffleId,Date.now()).first();if(!raffle)return out({error:"RAFFLE_UNAVAILABLE"},404);
+   const rows=await env.DB.prepare("SELECT t.player_id,SUM(t.ticket_count) tickets,p.display_name FROM raffle_tickets t JOIN players p ON p.id=t.player_id WHERE t.raffle_id=? GROUP BY t.player_id HAVING SUM(t.ticket_count)>0").bind(raffleId).all();
+   const total=rows.results.reduce((n,x)=>n+x.tickets,0);if(!total)return out({error:"NO_SERVER_RECORDED_TICKETS"},409);
+   const pick=crypto.getRandomValues(new Uint32Array(1))[0]%total;let cursor=pick;const winner=rows.results.find(x=>(cursor-=x.tickets)<0);
+   const closed=await env.DB.prepare("UPDATE raffles SET active=0 WHERE id=? AND active=1").bind(raffleId).run();if(!closed.meta.changes)return out({error:"RAFFLE_ALREADY_DRAWN"},409);
+   const now=Date.now();await env.DB.batch([env.DB.prepare("INSERT INTO raffle_draws(raffle_id,winner_player_id,drawn_at,drawn_by) VALUES(?,?,?,?)").bind(raffleId,winner.player_id,now,u.id),env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(prize,winner.player_id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(winner.player_id,"GOLDEN_TICKET",prize,raffle.title,now)]);
+   return out({ok:true,gamerTag:winner.display_name,tickets:winner.tickets,totalTickets:total,prize});
   }
   return out({error:"NOT_FOUND"},404);
  }catch(e){return out({error:e.message||"SERVER_ERROR"},500);}
