@@ -26,7 +26,7 @@ assert.ok(demo.includes("NATURAL RTP 96.47%")&&demo.includes("BUY 96.53%"),"Bio 
 assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy costs must count toward session wager and NET statistics");
 assert.ok(wallet.includes("getTotalWagered")&&wallet.includes("jj_demo_total_wagered"),"VIP progression must use a persistent cumulative demo-wager total");
 assert.ok(app.includes("refreshDashboardPanels")&&app.includes("jj:walletUpdate"),"lower lounge panels must refresh after wallet and bonus queue events");
-assert.ok(index.includes("js/wallet.js?v=20261221-cagevip"),"PitBoss session metrics must bypass stale caches");
+assert.ok(index.includes("js/wallet.js?v=20261221-cagereload1"),"PitBoss session metrics must bypass stale caches");
 assert.ok(wallet.includes("resetSession()")&&wallet.includes("startedAt"),"wallet must persist local session identity and reset controls");
 assert.ok(app.includes("SESSION CHECK")&&app.includes("RETURN / WAGER")&&app.includes("Provably-fair server seeds"),"PitBoss must display transparent session metrics and clearly disclose unavailable fairness verification");
 assert.ok(wallet.includes("recordReplay(replay)")&&wallet.includes("jj_demo_big_win_replays"),"wallet must retain capped local big-win replay snapshots");
