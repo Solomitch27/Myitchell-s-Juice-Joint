@@ -480,3 +480,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{
   #jj-header .jj-brand img{max-width:108px}
   #jj-featured-games .jj-game-art{aspect-ratio:1.08/1}
 }
+
+
+/* Mobile drawer accessibility and interaction states. */
+@media(max-width:1023px){
+  #jj-sidebar,#jj-chat-panel{visibility:hidden;pointer-events:none}
+  #jj-sidebar.jj-drawer-open,#jj-chat-panel.jj-drawer-open{visibility:visible;pointer-events:auto}
+  #jj-app:has(#jj-sidebar.jj-drawer-open)::after,
+  #jj-app:has(#jj-chat-panel.jj-drawer-open)::after{
+    content:"";position:fixed;inset:62px 0 0;z-index:1002;
+    background:rgba(4,3,5,.68);backdrop-filter:blur(2px);pointer-events:none
+  }
+  #jj-sidebar,#jj-chat-panel{z-index:1003!important}
+  #jj-mobile-nav{z-index:1001!important}
+}
