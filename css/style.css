@@ -2502,10 +2502,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-multi-window>*{position:relative;z-index:1}
 .jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));align-items:stretch;gap:clamp(3px,.65vw,8px)}
 .jj-multi-reel-column{position:relative;min-width:0;aspect-ratio:1 / var(--rows,5);overflow:hidden;border-radius:7px}
-.jj-multi-reel-strip{display:flex;flex-direction:column;gap:clamp(3px,.65vw,8px);width:100%;height:200%;transform:translateY(0);will-change:transform}
+.jj-multi-reel-strip{display:flex;flex-direction:column;gap:clamp(3px,.65vw,8px);width:100%;height:400%;transform:translateY(0);will-change:transform}
 .jj-multi-reel-strip>.jj-multi-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;animation:none!important}
 .jj-multi-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,760ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
-@keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+@keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-75%)}}
 .jj-multi-cell.spinning,.jj-multi-cell.stop-pop,.jj-multi-cell.hit{animation:none!important;filter:none!important;transform:none!important}
 .jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:none!important}
 .jj-game-chip{overflow:hidden}
