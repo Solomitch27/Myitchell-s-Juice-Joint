@@ -32,7 +32,7 @@
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger the playable Hold & Win feature; expanding wilds are not active yet."
     }
   };
-  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, returnFocus=null, previousOverflow="";
+  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="";
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -211,7 +211,24 @@
     $("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));const audioIcon=root.querySelector(".jj-couch-audio");if(audioIcon){audioIcon.textContent=soundEnabled?"♫":"♪";audioIcon.setAttribute("aria-pressed",String(soundEnabled));}const autoRow=root.querySelector(".jj-auto-row"),autoButton=root.querySelector(".jj-couch-auto");if(autoRow)autoRow.hidden=true;if(autoButton){autoButton.textContent="AUTO";autoButton.setAttribute("aria-expanded","false");}stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(id==="couch-lock"?"READY":active.description);
     document.body.classList.add("jj-game-open");root.querySelector("[data-multi-close]").focus();
   }
-  function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
+  function close(){stopAuto();if(replayTimer){clearTimeout(replayTimer);replayTimer=null;}busy=false;const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
+  function replay(replayId){
+    const item=window.JJ_WALLET?.getReplays?.().find(x=>x.id===replayId);
+    if(!item||busy||!CONFIG[item.gameId])return false;
+    open(item.gameId);busy=true;sync();
+    const steps=Array.isArray(item.steps)&&item.steps.length?item.steps:[{board:item.finalBoard,hits:item.hitCells||[],nextBoard:item.finalBoard}];
+    let index=0;
+    const next=()=>{
+      if(index>=steps.length){busy=false;sync();say("REPLAY COMPLETE • "+item.multiplier.toFixed(1)+"× BET • "+money(item.win));return;}
+      const step=steps[index],board=Array.isArray(step.board)?step.board:item.finalBoard,hits=Array.isArray(step.hits)?step.hits:[];
+      draw(board,hits);say("BIG WIN REPLAY • CASCADE "+(index+1)+" / "+steps.length);
+      replayTimer=setTimeout(()=>{
+        draw(Array.isArray(step.nextBoard)?step.nextBoard:board);
+        index++;replayTimer=setTimeout(next,420);
+      },720);
+    };
+    next();return true;
+  }
   function runGiftHoldFeature(seed,wager,done){
     const panel=$("#jj-bonus-stage");if(!panel){done(0);return;}
     const coins=Array(active.cols*active.rows).fill(null);
@@ -249,8 +266,8 @@
     const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;wagered+=wager;sync();playSound("spin");w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
-    let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false;
-    const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){playSound("win");w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total win");const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
+    let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[];
+    const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total win");const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
@@ -258,10 +275,10 @@
         Object.entries(counts).forEach(([sym,idx])=>{if(idx.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(idx.length,5);allHits.push(...idx);}});
       }else if(groups.length){
         const hits=groups.flatMap(g=>g.cells);allHits.push(...hits);
-        total+=groups.reduce((sum,g)=>sum+clusterPayout(g,wager,active),0);
+        const cascadeWin=groups.reduce((sum,g)=>sum+clusterPayout(g,wager,active),0);total+=cascadeWin;
         draw(board,hits);round++;
         say("TUMBLE "+round+" • "+groups.length+" CLUSTER"+(groups.length===1?"":"S")+" • "+money(total));
-        if(round<20){board=tumble(board,active,groups);draw(board);$("#jj-multi-reels")?.classList.add("jj-tumble-drop");setTimeout(()=>{$("#jj-multi-reels")?.classList.remove("jj-tumble-drop");settle();},turbo?140:360);return;}
+        if(round<20){const before=board.slice(),nextBoard=tumble(board,active,groups);replaySteps.push({board:before,hits:hits.slice(),nextBoard:nextBoard.slice(),win:cascadeWin});board=nextBoard;draw(board);$("#jj-multi-reels")?.classList.add("jj-tumble-drop");setTimeout(()=>{$("#jj-multi-reels")?.classList.remove("jj-tumble-drop");settle();},turbo?140:360);return;}
       }
       if(active.id==="christmas-heist"&&!bonusPlayed){
         const gifts=board.map((sym,i)=>sym==="gift"?i:-1).filter(i=>i>=0);
@@ -272,6 +289,7 @@
     if(active.id==="couch-lock"&&window.COUCH_LOCK_MATH){
       const outcome=window.COUCH_LOCK_MATH.createRound(active,wager);
       board=outcome.finalBoard.slice();
+      replaySteps=outcome.cascades.map(event=>({board:event.board.slice(),hits:event.hits.slice(),nextBoard:event.nextBoard.slice(),win:event.win}));
       animateReels(outcome.initialBoard,()=>{
         playSound("stop");
         let step=0,shownTotal=0;
@@ -304,6 +322,6 @@
     animateReels(board,()=>{playSound("stop");settle();});
   }
   document.addEventListener("jj:launchGame",e=>{const id=e.detail?.gameId;if(CONFIG[id])open(id);});
-  window.JJ_MULTI_DEMOS={open,close,spin};
+  window.JJ_MULTI_DEMOS={open,close,spin,replay};
   console.log("ILLUSTRATED LOUNGE GAME DEMOS READY");
 })();
