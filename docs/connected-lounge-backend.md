@@ -135,3 +135,7 @@ Remove access with `DELETE FROM stream_roles WHERE player_id='...';`. The Worker
 6. Test registration, login from a second device, session revocation, code claim duplicates, expired Rain claims, and one-time bounty awards against a non-production D1 database first.
 
 All balances and awards are virtual credits with no cash value. No feature should be described as live until the Worker is deployed, migration 005 is applied, the API base is configured, and the connected flows have been tested.
+
+
+### PitBoss 27 server role gate
+When `js/lounge-config.js` points to the Worker, the Host and Mod unlock buttons call `GET /api/stream/access` and only open the matching deck for the role returned by D1 `stream_roles`. A missing role or failed API check leaves the deck locked. The old browser PINs remain only as an offline preview when the API is not configured; they do not authorize connected event creation, awards, or raffle draws. Rotate or revoke connected roles by updating/deleting the account's `stream_roles` row in D1. The browser-local Mod PIN setting is disabled while connected.
