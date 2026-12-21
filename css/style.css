@@ -1596,7 +1596,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 
 /* Use each original title illustration as its own ambient cabinet backdrop. */
 .jj-multi-window:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-position:center 15%;background-repeat:no-repeat;background-size:min(78%,680px) auto;opacity:.13;filter:saturate(1.4) blur(1px);mask-image:linear-gradient(#000,transparent 82%)}
-.jj-multi-window[data-game="couch-lock"]:after{background-image:url("../assets/games/couch-lock.svg?v=art2")}
+.jj-multi-window[data-game="couch-lock"]:after{display:none;background-image:none}
 .jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solos-stash.svg?v=art2")}
 .jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/games/christmas-heist.svg?v=art2")}
 #jj-blackjack .jj-bj-table{position:relative;isolation:isolate;overflow:hidden}
@@ -2247,7 +2247,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
 .jj-game-card[data-game="couch-lock"] .jj-game-chip img{object-fit:contain;background:#07100b;padding:2px}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background:linear-gradient(90deg,#07120de8,#101016c9),url("../assets/games/couch-lock.svg") center 35%/cover no-repeat;border-bottom:2px solid #d7b16a;min-height:150px}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background:none;border-bottom:2px solid #d7b16a;min-height:0}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{font-family:Georgia,serif;font-size:clamp(25px,4vw,42px);letter-spacing:3px;color:#f7e5b6;text-shadow:0 3px 14px #000}
 #jj-multi-cabinet .jj-multi-cell.spinning{animation:none!important;filter:none!important}
 #jj-multi-cabinet .jj-multi-cell.stop-pop{animation:none!important}
@@ -2832,42 +2832,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   background-image:none!important;opacity:0!important;
 }
 
-
-/* COUCH LOCK — repeat the exact lobby medallion as the in-cabinet title mark */
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
-  background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog3");
-  background-repeat:no-repeat;background-size:104px auto;background-position:right 104px center;
-}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
-  position:relative;min-height:78px;padding-left:100px;display:flex;flex-direction:column;justify-content:center;
-}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{content:none}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{
-  display:block;position:absolute;left:0;top:50%;width:84px;height:84px;transform:translateY(-50%);
-  object-fit:contain;filter:drop-shadow(0 0 9px #76d88766);
-}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
-  margin:1px 0 3px;color:#fff0c6;text-shadow:0 2px 0 #182016,0 0 15px #8fe79c55;
-  letter-spacing:2px;
-}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head small{color:#a6f3a4}
-@media(max-width:700px){
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
-    min-height:54px;padding-left:66px;
-  }
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{width:56px;height:56px}
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
-    font-size:clamp(18px,5vw,23px);letter-spacing:1px;
-  }
-}
-
-/* COUCH LOCK — mobile uses the compact bulldog medallion, not the desktop portrait */
-@media(max-width:700px){
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
-    background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog3")!important;
-    background-repeat:no-repeat;background-size:40px auto;background-position:right 68px center;
-  }
-}
 
 /* COUCH LOCK — supplied transparent cabinet artwork frames the live game. */
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
