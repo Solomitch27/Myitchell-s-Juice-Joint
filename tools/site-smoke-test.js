@@ -115,7 +115,7 @@ assert.ok(css.includes("grid-template-columns:210px minmax(0,1fr) 275px")&&css.i
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
 assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
 
-assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&read("js/navigation.js").includes("Bonuses"),"sidebar must include the requested lounge destinations");
+assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&!read("js/navigation.js").includes('target: "vault"'),"sidebar must keep one route per destination and route Vault access through The Cage");
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
 
 assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('placeholder="Type a message..."')&&!index.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
