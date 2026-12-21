@@ -9,7 +9,7 @@ const id=()=>window.crypto?.randomUUID?.()||"tx-"+Date.now();
 const w={
 getBalance:()=>s.balance,getVault:()=>s.vault,getTransactions:()=>s.transactions.slice(),isConnected:()=>false,
 record(type,amount,note){s.transactions.unshift({id:id(),type,amount,note,date:new Date().toISOString()});s.transactions=s.transactions.slice(0,100)},
-notify(){save();window.dispatchEvent(new CustomEvent("jj:walletUpdate",{detail:{balance:s.balance,vault:s.vault,mode:"local-demo"}}))},
+notify(){save();document.dispatchEvent(new CustomEvent("jj:walletUpdate",{detail:{balance:s.balance,vault:s.vault,mode:"local-demo"}}))},
 demoAdd(a){a=Number(a);if(!Number.isFinite(a)||a<=0||a>1000000)return false;s.balance+=a;this.record("TEST CREDIT",a,"Local development credits");this.notify();return true},
 placeBet(a){a=Number(a);if(!Number.isFinite(a)||a<=0||a>s.balance)return false;s.balance=Math.round((s.balance-a)*100)/100;this.record("WAGER",-a,"Virtual-credit game wager");this.notify();return true},
 settle(a,note="Game payout"){a=Number(a);if(!Number.isFinite(a)||a<0||a>100000000)return false;s.balance=Math.round((s.balance+a)*100)/100;this.record("PAYOUT",a,note);this.notify();return true},
