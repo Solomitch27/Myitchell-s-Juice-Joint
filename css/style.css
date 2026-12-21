@@ -2883,7 +2883,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   left:54.5%;bottom:5%;width:4%;height:7%;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet{
-  position:absolute;left:58.5%;bottom:5%;width:8.5%;height:7%;background:rgba(0,0,0,.92);border-radius:5px;
+  position:absolute;left:57.2%;bottom:5%;width:9.8%;height:7%;background:#030603;border-radius:3px;
   display:grid;place-items:center;color:#fff1b1;font-size:clamp(11px,1.3vw,18px);
   font-weight:900;text-shadow:0 2px 5px #000;pointer-events:none;
 }
