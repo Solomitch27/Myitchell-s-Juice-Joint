@@ -8,6 +8,21 @@ const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino";
+function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
+function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();b.textContent=p&&p.username?"@"+p.username:"PROFILE";b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
+function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function profilePage(){
+ const p=profileData();
+ page("MY PROFILE","LOCAL PLAYER IDENTITY",'<section class="jj-feature-panel jj-profile-panel"><div class="jj-profile-intro"><span>PLAYER PROFILE</span><h2>'+(p&&p.username?"WELCOME BACK, @"+escapeText(p.username):"CLAIM YOUR PLAYER NAME")+'</h2><p>Choose the name shown around this browser and set a private profile PIN. Your profile and demo progress remain on this device.</p></div><form id="jj-profile-form" autocomplete="off"><label for="jj-profile-username">PLAYER USERNAME</label><input id="jj-profile-username" name="username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" required value="'+escapeText(p?.username||"")+'" placeholder="Choose a username"><small>3–20 characters: letters, numbers and underscores.</small><label for="jj-profile-pin">'+(p?"NEW PROFILE PIN (OPTIONAL)":"CREATE PROFILE PIN")+'</label><input id="jj-profile-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" '+(p?"":"required")+' placeholder="'+(p?"Leave blank to keep current PIN":"4–8 digits")+'"><label for="jj-profile-pin-confirm">CONFIRM PIN</label><input id="jj-profile-pin-confirm" name="pinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" '+(p?"":"required")+' placeholder="Enter PIN again"><button class="jj-primary-action" type="submit">SAVE MY PROFILE</button><p id="jj-profile-status" class="jj-inline-status" role="status" aria-live="polite"></p></form><p class="jj-profile-note">LOCAL DEMO PROFILE — This PIN is stored as a salted hash in this browser. It is not a server account, cannot sync across devices, and is not suitable for protecting real money or sensitive information.</p></section>');
+ $("#jj-profile-form").onsubmit=async e=>{
+  e.preventDefault();const username=$("#jj-profile-username").value.trim(),pin=$("#jj-profile-pin").value.trim(),confirm=$("#jj-profile-pin-confirm").value.trim(),status=$("#jj-profile-status");
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){status.textContent="Use 3–20 letters, numbers or underscores.";return;}
+  if(pin||!p){if(!/^[0-9]{4,8}$/.test(pin)||pin!==confirm){status.textContent="Enter a matching 4–8 digit PIN.";return;}}
+  let next={username,createdAt:p?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  if(pin||!p){try{const salt=crypto.getRandomValues(new Uint8Array(16));const bytes=new TextEncoder().encode(pin);const joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest("SHA-256",joined);next.pinSalt=Array.from(salt,x=>x.toString(16).padStart(2,"0")).join("");next.pinHash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");}catch{status.textContent="Secure PIN storage is unavailable in this browser. Open the site over HTTPS and try again.";return;}}
+  try{localStorage.setItem("jj_local_profile",JSON.stringify(next));profileButton();status.textContent="Profile saved on this device.";$("#jj-profile-form button[type=submit]").textContent="PROFILE SAVED";}catch{status.textContent="Could not save profile. Check browser storage settings.";}
+ };
+}
 function updateWallet(){
  if(!wallet)return;
  const b=money(wallet.getBalance()),v=money(wallet.getVault());
@@ -67,6 +82,7 @@ function navigate(target){
  else if(target==="vip")placeholder("VIP CLUB","LOYALTY & REWARDS","VIP progression, tiers and reward accounting are planned but not yet connected.",[["XP TRACKER","Earn your status","Session-based XP and transparent tier thresholds."],["REWARDS","Member benefits","Daily rewards, cashback-style demo perks and VIP missions."]]);
  else if(target==="lounge")placeholder("THE LOUNGE","SOCIAL FLOOR","The lounge chat panel is currently a visual preview. Live player accounts and messaging are not connected.",[["PLAYER CHAT","Live conversation","Requires authenticated accounts and realtime messaging."],["FRIENDS & TIPS","Community tools","Friend requests, credit tips and Make It Rain require server-side controls."]]);
  else if(target==="pitboss")activityPage();
+ else if(target==="profile")profilePage();
 }
 function bind(){
  document.addEventListener("click",e=>{
@@ -79,7 +95,8 @@ function bind(){
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();});
  $("#jj-vault-button")?.addEventListener("click",()=>navigate("vault"));
- $("#jj-profile-button")?.addEventListener("click",()=>navigate("pitboss"));
+ $("#jj-profile-button")?.addEventListener("click",()=>navigate("profile"));
+ profileButton();
 }
 function applyFilters(){
  const query=($("#jj-game-search")?.value||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
@@ -90,6 +107,6 @@ function applyFilters(){
   if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))c.hidden=true;
  });
 }
-function start(){renderNav();navigate("casino");updateWallet();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+function start(){renderNav();navigate("casino");updateWallet();profileButton();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
