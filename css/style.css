@@ -1287,3 +1287,32 @@ a {
 @keyframes jj-win-pulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.5);transform:scale(1.035)}}
 @keyframes jj-cabinet-flash{0%{filter:brightness(1)}30%{filter:brightness(1.8)}100%{filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.jj-slot-reel.is-spinning .jj-slot-symbol,.jj-slot-reel.is-stopping .jj-slot-symbol,.jj-slot-symbol.is-winning,.jj-slot-win-flash{animation:none!important}}
+
+
+/* JUICE JOINT HELP DESK — unified with the original amber cabinet identity */
+#jj-play-money-ribbon{position:fixed;z-index:90;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 22px);padding:8px 12px;border:1px solid #936334;border-radius:30px;background:linear-gradient(110deg,#21191bfa,#111014fa);box-shadow:0 8px 30px #0009;color:#e9d9c7;font-size:10px;backdrop-filter:blur(12px)}
+#jj-play-money-ribbon b{color:#f4b45e;letter-spacing:1px;white-space:nowrap}
+#jj-play-money-ribbon span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jj-play-money-ribbon button,#jj-help-launch{border:1px solid #b17a3d;background:#2a211d;color:#ffd18b;font-weight:900;cursor:pointer}
+#jj-play-money-ribbon button{width:23px;height:23px;flex:0 0 23px;border-radius:50%}
+#jj-help-launch{position:fixed;z-index:91;right:14px;bottom:62px;display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:30px;background:linear-gradient(135deg,#34251d,#171419);box-shadow:0 5px 22px #0009;font-size:10px;letter-spacing:.7px}
+#jj-help-launch span:first-child{font-size:17px;color:#ffc477}
+.jj-help-overlay{position:fixed;z-index:120;inset:0;display:grid;place-items:center;padding:16px;background:#050407dc;backdrop-filter:blur(9px)}
+.jj-help-overlay[hidden]{display:none}
+.jj-help-dialog{width:min(680px,100%);max-height:min(780px,92vh);overflow:auto;border:1px solid #9a693c;border-radius:15px;background:radial-gradient(ellipse at 90% 0,#5a382944,transparent 38%),#171419;box-shadow:0 25px 90px #000d}
+.jj-help-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;border-bottom:1px solid #49382e}
+.jj-help-dialog>header small{color:#dba15b;font-size:9px;font-weight:900;letter-spacing:2px}
+.jj-help-dialog>header h2{margin:6px 0 0;color:#fff0df;font:700 clamp(20px,4vw,27px) Georgia,serif}
+.jj-help-close{width:38px;height:38px;border:1px solid #715033;border-radius:50%;background:#211b20;color:#f3c27e;font-size:25px}
+.jj-help-tabs{display:flex;gap:7px;overflow-x:auto;padding:12px 18px;border-bottom:1px solid #382e32}
+.jj-help-tabs button{flex:0 0 auto;padding:8px 11px;border:1px solid #4b3a31;border-radius:20px;background:#211d23;color:#c9b9aa;font-size:10px;font-weight:800}
+.jj-help-tabs button.active{border-color:#d58b36;background:#50331f;color:#ffe0ad}
+.jj-help-content{padding:20px 23px 24px;color:#d1c5bd;font-size:13px;line-height:1.75}
+.jj-help-content h3{color:#f0bd78}
+.jj-help-content p{margin:10px 0}
+.jj-help-content ul{padding-left:20px}
+.jj-help-content li{margin:7px 0}
+.jj-help-content b{color:#f3c27e}
+.jj-help-tag{display:inline-block;margin-bottom:9px;color:#e5a451;font-size:9px;font-weight:900;letter-spacing:2px}
+.jj-help-dialog>footer{padding:12px 20px;border-top:1px solid #49382e;color:#b28a5c;font-size:9px;font-weight:900;letter-spacing:1.2px;text-align:center}
+@media(max-width:520px){#jj-play-money-ribbon{bottom:8px;gap:7px;padding:7px 9px;font-size:9px}#jj-help-launch{right:10px;bottom:52px}.jj-help-dialog>header{padding:16px}.jj-help-content{padding:16px}.jj-help-tabs{padding:10px}}
