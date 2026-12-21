@@ -1216,3 +1216,36 @@ a {
     padding: 9px 6px;
   }
 }
+
+
+/* BIO HAZARD 1000 — RESPONSIVE DEMO CABINET */
+#jj-demo-cabinet[hidden]{display:none!important}
+#jj-demo-cabinet{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:clamp(8px,2vw,26px);color:#f5f1e9}
+.jj-cabinet-backdrop{position:absolute;inset:0;background:rgba(4,5,6,.94);backdrop-filter:blur(12px)}
+.jj-cabinet-window{position:relative;width:min(1120px,100%);max-height:94dvh;overflow:auto;padding:clamp(14px,2.5vw,28px);border:1px solid #527a45;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#263b2b 0,#111916 42%,#0b0e0d 100%);box-shadow:0 0 65px #37e65b22,0 25px 90px #000}
+.jj-cabinet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #42603c;padding-bottom:16px}
+.jj-cabinet-head small,.jj-cabinet-head p{color:#a4c49a;letter-spacing:2px;font-size:10px;margin:0}
+.jj-cabinet-head h2{font:900 clamp(25px,5vw,44px)/1 Georgia,serif;letter-spacing:2px;margin:8px 0;color:#e9f3dc;text-shadow:0 0 18px #59ff6b55}
+.jj-cabinet-head h2 em{color:#8ef36c;font-style:normal}
+.jj-cabinet-close{width:42px;height:42px;border:1px solid #68845d;border-radius:8px;background:#17251b;color:#fff;font-size:20px}
+.jj-cabinet-status,.jj-hazard-top,.jj-demo-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.jj-cabinet-status{padding:13px 2px;color:#a9c49e;font-size:11px;letter-spacing:1px}
+.jj-cabinet-status strong{color:#f1d28d;font-size:18px}
+.jj-hazard-frame{padding:clamp(9px,2vw,20px);border:2px solid #597b45;border-radius:14px;background:linear-gradient(145deg,#111a13,#050807);box-shadow:inset 0 0 35px #50dc4b18,0 0 28px #6aff3a12}
+.jj-hazard-top{color:#a8d48d;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
+.jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,9px)}
+.jj-reel-cell{aspect-ratio:1/1;display:grid;place-items:center;min-width:0;border:1px solid #3d5940;border-radius:8px;background:linear-gradient(145deg,#25352a,#111a14);font-size:clamp(20px,4vw,48px);text-shadow:0 3px 12px #000;box-shadow:inset 0 0 18px #8bff6b0b;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
+.jj-reel-cell.toxic{color:#9cff77;border-color:#91d76b;box-shadow:inset 0 0 22px #68ff4a25,0 0 12px #65e94a22}
+@keyframes jj-reel-in{from{transform:translateY(-8px);opacity:.45}to{transform:none;opacity:1}}
+.jj-demo-message{min-height:48px;display:grid;place-items:center;text-align:center;color:#d4e4c8;font-weight:700;padding:10px}
+.jj-demo-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.jj-demo-controls button{min-width:44px;min-height:44px;border:1px solid #688b51;border-radius:8px;background:#1c2c20;color:#fff;font-weight:900;font-size:18px}
+.jj-demo-bet{min-width:95px;text-align:center;color:#a8c69b;font-size:10px;letter-spacing:1px}
+.jj-demo-bet strong{display:block;color:#f1d28d;font-size:18px;margin-top:4px}
+.jj-demo-controls .jj-spin-button{min-width:150px;padding:13px 22px;background:linear-gradient(135deg,#8acb52,#3f8c39);border:1px solid #b9ed88;color:#0c170b;font-size:16px;letter-spacing:1px}
+.jj-demo-controls button:disabled{opacity:.45}
+.jj-demo-foot{margin-top:16px;padding-top:12px;border-top:1px solid #334a34;color:#9fb695;font-size:11px}
+.jj-demo-foot b{color:#f0d28c}
+.jj-demo-foot button{border:1px solid #6c5738;border-radius:6px;padding:9px 12px;background:#282219;color:#f0d8aa;font-size:10px;font-weight:800}
+.jj-demo-disclaimer{text-align:center;color:#81917d;font-size:10px;margin:14px 0 0}
+@media(max-width:600px){#jj-demo-cabinet{padding:0}.jj-cabinet-window{width:100%;height:100dvh;max-height:none;border-radius:0;padding:14px 10px;display:flex;flex-direction:column;justify-content:center}.jj-cabinet-head h2{font-size:27px}.jj-reel-cell{border-radius:5px;font-size:clamp(19px,7vw,34px)}.jj-hazard-top{font-size:9px}.jj-demo-controls{gap:7px}.jj-demo-controls .jj-spin-button{flex:1;min-width:120px}.jj-demo-foot{font-size:9px}}
