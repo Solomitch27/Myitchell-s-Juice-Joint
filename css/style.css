@@ -2798,14 +2798,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-cabinet-art[hidden]{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-screen-mask{
-  position:absolute;z-index:1;left:7%;top:18%;width:86%;height:52%;
+  position:absolute;z-index:1;left:7%;top:29%;width:86%;height:53%;
   border:2px solid #9c7844;border-radius:8px;
   background:radial-gradient(ellipse at 50% 35%,#111b12,#030604 76%);
   box-shadow:inset 0 0 28px #000,0 0 0 2px #17100b,0 0 18px #7fcb4a33;
   pointer-events:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-side-markings{
-  position:absolute;z-index:2;left:8%;right:8%;top:36%;height:20%;
+  position:absolute;z-index:2;left:8%;right:8%;top:43%;height:20%;
   display:flex;justify-content:space-between;align-items:center;pointer-events:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-side-markings span{
@@ -2814,7 +2814,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reel-wrap{
-  position:absolute;z-index:3;left:50%;top:18%;width:52%;height:52%;
+  position:absolute;z-index:3;left:50%;top:30%;width:52%;height:50%;
   transform:translateX(-50%);margin:0;padding:5px;border:0;border-radius:5px;
   background:rgba(2,6,3,.97);box-shadow:inset 0 0 22px #000,0 0 0 1px #6c9948;
 }
