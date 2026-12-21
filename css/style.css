@@ -2508,3 +2508,40 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{max-width:calc(100% - 78px);padding:6px 8px}
  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-close{padding:7px 8px;font-size:9px}
 }
+
+
+/* FINAL CABINET CORRECTIONS — artwork above the chassis, motion inside the reels */
+.jj-multi-window{position:relative;isolation:isolate}
+.jj-multi-window::after{z-index:0!important;opacity:.13!important;pointer-events:none}
+.jj-multi-window>*{position:relative;z-index:1}
+.jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));align-items:stretch;gap:clamp(3px,.65vw,8px)}
+.jj-multi-reel-column{position:relative;min-width:0;aspect-ratio:1 / var(--rows,5);overflow:hidden;border-radius:7px}
+.jj-multi-reel-strip{display:flex;flex-direction:column;gap:clamp(3px,.65vw,8px);width:100%;height:200%;transform:translateY(0);will-change:transform}
+.jj-multi-reel-strip>.jj-multi-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto}
+.jj-multi-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,760ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
+@keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.jj-multi-cell.spinning,.jj-multi-cell.stop-pop,.jj-multi-cell.hit{animation:none!important;filter:none!important;transform:none!important}
+.jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:none!important}
+.jj-game-chip{overflow:hidden}
+.jj-game-chip img{object-fit:contain!important;padding:2px;background:transparent}
+.jj-game-chip b{display:none!important}
+#jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:5px;padding:8px}
+#jj-demo-reels .jj-demo-reel-column{min-width:0;aspect-ratio:1/5;overflow:hidden;border-radius:8px}
+#jj-demo-reels .jj-demo-reel-strip{display:flex;flex-direction:column;gap:5px;width:100%;height:200%;transform:translateY(0);will-change:transform}
+#jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,680ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
+#jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;background-color:#050a08;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas3");background-size:300% 400%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
+#jj-demo-reels .jj-reel-cell .jj-multiplier-value{z-index:2}
+#jj-demo-reels .jj-reel-cell.hit{animation:none!important;filter:none!important;transform:none!important}
+.jj-cabinet-window{position:relative;isolation:isolate}
+.jj-cabinet-window>*{position:relative;z-index:1}
+@media(max-width:650px){
+  .jj-multi-reel-column{border-radius:4px}
+  .jj-multi-reel-strip,#jj-demo-reels .jj-demo-reel-strip{gap:3px}
+  #jj-demo-reels{gap:3px;padding:5px}
+  #jj-demo-reels .jj-demo-reel-column{border-radius:4px}
+  #jj-demo-reels .jj-reel-cell{border-radius:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .jj-multi-reel-strip.jj-column-spinning,#jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{animation:none!important;transform:none!important}
+  .jj-multi-window::after{opacity:.06!important}
+}
