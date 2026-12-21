@@ -34,7 +34,7 @@
       const id=typeof tile==="string"?tile:tile.id;
       const index=SPRITE[id]??4,col=index%4,row=Math.floor(index/4);
       const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
-      return '<div class="jj-reel-cell '+id+'" style="--sprite-x:'+(col*20)+'%;--sprite-y:'+(row*50)+'%;--i:'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+extra+'</div>';
+      return '<div class="jj-reel-cell '+id+'" style="--sprite-x:'+(col*33.333333)+'%;--sprite-y:'+(row*50)+'%;--i:'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+extra+'</div>';
     }).join("");
   }
   function say(s){const el=$("jj-demo-message");if(el)el.textContent=s;}
