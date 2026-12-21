@@ -1544,3 +1544,46 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  #jj-featured-games{grid-template-columns:1fr}
  .jj-game-art{height:190px}
 }
+
+
+/* IMMERSIVE ORIGINALS CABINETS — distinct worlds, shared lounge finish */
+#jj-multi-cabinet[hidden]{display:none!important}
+#jj-multi-cabinet{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:clamp(5px,2vw,22px);background:radial-gradient(ellipse at 50% 12%,#56301f66,transparent 55%),rgba(3,3,6,.94);backdrop-filter:blur(8px)}
+.jj-multi-window{--game-accent:#d89b4a;--game-glow:#342015;position:relative;isolation:isolate;overflow:hidden;width:min(1050px,100%);max-height:96vh;overflow-y:auto;padding:clamp(12px,2.2vw,26px);border:2px solid var(--game-accent);border-radius:19px;background:linear-gradient(145deg,#17131a,#09090d 58%,var(--game-glow));box-shadow:0 25px 90px #000,inset 0 0 55px color-mix(in srgb,var(--game-accent) 17%,transparent),0 0 28px color-mix(in srgb,var(--game-accent) 28%,transparent)}
+.jj-multi-window:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--game-accent) 30%,transparent),transparent 55%),repeating-linear-gradient(125deg,transparent 0 48px,#fff 49px,transparent 50px 98px);mask-image:linear-gradient(#000,transparent 72%)}
+.jj-multi-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:4px 4px 15px;border-bottom:1px solid color-mix(in srgb,var(--game-accent) 55%,transparent)}
+.jj-multi-head small{color:var(--game-accent);font-size:9px;font-weight:900;letter-spacing:2.5px}
+.jj-multi-head h2{margin:6px 0 2px;color:#fff1df;font:900 clamp(24px,4vw,42px)/1 Georgia,serif;letter-spacing:1px;text-shadow:0 0 22px color-mix(in srgb,var(--game-accent) 60%,transparent)}
+.jj-multi-head p{margin:5px 0 0;color:#c5b4a4;font-size:10px;letter-spacing:1.2px}
+.jj-multi-close{padding:10px 13px;border:1px solid #8d704c;border-radius:6px;background:#171218;color:#f7d9a8;font-size:10px;font-weight:900}
+.jj-multi-wallet{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 5px;color:#bda98e;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.jj-multi-wallet strong{color:#ffe0a1;font-size:18px;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #ff9b3c66}
+.jj-multi-reel-wrap{position:relative;padding:clamp(9px,1.5vw,18px);border:1px solid color-mix(in srgb,var(--game-accent) 70%,#35251b);border-radius:13px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--game-accent) 24%,#151018),#07070a 70%);box-shadow:inset 0 0 40px #000,0 8px 25px #000a}
+.jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(3px,.65vw,8px);max-width:930px;margin:auto}
+.jj-multi-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:4px;border:1px solid #77634a;border-radius:8px;background:linear-gradient(145deg,#383039,#15131a 55%,#08080b);box-shadow:inset 0 1px #fff2,0 4px 8px #0009;transition:transform .16s,border-color .16s,filter .16s}
+.jj-multi-cell svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px #000b)}
+.jj-multi-cell.hit{border-color:#ffe19a;filter:brightness(1.45);transform:scale(1.035);box-shadow:0 0 17px var(--game-accent),inset 0 0 14px #fff4}
+.jj-multi-message{min-height:43px;display:grid;place-items:center;text-align:center;color:#ffe0aa;font:700 clamp(13px,2vw,18px) Georgia,serif;text-shadow:0 0 12px #f90a}
+.jj-multi-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;padding:8px}
+.jj-multi-controls button{min-width:48px;min-height:43px;border:1px solid #87613c;border-radius:7px;background:linear-gradient(#342a2a,#141116);color:#f8d7a1;font-size:19px;font-weight:900}
+.jj-multi-controls .jj-multi-spin{min-width:150px;border-color:#ffd18a;background:linear-gradient(180deg,#f4b45d,#a74c20 58%,#542116);color:#1c1009;font:900 18px Georgia,serif;letter-spacing:2px;box-shadow:0 0 20px #ff8b2c66,inset 0 1px #fff8}
+.jj-multi-controls button:disabled{opacity:.45}
+.jj-multi-bet{min-width:100px;text-align:center;color:#bca88d;font-size:9px;letter-spacing:1.4px}
+.jj-multi-bet strong{display:block;margin-top:3px;color:#ffe0a1;font-size:16px}
+.jj-multi-foot{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:18px;padding:10px;border-top:1px solid #ffffff1c;color:#a99a8d;font-size:9px;letter-spacing:1px}
+.jj-multi-foot b{color:#f5c77e}
+.jj-multi-foot button{border:0;background:none;color:#bca17d;font-size:9px;text-decoration:underline}
+.jj-multi-note{margin:8px 0 0;text-align:center;color:#807b7c;font-size:9px}
+.jj-multi-window[data-game="couch-lock"]{--game-accent:#9acb69;--game-glow:#183d25;background:radial-gradient(ellipse at 50% 0%,#28512b,#0b0d0c 65%)}
+.jj-multi-window[data-game="solos-stash"]{--game-accent:#e7b75f;--game-glow:#4b2d15;background:radial-gradient(ellipse at 50% 0%,#53371b,#100d0b 65%)}
+.jj-multi-window[data-game="christmas-heist"]{--game-accent:#e75c4f;--game-glow:#4c1721;background:radial-gradient(ellipse at 50% 0%,#571e29,#100a10 65%)}
+@media(max-width:650px){
+ #jj-multi-cabinet{padding:3px}
+ .jj-multi-window{max-height:99vh;padding:10px;border-radius:11px}
+ .jj-multi-head h2{font-size:24px}
+ .jj-multi-reel-wrap{padding:5px}
+ .jj-multi-cell{padding:1px;border-radius:4px}
+ .jj-multi-controls{gap:5px}
+ .jj-multi-controls .jj-multi-spin{min-width:112px}
+ .jj-multi-foot{gap:9px}
+}
