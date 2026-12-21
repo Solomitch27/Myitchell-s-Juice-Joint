@@ -29,7 +29,7 @@
       min:3, cluster:false, description:"Match three or more loot symbols anywhere; feature rounds are not yet implemented."
     }
   };
-  let active=null, bet=1, busy=false, spins=0, won=0, ante=false, turbo=false, autoLeft=0, autoTimer=null;
+  let active=null, bet=1, busy=false, spins=0, won=0, bestWin=0, ante=false, turbo=false, autoLeft=0, autoTimer=null;
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -73,7 +73,7 @@
   function make(){
     if($("#jj-multi-cabinet"))return;
     const root=document.createElement("section");root.id="jj-multi-cabinet";root.hidden=true;
-    root.innerHTML='<div class="jj-multi-window" role="dialog" aria-modal="true"><header class="jj-multi-head"><div><small>MYITCHELL’S JUICE JOINT • ORIGINALS</small><h2 id="jj-multi-title"></h2><p id="jj-multi-subtitle"></p></div><button class="jj-multi-close" type="button" data-multi-close>✕ CLOSE</button></header><div class="jj-multi-wallet"><span>VIRTUAL CREDIT BALANCE</span><strong id="jj-multi-balance">$10,000.00</strong></div><div class="jj-multi-reel-wrap"><div id="jj-multi-reels" class="jj-multi-reels"></div></div><div class="jj-multi-message" id="jj-multi-message" aria-live="polite">Ready to play.</div><div class="jj-multi-controls"><button id="jj-multi-down" class="jj-bet-adjust" type="button" aria-label="Decrease bet">−</button><div class="jj-multi-bet">BET<strong id="jj-multi-bet">$1.00</strong></div><button id="jj-multi-up" class="jj-bet-adjust" type="button" aria-label="Increase bet">+</button><button id="jj-multi-ante" type="button" aria-pressed="false">ANTE OFF</button><button id="jj-multi-turbo" type="button" aria-pressed="false">TURBO OFF</button><button id="jj-multi-spin" class="jj-multi-spin" type="button">SPIN</button><button id="jj-auto-stop" type="button">STOP AUTO</button></div><div class="jj-auto-row"><span>AUTO SPINS</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="75">75</button><button data-auto="100">100</button><button data-auto="Infinity">∞</button></div><div class="jj-multi-foot"><span>SPINS <b id="jj-multi-spins">0</b></span><span>TOTAL WON <b id="jj-multi-won">$0.00</b></span><button id="jj-multi-reset" type="button">RESET DEMO CREDITS</button></div><p class="jj-multi-note">Virtual-credit prototype only. No cash value. Payout model is a playable prototype, not a certified or audited RTP.</p></div>';
+    root.innerHTML='<div class="jj-multi-window" role="dialog" aria-modal="true"><header class="jj-multi-head"><div><small>MYITCHELL’S JUICE JOINT • ORIGINALS</small><h2 id="jj-multi-title"></h2><p id="jj-multi-subtitle"></p></div><button class="jj-multi-close" type="button" data-multi-close>✕ CLOSE</button></header><div class="jj-multi-wallet"><span>VIRTUAL CREDIT BALANCE</span><strong id="jj-multi-balance">$10,000.00</strong></div><div class="jj-multi-reel-wrap"><div id="jj-multi-reels" class="jj-multi-reels"></div></div><div class="jj-multi-message" id="jj-multi-message" aria-live="polite">Ready to play.</div><div class="jj-multi-controls"><button id="jj-multi-down" class="jj-bet-adjust" type="button" aria-label="Decrease bet">−</button><div class="jj-multi-bet">BET<strong id="jj-multi-bet">$1.00</strong></div><button id="jj-multi-up" class="jj-bet-adjust" type="button" aria-label="Increase bet">+</button><button id="jj-multi-ante" type="button" aria-pressed="false">ANTE OFF</button><button id="jj-multi-turbo" type="button" aria-pressed="false">TURBO OFF</button><button id="jj-multi-spin" class="jj-multi-spin" type="button">SPIN</button><button id="jj-auto-stop" type="button">STOP AUTO</button></div><div class="jj-auto-row"><span>AUTO SPINS</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="75">75</button><button data-auto="100">100</button><button data-auto="Infinity">∞</button></div><div class="jj-multi-foot"><span>SPINS <b id="jj-multi-spins">0</b></span><span>TOTAL WON <b id="jj-multi-won">$0.00</b></span><span>BEST WIN <b id="jj-multi-best">$0.00</b></span><button id="jj-multi-reset" type="button">RESET DEMO CREDITS</button></div><p class="jj-multi-note">Virtual-credit prototype only. No cash value. Payout model is a playable prototype, not a certified or audited RTP.</p></div>';
     document.body.appendChild(root);
     root.querySelector("[data-multi-close]").onclick=close;
     $("#jj-multi-down").onclick=()=>{const i=BETS.indexOf(bet);bet=BETS[Math.max(0,(i<0?0:i)-1)];sync();};
@@ -82,7 +82,7 @@
     $("#jj-multi-turbo").onclick=e=>{turbo=!turbo;e.currentTarget.textContent=turbo?"TURBO ON":"TURBO OFF";e.currentTarget.setAttribute("aria-pressed",String(turbo));};
     root.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>startAuto(b.dataset.auto==="Infinity"?Infinity:Number(b.dataset.auto)));
     $("#jj-auto-stop").onclick=stopAuto;$("#jj-multi-spin").onclick=spin;
-    $("#jj-multi-reset").onclick=()=>{const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
+    $("#jj-multi-reset").onclick=()=>{if(busy)return;const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close();});
   }
   function draw(list,hits=[]){
@@ -91,7 +91,7 @@
     el.innerHTML=list.map((id,i)=>'<div class="jj-multi-cell'+(hits.includes(i)?" hit":"")+'"><svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg></div>').join("");
   }
   function say(t){const el=$("#jj-multi-message");if(el)el.textContent=t;}
-  function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-won").textContent=money(won);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);}
+  function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;}
   function stopAuto(){autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){stopAuto();autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
   function autoNext(){if(autoLeft===0||!active)return;if(busy){autoTimer=setTimeout(autoNext,120);return;}const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}if(autoLeft!==Infinity)autoLeft--;spin();if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?180:850);else say("Auto spin sequence complete.");}
@@ -102,7 +102,7 @@
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
-    spins=0;won=0;ante=false;turbo=false;stopAuto();draw(cells(active));sync();say(active.description);
+    spins=0;won=0;bestWin=0;ante=false;turbo=false;stopAuto();draw(cells(active));sync();say(active.description);
     document.body.classList.add("jj-game-open");
   }
   function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");}
@@ -122,11 +122,11 @@
         total+=groups.reduce((sum,g)=>sum+clusterPayout(g,wager,active),0);
         draw(board,hits);round++;
         say("TUMBLE "+round+" • "+groups.length+" CLUSTER"+(groups.length===1?"":"S")+" • "+money(total));
-        if(round<12){board=tumble(board,active,groups);draw(board);setTimeout(settle,turbo?90:260);return;}
+        if(round<20){board=tumble(board,active,groups);draw(board);setTimeout(settle,turbo?90:260);return;}
       }
       total=Math.min(total,wager*25000);
-      if(total>0){w.balance+=total;won+=total;w.record("WIN",total,active.title+" total tumble win");say("WIN "+money(total)+" • "+round+" CASCADE"+(round===1?"":"S"));}
-      else say("No connected cluster this spin. Give it another go.");
+      if(total>0){w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total tumble win");say("WIN "+money(total)+" • "+round+" CASCADE"+(round===1?"":"S"));}
+      else say("NO CLUSTER • "+round+" CASCADES • TRY AGAIN");
       draw(board);spins++;w.notify();busy=false;sync();
     };
     draw(board);setTimeout(settle,turbo?70:180);
