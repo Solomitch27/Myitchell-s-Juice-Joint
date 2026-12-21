@@ -140,7 +140,7 @@ function setDrawer(name,open){
 function navigate(target){
  current=target;renderNav();
  if(target==="casino"){
-  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><a class="jj-hero-cta" href="#jj-featured-games">Enter the Casino →</a></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>ORIGINALS • DEMO PLAYABLE</span><h1>FEATURED GAMES</h1></div><button type="button" class="jj-view-all" data-view-all>VIEW ALL →</button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures();
+  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THE HOUSE PICKS · ORIGINAL GAMES</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
   renderCasino();applyFilters();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
@@ -188,6 +188,7 @@ function applyFilters(){
   const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
   c.hidden=!(filter==="All"||g.category===filter);
   if(filter==="Favorites")c.hidden=!read("jj_favorite_games").includes(g.id);
+  if(filter==="Recently Played")c.hidden=!read("jj_recent_games").includes(g.id);
   if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))c.hidden=true;
  });
 }
