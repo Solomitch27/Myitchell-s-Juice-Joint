@@ -1855,3 +1855,9 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
   #jj-demo-cabinet .jj-auto-row{gap:5px}
 }
 #jj-demo-cabinet button:focus-visible,#jj-header button:focus-visible,.jj-game-card button:focus-visible{outline:2px solid #f2b66e;outline-offset:2px}
+
+
+/* Keep failed artwork from showing broken-image icons over the title fallback. */
+.jj-game-art.jj-art-missing img{display:none!important}
+.jj-game-art.jj-art-missing .jj-game-status,
+.jj-game-art.jj-art-missing .jj-game-chip{display:none}
