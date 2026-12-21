@@ -2831,3 +2831,30 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{
   background-image:none!important;opacity:0!important;
 }
+
+
+/* COUCH LOCK — repeat the exact lobby medallion as the in-cabinet title mark */
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
+  position:relative;min-height:78px;padding-left:92px;display:flex;flex-direction:column;justify-content:center;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{
+  content:"";position:absolute;left:0;top:50%;width:76px;height:76px;transform:translateY(-50%);
+  background:url("../assets/chips/couch-lock.svg?v=logo3") center/contain no-repeat;
+  filter:drop-shadow(0 0 9px #76d88766);
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
+  margin:1px 0 3px;color:#fff0c6;text-shadow:0 2px 0 #182016,0 0 15px #8fe79c55;
+  letter-spacing:2px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head small{color:#a6f3a4}
+@media(max-width:700px){
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
+    min-height:54px;padding-left:62px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{
+    width:52px;height:52px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
+    font-size:clamp(18px,5vw,23px);letter-spacing:1px;
+  }
+}
