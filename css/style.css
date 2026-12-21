@@ -3962,3 +3962,13 @@ body{
  #jj-mobile-nav{display:none!important}
  #jj-app{padding-bottom:16px!important}
 }
+
+/* Desktop three-column frame must also defeat the older two-column shell hide rule. */
+@media(min-width:1024px){
+ #jj-app{display:grid!important;grid-template-columns:210px minmax(0,1fr) 275px!important;grid-template-rows:60px minmax(0,1fr)!important}
+ #jj-sidebar{display:flex!important;grid-column:1;grid-row:2}
+ #jj-main{grid-column:2;grid-row:2}
+ #jj-chat-panel{display:flex!important;grid-column:3;grid-row:2;position:relative;top:auto;height:auto;min-height:calc(100vh - 60px)}
+ #jj-header{grid-column:1/-1;grid-row:1;display:flex!important;height:60px;min-height:60px}
+ #jj-footer{grid-column:1/-1}
+}
