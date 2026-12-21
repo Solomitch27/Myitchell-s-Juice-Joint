@@ -371,3 +371,19 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  #jj-header .jj-brand{flex-basis:94px!important;max-width:94px!important}
  #jj-header .jj-brand img{max-width:94px!important}
 }
+
+/* Neo-lobby refinement: give original game art room to breathe. */
+@media(min-width:1440px){
+ #jj-featured-games{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:1.32/1}
+}
+@media(min-width:1024px) and (max-width:1439px){
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:1.42/1}
+}
+@media(max-width:1023px){
+ #jj-header .jj-chat-toggle{display:none!important;visibility:hidden!important}
+ #jj-header .jj-sidebar-toggle{display:inline-flex!important;visibility:visible!important}
+ #jj-header .jj-header-actions{min-width:0!important}
+ #jj-header .jj-wallet-display{flex:0 0 auto!important}
+}
