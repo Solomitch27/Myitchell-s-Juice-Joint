@@ -105,7 +105,7 @@ assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-
 
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
-assert.ok(read("index.html").includes('src="logo-juice-joint.png"')&&read("index.html").includes('id="jj-lounge-banner"')&&read("index.html").includes('href="#jj-featured-games"'),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
+assert.ok(index.includes('src="assets/branding/mjj-midnight-lounge-logo.svg"')&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
 assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/style.css").includes("url('hero-lounge.png')")&&read("css/style.css").includes("#jj-lounge-banner{height:155px;min-height:155px"),"responsive speakeasy backgrounds and mobile hero sizing must be present");
 
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
