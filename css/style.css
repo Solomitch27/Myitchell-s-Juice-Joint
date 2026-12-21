@@ -2529,7 +2529,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-column{min-width:0;aspect-ratio:1/5;overflow:hidden;border-radius:8px}
 #jj-demo-reels .jj-demo-reel-strip{display:flex;flex-direction:column;gap:5px;width:100%;height:200%;transform:translateY(0);will-change:transform}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,680ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
-#jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;background-color:#050a08;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas3");background-size:300% 400%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
+#jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;background-color:#050a08;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center;background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
 #jj-demo-reels .jj-reel-cell .jj-multiplier-value{z-index:2}
 #jj-demo-reels .jj-reel-cell.hit{animation:none!important;filter:none!important;transform:none!important}
 .jj-cabinet-window{position:relative;isolation:isolate}
@@ -2561,3 +2561,14 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-demo-cabinet .jj-demo-controls #jj-demo-buy:disabled{opacity:.4;filter:grayscale(.6)}
 @media(max-width:560px){#jj-demo-cabinet .jj-demo-controls #jj-demo-buy{min-height:48px}}
+
+
+/* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
+#jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
+#jj-demo-reels .jj-bio-symbol-icon{display:block;width:90%;height:90%;overflow:visible;filter:drop-shadow(0 0 5px #8cff28)}
+#jj-demo-reels .jj-bio-wild-image{display:block;width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 0 7px #9bff39)}
+#jj-demo-reels .jj-bio-symbol-letter{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(20px,3.4vw,38px);font-weight:1000;line-height:1;color:#cfff82;letter-spacing:-2px;text-shadow:0 0 7px #8cff28,0 2px 2px #000}
+#jj-demo-reels .jj-bio-symbol-letter.K{color:#f2e58a;text-shadow:0 0 8px #c4a844,0 2px 2px #000}
+#jj-demo-reels .jj-bio-symbol-letter.Q{color:#d7b0ff;text-shadow:0 0 8px #a75bff,0 2px 2px #000}
+#jj-demo-reels .jj-bio-symbol-letter.J{color:#d9e6df;text-shadow:0 0 8px #9cb7aa,0 2px 2px #000}
+#jj-demo-reels .jj-bio-symbol-letter.10{font-size:clamp(17px,3vw,32px);color:#e3a36f;text-shadow:0 0 8px #ff7439,0 2px 2px #000}
