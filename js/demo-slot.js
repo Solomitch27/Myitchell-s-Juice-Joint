@@ -72,6 +72,8 @@
     else say("No qualifying 8+ symbol match. The lab is still hungry.");
     w.notify();busy=false;sync();
   }
+  document.addEventListener("jj:walletUpdate",()=>{if(!$("jj-demo-cabinet")?.hidden)sync();});
+  window.addEventListener("jj:walletUpdate",()=>{if(!$("jj-demo-cabinet")?.hidden)sync();});
   document.addEventListener("jj:launchGame",e=>{if(e.detail?.gameId==="bio-hazard-1000")open();});
   window.JJ_DEMO_SLOT={open,close,spin};
   console.log("BIO HAZARD 1000 CALIBRATED ENGINE READY");
