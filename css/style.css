@@ -2999,8 +2999,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls .jj-multi-spin{
     grid-column:1/-1;grid-row:auto;min-height:50px;font-size:17px;
   }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-spin{
+    grid-column:4;grid-row:2;min-height:38px;font-size:12px;
+  }
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row{
-    position:relative;left:auto;right:auto;bottom:auto;height:auto;
+    position:relative;left:auto;right:auto;bottom:auto;height:auto;width:auto;
     display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto 28px;gap:3px;
     margin:0 8px 4px;padding:4px;background:#0d160f;border:1px solid #52733e;
   }
