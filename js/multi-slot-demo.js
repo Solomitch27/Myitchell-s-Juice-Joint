@@ -150,7 +150,7 @@
   function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){
     const rounds=n===Infinity?"infinite":String(n);
-    if(!window.confirm("Start "+rounds+" Couch Lock auto spins? You can stop at any time."))return;
+    if(!window.confirm("Start "+rounds+" "+active.title+" auto spins? You can stop at any time."))return;
     stopAuto();autoRunning=true;autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();
   }
   function autoNext(){
