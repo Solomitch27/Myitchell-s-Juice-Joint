@@ -37,7 +37,7 @@
  function status(id,msg){const el=$("#"+id);if(el)el.textContent=msg;}
  function currentEvent(){return events();}
  function history(e,type,detail){e.history=[{type,detail,at:Date.now()},...(e.history||[])].slice(0,30);save(e);}
- function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const h=document.createElement("strong"),p=document.createElement("p");h.textContent=title;p.textContent=body;box.append(h,p);if(button)box.append(button);feed.prepend(box);}
+ function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const tag=document.createElement("small"),h=document.createElement("strong"),p=document.createElement("p");tag.className="jj-stream-local-tag";tag.textContent="LOCAL PREVIEW";h.textContent=title;p.textContent=body;box.append(tag,h,p);if(button)box.append(button);feed.prepend(box);}
  function renderChatEvents(){
   const feed=$("#jj-live-chat");if(!feed)return;
   document.querySelectorAll(".jj-stream-banner").forEach(n=>n.remove());
@@ -101,7 +101,7 @@
   if($("#jj-vip-rewards-modal"))return;const modal=document.createElement("div");modal.id="jj-vip-rewards-modal";modal.className="jj-vip-modal";modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jj-vip-modal-title"><button type="button" class="jj-vip-modal-close" aria-label="Close">×</button><span>OBSIDIAN REWARDS WALLET</span><h2 id="jj-vip-modal-title">YOUR CLAIMS</h2><div class="jj-vip-modal-row"><b>INSTANT RAKEBACK</b><strong>$0.00</strong><small>3.5% of verified game house edge</small><button disabled>CLAIM RAKEBACK</button></div><div class="jj-vip-modal-row"><b>WEEKLY BOOST</b><strong>NOT YET AVAILABLE</strong><small>Saturday · 12:30 PM UTC</small><button disabled>CLAIM WEEKLY</button></div><div class="jj-vip-modal-row"><b>MONTHLY BONUS</b><strong>NOT YET AVAILABLE</strong><small>Around the 15th</small><button disabled>CLAIM MONTHLY</button></div><p>Claims remain locked until game wagers and settlements are verified by the connected server. No browser-estimated reward balances are displayed.</p></section>';document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".jj-vip-modal-close"))modal.remove();});
  }
  window.setInterval(()=>{const r=events().rain,left=r?Math.max(0,Math.ceil((r.expiresAt-Date.now())/1000)):0;const p=$("#jj-rain-countdown");if(p)p.textContent=left+"s remaining";const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;side.textContent=left?"COMMUNITY RAIN · "+left+"s":"";}if(!left&&r&&r.expiresAt<=Date.now()){const e=events();e.rain=null;save(e);renderChatEvents();}},1000);
- function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();}
+ function start(){try{if(!localStorage.getItem("jj_mod_pin"))localStorage.setItem("jj_mod_pin","27420");}catch{}const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
 })();
