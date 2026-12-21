@@ -41,12 +41,12 @@ assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-window-grid")&&
 assert.ok(app.includes("data-vault-preset")&&app.includes("jj-vault-play-total")&&app.includes("VAULT ACTIVITY"),"Vault must expose quick transfer presets, balance split and transfer activity");
 assert.ok(app.includes('wallet.getBalance():wallet.getVault()')&&app.includes("available*Number(percent)/100"),"Vault presets must calculate from the current available balance");
 assert.ok(css.includes(".jj-vault-split")&&css.includes(".jj-vault-presets")&&css.includes(".jj-vault-history"),"Vault improvements must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-squaretiles1")&&index.includes("css/style.css?v=20261221-3colfinal2"),"cashier app and styles must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-midnightlobby1")&&index.includes("css/style.css?v=20261221-midnightlobby1"),"cashier app and styles must bypass stale caches");
 assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track daily reload claims in local storage");
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
 assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"),"daily reload panel must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-squaretiles1"),"Cage cashier assets must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-midnightlobby1"),"Cage cashier assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
@@ -74,7 +74,7 @@ assert.ok(css.includes(".jj-multi-reel-strip.jj-column-spinning{")&&css.includes
 assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-multi-cell{")&&css.includes("animation:jj-tumble-drop .38s ease-out!important"),"Couch Lock tumble cells must actually animate after each cascade");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-3colfinal2"),"responsive lounge styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-midnightlobby1"),"responsive lounge styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-replay1"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
@@ -97,6 +97,12 @@ assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"c
 assert.ok(read("assets/chips/couch-lock.svg").includes(originalDog),"lobby chip must reuse the exact same crowned dog artwork as the cabinet");
 assert.ok(!multi.includes('assets/chips/couch-lock.svg?v=dog3'),"Couch Lock game header must not render the SVG dog medallion");
 
+
+assert.ok(app.includes("WELCOME TO THE <em>MIDNIGHT LOUNGE</em>")&&app.includes("jj-category-tabs")&&app.includes("data-filter=\\"Recently Played\\""),"home lobby must restore its branded welcome hero and game discovery filters");
+assert.ok(css.includes("assets/lounge/midnight-lounge-hero.svg")&&css.includes(".jj-hero-stamp")&&css.includes(".jj-compact-wallet")&&css.includes("background:linear-gradient(145deg,#203b2d,#14241c)"),"lobby must use the approved lounge hero art, rich cards and green wallet treatment");
+assert.ok(css.includes("#jj-mobile-nav{position:fixed!important")&&css.includes("bottom:0;display:flex!important")&&css.includes("#jj-top-nav{display:flex!important"),"desktop top navigation and persistent mobile bottom navigation must be visible");
+assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important")&&css.includes("#jj-featured-games .jj-game-info{display:flex!important"),"game cards must show artwork, title, details and actions instead of tiny cropped squares");
+
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
 assert.ok(read("index.html").includes('src="logo-juice-joint.png"')&&read("index.html").includes('id="jj-lounge-banner"')&&read("index.html").includes('href="#jj-featured-games"'),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
@@ -104,7 +110,7 @@ assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/styl
 
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
-assert.ok(index.includes("logo-juice-joint.png")&&css.includes("url('bg-lounge.png')")&&css.includes("url('hero-lounge.png')"),"lounge images must remain referenced without editing image assets");
+assert.ok(index.includes("assets/branding/mjj-midnight-lounge-logo.svg")&&css.includes("url('bg-lounge.png')")&&css.includes("url('hero-lounge.png')"),"lounge images must remain referenced without editing image assets");
 assert.ok(css.includes("grid-template-columns:210px minmax(0,1fr) 275px")&&css.includes("grid-template-columns:repeat(6,minmax(0,1fr))")&&css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop and mobile compact grids must be defined");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
 assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
