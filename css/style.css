@@ -1391,3 +1391,10 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 @media(prefers-reduced-motion:reduce){
   .jj-multi-cell,.jj-multi-cell.hit{animation:none!important}
 }
+/* BIO HAZARD VECTOR REELS — LIGHTWEIGHT MOBILE CABINET */
+#jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px}
+#jj-demo-reels .jj-reel-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid #526c42;border-radius:9px;background:radial-gradient(circle at 50% 25%,#263d2a,#0b120d 78%);box-shadow:inset 0 0 12px rgba(120,190,65,.12)}
+#jj-demo-reels .jj-reel-cell svg{width:82%;height:82%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
+#jj-demo-reels .jj-reel-cell.hit{border-color:#d7ff77;background:#314b27;box-shadow:0 0 12px rgba(167,238,84,.4)}
+@media(max-width:520px){#jj-demo-reels{gap:3px;padding:5px}#jj-demo-reels .jj-reel-cell{border-radius:5px}}
+@media(prefers-reduced-motion:reduce){#jj-demo-reels *{animation:none!important;transition:none!important}}
