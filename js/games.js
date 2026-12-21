@@ -9,7 +9,8 @@ window.JJ_GAMES = [
     type: "7×7 Cluster Pays",
     rows: 7,
     cols: 7,
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/games/couch-lock.webp",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
@@ -21,7 +22,8 @@ window.JJ_GAMES = [
     type: "Expanding Wilds",
     rows: 5,
     cols: 5,
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/games/solos-stash.webp",
     description: "Break into the midnight stash vault and chase the big haul.",
     featured: true
@@ -33,7 +35,8 @@ window.JJ_GAMES = [
     type: "Hold & Win / Expanding Wilds",
     rows: 5,
     cols: 3,
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/games/christmas-heist.webp",
     description: "A cinematic North Pole vault job packed with loot, keys and wilds.",
     featured: true
