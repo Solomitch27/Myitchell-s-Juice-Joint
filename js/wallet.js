@@ -10,7 +10,7 @@ const readDemoAmount = (key, fallback) => {
   }
 };
 
-const jjSessionStats = (() => { const empty = { bets: 0, wins: 0, count: 0 }; try { const saved = JSON.parse(sessionStorage.getItem('jj_demo_session_stats') || 'null'); if (saved && Number.isFinite(saved.bets) && Number.isFinite(saved.wins) && Number.isFinite(saved.count)) return saved; } catch (error) {} return empty; })();
+const jjSessionStats = (() => { const empty = { id: crypto.randomUUID().slice(0,8).toUpperCase(), startedAt: new Date().toISOString(), bets: 0, wins: 0, count: 0 }; try { const saved = JSON.parse(sessionStorage.getItem('jj_demo_session_stats') || 'null'); if (saved && Number.isFinite(saved.bets) && Number.isFinite(saved.wins) && Number.isFinite(saved.count)) return { ...empty, ...saved }; } catch (error) {} return empty; })();
 
 window.JJ_WALLET = {
   balance: readDemoAmount("jj_demo_balance", 10000),
@@ -38,7 +38,18 @@ window.JJ_WALLET = {
 
   getTotalWagered() { const saved = readDemoAmount("jj_demo_total_wagered", -1); return saved >= 0 ? saved : this.transactions.filter(t => t.type === "BET" || t.type === "BONUS BUY").reduce((sum,t) => sum + Math.abs(Number(t.amount) || 0), 0); },
 
-  getSessionStats() { return { bets: jjSessionStats.bets, wins: jjSessionStats.wins, net: jjSessionStats.wins - jjSessionStats.bets, count: jjSessionStats.count }; },
+  getSessionStats() { return { id: jjSessionStats.id, startedAt: jjSessionStats.startedAt, bets: jjSessionStats.bets, wins: jjSessionStats.wins, net: jjSessionStats.wins - jjSessionStats.bets, count: jjSessionStats.count }; },
+
+  resetSession() {
+    jjSessionStats.id = crypto.randomUUID().slice(0, 8).toUpperCase();
+    jjSessionStats.startedAt = new Date().toISOString();
+    jjSessionStats.bets = 0;
+    jjSessionStats.wins = 0;
+    jjSessionStats.count = 0;
+    try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session reset could not be persisted", error); }
+    this.notify();
+    return true;
+  },
 
   record(type, amount, note) {
     const wageredBefore = this.getTotalWagered();
