@@ -81,16 +81,21 @@ function vaultPage(){
  $("#jj-vault-deposit").onclick=()=>moveVault("in");$("#jj-vault-withdraw").onclick=()=>moveVault("out");
  document.querySelectorAll("[data-vault-preset]").forEach(button=>button.onclick=()=>{const [dir,percent]=button.dataset.vaultPreset.split(":");const available=dir==="in"?wallet.getBalance():wallet.getVault();const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out");input.value=(available*Number(percent)/100).toFixed(2);});
 }
-function moveVault(dir){
+async function moveVault(dir){
  const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input?.value);
- if(dir==="in"&&!window.confirm("TILT CHECK: Move "+money(amount)+" into the Hotbox Vault? These credits will be locked for 5 minutes before they can return to active play."))return;
+ if(!Number.isFinite(amount)||amount<=0)return;
+ if(dir==="in"&&!window.confirm("TILT CHECK: Move "+money(amount)+" into the shared Hotbox Vault? These credits will be locked for 5 minutes before they can return to active play."))return;
  if(dir==="out"){
   const unlock=wallet?.getVaultUnlockAt?.()||0;
-  if(unlock>Date.now()){$("#jj-vault-status").textContent="HOTBOX LOCK ACTIVE · "+Math.ceil((unlock-Date.now())/1000)+" seconds remain. Take a breath before returning these credits to play.";return;}
-  if(!window.confirm("TILT CHECK: Return "+money(amount)+" to active play? This moves protected credits back into your playable balance."))return;
+  if(!window.JJ_API?.configured&&unlock>Date.now()){$("#jj-vault-status").textContent="HOTBOX LOCK ACTIVE · "+Math.ceil((unlock-Date.now())/1000)+" seconds remain.";return;}
+  if(!window.confirm("TILT CHECK: Return "+money(amount)+" to active play?"))return;
+ }
+ if(window.JJ_API?.configured){
+  try{const result=await window.JJ_API.vaultTransfer(dir,amount);wallet.balance=Number(result.credits);wallet.vault=Number(result.vault);wallet.notify();vaultPage();$("#jj-vault-status").textContent=dir==="in"?"SHARED VAULT DEPOSIT COMPLETE · 5-minute server lock started.":"SHARED VAULT WITHDRAWAL COMPLETE.";updateWallet();return;}
+  catch(err){$("#jj-vault-status").textContent="SERVER VAULT TRANSFER FAILED · "+(err.message||"connection error");return;}
  }
  const ok=dir==="in"?wallet?.transferToVault(amount):wallet?.withdrawFromVault(amount);
- if(ok){vaultPage();$("#jj-vault-status").textContent=dir==="in"?"Vault locked for 5 minutes. Step away and let the Tilt Check cool down.":"Transfer complete. Play credits are available again.";}
+ if(ok){vaultPage();$("#jj-vault-status").textContent=dir==="in"?"Local Vault locked for 5 minutes.":"Transfer complete.";}
  else{$("#jj-vault-status").textContent="Transfer unavailable. Check the amount and Vault lock timer.";}
  updateWallet();
 }
