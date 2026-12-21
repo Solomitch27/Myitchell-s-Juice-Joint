@@ -3569,3 +3569,35 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-replay-row>strong{font-size:11px}
 .jj-replay-row button{padding:7px 10px;border:1px solid #92643b;border-radius:6px;background:linear-gradient(180deg,#4a2d20,#21151a);color:#f5d39c;font-size:8px;font-weight:900;letter-spacing:.6px;cursor:pointer}
 @media(max-width:560px){.jj-replay-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.jj-replay-row>div{grid-column:1}.jj-replay-row>b{grid-column:2;grid-row:1}.jj-replay-row>strong{grid-column:1}.jj-replay-row button{grid-column:2;grid-row:2}}
+
+/* VIP Club and The Cage — real local progression and table routing */
+.jj-vip-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);gap:20px;align-items:center;padding:clamp(18px,2.5vw,28px);border:1px solid #91633b;border-radius:14px;background:radial-gradient(ellipse at 0 0,#493027,#1a141b 55%,#0e0b11);box-shadow:inset 0 1px #f6d9a51c,0 12px 28px #0007}
+.jj-vip-hero h2{margin:8px 0;color:#f5d59e;font:900 clamp(28px,4vw,44px) Georgia,serif}
+.jj-vip-hero p{margin:0;color:#c4b09b;font-size:11px}
+.jj-vip-progress>div:first-child{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;color:#d4b486;font-size:9px;font-weight:900;letter-spacing:.7px}
+.jj-vip-progress>div:first-child strong{color:#f5d59e}
+.jj-vip-progress .jj-vip-track{height:9px}
+.jj-vip-progress>small{display:block;margin-top:8px;color:#a99580;font-size:9px}
+.jj-vip-ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:14px 0}
+.jj-vip-tier{display:grid;gap:7px;min-width:0;padding:14px 10px;border:1px solid #55402e;border-radius:9px;background:linear-gradient(145deg,#211920,#100d12)}
+.jj-vip-tier.current{border-color:#c18b4b;background:linear-gradient(145deg,#4a3022,#171117);box-shadow:0 0 18px #bd88451b}
+.jj-vip-tier span{color:#a98a68;font-size:7px;font-weight:900;letter-spacing:.8px}
+.jj-vip-tier strong{color:#f1d4a3;font:900 16px Georgia,serif}
+.jj-vip-tier small{color:#a89786;font-size:8px}
+.jj-cage-feature{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.7fr);gap:18px;align-items:center;min-height:260px;padding:clamp(18px,3vw,32px);overflow:hidden;border:1px solid #8c6039;border-radius:14px;background:radial-gradient(ellipse at 70% 50%,#3a211e,#1b141b 55%,#0d0b10);box-shadow:inset 0 1px #f4d8a41c,0 14px 32px #0008}
+.jj-cage-copy h2{margin:8px 0;color:#f7dfb7;font:900 clamp(24px,3.2vw,38px) Georgia,serif}
+.jj-cage-copy p{max-width:540px;color:#c1ad99;font-size:11px;line-height:1.6}
+.jj-cage-tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.jj-cage-tags span{padding:5px 7px;border:1px solid #765338;border-radius:20px;color:#d4b486;font-size:7px;font-weight:900;letter-spacing:.7px}
+.jj-cage-enter{padding:11px 15px;border:1px solid #c18c4c;border-radius:7px;background:linear-gradient(180deg,#684025,#29171a);color:#ffe2b0;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer}
+.jj-cage-table-art{position:relative;display:grid;place-items:center;min-height:190px;border:1px solid #9d744b;border-radius:50%;background:radial-gradient(ellipse,#164b36,#0a241c 64%,#120d12 66%);box-shadow:inset 0 0 0 10px #261b18,inset 0 0 0 13px #a77b4a,0 0 35px #000a;transform:rotate(-8deg)}
+.jj-cage-table-ring{position:absolute;inset:12%;border:1px solid #d7b47b88;border-radius:50%}
+.jj-cage-card-mark{position:absolute;left:32%;top:28%;display:grid;place-items:center;width:58px;height:82px;border:1px solid #d8c8a5;border-radius:5px;background:linear-gradient(145deg,#fff4d8,#d5c7ac);color:#a52d36;font:900 27px Georgia,serif;box-shadow:0 8px 18px #0008;transform:rotate(-13deg)}
+.jj-cage-card-mark.second{left:50%;top:34%;color:#1c2637;transform:rotate(11deg)}
+.jj-cage-upcoming{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.jj-cage-upcoming article{padding:16px;border:1px solid #59432f;border-radius:9px;background:linear-gradient(145deg,#211920,#100d12)}
+.jj-cage-upcoming article>span{color:#b89466;font-size:8px;font-weight:900;letter-spacing:1px}
+.jj-cage-upcoming h3{margin:8px 0;color:#ead1a8;font:900 15px Georgia,serif}
+.jj-cage-upcoming p{color:#a99785;font-size:10px;line-height:1.5}
+.jj-cage-upcoming b{color:#bb986c;font-size:8px;letter-spacing:.8px}
+@media(max-width:760px){.jj-vip-hero,.jj-cage-feature{grid-template-columns:1fr}.jj-vip-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-cage-table-art{min-height:150px;width:min(100%,320px);justify-self:center}.jj-cage-upcoming{grid-template-columns:1fr}}
