@@ -1458,3 +1458,32 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  .jj-back-casino{width:100%}
 }
 @media(max-width:370px){#jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:1fr}#jj-casino-lobby .jj-game-art{height:160px;min-height:160px}}
+
+/* MIDNIGHT BLACKJACK — TABLE CABINET */
+#jj-blackjack[hidden]{display:none!important}
+#jj-blackjack{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:14px}
+.jj-bj-shade{position:absolute;inset:0;background:rgba(5,5,7,.88)}
+.jj-bj-table{position:relative;width:min(920px,100%);max-height:94vh;overflow:auto;padding:clamp(14px,3vw,28px);border:1px solid #a77942;border-radius:16px;background:radial-gradient(ellipse at 50% 44%,#1d513a,#0b1d17 72%);box-shadow:0 22px 90px #000,inset 0 0 40px rgba(0,0,0,.5)}
+.jj-bj-table header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid rgba(218,174,105,.4)}
+.jj-bj-table header small{color:#e2aa60;font-size:9px;font-weight:900;letter-spacing:2px}
+.jj-bj-table header h2{margin:7px 0;color:#f7ebd9;font:900 clamp(24px,5vw,38px) Georgia,serif;letter-spacing:1px}
+.jj-bj-table header h2 em{color:#efa34f;font-style:normal}
+.jj-bj-table header p{margin:0;color:#b8c5b8;font-size:10px;letter-spacing:1px}
+.jj-bj-table header button,.jj-bj-controls button{padding:10px 13px;border:1px solid #8b6a43;border-radius:6px;background:#1d211d;color:#f1d7ad;font-size:10px;font-weight:900}
+.jj-bj-bank{display:flex;justify-content:space-between;gap:12px;padding:14px 4px;color:#b8c7b9;font-size:9px;letter-spacing:1px}
+.jj-bj-bank span{display:grid;gap:5px}
+.jj-bj-bank strong{color:#f1bd70;font-size:16px;font-variant-numeric:tabular-nums}
+.jj-bj-felt{min-height:330px;padding:18px;border:2px solid #a77a40;border-radius:50px 50px 18px 18px;background:radial-gradient(ellipse,#236347,#12412d 60%,#09281b);box-shadow:inset 0 0 45px rgba(0,0,0,.35)}
+.jj-bj-hand label{display:flex;justify-content:center;gap:10px;color:#e5d7bd;font-size:11px;font-weight:900;letter-spacing:2px}
+.jj-bj-hand label b{color:#f4c47b}
+.jj-bj-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:98px;padding:12px}
+.jj-bj-card{display:grid;place-items:center;width:66px;height:94px;border:1px solid #d8d0bd;border-radius:7px;background:linear-gradient(145deg,#fffdf7,#ddd6c7);box-shadow:0 5px 10px rgba(0,0,0,.3);color:#25211f;font-size:23px}
+.jj-bj-card .red{color:#b52d38}
+.jj-bj-card.back{background:repeating-linear-gradient(45deg,#5b2530,#5b2530 5px,#2a1720 5px,#2a1720 10px);border:3px solid #d2b17b;color:#f4dcae}
+.jj-bj-message{min-height:42px;display:grid;place-items:center;text-align:center;color:#f4d09a;font-family:Georgia,serif;font-size:16px}
+.jj-bj-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jj-bj-controls button{min-width:48px}
+.jj-bj-controls button.primary{min-width:100px;background:linear-gradient(110deg,#b9692e,#e3a14d);color:#1d130d;border-color:#ffd18c}
+.jj-bj-controls button:disabled{opacity:.4;cursor:not-allowed}
+.jj-bj-disclaimer{margin:14px 0 0;text-align:center;color:#aab8a9;font-size:9px}
+@media(max-width:520px){#jj-blackjack{padding:5px}.jj-bj-table{padding:12px;border-radius:10px}.jj-bj-felt{min-height:290px;padding:10px;border-radius:30px 30px 12px 12px}.jj-bj-card{width:51px;height:74px;font-size:19px}.jj-bj-cards{min-height:80px;gap:5px}.jj-bj-bank strong{font-size:13px}.jj-bj-controls{gap:5px}.jj-bj-controls button{padding:10px 8px;min-width:40px}}
