@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760">
+<defs>
+ <linearGradient id="room" x2="0" y2="1"><stop stop-color="#100c17"/><stop offset=".48" stop-color="#241528"/><stop offset="1" stop-color="#08090d"/></linearGradient>
+ <linearGradient id="bar" x2="0" y2="1"><stop stop-color="#68402b"/><stop offset=".35" stop-color="#241711"/><stop offset="1" stop-color="#09090c"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#fff0b0"/><stop offset=".45" stop-color="#d38a3b"/><stop offset="1" stop-color="#6e351e"/></linearGradient>
+ <radialGradient id="orangeGlow"><stop stop-color="#ff8a35" stop-opacity=".72"/><stop offset="1" stop-color="#ff6a20" stop-opacity="0"/></radialGradient>
+ <radialGradient id="violetGlow"><stop stop-color="#8e3bc4" stop-opacity=".6"/><stop offset="1" stop-color="#8e3bc4" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#e5b66d" stop-opacity=".55"/><stop offset="1" stop-color="#5b271d" stop-opacity=".1"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<rect width="1600" height="760" fill="url(#room)"/>
+<ellipse cx="1170" cy="260" rx="420" ry="300" fill="url(#violetGlow)"/>
+<ellipse cx="1360" cy="570" rx="430" ry="260" fill="url(#orangeGlow)"/>
+<path d="M0 0H1600V95H0Z" fill="#08080d"/>
+<path d="M0 100H1600M0 112H1600" stroke="#b77a3d" stroke-opacity=".38" stroke-width="3"/>
+<g opacity=".75"><path d="M70 110V430M320 110V430M1280 110V430M1510 110V430" stroke="#b7834b" stroke-width="9"/><path d="M90 125H300V395H90ZM1300 125H1490V395H1300Z" fill="#11121a" stroke="#7d5636" stroke-width="5"/></g>
+<g fill="#e6a34e" opacity=".65"><circle cx="180" cy="180" r="4"/><circle cx="240" cy="180" r="4"/><circle cx="1360" cy="180" r="4"/><circle cx="1420" cy="180" r="4"/></g>
+<g transform="translate(900 130)"><path d="M0 250V50Q0 0 55 0H490Q545 0 545 50V250Z" fill="#090a10" stroke="#8b5b37" stroke-width="8"/><path d="M20 225V60Q20 20 60 20H485Q525 20 525 60V225Z" fill="#17101b" stroke="#d18a48" stroke-width="3"/><path d="M70 185V75H475V185Z" fill="#07080d"/><g fill="#29182b" stroke="#a65e38" stroke-width="4"><path d="M100 180V100Q130 65 160 100V180ZM220 180V100Q250 65 280 100V180ZM340 180V100Q370 65 400 100V180"/></g><path d="M80 200H465" stroke="#ff9a48" stroke-width="5" filter="url(#blur)"/><path d="M80 200H465" stroke="#e9a452" stroke-width="3"/></g>
+<g transform="translate(90 250)"><path d="M0 260V0H390V260" fill="#101019" stroke="#6f4c36" stroke-width="8"/><path d="M22 24H368V230H22Z" fill="#17121d"/><path d="M48 195Q195 40 342 195" fill="none" stroke="#b96a36" stroke-width="10"/><path d="M65 190Q195 75 325 190" fill="none" stroke="#e5a24c" stroke-width="3"/><g fill="#38263b"><rect x="48" y="42" width="68" height="120"/><rect x="161" y="42" width="68" height="120"/><rect x="274" y="42" width="68" height="120"/></g></g>
+<path d="M0 520Q260 470 520 520T1040 520T1600 500V760H0Z" fill="#0b0a0f"/>
+<path d="M0 610Q400 550 800 610T1600 600V760H0Z" fill="#100d12"/>
+<g transform="translate(370 465)"><path d="M0 90Q0 25 70 25H700Q770 25 770 90V170H0Z" fill="url(#bar)" stroke="#b67a3f" stroke-width="8"/><path d="M25 90H745V135H25Z" fill="#251711"/><path d="M35 150H735" stroke="#f09a45" stroke-width="5" opacity=".8"/><path d="M90 170V250M680 170V250" stroke="#9a6339" stroke-width="18"/></g>
+<g fill="#dca75c" opacity=".8"><path d="M530 460h32v-60q0-18-16-18t-16 18Z"/><path d="M600 460h32v-60q0-18-16-18t-16 18Z"/><path d="M670 460h32v-60q0-18-16-18t-16 18Z"/></g>
+<g transform="translate(1120 450)" opacity=".85"><path d="M80 170Q-10 90 30 10Q80 60 85 100Q100 20 165 0Q185 100 120 170Z" fill="#244a32" stroke="#6f9a50" stroke-width="5"/><path d="M88 170V35" stroke="#9cc36d" stroke-width="5"/></g>
+<g fill="none" stroke="url(#gold)" stroke-width="5" opacity=".7"><path d="M25 25H1575V735H25Z"/><path d="M40 40H1560V720H40Z" stroke-opacity=".25"/></g>
+<g fill="#f2b96c"><circle cx="430" cy="100" r="4"/><circle cx="520" cy="100" r="4"/><circle cx="610" cy="100" r="4"/><circle cx="700" cy="100" r="4"/></g>
+</svg>
