@@ -11,8 +11,8 @@ window.JJ_GAMES = [
     cols: 7,
     status: "live",
     demo: true,
-    image: "assets/games/couch-lock.svg",
-    chip: "assets/chips/couch-lock.svg",
+    image: "assets/games/couch-lock.svg?v=art2",
+    chip: "assets/chips/couch-lock.svg?v=art2",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
   },
@@ -25,8 +25,8 @@ window.JJ_GAMES = [
     cols: 5,
     status: "live",
     demo: true,
-    image: "assets/games/solos-stash.svg",
-    chip: "assets/chips/solos-stash.svg",
+    image: "assets/games/solos-stash.svg?v=art2",
+    chip: "assets/chips/solos-stash.svg?v=art2",
     description: "Break into the midnight stash vault and chase the big haul.",
     featured: true
   },
@@ -39,8 +39,8 @@ window.JJ_GAMES = [
     cols: 3,
     status: "live",
     demo: true,
-    image: "assets/games/christmas-heist.svg",
-    chip: "assets/chips/christmas-heist.svg",
+    image: "assets/games/christmas-heist.svg?v=art2",
+    chip: "assets/chips/christmas-heist.svg?v=art2",
     description: "A cinematic North Pole vault job packed with loot, keys and wilds.",
     featured: true
   },
@@ -53,8 +53,8 @@ window.JJ_GAMES = [
     cols: 6,
     status: "live",
     demo: true,
-    image: "assets/games/bio-hazard.svg",
-    chip: "assets/chips/bio-hazard.svg",
+    image: "assets/games/bio-hazard.svg?v=art2",
+    chip: "assets/chips/bio-hazard.svg?v=art2",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
   },
@@ -66,8 +66,8 @@ window.JJ_GAMES = [
     rows: 5,
     cols: 5,
     status: "coming-soon",
-    image: "assets/games/snowball-blitz.svg",
-    chip: "assets/games/snowball-blitz.svg",
+    image: "assets/games/snowball-blitz.svg?v=art2",
+    chip: "assets/games/snowball-blitz.svg?v=art2",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
   },
@@ -78,8 +78,8 @@ window.JJ_GAMES = [
     type: "Blackjack",
     status: "live",
     demo: true,
-    image: "assets/games/midnight-blackjack.svg",
-    chip: "assets/games/midnight-blackjack.svg",
+    image: "assets/games/midnight-blackjack.svg?v=art2",
+    chip: "assets/games/midnight-blackjack.svg?v=art2",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: false
   }
