@@ -1,0 +1,22 @@
+name: Validate casino frontend
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - build/engine-foundation-033
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in js/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+          node --test tests/*.test.js
