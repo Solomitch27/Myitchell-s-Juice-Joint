@@ -26,14 +26,14 @@ function profilePage(){
    localStorage.setItem("jj_account_session",JSON.stringify({token:result.token,expiresAt:result.expiresAt}));
    localStorage.setItem("jj_local_profile",JSON.stringify({username:result.player.gamerTag,accountId:result.player.id,createdAt:new Date().toISOString()}));
    pin.value="";profileButton();status.textContent="SIGNED IN · "+result.player.gamerTag+" · shared account connected.";
-   const w=await window.JJ_API.wallet();const summary=$("#jj-account-summary");if(summary)summary.textContent="SERVER WALLET · "+money(w.credits)+" PLAY CREDITS · "+money(w.vault)+" VAULT · "+String(w.vipTier||"member").toUpperCase()+" VIP";
+   const w=await window.JJ_API.wallet();const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";
    if(!$("#jj-account-logout")){const out=document.createElement("button");out.type="button";out.id="jj-account-logout";out.className="jj-text-action";out.textContent="SIGN OUT";form.querySelector(".jj-profile-actions").append(out);out.onclick=logout;}
   }catch(err){status.textContent="Account action failed: "+(err.message||"server unavailable");}
   finally{buttons.forEach(x=>x.disabled=false);}
  }
- function logout(){try{localStorage.removeItem("jj_account_session");}catch{}status.textContent="Signed out on this device. Your server account and credits remain saved.";const summary=$("#jj-account-summary");if(summary)summary.textContent="";}
+ async function logout(){try{await window.JJ_API?.accountLogout?.();}catch{}try{localStorage.removeItem("jj_account_session");}catch{}status.textContent="Signed out on this device. Your server account remains saved.";const summary=$("#jj-account-summary");if(summary)summary.textContent="";}
  $("#jj-account-register").onclick=()=>connect("register");$("#jj-account-login").onclick=()=>connect("login");$("#jj-account-logout")?.addEventListener("click",logout);
- if(active&&window.JJ_API?.configured){window.JJ_API.wallet().then(w=>{const summary=$("#jj-account-summary");if(summary)summary.textContent="SERVER WALLET · "+money(w.credits)+" PLAY CREDITS · "+money(w.vault)+" VAULT · "+String(w.vipTier||"member").toUpperCase()+" VIP";}).catch(e=>{status.textContent="Account token needs sign-in again: "+e.message;});}
+ if(active&&window.JJ_API?.configured){window.JJ_API.wallet().then(w=>{const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";}).catch(e=>{status.textContent="Account token needs sign-in again: "+e.message;});}
 }
 function updateWallet(){
  if(!wallet)return;
