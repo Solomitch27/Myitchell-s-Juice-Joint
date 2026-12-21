@@ -43,8 +43,9 @@ assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support 
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
 assert.ok(index.includes("css/style.css?v=20261221-couchlock23"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock11"),"Couch Lock input and sound script must bypass stale caches");
-assert.ok(fs.existsSync("assets/mascots/couch-lock-bulldog.svg"),"Couch Lock crowned bulldog cabinet mascot must exist");
-assert.ok(multi.includes("jj-couch-mascot")&&css.includes("couch-lock-bulldog.svg"),"Couch Lock cabinet must visibly use the crowned bulldog identity");
+assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
+assert.ok(multi.includes("jj-couch-cabinet-frame")&&multi.includes("couch-lock-cabinet.png"),"Couch Lock must use the supplied cabinet PNG as a foreground frame");
+assert.ok(css.includes(".jj-couch-cabinet-frame")&&css.includes("pointer-events:none"),"Cabinet frame must overlay the game without blocking its controls");
 
 const cabinetArtwork=read("assets/games/couch-lock.svg");
 const dogStart=cabinetArtwork.indexOf('<symbol id="dog" viewBox="0 0 220 240">');
@@ -53,6 +54,6 @@ const originalDog=dogStart>=0&&dogEnd>dogStart?cabinetArtwork.slice(dogStart,dog
 assert.ok(originalDog,"original crowned dog must exist in the approved Couch Lock cabinet artwork");
 assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"cabinet mascot must reuse the original crowned dog artwork, not a redraw");
 assert.ok(read("assets/chips/couch-lock.svg").includes(originalDog),"lobby chip must reuse the exact same crowned dog artwork as the cabinet");
-assert.ok(multi.includes('assets/chips/couch-lock.svg?v=dog3'),"cabinet header must load the current crowned dog medallion");
+assert.ok(!multi.includes('assets/chips/couch-lock.svg?v=dog3'),"Couch Lock game header must not render the SVG dog medallion");
 
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
