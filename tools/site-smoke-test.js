@@ -22,11 +22,12 @@ assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
 assert.ok(index.includes("js/couch-lock-engine.js"),"Couch Lock math engine must load before the slot UI");
 assert.ok(multi.includes("COUCH_LOCK_MATH.createRound"),"Couch Lock must resolve a complete round before visual playback");
+assert.ok(multi.includes('classList.add("jj-tumble-drop")'),"Couch Lock cascades must animate falling symbols");
 assert.ok(couch.includes("findClusters")&&couch.includes("nextBoard"),"Couch Lock engine must return cluster and tumble events");
 assert.ok(multi.includes("win.dataset.game=id"),"cabinet must set game-specific styling identity");
 assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet"),"Christmas Heist description must match its implemented feature");
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock1"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock2"),"updated styles must bypass stale caches");
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock event engine, cabinet routing, and reel motion.");
