@@ -4,9 +4,18 @@ const out=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const hash=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
-async function auth(req,e){
- const cookie=(req.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("CF_Authorization="));\n  const token=(req.headers.get("authorization")||"").replace(/^Bearer /i,"")||(cookie?decodeURIComponent(cookie.slice("CF_Authorization=".length)):"");\n  const t=token.split(".");
- if(t.length!==3||!e.ACCESS_TEAM_DOMAIN||!e.ACCESS_AUD)throw Error("AUTH");
+async function auth(req,e,db){
+ const cookie=(req.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("CF_Authorization="));
+ const token=(req.headers.get("authorization")||"").replace(/^Bearer /i,"")||(cookie?decodeURIComponent(cookie.slice("CF_Authorization=".length)):"");
+ const t=token.split(".");
+ if(t.length!==3){
+  if(!/^[a-f0-9]{64}$/i.test(token))throw Error("AUTH");
+  const tokenHash=await hash(token),session=await db.prepare("SELECT s.player_id,p.display_name,p.vip_tier FROM account_sessions s JOIN players p ON p.id=s.player_id WHERE s.token_hash=? AND s.expires_at>?").bind(tokenHash,Date.now()).first();
+  if(!session)throw Error("AUTH");
+  await db.prepare("UPDATE account_sessions SET last_used=? WHERE token_hash=?").bind(Date.now(),tokenHash).run();
+  return {id:session.player_id,email:"",admin:false,account:true,displayName:session.display_name,vipTier:session.vip_tier};
+ }
+ if(!e.ACCESS_TEAM_DOMAIN||!e.ACCESS_AUD)throw Error("AUTH");
  const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0))));
  const h=dec(t[0]),c=dec(t[1]),aud=Array.isArray(c.aud)?c.aud:[c.aud];
  if(h.alg!=="RS256"||!aud.includes(e.ACCESS_AUD)||c.exp*1000<Date.now())throw Error("AUTH");
@@ -27,8 +36,33 @@ async function getSession(db,id){
 export default {async fetch(req,env){
  if(req.method==="OPTIONS")return new Response(null,{headers:cors});
  if(!env.DB)return out({error:"D1_NOT_CONFIGURED"},503);
- let u;try{u=await auth(req,env);}catch{return out({error:"AUTH_REQUIRED"},401);}
  const p=new URL(req.url).pathname.replace(/^\/api/,"");
+ if(req.method==="POST"&&p==="/account/register"){
+  try{
+   const b=await read(req),tag=String(b.gamerTag||"").trim(),pin=String(b.pin||"");
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(tag)||!/^\d{4}$/.test(pin))return out({error:"USE_GAMERTAG_AND_4_DIGIT_PIN"},400);
+   const salt=rand(16),key=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]),pinHash=hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16)),iterations:150000,hash:"SHA-256"},key,256));
+   const id="player_"+rand(16),now=Date.now();
+   try{await env.DB.batch([env.DB.prepare("INSERT INTO players(id,display_name,credits,created_at,last_seen) VALUES(?,?,10000,?,?)").bind(id,tag,now,now),env.DB.prepare("INSERT INTO account_auth(player_id,pin_salt,pin_hash,created_at,updated_at) VALUES(?,?,?,?,?)").bind(id,salt,pinHash,now,now)]);}catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"GAMERTAG_TAKEN"},409);throw e;}
+   const token=rand(32),expires=now+30*86400000;await env.DB.prepare("INSERT INTO account_sessions(token_hash,player_id,expires_at,created_at,last_used) VALUES(?,?,?,?,?)").bind(await hash(token),id,expires,now,now).run();
+   return out({ok:true,token,expiresAt:expires,player:{id,gamerTag:tag,credits:10000,vault:0,vipTier:"member"}},201);
+  }catch(e){return out({error:e.message||"ACCOUNT_CREATE_FAILED"},400);}
+ }
+ if(req.method==="POST"&&p==="/account/login"){
+  try{
+   const b=await read(req),tag=String(b.gamerTag||"").trim(),pin=String(b.pin||"");
+   if(!/^[A-Za-z0-9_]{3,20}$/.test(tag)||!/^\d{4}$/.test(pin))return out({error:"INVALID_LOGIN"},400);
+   const now=Date.now(),limit=await env.DB.prepare("SELECT failures,locked_until FROM account_login_limits WHERE gamer_tag=?").bind(tag.toLowerCase()).first();
+   if(limit&&limit.locked_until>now)return out({error:"LOGIN_TEMPORARILY_LOCKED"},429);
+   const row=await env.DB.prepare("SELECT a.player_id,a.pin_salt,a.pin_hash,p.display_name,p.credits,p.vault,p.vip_tier FROM account_auth a JOIN players p ON p.id=a.player_id WHERE lower(p.display_name)=lower(?)").bind(tag).first();
+   const salt=row?.pin_salt||"00000000000000000000000000000000",key=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveBits"]),candidate=hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16)),iterations:150000,hash:"SHA-256"},key,256));
+   if(!row||candidate!==row.pin_hash){const failures=(limit?.failures||0)+1,locked=failures>=5?now+15*60000:0;await env.DB.prepare("INSERT INTO account_login_limits(gamer_tag,failures,locked_until,updated_at) VALUES(?,?,?,?) ON CONFLICT(gamer_tag) DO UPDATE SET failures=excluded.failures,locked_until=excluded.locked_until,updated_at=excluded.updated_at").bind(tag.toLowerCase(),failures,locked,now).run();return out({error:locked?"LOGIN_TEMPORARILY_LOCKED":"INVALID_LOGIN"},locked?429:401);}
+   await env.DB.prepare("DELETE FROM account_login_limits WHERE gamer_tag=?").bind(tag.toLowerCase()).run();
+   const token=rand(32),expires=now+30*86400000;await env.DB.prepare("INSERT INTO account_sessions(token_hash,player_id,expires_at,created_at,last_used) VALUES(?,?,?,?,?)").bind(await hash(token),row.player_id,expires,now,now).run();await env.DB.prepare("UPDATE players SET last_seen=? WHERE id=?").bind(now,row.player_id).run();
+   return out({ok:true,token,expiresAt:expires,player:{id:row.player_id,gamerTag:row.display_name,credits:row.credits,vault:row.vault||0,vipTier:row.vip_tier}});
+  }catch(e){return out({error:e.message||"LOGIN_FAILED"},400);}
+ }
+ let u;try{u=await auth(req,env,env.DB);}catch{return out({error:"AUTH_REQUIRED"},401);}
  try{
   await env.DB.prepare("INSERT OR IGNORE INTO players(id,credits,created_at) VALUES(?,10000,?)").bind(u.id,Date.now()).run();
   if(req.method==="GET"&&p==="/session"){const s=await getSession(env.DB,u.id);return out({clientSeed:s.client_seed,serverSeedHash:s.server_hash,nonce:s.nonce,algorithm:"HMAC-SHA256(serverSeed, clientSeed:nonce)"});}
@@ -57,7 +91,12 @@ export default {async fetch(req,env){
    const totals=await env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS claimed FROM vip_reward_claims WHERE player_id=?").bind(u.id).first();
    return out({active:false,rakebackRate:policy?.rakeback_rate??0.035,weeklyEnabled:!!policy?.weekly_enabled,monthlyEnabled:!!policy?.monthly_enabled,verifiedBets:pending?.verified_bets||0,claimed:totals?.claimed||0,claimable:0,reason:"VERIFIED_SETTLEMENTS_NOT_CONNECTED"});
   }
-  if(req.method==="GET"&&p==="/wallet"){const a=await env.DB.prepare("SELECT credits FROM players WHERE id=?").bind(u.id).first(),t=await env.DB.prepare("SELECT kind,amount,note,created_at FROM ledger WHERE player_id=? ORDER BY id DESC LIMIT 30").bind(u.id).all();return out({credits:a.credits,transactions:t.results});}
+  if(req.method==="GET"&&p==="/wallet"){const a=await env.DB.prepare("SELECT credits,vault,vault_lock_until,display_name,vip_tier FROM players WHERE id=?").bind(u.id).first(),t=await env.DB.prepare("SELECT kind,amount,note,created_at FROM ledger WHERE player_id=? ORDER BY id DESC LIMIT 30").bind(u.id).all();return out({credits:a.credits,vault:a.vault||0,vaultLockUntil:a.vault_lock_until||0,gamerTag:a.display_name,vipTier:a.vip_tier,transactions:t.results});}
+  if(req.method==="POST"&&p==="/vault/transfer"){
+   const b=await read(req),amount=amt(b.amount),direction=String(b.direction||""),now=Date.now();if(!amount||!["in","out"].includes(direction))return out({error:"INVALID_VAULT_TRANSFER"},400);
+   if(direction==="in"){const moved=await env.DB.prepare("UPDATE players SET credits=credits-?,vault=vault+?,vault_lock_until=? WHERE id=? AND credits>=? RETURNING credits,vault").bind(amount,amount,now+300000,u.id,amount).first();if(!moved)return out({error:"INSUFFICIENT_CREDITS"},409);await env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"VAULT_IN",-amount,"Hotbox Vault deposit",now).run();return out({ok:true,...moved,unlockAt:now+300000});}
+   const moved=await env.DB.prepare("UPDATE players SET credits=credits+?,vault=vault-? WHERE id=? AND vault>=? AND vault_lock_until<=? RETURNING credits,vault").bind(amount,amount,u.id,amount,now).first();if(!moved)return out({error:"VAULT_LOCKED_OR_INSUFFICIENT"},409);await env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"VAULT_OUT",amount,"Hotbox Vault withdrawal",now).run();return out({ok:true,...moved});
+  }
   if(req.method==="POST"&&p==="/tip"){const b=await read(req),to=String(b.to||""),n=amt(b.amount);if(!to||to===u.id||!n)return out({error:"BAD_TIP"},400);await env.DB.prepare("INSERT OR IGNORE INTO players(id,credits,created_at) VALUES(?,10000,?)").bind(to,Date.now()).run();const a=await env.DB.prepare("UPDATE players SET credits=credits-? WHERE id=? AND credits>=? RETURNING id").bind(n,u.id,n).first();if(!a)return out({error:"INSUFFICIENT_CREDITS"},409);await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n,to),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"TIP_SENT",-n,"Tip sent",Date.now()),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(to,"TIP_RECEIVED",n,"Tip received",Date.now())]);return out({ok:true,amount:n});}
   if(req.method==="POST"&&p==="/chat"){const b=await read(req),m=String(b.message||"").replace(/[\u0000-\u001f]/g,"").trim();if(!m||m.length>240)return out({error:"BAD_MESSAGE"},400);const r=await env.DB.prepare("INSERT INTO chat(player_id,message,created_at) VALUES(?,?,?)").bind(u.id,m,Date.now()).run();return out({ok:true,id:r.meta.last_row_id},201);}
   if(req.method==="GET"&&p==="/chat"){const r=await env.DB.prepare("SELECT c.id,c.message,c.created_at,p.display_name,p.vip_tier FROM chat c JOIN players p ON p.id=c.player_id ORDER BY c.id DESC LIMIT 60").all();return out({messages:r.results.reverse()});}
