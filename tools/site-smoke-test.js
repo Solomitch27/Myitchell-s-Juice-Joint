@@ -132,3 +132,12 @@ assert.ok(read("js/lounge-api.js").includes('streamAccess: () => request("/strea
 
 assert.ok(read("js/lounge-api.js").includes('changePin: (currentPin,newPin) => request("/account/pin/change"')&&read("backend/worker.js").includes('p==="/account/pin/change"'),"authenticated account PIN change endpoint and API wrapper must exist");
 assert.ok(app.includes("CHANGE PIN & SIGN OUT OTHER DEVICES")&&app.includes("PIN CHANGED"),"signed-in profile must expose account PIN change and session revocation");
+
+const walletLedger=read("backend/migrations/006-wallet-settlement-ledger.sql");
+const backendDocs=read("docs/connected-lounge-backend.md");
+assert.ok(walletLedger.includes("CREATE TABLE IF NOT EXISTS wallet_operations")&&walletLedger.includes("idempotency_key TEXT PRIMARY KEY"),"wallet ledger must enforce unique idempotency keys");
+assert.ok(walletLedger.includes("amount_cents INTEGER")&&walletLedger.includes("CHECK(amount_cents <> 0)"),"wallet mutations must use signed integer cents");
+assert.ok(walletLedger.includes("CREATE TABLE IF NOT EXISTS game_round_settlements")&&walletLedger.includes("UNIQUE(fair_session_id,nonce)")&&walletLedger.includes("idempotency_key TEXT NOT NULL UNIQUE"),"round ledger must prevent duplicate nonce and request settlement");
+assert.ok(walletLedger.includes("CHECK(wager_cents > 0)")&&walletLedger.includes("CHECK(payout_cents >= 0)")&&walletLedger.includes("json_valid(settlement_json)"),"settled round records must validate amounts and JSON payloads");
+assert.ok(backendDocs.includes("This is a data-layer foundation, not an activated settlement service")&&backendDocs.includes("existing `POST /api/round` still returns a seed-derived HMAC digest"),"backend docs must clearly disclose that server settlement is not active");
+console.log("Wallet ledger schema checks passed: idempotency, integer-cent accounting, unique fair-session nonces, and honest settlement status.");
