@@ -51,7 +51,7 @@ function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[[
 function renderNav(){
  const nav=$("[data-jj-navigation]");
  if(nav){
-  const marks={casino:"C",sports:"S",cage:"T",vault:"V",vip:"VIP",lounge:"L","bonus-hunt":"BH",pitboss:"ACT"};
+  const marks={casino:"⌂",sports:"◎","live-casino":"♦",cage:"T",vault:"V",vip:"♛",lounge:"♧","bonus-hunt":"✦",pitboss:"27"};
   nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
  }
  renderTopNav();
@@ -145,6 +145,7 @@ function navigate(target){
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
  else if(target==="recent-hits")recentHitsPage();
+ else if(target==="live-casino")placeholder("LIVE CASINO","LIVE FLOOR","Live dealer tables are not connected in this virtual-credit preview.",[["LIVE TABLES","Dealer rooms","Live dealer games require a connected provider."],["GAME SHOWS","Studio games","Interactive show games are not active yet."]]);
  else if(target==="sports")placeholder("SPORTSBOOK","THE SPORTS DESK","A sports hub is on the roadmap. No odds, bets, or live sports feeds are active in this demo.",[["LIVE BOARD","Live events","Scores and schedules will appear here when a sports data service is connected."],["BET SLIP","Wager builder","A virtual-credit bet slip and settlement engine are still to be built."]]);
  else if(target==="cage")cagePage();
  else if(target==="vip")vipPage();
