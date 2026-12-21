@@ -82,7 +82,8 @@
     $("#jj-multi-turbo").onclick=e=>{turbo=!turbo;e.currentTarget.textContent=turbo?"TURBO ON":"TURBO OFF";e.currentTarget.setAttribute("aria-pressed",String(turbo));};
     root.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>startAuto(b.dataset.auto==="Infinity"?Infinity:Number(b.dataset.auto)));
     $("#jj-auto-stop").onclick=stopAuto;$("#jj-multi-spin").onclick=spin;
-    $("#jj-multi-paytable").onclick=e=>{const panel=$("#jj-multi-pay-panel"),show=panel.hidden;panel.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"HIDE PAYTABLE":"PAYTABLE / RULES";if(show)renderPaytable();};\n    $("#jj-multi-reset").onclick=()=>{if(busy)return;const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
+    $("#jj-multi-paytable").onclick=e=>{const panel=$("#jj-multi-pay-panel"),show=panel.hidden;panel.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"HIDE PAYTABLE":"PAYTABLE / RULES";if(show)renderPaytable();};
+    $("#jj-multi-reset").onclick=()=>{if(busy)return;const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close();});
   }
   function renderPaytable(){
