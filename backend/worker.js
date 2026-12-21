@@ -141,16 +141,16 @@ export default {async fetch(req,env){
    const r=await env.DB.prepare("INSERT INTO raffles(title,description,closes_at,active,created_by) VALUES(?,?,?,1,?)").bind(title,desc,closes,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);
   }
   if(req.method==="GET"&&p==="/events"){
-   const codes=await env.DB.prepare("SELECT id,amount,max_claims,claims,expires_at FROM stream_code_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 10").bind(Date.now()).all();
+   const codes=await env.DB.prepare("SELECT id,CASE WHEN reveal_code=1 THEN code ELSE NULL END AS revealed_code,amount,max_claims,claims,expires_at FROM stream_code_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 10").bind(Date.now()).all();
    const rain=await env.DB.prepare("SELECT id,amount,max_claims,claims,expires_at FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(Date.now()).first();
    const bounties=await env.DB.prepare("SELECT id,title,game_id,target_multiplier,reward,closes_at,status FROM stream_bounties WHERE status='active' AND closes_at>? ORDER BY id DESC").bind(Date.now()).all();
    return out({codes:codes.results,rain,bounties:bounties.results});
   }
   if(req.method==="POST"&&p==="/events/code"){
-   await requireStream(env.DB,u.id);const b=await read(req),amount=amt(b.amount),max=Math.floor(+b.maxClaims),mins=Math.floor(+b.expiresMinutes||30);
+   await requireStream(env.DB,u.id);const b=await read(req),amount=amt(b.amount),max=Math.floor(+b.maxClaims),mins=Math.floor(+b.expiresMinutes||30),reveal=b.revealCode?1:0;
    if(!amount||max<1||max>10000||mins<1||mins>1440)return out({error:"INVALID_CODE_DROP"},400);
    const code=String(b.code||("JUICE-"+rand(5).toUpperCase())).toUpperCase();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
-   const r=await env.DB.prepare("INSERT INTO stream_code_drops(code,amount,max_claims,expires_at,created_by,created_at) VALUES(?,?,?,?,?,?)").bind(code,amount,max,Date.now()+mins*60000,u.id,Date.now()).run();
+   const r=await env.DB.prepare("INSERT INTO stream_code_drops(code,amount,max_claims,reveal_code,expires_at,created_by,created_at) VALUES(?,?,?,?,?,?,?)").bind(code,amount,max,reveal,Date.now()+mins*60000,u.id,Date.now()).run();
    return out({ok:true,id:r.meta.last_row_id,code,amount,maxClaims:max},201);
   }
   if(req.method==="POST"&&p==="/events/code/claim"){
