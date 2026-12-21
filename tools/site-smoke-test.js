@@ -46,7 +46,7 @@ assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDaily
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
 assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"),"daily reload panel must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-midnightlobby4"),"Cage cashier assets must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-mobilechat5"),"Cage cashier assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
