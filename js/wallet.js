@@ -10,6 +10,8 @@ const readDemoAmount = (key, fallback) => {
   }
 };
 
+const jjSessionStats = (() => { const empty = { bets: 0, wins: 0, count: 0 }; try { const saved = JSON.parse(sessionStorage.getItem('jj_demo_session_stats') || 'null'); if (saved && Number.isFinite(saved.bets) && Number.isFinite(saved.wins) && Number.isFinite(saved.count)) return saved; } catch (error) {} return empty; })();
+
 window.JJ_WALLET = {
   balance: readDemoAmount("jj_demo_balance", 10000),
   vault: readDemoAmount("jj_demo_vault", 0),
@@ -34,11 +36,7 @@ window.JJ_WALLET = {
     return [...this.transactions];
   },
 
-  getSessionStats() {
-    const bets = this.transactions.filter(t => t.type === "BET").reduce((n,t) => n + Math.abs(Number(t.amount)||0), 0);
-    const wins = this.transactions.filter(t => t.type === "WIN").reduce((n,t) => n + Math.max(0,Number(t.amount)||0), 0);
-    return { bets, wins, net: wins - bets, count: this.transactions.filter(t => t.type === "BET").length };
-  },
+  getSessionStats() { return { bets: jjSessionStats.bets, wins: jjSessionStats.wins, net: jjSessionStats.wins - jjSessionStats.bets, count: jjSessionStats.count }; },
 
   record(type, amount, note) {
     this.transactions.unshift({
@@ -49,6 +47,8 @@ window.JJ_WALLET = {
       date: new Date().toISOString()
     });
     this.transactions = this.transactions.slice(0, 100);
+    if (type === "BET") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
+    try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session stats unavailable", error); }
     try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
 
