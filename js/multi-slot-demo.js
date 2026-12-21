@@ -133,6 +133,7 @@
   function startAuto(n){stopAuto();autoRunning=true;autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
   function autoNext(){
     if(!autoRunning||!active)return;
+    if(busy){autoTimer=setTimeout(autoNext,120);return;}
     const w=window.JJ_WALLET;
     if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}
     if(autoLeft!==Infinity)autoLeft--;
