@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+"use strict";
+const math = require("../js/couch-lock-engine.js");
+const config = {
+  symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
+  min:5,
+  pay:{leaf:3,bud:4,bong:5,papers:6,jar:8,grinder:10,crown:12,dog:15},
+  tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]]
+};
+const count=Math.max(1000,Number(process.argv[2])||100000);
+let state=0x51c0ffee;
+function rng(){
+  state^=state<<13;state^=state>>>17;state^=state<<5;
+  return (state>>>0)/4294967296;
+}
+let returned=0,hits=0,cascades=0,maxWin=0;
+for(let i=0;i<count;i++){
+  const result=math.createRound(config,1,{rng});
+  returned+=result.totalWin;
+  if(result.totalWin>0)hits++;
+  cascades+=result.cascades.length;
+  if(result.totalWin>maxWin)maxWin=result.totalWin;
+}
+const report={
+  spins:count,
+  theoreticalBet:count,
+  simulatedReturn:returned,
+  rtpPercent:Number((returned/count*100).toFixed(4)),
+  hitFrequencyPercent:Number((hits/count*100).toFixed(4)),
+  averageCascadesPerSpin:Number((cascades/count).toFixed(4)),
+  maxObservedWinX:Number(maxWin.toFixed(2))
+};
+console.log(JSON.stringify(report,null,2));
