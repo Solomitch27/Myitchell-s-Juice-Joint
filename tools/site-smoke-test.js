@@ -64,7 +64,7 @@ assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
 assert.ok(index.includes("css/style.css?v=20261221-replays50"),"PitBoss styles must bypass stale caches");
-assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock16"),"Couch Lock input and sound script must bypass stale caches");
+assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-replay1"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
 assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app.js").includes("RECENT HITS")&&read("js/app.js").includes("VIP CLUB"),"lounge floor must render functional bonus, VIP, Cage, recent-hit and Vault panels");
