@@ -13,7 +13,8 @@ assert.doesNotMatch(app,/<b>JJ<\/b>/,"game chips must not have a generic JJ over
 assert.match(games,/chip: "assets\/chips\/bio-hazard\.svg/,"Bio Hazard must use its dedicated chip art");
 assert.ok(fs.existsSync("assets/chips/bio-hazard.svg"),"Bio Hazard chip art must exist");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"Bio Hazard symbol atlas must exist");
-assert.match(css,/background-image:url\("\.\.\/assets\/symbols\/bio-hazard-art-atlas\.webp\?v=atlas3"\)/,"Bio Hazard reel cells must render the symbol atlas");
+assert.match(demo,/assets\/symbols\/bio-hazard\.svg#/,"Bio Hazard high-value symbols must use the local illustrated SVG set");
+assert.match(demo,/jj-bio-symbol-letter/,"Bio Hazard low-pay marks must render as themed symbols");
 assert.match(demo,/animateBoard\(result\.board/,"Bio Hazard paid spins must animate the final board");
 assert.match(demo,/Engine\.playFreeSpins/,"Bio Hazard 100× buy must use the calibrated bonus engine");
 assert.match(engine,/board:lastBoard/,"bonus engine must return its final board for presentation");
