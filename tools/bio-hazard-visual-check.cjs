@@ -34,7 +34,7 @@ async function inspectDevice(browser,name,options){
   await page.waitForFunction(()=>{const root=document.querySelector("#jj-demo-cabinet");return root&&!root.hidden;},undefined,{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:15000});
   const before=await page.evaluate(async()=>{
-    const atlas=new Image();atlas.src=new URL("assets/symbols/bio-hazard-art-atlas.webp",location.href).href;await atlas.decode();const atlasCanvas=document.createElement("canvas");atlasCanvas.width=atlas.naturalWidth;atlasCanvas.height=atlas.naturalHeight;atlasCanvas.getContext("2d").drawImage(atlas,0,0);const atlasPreview=atlasCanvas.toDataURL("image/png");
+    const atlas=new Image();atlas.src=new URL("assets/symbols/bio-hazard-art-atlas.svg",location.href).href;await atlas.decode();const atlasCanvas=document.createElement("canvas");atlasCanvas.width=atlas.naturalWidth;atlasCanvas.height=atlas.naturalHeight;atlasCanvas.getContext("2d").drawImage(atlas,0,0);const atlasPreview=atlasCanvas.toDataURL("image/png");
     const cells=[...document.querySelectorAll("#jj-demo-reels .jj-reel-cell")];
     const cellData=cells.map(el=>{
       const r=el.getBoundingClientRect(),art=el.querySelector(".jj-bio-sprite"),a=art?.getBoundingClientRect(),style=art?getComputedStyle(art):null;
@@ -51,7 +51,7 @@ async function inspectDevice(browser,name,options){
       portrait:{url:portraitUrl,loaded:portraitLoaded},meter:meter?.textContent||"",board:{width:board.getBoundingClientRect().width,height:board.getBoundingClientRect().height},frame:!!frame,
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth}};
   });
-  const expectedSprite="bio-hazard-art-atlas.webp";
+  const expectedSprite="bio-hazard-art-atlas.svg";
   const atlasPreview=before.atlas.preview;fs.writeFileSync("artifacts/bio-hazard-atlas.png",Buffer.from(atlasPreview.split(",")[1],"base64"));delete before.atlas.preview;
   const bad=before.cells.filter(c=>{const square=Math.abs(c.width-c.height)<=1;if(!square||(!c.hasArt&&!c.hasLetter))return true;if(c.hasArt)return !c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%");return false;});
   if(before.atlas.width!==768||before.atlas.height!==384)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 768×384 (4×2)");
