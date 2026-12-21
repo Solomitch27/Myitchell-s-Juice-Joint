@@ -2756,7 +2756,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(min-width:701px){
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
     display:grid;grid-template-columns:minmax(0,1fr) 340px;
-    grid-template-areas:"trim trim" "head head" "wallet wallet" "reels controls" "message controls" "foot auto" "note note";
+    grid-template-areas:"trim trim" "head head" "wallet wallet" "reels controls" "message controls" "foot autorow" "note note";
     grid-template-rows:8px auto auto auto auto auto auto;
     align-content:start;align-items:start;gap:8px 14px;overflow:hidden;padding:10px;
   }
@@ -2777,7 +2777,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-spin{grid-column:1/-1;grid-row:3;min-height:54px;font-size:18px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-paytable{grid-column:1/3}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-auto-stop{grid-column:3}
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row{grid-area:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;padding:6px}
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row{grid-area:autorow;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;padding:6px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row span{grid-column:1/-1;font-size:9px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row button{min-height:34px;padding:4px;font-size:10px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-foot{grid-area:foot;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;padding:6px;border:1px solid #725b3b;border-radius:8px}
