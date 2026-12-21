@@ -2609,3 +2609,125 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"]) .jj-multi-reel-wrap{padding:8px}
   #jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"]) .jj-multi-controls{padding:8px;gap:6px}
 }
+
+
+/* BIO HAZARD — dedicated finished cabinet pass */
+#jj-demo-cabinet .jj-cabinet-window{
+  box-sizing:border-box;
+  width:min(1080px,calc(100vw - 28px));
+  padding:clamp(12px,2vw,22px);
+  border:8px solid #243b25;
+  outline:2px solid #a8d878;
+  outline-offset:-5px;
+  border-radius:22px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#42613a55,transparent 38%),
+    linear-gradient(145deg,#26312a 0%,#111a14 18%,#080b09 56%,#18231a 100%);
+  box-shadow:inset 0 0 0 2px #d8efaa44,inset 0 0 45px #000e,
+    0 0 0 3px #090c09,0 0 0 7px #78633a,0 28px 90px #000;
+}
+#jj-demo-cabinet .jj-cabinet-window::before{
+  content:"";display:block;height:7px;margin:0 4px 12px;border-radius:8px;
+  background:linear-gradient(90deg,#1a251a,#9bd45b 18%,#e6e9bb 50%,#9bd45b 82%,#1a251a);
+  box-shadow:0 0 18px #8be45a66;
+}
+#jj-demo-cabinet .jj-cabinet-window::after{
+  z-index:0;opacity:.075;pointer-events:none;
+  background-position:center 12%;background-size:cover;
+  mask-image:linear-gradient(180deg,#000 0%,#000 45%,transparent 82%);
+}
+#jj-demo-cabinet .jj-cabinet-window>*{position:relative;z-index:1}
+#jj-demo-cabinet .jj-cabinet-head{
+  min-height:112px;padding:12px 16px 16px;
+  border:1px solid #779a55;border-radius:12px;
+  border-bottom:3px solid #9dc76c;
+  background:
+    radial-gradient(ellipse at 72% 0%,#9ce45b22,transparent 45%),
+    linear-gradient(105deg,#07100a,#1b2a1b 52%,#080d0a);
+  box-shadow:inset 0 0 24px #000b,0 5px 15px #0009;
+}
+#jj-demo-cabinet .jj-cabinet-head h2{
+  color:#f4f0d9;text-shadow:0 2px 2px #000,0 0 16px #9be85d66;
+}
+#jj-demo-cabinet .jj-cabinet-head h2 em{color:#b8ee72}
+#jj-demo-cabinet .jj-toxin-portrait{
+  border:3px solid #b2d87a;border-radius:9px;
+  box-shadow:0 0 0 3px #172719,0 0 22px #8de65b66,inset 0 0 15px #000;
+}
+#jj-demo-cabinet .jj-cabinet-status{
+  margin:10px 2px;padding:10px 14px;
+  border:1px solid #596f46;border-radius:8px;
+  background:linear-gradient(90deg,#070d09,#1b2819,#070d09);
+  box-shadow:inset 0 0 14px #000b;
+}
+#jj-demo-cabinet .jj-cabinet-status strong{font:900 19px Georgia,serif;color:#f4d99b}
+#jj-demo-cabinet .jj-hazard-frame{
+  padding:12px;border:6px ridge #9ab96a;border-radius:14px;
+  background:linear-gradient(145deg,#0b130c,#030604 55%,#111a11);
+  box-shadow:inset 0 0 0 2px #172819,inset 0 0 35px #7ad64a20,
+    0 0 0 3px #0a0d0a,0 0 24px #7fe34b2b;
+}
+#jj-demo-cabinet .jj-hazard-top{
+  padding:5px 8px 10px;margin-bottom:8px;
+  border-bottom:1px solid #5d7d45;color:#c6e99d;
+  text-shadow:0 0 8px #8eea5b55;
+}
+#jj-demo-cabinet .jj-demo-reels{gap:clamp(4px,.7vw,8px)}
+#jj-demo-cabinet .jj-reel-cell{
+  border:2px solid #8aa65e;border-radius:8px;
+  background:radial-gradient(ellipse at 50% 25%,#203b22,#050906 76%);
+  box-shadow:inset 0 0 0 2px #101a10,inset 0 0 18px #000,
+    0 2px 6px #000b;
+}
+#jj-demo-cabinet .jj-reel-cell.wild{border-color:#f0d28d}
+#jj-demo-cabinet .jj-reel-cell.scatter{border-color:#c1ef72}
+#jj-demo-cabinet .jj-reel-cell.multiplier{border-color:#c29aff}
+#jj-demo-cabinet .jj-demo-message{
+  margin:10px 0;padding:10px 12px;min-height:48px;
+  border:1px solid #415a37;border-radius:8px;
+  background:linear-gradient(90deg,#080e09,#172318,#080e09);
+  color:#e3f1d2;letter-spacing:.35px;
+}
+#jj-demo-cabinet .jj-demo-controls{
+  padding:12px;border:1px solid #5c7545;border-radius:11px;
+  background:linear-gradient(110deg,#0a110b,#1b2419 50%,#0a110b);
+  box-shadow:inset 0 0 20px #000b,0 4px 12px #0008;
+}
+#jj-demo-cabinet .jj-demo-controls button,
+#jj-demo-cabinet .jj-auto-row button{
+  border:1px solid #779755;border-radius:7px;
+  background:linear-gradient(#293c27,#111b12);
+  color:#e7f1d9;box-shadow:inset 0 1px #ffffff20,0 3px 7px #0008;
+}
+#jj-demo-cabinet .jj-demo-controls .jj-spin-button{
+  min-height:62px;border:2px solid #d8ef9d;
+  background:linear-gradient(110deg,#d3ef91,#79b64d 48%,#355c2a);
+  color:#101a0d;font-size:19px;font-weight:1000;letter-spacing:2px;
+  box-shadow:inset 0 2px #fff9,0 5px 15px #000b,0 0 18px #8ce15a44;
+}
+#jj-demo-cabinet .jj-demo-controls #jj-demo-buy{
+  border-color:#b99bea;background:linear-gradient(110deg,#43275e,#251738);
+  color:#f0dfff;
+}
+#jj-demo-cabinet .jj-auto-row{
+  margin-top:10px;padding:9px 10px;border:1px solid #354a31;border-radius:8px;
+  background:#080d09;
+}
+#jj-demo-cabinet .jj-auto-row span{color:#a8c58e;font-weight:900;letter-spacing:1.5px}
+#jj-demo-cabinet .jj-demo-foot{
+  padding:12px 4px;border-top:1px solid #5c7047;
+  color:#b5c9a1;
+}
+#jj-demo-cabinet .jj-demo-disclaimer{color:#91a486}
+@media(max-width:600px){
+  #jj-demo-cabinet .jj-cabinet-window{
+    width:100%;border-width:5px;border-radius:0;outline-offset:-4px;
+    padding:9px 8px calc(14px + env(safe-area-inset-bottom));
+  }
+  #jj-demo-cabinet .jj-cabinet-window::before{height:5px;margin-bottom:8px}
+  #jj-demo-cabinet .jj-cabinet-head{min-height:88px;padding:9px;gap:6px}
+  #jj-demo-cabinet .jj-cabinet-status{margin:7px 0;padding:8px}
+  #jj-demo-cabinet .jj-hazard-frame{padding:7px;border-width:4px}
+  #jj-demo-cabinet .jj-demo-controls{padding:8px;gap:6px}
+  #jj-demo-cabinet .jj-demo-controls .jj-spin-button{min-height:56px}
+}
