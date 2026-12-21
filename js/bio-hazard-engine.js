@@ -69,10 +69,10 @@
     return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),cascades,hit,multiplierSum,board,initialBoard,allWins};
   }
   function playFreeSpins(rng,bet,count,cap,scale=CONFIG.bonusScale){
-    let spins=count,payout=0,hitSpins=0,retriggers=0,cascades=0,spinsPlayed=0;
-    while(spins>0){spins--;spinsPlayed++;const r=tumble(rng,bet,scale,Math.max(0,cap-payout));payout+=r.total;cascades+=r.cascades;if(r.hit)hitSpins++;
+    let spins=count,payout=0,hitSpins=0,retriggers=0,cascades=0,spinsPlayed=0,lastBoard=null;
+    while(spins>0){spins--;spinsPlayed++;const r=tumble(rng,bet,scale,Math.max(0,cap-payout));lastBoard=r.board;payout+=r.total;cascades+=r.cascades;if(r.hit)hitSpins++;
       if(countScatters(r.initialBoard)>=3){spins+=CONFIG.retriggerSpins;retriggers++;}if(payout>=cap){payout=cap;break;}}
-    return {payout,hitSpins,retriggers,cascades,spinsPlayed};
+    return {payout,hitSpins,retriggers,cascades,spinsPlayed,board:lastBoard};
   }
   function paidSpin(rng,bet=1,ante=false){
     const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,CONFIG.maxWin*bet),scatters=countScatters(base.initialBoard);
