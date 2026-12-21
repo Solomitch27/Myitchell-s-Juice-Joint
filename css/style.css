@@ -1224,6 +1224,8 @@ a {
 .jj-cabinet-backdrop{position:absolute;inset:0;background:rgba(4,5,6,.94);backdrop-filter:blur(12px)}
 .jj-cabinet-window{position:relative;width:min(1120px,100%);max-height:94dvh;overflow:auto;padding:clamp(14px,2.5vw,28px);border:1px solid #527a45;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#263b2b 0,#111916 42%,#0b0e0d 100%);box-shadow:0 0 65px #37e65b22,0 25px 90px #000}
 .jj-cabinet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #42603c;padding-bottom:16px}
+.jj-cabinet-title{flex:1;min-width:0}
+.jj-toxin-portrait{flex:0 0 auto;height:clamp(82px,13vw,150px);aspect-ratio:2/3;border:1px solid #6a9c4b;border-radius:10px;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-size:auto 100%;background-position:right center;background-repeat:no-repeat;box-shadow:0 0 24px #65ed4b2b,inset 0 0 16px #0008}
 .jj-cabinet-head small,.jj-cabinet-head p{color:#a4c49a;letter-spacing:2px;font-size:10px;margin:0}
 .jj-cabinet-head h2{font:900 clamp(25px,5vw,44px)/1 Georgia,serif;letter-spacing:2px;margin:8px 0;color:#e9f3dc;text-shadow:0 0 18px #59ff6b55}
 .jj-cabinet-head h2 em{color:#8ef36c;font-style:normal}
@@ -1234,8 +1236,11 @@ a {
 .jj-hazard-frame{padding:clamp(9px,2vw,20px);border:2px solid #597b45;border-radius:14px;background:linear-gradient(145deg,#111a13,#050807);box-shadow:inset 0 0 35px #50dc4b18,0 0 28px #6aff3a12}
 .jj-hazard-top{color:#a8d48d;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
 .jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,9px)}
-.jj-reel-cell{aspect-ratio:1/1;display:grid;place-items:center;min-width:0;border:1px solid #3d5940;border-radius:8px;background:linear-gradient(145deg,#25352a,#111a14);font-size:clamp(20px,4vw,48px);text-shadow:0 3px 12px #000;box-shadow:inset 0 0 18px #8bff6b0b;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
-.jj-reel-cell.toxic{color:#9cff77;border-color:#91d76b;box-shadow:inset 0 0 22px #68ff4a25,0 0 12px #65e94a22}
+.jj-reel-cell{position:relative;aspect-ratio:1/1;display:block;min-width:0;overflow:hidden;border:1px solid #3d5940;border-radius:8px;background-color:#020502;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-repeat:no-repeat;background-size:600% 300%;background-position:var(--sprite-x) var(--sprite-y);box-shadow:inset 0 0 18px #8bff6b12,0 0 10px #50d83a12;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
+.jj-reel-cell.wild{border-color:#d2c078;box-shadow:inset 0 0 22px #c8e36c33,0 0 14px #a6d25a44}
+.jj-reel-cell.scatter{border-color:#8ee34c;box-shadow:inset 0 0 24px #5cff4b44,0 0 14px #55eb4b55}
+.jj-reel-cell.multiplier{border-color:#b184e9;box-shadow:inset 0 0 24px #9e59ee55,0 0 15px #9d57e955}
+.jj-multiplier-value{position:absolute;right:4px;bottom:4px;padding:3px 6px;border:1px solid #e0c6ff;border-radius:20px;background:linear-gradient(135deg,#9b54db,#4b197f);color:#fff;font-size:clamp(9px,1.5vw,14px);font-weight:1000;line-height:1;text-shadow:0 1px 3px #16001f;box-shadow:0 0 12px #bd78ff99}
 @keyframes jj-reel-in{from{transform:translateY(-8px);opacity:.45}to{transform:none;opacity:1}}
 .jj-demo-message{min-height:48px;display:grid;place-items:center;text-align:center;color:#d4e4c8;font-weight:700;padding:10px}
 .jj-demo-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1771,3 +1776,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 18px #a7f45b66}
 .jj-game-card[data-game="snowball-blitz"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #7ec9f044}
 .jj-game-card[data-game="midnight-blackjack"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #d9b87544}
+
+/* Bio Hazard mobile touch targets: prevent double-tap zoom on bet controls. */
+#jj-bet-down,#jj-bet-up{min-width:56px;min-height:56px;font-size:26px;touch-action:manipulation}
+.jj-demo-controls button{touch-action:manipulation}
+@media(max-width:560px){.jj-cabinet-head{gap:8px}.jj-toxin-portrait{height:76px}.jj-cabinet-head small,.jj-cabinet-head p{letter-spacing:1px;font-size:8px}.jj-cabinet-head h2{font-size:clamp(21px,7vw,30px)}}
