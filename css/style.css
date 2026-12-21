@@ -1495,7 +1495,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
   display:flex;align-items:flex-end;padding:clamp(24px,4vw,48px);
   border:1px solid #76502c;border-radius:16px;
   background:
-    linear-gradient(90deg,rgba(8,7,11,.96) 0%,rgba(12,8,17,.72) 43%,rgba(10,7,13,.12) 100%),
+    linear-gradient(90deg,rgba(8,7,11,.97) 0%,rgba(12,8,17,.78) 39%,rgba(10,7,13,.20) 100%),
+    url("../assets/lounge/midnight-lounge-hero.svg") center 48%/cover no-repeat,
     radial-gradient(ellipse at 76% 30%,rgba(131,38,190,.38),transparent 42%),
     radial-gradient(ellipse at 88% 78%,rgba(244,102,27,.25),transparent 36%),
     linear-gradient(135deg,#17111c,#08090d 65%,#21120d);
