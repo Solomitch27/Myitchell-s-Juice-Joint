@@ -3082,8 +3082,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* BIO HAZARD — restore the real 4×2 atlas and square 5-row reel cells */
-#jj-demo-reels .jj-demo-reel-strip{height:100%}
-#jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%}
+#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}
+#jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
   background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas5");
@@ -3102,4 +3102,4 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-bio-letter.pay-q{color:#9ce36b}
 #jj-demo-reels .jj-bio-letter.pay-j{color:#bca1ee}
 #jj-demo-reels .jj-bio-letter.pay-10{color:#a8c7d2;font-size:clamp(19px,3.3vw,40px)}
-#jj-demo-cabinet .jj-reel-cell{aspect-ratio:1;min-height:0}
+#jj-demo-cabinet .jj-reel-cell{aspect-ratio:1;min-height:0;box-sizing:border-box;padding:0}
