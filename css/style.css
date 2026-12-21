@@ -1103,3 +1103,25 @@ a {
 #jj-toast{position:fixed;z-index:9999;right:18px;bottom:20px;max-width:90vw;padding:13px 17px;border:1px solid #a8753e;border-radius:8px;background:#211b20;color:#f2e8dc;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
 #jj-toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:650px){.jj-stat-grid,.jj-world-districts{grid-template-columns:1fr}.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.jj-game-art,.jj-game-art img{height:145px;min-height:145px}}
+
+/* MIDNIGHT KENO — responsive game cabinet */
+.jj-game-modal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:14px;background:rgba(5,4,7,.88);backdrop-filter:blur(8px)}
+.jj-game-modal[hidden]{display:none}
+.jj-game-dialog{width:min(620px,100%);max-height:min(92vh,850px);overflow:auto;padding:clamp(16px,3vw,26px);border:1px solid #8b5b31;border-radius:15px;background:radial-gradient(ellipse at top,#302019,#171419 58%);box-shadow:0 24px 90px #000;color:#f5eee6}
+.jj-game-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #49382d;padding-bottom:14px}
+.jj-game-dialog-head small{color:#e29a4c;letter-spacing:2px;font-weight:800}.jj-game-dialog-head h2{font:700 25px Georgia,serif;margin:5px 0 0;letter-spacing:1px}
+.jj-modal-close{width:38px;height:38px;border:1px solid #725039;border-radius:8px;background:#211a20;color:#fff;font-size:27px;line-height:1}
+.jj-keno-rules{color:#c9bdc0;font-size:13px;margin:16px 0}
+.jj-keno-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.jj-keno-number{aspect-ratio:1;border:1px solid #55444b;border-radius:8px;background:linear-gradient(145deg,#302a33,#1b1820);color:#e9e0d7;font-weight:800;font-size:clamp(12px,2.8vw,16px)}
+.jj-keno-number.selected{background:linear-gradient(145deg,#f08a35,#9c4a1e);border-color:#ffc078;color:#1c1009;box-shadow:0 0 14px #f08a3566}
+.jj-keno-number.drawn:not(.selected){border-color:#75b98a;color:#9ee6b2;background:#1d3b2b}.jj-keno-number.selected.drawn{outline:2px solid #9ee6b2;outline-offset:1px}
+.jj-keno-controls{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:12px;margin-top:18px}
+.jj-keno-controls label{display:grid;gap:6px;color:#c9b9a9;font-size:10px;font-weight:800;letter-spacing:1px}
+.jj-keno-controls input{width:100%;min-height:42px;padding:9px;border:1px solid #634b3b;border-radius:7px;background:#100e12;color:#fff}
+#jj-keno-selection{font-size:12px;color:#e9b36b;text-align:right}.jj-keno-controls .jj-button{grid-column:1/-1;min-height:44px}
+#jj-keno-draw:disabled{opacity:.45;cursor:not-allowed}
+.jj-keno-result{margin-top:15px;min-height:68px;padding:13px;border:1px solid #45343a;border-radius:8px;background:#100e12;color:#f0d4a8;line-height:1.7;text-align:center}
+.jj-keno-result small{display:block;color:#a9a0a7}.jj-keno-result span{color:#b9d6bd}
+.jj-keno-footer{margin-top:13px;color:#9d929b;font-size:10px;text-align:center}
+@media(max-width:430px){.jj-keno-board{gap:5px}.jj-keno-number{border-radius:6px}.jj-keno-controls{grid-template-columns:1fr}.jj-keno-controls .jj-button{grid-column:auto}}
