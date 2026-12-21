@@ -26,7 +26,7 @@ function renderCasino(){
 }
 function renderNav(){
  const nav=$("[data-jj-navigation]");if(!nav)return;
- const marks={casino:"♠",sports:"▥",cage:"♣",vault:"◇",vip:"✧",lounge:"◉","bonus-hunt":"✦",pitboss:"⌘"};nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
+ const marks={casino:"C",sports:"S",cage:"T",vault:"V",vip:"VIP",lounge:"L","bonus-hunt":"BH",pitboss:"27"};nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
