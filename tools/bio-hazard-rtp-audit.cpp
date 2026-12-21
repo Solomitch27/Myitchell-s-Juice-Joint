@@ -44,7 +44,7 @@ Eval evaluate(const Board& b,double bet,double scale){
   for(int s=0;s<10;s++){int n=counts[s]+wilds;if(n<8)continue;double p=pay[PAYMAP[s]][min(n,30)]*bet*scale;if(p<=0)continue;e.payout+=p;e.hit=true;for(int i=0;i<N;i++)if(b.id[i]==s||b.id[i]==10)e.remove[i]=true;}
   return e;
 }
-struct Tum{double payout=0;bool hit=false;int scatters=0,cascades=0;};
+struct Tum{double payout=0,base=0;int multiplierSum=0;bool hit=false;int scatters=0,cascades=0;};
 Tum tumble(RNG& r,double bet,double scale,double cap){
   Board b=makeBoard(r);Tum out;out.scatters=scatterCount(b);double baseTotal=0;int multiplierSum=0;
   for(int c=0;c<MAX_CASCADES;c++){
@@ -53,12 +53,12 @@ Tum tumble(RNG& r,double bet,double scale,double cap){
     if(baseTotal*max(1,multiplierSum)>=cap)break;
     for(int i=0;i<N;i++)if(e.remove[i]){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==12?pickMult(r):0);}
   }
-  out.payout=min(baseTotal*max(1,multiplierSum),cap);return out;
+  out.base=baseTotal;out.multiplierSum=multiplierSum;out.payout=min(baseTotal*max(1,multiplierSum),cap);return out;
 }
-struct Bonus{double payout=0;int spins=0,retriggers=0,hitSpins=0;};
+struct Bonus{double payout=0;int spins=0,retriggers=0,hitSpins=0,stickyMultiplier=0;};
 Bonus freeSpins(RNG& r,double bet,int count,double cap,double scale){
-  Bonus b;int left=count;
-  while(left>0){left--;b.spins++;Tum t=tumble(r,bet,scale,max(0.0,cap-b.payout));b.payout+=t.payout;if(t.hit)b.hitSpins++;if(t.scatters>=3){left+=5;b.retriggers++;}if(b.payout>=cap){b.payout=cap;break;}}
+  Bonus b;int left=count,sticky=0;
+  while(left>0){left--;b.spins++;Tum t=tumble(r,bet,scale,max(0.0,cap-b.payout));if(t.hit){b.hitSpins++;sticky+=t.multiplierSum;}b.stickyMultiplier=sticky;b.payout+=min(t.base*max(1,sticky),max(0.0,cap-b.payout));if(t.scatters>=3){left+=5;b.retriggers++;}if(b.payout>=cap){b.payout=cap;break;}}
   return b;
 }
 struct Paid{double base=0,scatter=0,bonus=0;bool hit=false;int scatters=0;};
@@ -67,15 +67,15 @@ Paid paidSpin(RNG& r,double baseScale,double bonusScale){
   if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,15000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.hit=true;}
   return p;
 }
-void natural(uint64_t n,uint32_t seed){
+void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
   RNG r(seed);long double base=0,scatter=0,bonus=0;uint64_t hits=0,features=0;double maxwin=0;
-  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,5.9055,40.70);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
+  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
   long double total=base+scatter+bonus;
   cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" max="<<maxwin<<"\n";
 }
-void buys(uint64_t n,uint32_t seed){
+void buys(uint64_t n,uint32_t seed,double buyScale){
   RNG r(seed);long double ret=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,54.66);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
   cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" max="<<mx<<"\n";
 }
-int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;natural(n,20261220);natural(n,20261221);buys(b,20261223);buys(b,20261224);}
+int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.9055;double bonus=argc>4?stod(argv[4]):40.70;double buy=argc>5?stod(argv[5]):54.66;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy);buys(b,20261224,buy);}
