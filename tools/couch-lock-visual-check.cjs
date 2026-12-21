@@ -7,8 +7,8 @@ const report = { site, checks: [], errors: [] };
 
 async function waitForDeployedBuild() {
   const index = fs.readFileSync("index.html", "utf8");
-  const cssVersion = index.match(/css\\/style\\.css\\?v=([^"]+)/)?.[1];
-  const jsVersion = index.match(/js\\/multi-slot-demo\\.js\\?v=([^"]+)/)?.[1];
+  const cssVersion = index.match(/css\/style\.css\?v=([^"]+)/)?.[1];
+  const jsVersion = index.match(/js\/multi-slot-demo\.js\?v=([^"]+)/)?.[1];
   if (!cssVersion || !jsVersion) throw new Error("Could not read current CSS/JS cache versions from index.html");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
