@@ -420,3 +420,63 @@ button:focus-visible,a:focus-visible,input:focus-visible{
   #jj-featured-games .jj-game-info h3{font-size:13px!important}
   #jj-featured-games .jj-game-description{font-size:9px!important}
 }
+
+
+/* Pass 2 — align the shell more closely with the approved lounge reference. */
+@media(min-width:1024px){
+  /* The reference uses the left rail for primary destinations; avoid duplicate nav. */
+  #jj-header #jj-top-nav{display:none!important}
+  #jj-header .jj-brand{flex:0 0 236px;max-width:236px}
+  #jj-header .jj-brand img{max-width:236px;height:54px}
+  #jj-header .jj-header-search{margin-left:clamp(12px,3vw,54px)!important;max-width:470px}
+  #jj-header .jj-header-actions{margin-left:auto}
+  #jj-sidebar{padding-top:24px!important}
+  #jj-sidebar nav button.jj-nav-item{min-height:46px;padding-inline:12px!important}
+  #jj-main{padding-top:18px!important}
+}
+#jj-lounge-banner{
+  background:
+    linear-gradient(90deg,rgba(8,7,9,.84) 0%,rgba(8,7,9,.46) 35%,rgba(8,7,9,.06) 72%),
+    linear-gradient(0deg,rgba(8,7,9,.34),transparent 45%),
+    url("../assets/lounge/midnight-lounge-hero.svg") center/cover no-repeat!important;
+}
+#jj-featured-games .jj-game-card{
+  border-color:rgba(194,146,91,.32)!important;
+  background:#100e12!important;
+}
+#jj-featured-games .jj-game-art{
+  aspect-ratio:1.24/1;
+  border-bottom-color:rgba(219,157,94,.32)!important;
+}
+#jj-featured-games .jj-game-info{
+  background:linear-gradient(180deg,rgba(30,24,29,.98),rgba(17,15,19,.99));
+}
+#jj-featured-games .jj-game-info h3{letter-spacing:.1px}
+#jj-featured-games .jj-card-actions{display:flex;align-items:center;gap:6px}
+#jj-featured-games .jj-card-actions .jj-game-button{flex:1}
+#jj-featured-games .jj-card-actions .jj-icon-action{
+  display:grid;place-items:center;width:32px;min-width:32px;height:32px;
+  border:1px solid rgba(201,154,101,.24);border-radius:8px;
+  background:rgba(10,9,12,.62);color:#e8bb7d
+}
+#jj-featured-games .jj-card-actions .jj-icon-action.queued{border-color:#8fc98c;background:rgba(40,92,53,.24);color:#b8e9ad}
+.jj-compact-feature-row{align-items:stretch}
+.jj-compact-feature{position:relative;overflow:hidden}
+.jj-compact-feature::after{
+  content:"";position:absolute;right:-30px;bottom:-48px;width:140px;height:140px;
+  border-radius:50%;background:radial-gradient(circle,rgba(221,143,65,.1),transparent 68%);pointer-events:none
+}
+.jj-compact-feature button{position:relative;z-index:1}
+#jj-chat-panel .jj-chat-tabs{flex:0 0 auto}
+#jj-chat-panel .jj-chat-feed{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
+#jj-chat-panel .jj-chat-compose input{min-width:0}
+@media(max-width:1023px){
+  #jj-header #jj-top-nav{display:none!important}
+  #jj-header .jj-brand{flex:0 0 145px;max-width:145px}
+  #jj-header .jj-brand img{max-width:145px}
+}
+@media(max-width:700px){
+  #jj-header .jj-brand{flex-basis:108px;max-width:108px}
+  #jj-header .jj-brand img{max-width:108px}
+  #jj-featured-games .jj-game-art{aspect-ratio:1.08/1}
+}
