@@ -10,7 +10,7 @@ window.JJ_GAMES = [
  {id:"midnight-mines",name:"Midnight Mines",category:"Originals",type:"25-Tile Hazard Grid",status:"live",image:"assets/games/midnight-mines.webp",description:"Reveal safe tiles, build the multiplier, and cash out."},
  {id:"midnight-crash",name:"Midnight Crash",category:"Originals",type:"Multiplier Game",status:"live",image:"assets/games/midnight-crash.webp",description:"Ride the multiplier and cash out before the crash."},
  {id:"midnight-plinko",name:"Midnight Plinko",category:"Originals",type:"8-Row Risk Board",status:"live",image:"assets/games/midnight-plinko.webp",description:"Drop a chip through the Midnight multiplier board."},
- {id:"midnight-dice",name:"Midnight Dice",category:"Originals",type:"Over / Under",status:"coming-soon",image:"assets/games/midnight-dice.webp",description:"Set your target and test your luck."},
+ {id:"midnight-dice",name:"Midnight Dice",category:"Originals",type:"Over / Under",status:"live",image:"assets/games/midnight-dice.webp",description:"Set your target and test your luck."},
  {id:"midnight-roulette",name:"Midnight Roulette",category:"Table Games",type:"European Roulette",status:"coming-soon",image:"assets/games/midnight-roulette.webp",description:"A classic single-zero roulette table."}
 ];
 window.JJ_GAME_CATEGORIES=["All Games","Slots","Originals","Table Games","Live Casino","Favorites","Recently Played"];
