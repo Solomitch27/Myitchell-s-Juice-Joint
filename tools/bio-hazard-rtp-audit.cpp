@@ -46,9 +46,14 @@ Eval evaluate(const Board& b,double bet,double scale){
 }
 struct Tum{double payout=0;bool hit=false;int scatters=0,cascades=0;};
 Tum tumble(RNG& r,double bet,double scale,double cap){
-  Board b=makeBoard(r);Tum out;out.scatters=scatterCount(b);
-  for(int c=0;c<MAX_CASCADES;c++){Eval e=evaluate(b,bet,scale);if(!e.hit)break;out.hit=true;out.cascades++;int vial=0;for(int i=0;i<N;i++)if(b.id[i]==13)vial+=b.val[i];out.payout+=e.payout*max(1,vial);if(out.payout>=cap){out.payout=cap;break;}for(int i=0;i<N;i++)if(e.remove[i]){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==13?pickMult(r):0);}}
-  out.payout=min(out.payout,cap);return out;
+  Board b=makeBoard(r);Tum out;out.scatters=scatterCount(b);double baseTotal=0;int multiplierSum=0;
+  for(int c=0;c<MAX_CASCADES;c++){
+    Eval e=evaluate(b,bet,scale);if(!e.hit)break;out.hit=true;out.cascades++;baseTotal+=e.payout;
+    for(int i=0;i<N;i++)if(b.id[i]==13){multiplierSum+=b.val[i];e.remove[i]=true;}
+    if(baseTotal*max(1,multiplierSum)>=cap)break;
+    for(int i=0;i<N;i++)if(e.remove[i]){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==13?pickMult(r):0);}
+  }
+  out.payout=min(baseTotal*max(1,multiplierSum),cap);return out;
 }
 struct Bonus{double payout=0;int spins=0,retriggers=0,hitSpins=0;};
 Bonus freeSpins(RNG& r,double bet,int count,double cap,double scale){
@@ -64,13 +69,13 @@ Paid paidSpin(RNG& r,double baseScale,double bonusScale){
 }
 void natural(uint64_t n,uint32_t seed){
   RNG r(seed);long double base=0,scatter=0,bonus=0;uint64_t hits=0,features=0;double maxwin=0;
-  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,6.565,44.02);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
+  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,6.212,41.66);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
   long double total=base+scatter+bonus;
   cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" max="<<maxwin<<"\n";
 }
 void buys(uint64_t n,uint32_t seed){
   RNG r(seed);long double ret=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,59.43);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,57.0);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
   cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" max="<<mx<<"\n";
 }
-int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):5000000;uint64_t b=argc>2?stoull(argv[2]):100000;natural(n,20261220);buys(b,20261223);}
+int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;natural(n,20261220);natural(n,20261221);buys(b,20261223);buys(b,20261224);}
