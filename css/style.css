@@ -3112,3 +3112,26 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-demo-cabinet .jj-hazard-frame{flex:0 0 auto}
   #jj-demo-cabinet #jj-demo-reels{max-width:none}
 }
+
+
+/* Bio Hazard — connect the cabinet to the lounge Bonus Hunt queue. */
+#jj-demo-cabinet .jj-hunt-row{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:8px 0;padding:9px 12px;border:1px solid #4c6d3d;border-radius:9px;
+  background:linear-gradient(100deg,#0b140c,#172617 55%,#0b120c);
+}
+#jj-demo-cabinet .jj-hunt-row button{
+  min-height:42px;padding:0 18px;border:1px solid #b6e67a;border-radius:8px;
+  background:linear-gradient(135deg,#2c4821,#111d11);color:#e1f5c5;
+  font-weight:1000;letter-spacing:1px;text-shadow:0 1px 3px #000;
+  box-shadow:inset 0 0 12px #a2e55a22,0 0 12px #7ed64a22;cursor:pointer;
+}
+#jj-demo-cabinet .jj-hunt-row button.saved{
+  border-color:#e5c47b;background:linear-gradient(135deg,#604729,#2b1c11);
+  color:#ffe6ae;box-shadow:inset 0 0 12px #f4ce7722,0 0 12px #e4b35c22;
+}
+#jj-demo-cabinet .jj-hunt-row small{color:#9db18c;font-size:9px;letter-spacing:.8px;text-align:center}
+@media(max-width:600px){
+  #jj-demo-cabinet .jj-hunt-row{flex-direction:column;gap:5px;padding:8px}
+  #jj-demo-cabinet .jj-hunt-row button{width:100%;min-height:40px}
+}
