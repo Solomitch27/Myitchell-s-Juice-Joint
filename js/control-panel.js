@@ -51,17 +51,20 @@
  }
  function openRedeem(){const input=$("#jj-stream-redeem-code");if(input)input.focus();}
  function identity(){return user().trim().toLowerCase();}
- function claimCode(raw){
-  const code=String(raw||"").trim().toUpperCase(),e=events(),d=e.code,who=identity();
+ async function claimCode(raw){
+  const code=String(raw||"").trim().toUpperCase();
+  if(window.JJ_API?.configured){try{const r=await window.JJ_API.claimStreamCode(code);return "CODE CLAIMED · "+money(r.amount)+" shared credits added to your account.";}catch(e){return "CODE NOT CLAIMED · "+(e.message||"server unavailable");}}
+  const e=events(),d=e.code,who=identity();
   if(!d||d.code!==code||d.expiresAt<=Date.now()||d.claims.length>=d.maxClaims)return "That code is expired, unavailable, or fully claimed.";
   if(d.claims.includes(who))return "This player profile already claimed this drop.";
-  d.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(d.amount);renderChatEvents();return "CODE CLAIMED · "+money(d.amount)+" virtual credits added to this browser.";
+  d.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(d.amount);renderChatEvents();return "LOCAL PREVIEW · "+money(d.amount)+" credits added to this browser.";
  }
- function claimRain(){
+ async function claimRain(){
+  if(window.JJ_API?.configured){try{const r=await window.JJ_API.claimRainDrop();status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" shared credits added to your account.");return;}catch(e){status("jj-stream-claim-status","RAIN NOT CLAIMED · "+(e.message||"server unavailable"));return;}}
   const e=events(),r=e.rain,who=identity();
   if(!r||r.expiresAt<=Date.now())return status("jj-stream-claim-status","Rain window has closed.");
   if(r.claims.includes(who))return status("jj-stream-claim-status","You already claimed this rain drop.");
-  r.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(r.amount);status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" virtual credits added.");renderChatEvents();
+  r.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(r.amount);status("jj-stream-claim-status","LOCAL PREVIEW · "+money(r.amount)+" credits added to this browser.");renderChatEvents();
  }
  function refreshTicketCount(){let raw=null;try{raw=localStorage.getItem("jj_raffle_ticket_total");if(raw===null){raw=String(Math.floor((window.JJ_WALLET?.getTotalWagered?.()||0)/1000));localStorage.setItem("jj_raffle_ticket_total",raw);}}catch{raw="0";}const n=Math.max(0,Number(raw)||0);if($("#jj-local-tickets"))$("#jj-local-tickets").textContent=String(n);}
  function wireDeck(){
@@ -90,12 +93,12 @@
  }
  function mountChat(){
   const feed=$("#jj-live-chat"),form=$("#jj-chat-compose");if(!feed||!form)return;
-  if(!$("#jj-stream-redeem")){const box=document.createElement("div");box.id="jj-stream-redeem";box.className="jj-stream-redeem";box.innerHTML='<label>REDEEM A STREAM CODE<input id="jj-stream-redeem-code" maxlength="32" placeholder="Enter promo code"></label><button type="button" id="jj-stream-redeem-button">REDEEM</button><button type="button" id="jj-stream-rain-claim" hidden>CLAIM RAIN</button><p id="jj-stream-claim-status" role="status"></p>';form.before(box);$("#jj-stream-redeem-button").onclick=()=>status("jj-stream-claim-status",claimCode($("#jj-stream-redeem-code").value));$("#jj-stream-rain-claim").onclick=claimRain;}
+  if(!$("#jj-stream-redeem")){const box=document.createElement("div");box.id="jj-stream-redeem";box.className="jj-stream-redeem";box.innerHTML='<label>REDEEM A STREAM CODE<input id="jj-stream-redeem-code" maxlength="32" placeholder="Enter promo code"></label><button type="button" id="jj-stream-redeem-button">REDEEM</button><button type="button" id="jj-stream-rain-claim" hidden>CLAIM RAIN</button><p id="jj-stream-claim-status" role="status"></p>';form.before(box);$("#jj-stream-redeem-button").onclick=()=>claimCode($("#jj-stream-redeem-code").value).then(message=>status("jj-stream-claim-status",message));$("#jj-stream-rain-claim").onclick=claimRain;}
   renderChatEvents();
  }
  document.addEventListener("submit",e=>{
   if(e.target.id!=="jj-chat-compose")return;const input=e.target.querySelector("input"),value=input?.value.trim()||"",m=value.match(/^\/claim\s+([A-Z0-9-]{4,32})$/i);if(!m)return;
-  e.preventDefault();e.stopImmediatePropagation();status("jj-stream-claim-status",claimCode(m[1]));input.value="";
+  e.preventDefault();e.stopImmediatePropagation();claimCode(m[1]).then(message=>status("jj-stream-claim-status",message));input.value="";
  },true);
  document.addEventListener("jj:chatRendered",renderChatEvents);
  document.addEventListener("jj:walletUpdate",refreshTicketCount);
