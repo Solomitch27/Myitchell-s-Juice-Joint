@@ -51,9 +51,6 @@ export default {async fetch(req,env){
    const r=await env.DB.prepare("SELECT id,display_name,vip_tier FROM players WHERE id<>? AND display_name IS NOT NULL AND lower(display_name) LIKE lower(?) ORDER BY last_seen DESC LIMIT 12").bind(u.id,"%"+safeQ+"%").all();
    return out({players:r.results});
   }
-  if(req.method==="GET"&&p==="/wallet"){")+"%").all();
-   return out({players:r.results});
-  }
   if(req.method==="GET"&&p==="/wallet"){const a=await env.DB.prepare("SELECT credits FROM players WHERE id=?").bind(u.id).first(),t=await env.DB.prepare("SELECT kind,amount,note,created_at FROM ledger WHERE player_id=? ORDER BY id DESC LIMIT 30").bind(u.id).all();return out({credits:a.credits,transactions:t.results});}
   if(req.method==="POST"&&p==="/tip"){const b=await read(req),to=String(b.to||""),n=amt(b.amount);if(!to||to===u.id||!n)return out({error:"BAD_TIP"},400);await env.DB.prepare("INSERT OR IGNORE INTO players(id,credits,created_at) VALUES(?,10000,?)").bind(to,Date.now()).run();const a=await env.DB.prepare("UPDATE players SET credits=credits-? WHERE id=? AND credits>=? RETURNING id").bind(n,u.id,n).first();if(!a)return out({error:"INSUFFICIENT_CREDITS"},409);await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n,to),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"TIP_SENT",-n,"Tip sent",Date.now()),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(to,"TIP_RECEIVED",n,"Tip received",Date.now())]);return out({ok:true,amount:n});}
   if(req.method==="POST"&&p==="/chat"){const b=await read(req),m=String(b.message||"").replace(/[\u0000-\u001f]/g,"").trim();if(!m||m.length>240)return out({error:"BAD_MESSAGE"},400);const r=await env.DB.prepare("INSERT INTO chat(player_id,message,created_at) VALUES(?,?,?)").bind(u.id,m,Date.now()).run();return out({ok:true,id:r.meta.last_row_id},201);}
