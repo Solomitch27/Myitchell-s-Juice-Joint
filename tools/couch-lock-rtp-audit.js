@@ -25,9 +25,9 @@ const report={
   spins:count,
   theoreticalBet:count,
   simulatedReturn:returned,
-  rtpPercent:Number((returned/count*100).toFixed(4)),
+  rtpPercent:Number(rtpPercent.toFixed(4)),
   hitFrequencyPercent:Number((hits/count*100).toFixed(4)),
   averageCascadesPerSpin:Number((cascades/count).toFixed(4)),
   maxObservedWinX:Number(maxWin.toFixed(2))
 };
-console.log(JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));\nif(Math.abs(rtpPercent-96.5)>0.25){console.error("Couch Lock simulated RTP is outside the 96.5% ±0.25% audit band.");process.exit(1);}
