@@ -31,7 +31,7 @@ assert.ok(wallet.includes("resetSession()")&&wallet.includes("startedAt"),"walle
 assert.ok(app.includes("SESSION CHECK")&&app.includes("RETURN / WAGER")&&app.includes("Provably-fair server seeds"),"PitBoss must display transparent session metrics and clearly disclose unavailable fairness verification");
 assert.ok(wallet.includes("recordReplay(replay)")&&wallet.includes("jj_demo_big_win_replays"),"wallet must retain capped local big-win replay snapshots");
 assert.ok(multi.includes("total/wager>=50")&&multi.includes("replaySteps.push")&&multi.includes("function replay(replayId)"),"slot games must capture and replay 50×+ cascade snapshots");
-assert.ok(app.includes("BIG WIN REPLAYS")&&app.includes("data-replay-id")&&app.includes("jj:replayUpdate"),"PitBoss must expose saved big-win replays and update the archive");
+assert.ok(app.includes("BIG WIN REPLAYS")&&app.includes("data-replay-id")&&app.includes("jj:replayUpdate")&&app.includes("JJ_MULTI_DEMOS?.replay"),"PitBoss must expose saved big-win replays and wire their playback action");
 assert.ok(css.includes(".jj-replay-row"),"big-win replay archive must have responsive row styling");
 assert.ok(app.includes("total tracked demo wagers")&&!app.includes("tiers[tier].rate"),"VIP panel must not display an undefined reward rate");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
