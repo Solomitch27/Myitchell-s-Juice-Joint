@@ -92,14 +92,15 @@ function activityPage(){
 }
 function dashboardPanels(){
  const tx=wallet?.getTransactions?.()||[],stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
- const hunt=read("jj_bonus_hunt"),wagered=tx.filter(t=>t.type==="BET"||t.type==="BONUS BUY").reduce((sum,t)=>sum+Math.abs(Number(t.amount)||0),0);
- const tiers=[{name:"BRONZE",next:25000,rate:"0%"},{name:"SILVER",next:100000,rate:"0.5%"},{name:"GOLD",next:250000,rate:"1%"},{name:"PLATINUM",next:1000000,rate:"1.5%"},{name:"OBSIDIAN",next:Infinity,rate:"2%"}];
+ const hunt=read("jj_bonus_hunt"),wagered=wallet?.getTotalWagered?.()||0;
+ const tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
  let tier=tiers.findIndex(t=>wagered<t.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  const hits=tx.filter(t=>t.type==="WIN"&&Number(t.amount)>0).slice(0,3);
  const hitRows=hits.length?hits.map(t=>'<li><span>'+escapeText(t.note||"Game win")+'</span><strong>+'+money(t.amount)+'</strong></li>').join(""):'<li class="jj-empty-hit">Your recent wins will appear here after a game round.</li>';
  return '<section id="jj-bottom-panels" aria-label="Lounge dashboard"><article class="jj-panel jj-panel-bonus"><div class="jj-panel-kicker">YOUR NEXT BIG HIT</div><h2>BONUS HUNT</h2><strong class="jj-panel-metric">'+hunt.length+' <small>GAMES QUEUED</small></strong><p>'+(hunt.length?"Your saved games are lined up for the hunt.":"Save a game with the ✦ button and build your hunt queue.")+'</p><button class="jj-text-action" data-section="bonus-hunt">OPEN HUNT QUEUE →</button></article><article class="jj-panel jj-panel-vip"><div class="jj-panel-kicker">LOYALTY & STATUS</div><h2>VIP CLUB</h2><strong class="jj-panel-metric">'+tiers[tier].name+'</strong><p>'+money(wagered)+' total demo wagers · '+tiers[tier].rate+' reward tier</p><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small class="jj-panel-foot">'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' TO NEXT TIER':"TOP TIER REACHED")+'</small><button class="jj-text-action" data-section="vip">VIEW VIP STATUS →</button></article><article class="jj-panel jj-panel-cage"><div class="jj-panel-kicker">TABLES ARE OPEN</div><h2>THE CAGE</h2><strong class="jj-panel-metric">MIDNIGHT BLACKJACK</strong><p>Step into the table room for a dedicated blackjack demo.</p><button class="jj-panel-play" data-launch="midnight-blackjack">PLAY BLACKJACK →</button></article><article class="jj-panel jj-panel-hits"><div class="jj-panel-kicker">LATEST SESSION RETURNS</div><h2>RECENT HITS</h2><ul class="jj-hit-list">'+hitRows+'</ul><div class="jj-panel-foot">'+stats.count+' ROUNDS · '+(stats.net>=0?"+":"−")+money(Math.abs(stats.net))+' SESSION NET</div><button class="jj-text-action" data-section="pitboss">VIEW SESSION LEDGER →</button></article><article class="jj-panel jj-panel-vault"><div class="jj-panel-kicker">PRIVATE CREDIT STORAGE</div><h2>THE VAULT</h2><strong id="jj-vault-panel-balance" class="jj-panel-metric">'+money(wallet?.getVault()||0)+'</strong><p>Keep part of your demo balance set aside between sessions.</p><button class="jj-text-action" data-section="vault">OPEN THE VAULT →</button></article><article class="jj-panel jj-panel-lounge"><div class="jj-panel-kicker">THE SOCIAL FLOOR</div><h2>THE LOUNGE</h2><strong class="jj-panel-metric">PULL UP A SEAT</strong><p>Chat, player tips and community drops are planned for the connected social release.</p><button class="jj-text-action" data-section="lounge">ENTER THE LOUNGE →</button></article></section>';
 }
+function refreshDashboardPanels(){const panel=$("#jj-bottom-panels");if(!panel)return;const wrap=document.createElement("div");wrap.innerHTML=dashboardPanels();panel.replaceWith(wrap.firstElementChild);}
 function navigate(target){
  current=target;renderNav();
  if(target==="casino"){
@@ -123,8 +124,8 @@ function bind(){
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
- document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();});
-document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino")renderCasino();else if(current==="bonus-hunt")bonusPage();});
+ document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="casino")refreshDashboardPanels();});
+document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
  $("#jj-vault-button")?.addEventListener("click",()=>navigate("vault"));
  $("#jj-profile-button")?.addEventListener("click",()=>navigate("profile"));
  profileButton();
