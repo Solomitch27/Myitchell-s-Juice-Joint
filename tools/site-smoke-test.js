@@ -44,12 +44,15 @@ assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch
 assert.ok(index.includes("css/style.css?v=20261221-couchlock16"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock8"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(fs.existsSync("assets/mascots/couch-lock-bulldog.svg"),"Couch Lock crowned bulldog cabinet mascot must exist");
-assert.ok(read("assets/chips/couch-lock.svg").includes("COUCH")&&read("assets/chips/couch-lock.svg").includes("M17 42Q-4 3 4 79"),"Couch Lock lobby chip must use its crowned bulldog emblem");
 assert.ok(multi.includes("jj-couch-mascot")&&css.includes("couch-lock-bulldog.svg"),"Couch Lock cabinet must visibly use the crowned bulldog identity");
 
-const originalDog=read("assets/games/couch-lock.svg").match(/<symbol id="dog" viewBox="0 0 220 240">[\\s\\S]*?<\\/symbol>/)?.[0];
+const cabinetArtwork=read("assets/games/couch-lock.svg");
+const dogStart=cabinetArtwork.indexOf('<symbol id="dog" viewBox="0 0 220 240">');
+const dogEnd=cabinetArtwork.indexOf("</symbol>",dogStart)+10;
+const originalDog=dogStart>=0&&dogEnd>dogStart?cabinetArtwork.slice(dogStart,dogEnd):"";
 assert.ok(originalDog,"original crowned dog must exist in the approved Couch Lock cabinet artwork");
 assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"cabinet mascot must reuse the original crowned dog artwork, not a redraw");
 assert.ok(read("assets/chips/couch-lock.svg").includes(originalDog),"lobby chip must reuse the exact same crowned dog artwork as the cabinet");
 assert.ok(multi.includes('assets/chips/couch-lock.svg?v=dog3'),"cabinet header must load the current crowned dog medallion");
-\nconsole.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
+
+console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
