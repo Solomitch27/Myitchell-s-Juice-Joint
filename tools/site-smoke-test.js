@@ -109,5 +109,5 @@ assert.ok(css.includes("grid-template-columns:210px minmax(0,1fr) 275px")&&css.i
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
 assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
 
-assert.ok(nav.includes("Live Casino")&&nav.includes("Pitboss 27")&&nav.includes("Promotions")&&nav.includes("Bonuses"),"sidebar must include the requested lounge destinations");
+assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&read("js/navigation.js").includes("Bonuses"),"sidebar must include the requested lounge destinations");
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
