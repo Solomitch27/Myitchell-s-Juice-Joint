@@ -67,7 +67,7 @@ async function inspect(browser, name, viewport, mobile) {
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
   }
-  await page.locator('[data-section="cage"]').first().click();
+  await page.locator(mobile ? '#jj-mobile-nav [data-section="cage"]' : '#jj-header [data-section="cage"]').click();
   await page.waitForFunction(()=>document.querySelector("#jj-main h1")?.textContent.includes("THE CAGE"));
   await page.locator(".jj-back-casino").click();
   await page.waitForSelector("#jj-featured-games .jj-game-card");
