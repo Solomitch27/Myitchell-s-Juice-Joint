@@ -70,6 +70,10 @@ async function inspectDevice(browser, name, options) {
       const headerBackground = getComputedStyle(modal.querySelector(".jj-multi-head")).backgroundImage;
       const boardRect = modal.querySelector(".jj-multi-reel-wrap").getBoundingClientRect();
       const artRect = modal.querySelector(".jj-multi-symbol-art").getBoundingClientRect();
+      const down = modal.querySelector("#jj-multi-down");
+      const up = modal.querySelector("#jj-multi-up");
+      const downRect = down.getBoundingClientRect(), upRect = up.getBoundingClientRect();
+      const downStyle = getComputedStyle(down), upStyle = getComputedStyle(up);
       const rect = modal.getBoundingClientRect();
       const selectors = [".jj-multi-head",".jj-multi-wallet",".jj-multi-reel-wrap",".jj-multi-message","#jj-bonus-stage","#jj-multi-pay-panel",".jj-multi-controls",".jj-auto-row",".jj-multi-foot",".jj-multi-note"];
       const sections = selectors.map(selector => {
@@ -91,6 +95,7 @@ async function inspectDevice(browser, name, options) {
           headerBackground
         },
         board: { width:Number(boardRect.width.toFixed(2)),height:Number(boardRect.height.toFixed(2)),symbolWidth:Number(artRect.width.toFixed(2)),symbolHeight:Number(artRect.height.toFixed(2)) },
+        betAdjusters:{down:{width:Number(downRect.width.toFixed(2)),height:Number(downRect.height.toFixed(2)),position:downStyle.position,gridColumn:downStyle.gridColumn},up:{width:Number(upRect.width.toFixed(2)),height:Number(upRect.height.toFixed(2)),position:upStyle.position,gridColumn:upStyle.gridColumn}},
         sections,
         rootScroll:{height:root.scrollHeight,clientHeight:root.clientHeight},
         cellCount: measurements.length,
@@ -125,6 +130,9 @@ async function inspectDevice(browser, name, options) {
   }
   if (Math.abs(before.board.symbolWidth-before.board.symbolHeight) > 1) {
     report.errors.push(name + ": reel symbol artwork is stretched instead of remaining square");
+  }
+  if (name === "mobile" && (before.betAdjusters.down.width < 60 || before.betAdjusters.up.width < 60 || before.betAdjusters.down.position !== "static" || before.betAdjusters.up.position !== "static")) {
+    report.errors.push(name + ": mobile bet decrease/increase buttons are not full-size grid controls");
   }
   if (before.cabinetFrame.mascotPresent || before.cabinetFrame.headerBackground.includes("couch-lock-bulldog.svg")) {
     report.errors.push(name + ": legacy SVG dog is still rendered in the Couch Lock game header");
