@@ -1,6 +1,6 @@
 # Bio Hazard 1000 — RTP Calibration Audit
 
-**Status:** calibrated 6×5 engine and reproducible reference simulation are in the repository. The live cabinet is not yet switched over; original artwork migration and cabinet integration remain in progress.
+**Status:** the calibrated 6×5 engine is connected to the live demo cabinet through `js/demo-slot.js`. The cabinet uses the local Bio Hazard symbol atlas, a Dr. Toxin portrait, smooth staggered reel motion, and a 100× free-spins purchase flow. The game remains a virtual-credit prototype, not a certified casino product.
 
 ## Reference simulation
 
