@@ -115,11 +115,11 @@
     const el=$("#jj-multi-reels");if(!el||!active){done();return;}
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduced){draw(finalBoard);done();return;}
-    const randomBoard=cells(active),duration=turbo?460:760,stagger=turbo?48:86;
+    const spinBoards=Array.from({length:3},()=>cells(active)),duration=turbo?560:920,stagger=turbo?42:72;
     el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);
     el.innerHTML=Array.from({length:active.cols},(_,col)=>{
-      const strip=Array.from({length:active.rows*2},(_,slot)=>{
-        const row=slot%active.rows,index=row*active.cols+col,id=slot<active.rows?randomBoard[index]:finalBoard[index];
+      const strip=Array.from({length:active.rows*4},(_,slot)=>{
+        const row=slot%active.rows,index=row*active.cols+col,id=slot<active.rows*3?spinBoards[Math.floor(slot/active.rows)][index]:finalBoard[index];
         return '<div class="jj-multi-cell">'+symbolMarkup(id)+'</div>';
       }).join("");
       return '<div class="jj-multi-reel-column"><div class="jj-multi-reel-strip jj-column-spinning" style="--spin-duration:'+duration+'ms;--spin-delay:'+(col*stagger)+'ms">'+strip+'</div></div>';
@@ -191,7 +191,7 @@
     const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;wagered+=wager;sync();w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
-    let board=cells(active),total=0,round=0,allHits=[],bonusPlayed=false;
+    let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false;
     const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total win");const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
@@ -211,6 +211,30 @@
       }
       finishRound();
     };
+    if(active.id==="couch-lock"&&window.COUCH_LOCK_MATH){
+      const outcome=window.COUCH_LOCK_MATH.createRound(active,wager);
+      board=outcome.finalBoard.slice();
+      animateReels(outcome.initialBoard,()=>{
+        let step=0;
+        const replay=()=>{
+          if(step>=outcome.cascades.length){
+            total=outcome.totalWin;round=outcome.cascades.length;
+            allHits=outcome.cascades.flatMap(event=>event.hits);
+            finishRound();return;
+          }
+          const event=outcome.cascades[step];
+          draw(event.board,event.hits);
+          say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(Math.min(total+event.win,wager*25000)));
+          setTimeout(()=>{
+            draw(event.nextBoard);
+            step++;
+            setTimeout(replay,turbo?110:260);
+          },turbo?150:380);
+        };
+        replay();
+      });
+      return;
+    }
     animateReels(board,settle);
   }
   document.addEventListener("jj:launchGame",e=>{const id=e.detail?.gameId;if(CONFIG[id])open(id);});
