@@ -45,10 +45,10 @@ async function inspectDevice(browser,name,options){
     const portraitImage=new Image();portraitImage.src=portraitUrl;let portraitLoaded=false;
     try{await portraitImage.decode();portraitLoaded=portraitImage.naturalWidth>0;}catch{}
     const meter=modal.querySelector("#jj-bonus-multiplier");
-    const frame=modal.querySelector(".jj-hazard-frame"),board=modal.querySelector("#jj-demo-reels"),rect=modal.getBoundingClientRect();
+    const frame=modal.querySelector(".jj-hazard-frame"),board=modal.querySelector("#jj-demo-reels"),boardRect=board.getBoundingClientRect(),rect=modal.getBoundingClientRect();
     return {atlas:{width:atlas.naturalWidth,height:atlas.naturalHeight,preview:atlasPreview},cellCount:cells.length,cells:cellData,
-      cabinet:{visible:!root.hidden,width:rect.width,height:rect.height,scrollHeight:modal.scrollHeight,clientHeight:modal.clientHeight},
-      portrait:{url:portraitUrl,loaded:portraitLoaded},meter:meter?.textContent||"",board:{width:board.getBoundingClientRect().width,height:board.getBoundingClientRect().height},frame:!!frame,
+      cabinet:{visible:!root.hidden,width:rect.width,height:rect.height,top:rect.top,bottom:rect.bottom,scrollHeight:modal.scrollHeight,clientHeight:modal.clientHeight},
+      portrait:{url:portraitUrl,loaded:portraitLoaded},meter:meter?.textContent||"",board:{width:boardRect.width,height:boardRect.height,top:boardRect.top,bottom:boardRect.bottom,display:getComputedStyle(board).display,visibility:getComputedStyle(board).visibility},frame:!!frame,
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth}};
   });
   const expectedSprite="bio-hazard-art-atlas.svg";
@@ -56,7 +56,7 @@ async function inspectDevice(browser,name,options){
   const bad=before.cells.filter(c=>{const square=Math.abs(c.width-c.height)<=1;if(!square||(!c.hasArt&&!c.hasLetter))return true;if(c.hasArt)return !c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%");return false;});
   if(before.atlas.width!==768||before.atlas.height!==384)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 768×384 (4×2)");
   if(before.cellCount!==30||bad.length||!before.cells.some(c=>c.hasArt)||!before.cells.some(c=>c.hasLetter))report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed square geometry or original art/low-pay rendering");
-  if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");
+  if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");\n  if(before.board.display==="none"||before.board.visibility==="hidden"||before.board.height<200||before.board.bottom>before.cabinet.bottom-8)report.errors.push(name+": complete five-row reel board is hidden or clipped in the cabinet viewport");
   if(!before.portrait.loaded)report.errors.push(name+": original Dr. Toxin portrait did not load");
   if(before.meter!=="1×")report.errors.push(name+": sticky multiplier bank did not initialize at 1×");
   if(before.viewport.documentWidth>before.viewport.width+2)report.errors.push(name+": page has horizontal overflow");
