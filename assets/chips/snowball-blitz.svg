@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="ice" cx="38%" cy="28%"><stop stop-color="#d9faff"/><stop offset=".36" stop-color="#4bb8dc"/><stop offset=".72" stop-color="#123b63"/><stop offset="1" stop-color="#061322"/></radialGradient><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff6cf"/><stop offset=".3" stop-color="#c89b48"/><stop offset=".62" stop-color="#5b3b19"/><stop offset="1" stop-color="#f6d889"/></linearGradient><clipPath id="cut"><circle cx="256" cy="246" r="190"/></clipPath><filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="256" cy="256" r="246" fill="#07101c" stroke="url(#rim)" stroke-width="18"/><circle cx="256" cy="246" r="214" fill="url(#ice)" stroke="#a9e8f7" stroke-width="7"/>
+<g clip-path="url(#cut)"><image href="../games/snowball-blitz.svg" x="55" y="48" width="402" height="402" preserveAspectRatio="xMidYMid slice"/></g>
+<circle cx="256" cy="246" r="194" fill="none" stroke="#d7f9ff" stroke-opacity=".7" stroke-width="3"/>
+<path d="M256 22v34m0-34-12 13m12-13 12 13M256 446v40m0-40-12 13m12-13 12 13M22 256h34m-34 0 13-12m-13 12 13 12M456 256h34m-34 0 13-12m-13 12 13 12" stroke="#e6fbff" stroke-width="7" stroke-linecap="round"/>
+<path d="M256 88l13 24-13 24-13-24zM256 356l13 24-13 24-13-24z" fill="#e9faff" filter="url(#glow)"/>
+<rect x="93" y="414" width="326" height="55" rx="22" fill="#071322" stroke="url(#rim)" stroke-width="5"/>
+<text x="256" y="450" fill="#eafcff" font-family="Arial,sans-serif" font-size="27" font-weight="900" text-anchor="middle" letter-spacing="3">SNOWBALL BLITZ</text>
+</svg>
