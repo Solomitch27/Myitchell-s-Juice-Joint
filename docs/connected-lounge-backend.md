@@ -82,3 +82,56 @@ The browser wallet now includes:
 These controls are **not shared-account features**. GitHub Pages stores the demo wallet and event claims in the viewer's browser. A Host/Mod PIN embedded in client JavaScript is not secure authorization, and localStorage cannot prevent duplicate claims across devices. Bounty results are not independently verified; raffle entry lists are local/manual; cross-player awards cannot be credited. The Host-only RTP dial and economy override tools are not part of the current PitBoss build.
 
 Before enabling real shared stream events, move role checks and event creation/claim/settlement to the authenticated Worker, use server-side player identities and idempotent claims, verify bounties from trusted game settlements, and draw raffle winners from server-recorded ticket balances. Do not treat local preview awards as network-wide credits. Virtual credits only.
+
+
+## Shared Gamer Tag accounts and stream event API (migration 005)
+
+Apply `backend/migrations/005-shared-accounts-stream-events.sql` after the base schema and migrations 002, 003, and 004. This migration adds server-side PIN authentication, 30-day sessions, a shared Vault balance/cooldown, Host/Mod role assignments, unique event-claim records, and bounty/raffle event tables.
+
+### Gamer Tag account setup
+- `POST /api/account/register` creates a unique 3–20 character Gamer Tag and a four-digit PIN account with 10,000 starter virtual credits.
+- `POST /api/account/login` signs in from another device. PINs are salted and derived with PBKDF2-SHA-256 (150,000 iterations); the server stores only the derived hash.
+- Five failed attempts lock that Gamer Tag for 15 minutes. Successful login clears the lockout.
+- The API returns a random 256-bit bearer token, stores only its SHA-256 hash, and expires sessions after 30 days. Sign out revokes the current token.
+- The PIN is intentionally four digits per the requested UX, but that is a weak credential. Do not reuse a banking/email PIN. There is no recovery flow yet; a lost PIN cannot currently be reset. Add verified recovery before public launch.
+
+### Shared account / wallet scope
+- `GET /api/wallet` returns the server account's credits, Vault, lock timestamp and VIP tier.
+- `POST /api/vault/transfer` moves server-held credits between Play and Vault; deposits lock withdrawals for five minutes.
+- **Important:** the existing browser slot engines still run on the local demo wallet. Their wagers and payouts are not server-settled, so the account's server wallet is not yet the balance used by slot spins. Do not transfer or import localStorage balances into the account. Cross-device game balance and server-authoritative VIP wager progress require a trusted game settlement integration, not a browser-reported balance.
+
+### Server stream events
+- `POST /api/events/code` creates a Host/Mod-only promo drop. `POST /api/events/code/claim` enforces one claim per account and the server claim cap.
+- `POST /api/events/rain` creates a 60-second promotional drop. `POST /api/events/rain/claim` credits each account once.
+- `POST /api/events/bounty` creates a Host/Mod-only bounty; `POST /api/events/bounty/award` credits a Gamer Tag once and marks the bounty claimed.
+- `GET /api/events` exposes active public announcements without exposing unrevealed promo codes.
+- The raffle draw endpoint uses only ticket rows already stored in D1: `POST /api/events/raffle/draw`. It cannot use the local ticket count or manually typed browser entries.
+- **Raffle tickets are not yet automatically accrued.** The slot games do not submit trusted server settlements. Never accept a browser-supplied wager total as raffle eligibility. Ticket accrual will be enabled only after wager settlement is authoritative.
+- Bounty awards are currently Host/Mod-approved manual awards. They are not automatically verified from game results because game outcomes are still client-side.
+
+### Provisioning Host and Mod roles
+After creating the accounts, find their player IDs in D1:
+```sql
+SELECT id, display_name FROM players ORDER BY created_at DESC;
+```
+Assign roles explicitly in the D1 console:
+```sql
+INSERT OR REPLACE INTO stream_roles(player_id, role, created_at)
+SELECT id, 'host', CAST(unixepoch('subsec') * 1000 AS INTEGER)
+FROM players WHERE lower(display_name) = lower('YOUR_HOST_GAMERTAG');
+
+INSERT OR REPLACE INTO stream_roles(player_id, role, created_at)
+SELECT id, 'mod', CAST(unixepoch('subsec') * 1000 AS INTEGER)
+FROM players WHERE lower(display_name) = lower('YOUR_MOD_GAMERTAG');
+```
+Remove access with `DELETE FROM stream_roles WHERE player_id='...';`. The Worker checks this server-side role table for event creation and awards. The existing 42027 / 27420 browser gate is only a visual convenience and is not authorization; do not rely on a PIN embedded in GitHub Pages to secure Host controls. The Host/Mod badges in connected chat come from the server role table.
+
+### Deployment checklist
+1. Apply migration 005 to the same D1 database used by the Worker.
+2. Deploy the latest `backend/worker.js`.
+3. Configure `window.JJ_API_BASE` to the Worker HTTPS origin **before** `js/lounge-api.js` loads. The static GitHub Pages site cannot infer your private Worker URL.
+4. Keep Cloudflare Access configured for legacy admin endpoints; account sessions use the new bearer-token flow.
+5. Create the Host and Mod Gamer Tag accounts, then provision their `stream_roles` rows as above.
+6. Test registration, login from a second device, session revocation, code claim duplicates, expired Rain claims, and one-time bounty awards against a non-production D1 database first.
+
+All balances and awards are virtual credits with no cash value. No feature should be described as live until the Worker is deployed, migration 005 is applied, the API base is configured, and the connected flows have been tested.
