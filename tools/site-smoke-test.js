@@ -15,6 +15,7 @@ assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bi
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,scatter:1,barrel:2,mask:3,flask:4,specimen:5,injector:6,A:7,K:8,Q:9,J:10,"10":11'),"Bio Hazard sprite map must match the 3×4 art");
 assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
@@ -24,5 +25,5 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-cabinet4"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-biofinish1"),"updated styles must bypass stale caches");
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, cabinet routing, and reel motion.");
