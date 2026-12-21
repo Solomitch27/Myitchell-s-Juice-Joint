@@ -35,7 +35,7 @@ async function inspectDevice(browser, name, options) {
     const root = document.querySelector("#jj-multi-cabinet");
     return root && !root.hidden;
   }, undefined, { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelectorAll("#jj-multi-cabinet .jj-multi-cell").length === 49, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("#jj-multi-cabinet .jj-multi-cell").length === 49, undefined, { timeout: 15000 });
 
   async function measure() {
     return page.evaluate(async () => {
@@ -91,7 +91,7 @@ async function inspectDevice(browser, name, options) {
   await page.screenshot({ path: "artifacts/couch-lock-" + name + "-initial.png", fullPage: true });
 
   await page.locator("#jj-multi-spin").click();
-  await page.waitForFunction(() => Number(document.querySelector("#jj-multi-spins")?.textContent || "0") >= 1, { timeout: 30000 });
+  await page.waitForFunction(() => Number(document.querySelector("#jj-multi-spins")?.textContent || "0") >= 1, undefined, { timeout: 30000 });
   await page.waitForFunction(() => {
     const button = document.querySelector("#jj-multi-spin");
     return button && !button.disabled;
