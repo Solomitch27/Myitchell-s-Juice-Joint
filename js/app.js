@@ -135,7 +135,7 @@ function compactHomeFeatures(){
 }
 function setDrawer(name,open){
  const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
- if(!el)return;el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(!open));if(button)button.setAttribute("aria-expanded",String(open));
+ if(!el)return;el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(window.innerWidth<=1023&&!open));if(button)button.setAttribute("aria-expanded",String(open));
 }
 function navigate(target){
  setDrawer("sidebar",false);setDrawer("chat",false);
