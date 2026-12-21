@@ -47,12 +47,14 @@ function renderCasino(){
  if(featured)featured.innerHTML=games.filter(g=>g.featured).slice(0,5).map(card).join("");
  if(lobby)lobby.innerHTML='<div class="jj-lobby-tools"><input id="jj-game-search" type="search" placeholder="Search the gaming floor…" aria-label="Search games"><div class="jj-filter-row"><button class="active" data-filter="All">ALL</button><button data-filter="Slots">SLOTS</button><button data-filter="Table Games">TABLE GAMES</button><button data-filter="Favorites">FAVORITES</button></div></div><div class="jj-game-grid">'+games.map(card).join("")+'</div>';
 }
-function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vault","♜","THE VAULT"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${i===0&&current==="casino"?"active":""}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}\nfunction renderNav(){
+function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vault","♜","THE VAULT"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${i===0&&current==="casino"?"active":""}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
+function renderNav(){
  const nav=$("[data-jj-navigation]");
  if(nav){
   const marks={casino:"C",sports:"S",cage:"T",vault:"V",vip:"VIP",lounge:"L","bonus-hunt":"BH",pitboss:"ACT"};
   nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
  }
+ renderTopNav();
  renderMobileNav();
 }
 function renderMobileNav(){
