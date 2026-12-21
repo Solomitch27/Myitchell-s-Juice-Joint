@@ -276,6 +276,12 @@ function JJ_setupGameFilters() {
 
     filters.appendChild(button);
   });
+
+  lobby.prepend(filters);
+}
+
+document.addEventListener("DOMContentLoaded", JJ_setupGameFilters);
+
 /* PROMPT 028 - CASINO GAME SEARCH */
 
 function JJ_setupGameSearch() {
@@ -320,10 +326,6 @@ function JJ_setupGameSearch() {
 }
 
 document.addEventListener("DOMContentLoaded", JJ_setupGameSearch);
-  lobby.prepend(filters);
-}
-
-document.addEventListener("DOMContentLoaded", JJ_setupGameFilters);
 /* PROMPT 029 - GAME FAVORITES */
 
 window.JJ_FAVORITES = {
