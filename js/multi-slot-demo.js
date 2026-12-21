@@ -138,7 +138,16 @@
     }).join("");
     setTimeout(()=>{draw(finalBoard);done();},duration+(active.cols-1)*stagger+50);
   }
-  function say(t){const el=$("#jj-multi-message");if(el)el.textContent=t;}
+  function say(t){
+    if(active?.id==="couch-lock"){
+      if(t.startsWith("NO WIN"))t="NO WIN";
+      else if(t.startsWith("NICE HIT!")||t.startsWith("THAT’S A JUICY HIT!")||t.startsWith("ABSOLUTE HEATER!"))t=t.split(" • ")[0];
+      else if(t.startsWith("TUMBLE"))t=t.split(" • ")[0];
+      else if(t.startsWith("AUTO SPIN"))t="AUTO SPIN";
+      else if(t.startsWith("BONUS"))t="BONUS";
+    }
+    const el=$("#jj-multi-message");if(el)el.textContent=t;
+  }
   function playSound(kind){
     if(!soundEnabled)return;
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
