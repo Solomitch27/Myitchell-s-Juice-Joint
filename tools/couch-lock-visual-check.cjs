@@ -60,12 +60,14 @@ async function inspectDevice(browser, name, options) {
         };
       });
       const modal = document.querySelector("#jj-multi-cabinet .jj-multi-window");
-      const frame = modal.querySelector(".jj-couch-cabinet-frame");
-      if (!frame || frame.hidden) throw new Error("Supplied Couch Lock cabinet frame is missing or hidden");
+      const frame = modal.querySelector(".jj-couch-cabinet-art");
+      if (!frame || frame.hidden) throw new Error("Supplied Couch Lock cabinet artwork is missing or hidden");
       await frame.decode();
       const frameRect = frame.getBoundingClientRect();
       const mascot = modal.querySelector(".jj-couch-mascot");
       const headerBackground = getComputedStyle(modal.querySelector(".jj-multi-head")).backgroundImage;
+      const boardRect = modal.querySelector(".jj-multi-reel-wrap").getBoundingClientRect();
+      const artRect = modal.querySelector(".jj-multi-symbol-art").getBoundingClientRect();
       const rect = modal.getBoundingClientRect();
       const selectors = [".jj-multi-head",".jj-multi-wallet",".jj-multi-reel-wrap",".jj-multi-message","#jj-bonus-stage","#jj-multi-pay-panel",".jj-multi-controls",".jj-auto-row",".jj-multi-foot",".jj-multi-note"];
       const sections = selectors.map(selector => {
@@ -82,9 +84,11 @@ async function inspectDevice(browser, name, options) {
           naturalSize: [frame.naturalWidth,frame.naturalHeight],
           renderedSize: [Number(frameRect.width.toFixed(2)),Number(frameRect.height.toFixed(2))],
           visible: getComputedStyle(frame).display !== "none" && frameRect.width > 0 && frameRect.height > 0,
+          aspectRatio: Number((frameRect.width/frameRect.height).toFixed(3)),
           mascotPresent: !!mascot,
           headerBackground
         },
+        board: { width:Number(boardRect.width.toFixed(2)),height:Number(boardRect.height.toFixed(2)),symbolWidth:Number(artRect.width.toFixed(2)),symbolHeight:Number(artRect.height.toFixed(2)) },
         sections,
         rootScroll:{height:root.scrollHeight,clientHeight:root.clientHeight},
         cellCount: measurements.length,
@@ -108,8 +112,14 @@ async function inspectDevice(browser, name, options) {
     !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
     cell.backgroundSize !== "400% 200%"
   );
-  if (!before.cabinetFrame.src.includes("couch-lock-cabinet.png") || before.cabinetFrame.naturalSize[0] < 1 || before.cabinetFrame.naturalSize[1] < 1 || !before.cabinetFrame.visible) {
-    report.errors.push(name + ": supplied Couch Lock cabinet PNG did not render as a visible foreground frame");
+  if (!before.cabinetFrame.src.includes("couch-lock-cabinet.png") || before.cabinetFrame.naturalSize[0] !== 1536 || before.cabinetFrame.naturalSize[1] !== 1024 || !before.cabinetFrame.visible) {
+    report.errors.push(name + ": supplied Couch Lock cabinet artwork did not render at its original aspect ratio");
+  }
+  if (name === "mobile" && (before.cabinetFrame.aspectRatio < 3.5 || before.cabinetFrame.aspectRatio > 5.5)) {
+    report.errors.push(name + ": mobile cabinet header is not cropped to a wide, undistorted brand strip");
+  }
+  if (Math.abs(before.board.symbolWidth-before.board.symbolHeight) > 1) {
+    report.errors.push(name + ": reel symbol artwork is stretched instead of remaining square");
   }
   if (before.cabinetFrame.mascotPresent || before.cabinetFrame.headerBackground.includes("couch-lock-bulldog.svg")) {
     report.errors.push(name + ": legacy SVG dog is still rendered in the Couch Lock game header");
@@ -172,7 +182,7 @@ async function inspectDevice(browser, name, options) {
     device: x.device,
     cells: x.initial.cellCount,
     atlas: x.initial.atlas,
-    maxCellRatioDelta: Math.max(...x.initial.cells.map(c => Math.abs(c.width-c.height))), cabinetFrame: x.initial.cabinetFrame,
+    maxCellRatioDelta: Math.max(...x.initial.cells.map(c => Math.abs(c.width-c.height))), cabinetFrame: x.initial.cabinetFrame, board:x.initial.board,
     modalHeight: x.initial.modal.height,
     modalScrollHeight: x.initial.modal.scrollHeight
   })), errors: report.errors }, null, 2));
