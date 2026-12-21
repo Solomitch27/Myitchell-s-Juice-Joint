@@ -4,7 +4,7 @@
 */
 (() => {
   "use strict";
-  const base = String(window.JJ_API_BASE || "").trim().replace(/\\/$/, "");
+  const base = String(window.JJ_API_BASE || "").trim().replace(/\/$/, "");
   async function request(path, options = {}) {
     if (!base) throw new Error("BACKEND_NOT_CONFIGURED");
     const response = await fetch(base + "/api" + path, {
