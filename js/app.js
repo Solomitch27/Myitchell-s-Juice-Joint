@@ -135,9 +135,10 @@ function compactHomeFeatures(){
 }
 function setDrawer(name,open){
  const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
- if(!el)return;el.classList.toggle("jj-drawer-open",open);if(button)button.setAttribute("aria-expanded",String(open));
+ if(!el)return;el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(!open));if(button)button.setAttribute("aria-expanded",String(open));
 }
 function navigate(target){
+ setDrawer("sidebar",false);setDrawer("chat",false);
  current=target;renderNav();
  if(target==="casino"){
   const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THE HOUSE PICKS · ORIGINAL GAMES</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
@@ -154,6 +155,7 @@ function navigate(target){
  else if(target==="profile")profilePage();
 }
 function bind(){
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);}});
  document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
   const fav=e.target.closest("[data-favorite]");if(fav){const a=read("jj_favorite_games"),id=fav.dataset.favorite;store("jj_favorite_games",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
@@ -174,7 +176,7 @@ function bind(){
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
  document.addEventListener("submit",e=>{if(e.target.id!=="jj-chat-compose")return;e.preventDefault();const input=e.target.querySelector("input"),feed=$("#jj-live-chat"),value=input?.value.trim();if(!value||!feed)return;const profile=profileData(),name=profile?.username||"YOU";const item=document.createElement("p"),badge=document.createElement("b");badge.className="jj-chat-user";badge.textContent=name+" · LOCAL";item.appendChild(badge);item.appendChild(document.createTextNode(" "+value));feed.appendChild(item);feed.scrollTop=feed.scrollHeight;input.value="";});
- document.addEventListener("click",e=>{const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(x=>x.hidden=false);$("#jj-global-search").value="";return;}});
+ document.addEventListener("click",e=>{if(e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(x=>x.hidden=false);$("#jj-global-search").value="";return;}});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino")refreshDashboardPanels();else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
 document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const count=document.querySelector(".jj-bonus-feature .jj-quick-count");if(count)count.textContent=read("jj_bonus_hunt").length;renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
@@ -192,6 +194,6 @@ function applyFilters(){
   if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))c.hidden=true;
  });
 }
-function start(){renderNav();navigate("casino");updateWallet();profileButton();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
