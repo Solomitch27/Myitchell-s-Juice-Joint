@@ -57,6 +57,16 @@ window.JJ_GAMES = [
     status: "coming-soon",
     image: "assets/games/midnight-blackjack.webp",
     description: "Classic blackjack at the Midnight Lounge."
+  },
+  {
+    id: "midnight-keno",
+    name: "Midnight Keno",
+    category: "Originals",
+    type: "5-Spot • 40 Number Draw",
+    status: "live",
+    image: "assets/games/midnight-keno.webp",
+    description: "Pick five numbers. Ten are drawn. Every prize is calculated from the published paytable.",
+    featured: false
   }
 ];
 
