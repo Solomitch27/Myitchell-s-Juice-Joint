@@ -1,0 +1,100 @@
+"use strict";
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
+fs.mkdirSync("artifacts", { recursive: true });
+const report = { site, checks: [], errors: [] };
+
+async function waitForBuild() {
+  const source = fs.readFileSync("index.html", "utf8");
+  const cssVersion = source.match(/css\/lounge-refresh\.css\?v=([^"]+)/)?.[1];
+  const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
+  if (!cssVersion || !appVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await fetch(site, { cache: "no-store" });
+      const html = await response.text();
+      if (response.ok && html.includes(cssVersion) && html.includes(appVersion)) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 10000));
+  }
+  throw new Error("GitHub Pages did not publish the current lounge build within five minutes.");
+}
+
+async function inspect(browser, name, viewport, mobile) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const url = new URL(site);
+  url.searchParams.set("lounge-visual-check", String(Date.now()));
+  await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 6);
+  const before = await page.evaluate(() => {
+    const $ = selector => document.querySelector(selector);
+    const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
+    const grid = getComputedStyle($("#jj-featured-games"));
+    const columns = grid.gridTemplateColumns.split(" ").filter(Boolean).length;
+    return {
+      viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
+      header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
+      cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      cardColumns:columns,
+      sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
+      chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
+      mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
+      balance:$("#jj-wallet-balance")?.textContent?.trim(),
+      gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth}))
+    };
+  });
+  if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
+  if (before.cards !== 6) report.errors.push(name + ": expected six featured games, found "+before.cards+".");
+  if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
+  if (!mobile && before.cardColumns !== 6) report.errors.push(name + ": featured lobby should use six columns on wide desktop, found "+before.cardColumns+".");
+  if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
+  if (!mobile && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
+  await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
+  if (mobile) {
+    await page.locator('[data-drawer="sidebar"]').click();
+    await page.waitForFunction(()=>document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"));
+    const sidebarOpen = await page.locator("#jj-sidebar").evaluate(el=>getComputedStyle(el).visibility==="visible" && el.getAttribute("aria-hidden")==="false");
+    if (!sidebarOpen) report.errors.push(name + ": navigation drawer did not open accessibly.");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(()=>!document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"));
+    await page.locator('[data-drawer="chat"]').click();
+    await page.waitForFunction(()=>document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
+  }
+  await page.locator('[data-section="cage"]').first().click();
+  await page.waitForFunction(()=>document.querySelector("#jj-main h1")?.textContent.includes("THE CAGE"));
+  await page.locator(".jj-back-casino").click();
+  await page.waitForSelector("#jj-featured-games .jj-game-card");
+  await page.locator("#jj-game-search").fill("Couch Lock");
+  const filtered = await page.locator("#jj-featured-games .jj-game-card:visible").count();
+  if (filtered !== 1) report.errors.push(name + ": game search should leave one Couch Lock card, found "+filtered+".");
+  await page.locator("#jj-game-search").fill("no-such-game");
+  const emptyMessage = await page.locator("#jj-no-games").isVisible();
+  if (!emptyMessage) report.errors.push(name + ": no-results message did not appear.");
+  if (pageErrors.length) report.errors.push(name + ": browser exceptions: "+pageErrors.join(" | "));
+  report.checks.push({device:name,metrics:before,filteredCards:filtered,emptyMessage,browserExceptions:pageErrors});
+  await context.close();
+}
+
+(async()=>{
+  await waitForBuild();
+  const browser=await chromium.launch({headless:true});
+  try {
+    await inspect(browser,"mobile",{width:390,height:844},true);
+    await inspect(browser,"desktop",{width:1440,height:900},false);
+  } finally { await browser.close(); }
+  fs.writeFileSync("artifacts/lounge-visual-report.json",JSON.stringify(report,null,2));
+  console.log(JSON.stringify({site:report.site,checks:report.checks.map(x=>({device:x.device,viewport:x.metrics.viewport,columns:x.metrics.cardColumns,cards:x.metrics.cards,filteredCards:x.filteredCards,emptyMessage:x.emptyMessage})),errors:report.errors},null,2));
+  if(report.errors.length)process.exit(1);
+})().catch(error=>{
+  report.errors.push(error.stack||error.message);
+  fs.writeFileSync("artifacts/lounge-visual-report.json",JSON.stringify(report,null,2));
+  console.error(error);
+  process.exit(1);
+});
