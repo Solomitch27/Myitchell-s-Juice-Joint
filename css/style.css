@@ -1861,3 +1861,75 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-game-art.jj-art-missing img{display:none!important}
 .jj-game-art.jj-art-missing .jj-game-status,
 .jj-game-art.jj-art-missing .jj-game-chip{display:none}
+
+
+/* BIO HAZARD — original Dr. Toxin artwork and dedicated cabinet identity */
+.jj-game-card[data-game="bio-hazard-1000"]{
+  border-color:#58763e;
+  background:linear-gradient(150deg,#1d2a1b,#111512 72%);
+  box-shadow:0 10px 30px #0008,0 0 22px #70c94b12;
+}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-art{
+  min-height:205px;
+  height:205px;
+  background:radial-gradient(ellipse at 50% 35%,#527b39 0,#1b2c1c 52%,#090e0b 100%);
+  border-bottom:1px solid #71944c;
+}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-art>img{
+  object-fit:cover;
+  object-position:50% 32%;
+  filter:saturate(1.12) contrast(1.06);
+}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip{
+  background:linear-gradient(145deg,#e4e9a6,#719c4a 40%,#1a2c1a 72%,#a9d76d);
+  box-shadow:0 5px 18px #000d,0 0 0 2px #172116,0 0 18px #7ee85a88;
+}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip:before{border-color:#e5ffc1}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip img{object-position:50% 30%;border-color:#1c2a19}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip b{background:#172b18;border-color:#a8d76c}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-info{
+  background:linear-gradient(180deg,#1c281c,#111612);
+}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-info h3{color:#e6f1d7;text-shadow:0 0 14px #7fd34b33}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-type{color:#b5dc80}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-button{
+  color:#e8f6d7;background:linear-gradient(135deg,#456d32,#203a24);
+  border-color:#8dbd62;box-shadow:inset 0 1px #ffffff20,0 3px 10px #0006;
+}
+#jj-demo-cabinet .jj-cabinet-window{
+  border:2px solid #6f984d;
+  outline:1px solid #263d25;
+  outline-offset:5px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#35552e 0,transparent 40%),
+    linear-gradient(145deg,#18251a 0,#0b110d 58%,#101b12 100%);
+  box-shadow:0 0 0 8px #070a08,0 0 0 10px #4d7137,0 0 80px #69df4933,0 30px 100px #000;
+}
+#jj-demo-cabinet .jj-cabinet-head{
+  position:relative;
+  padding:10px 10px 18px;
+  border-bottom:2px solid #638d45;
+  background:linear-gradient(90deg,#101a12aa,#2c482044,#101a12aa);
+}
+#jj-demo-cabinet .jj-cabinet-title h2{
+  text-shadow:0 0 8px #8aff6a88,0 0 28px #59ff6b66,2px 3px 2px #000;
+}
+#jj-demo-cabinet .jj-toxin-portrait{
+  border:2px solid #9bc66c;
+  box-shadow:0 0 0 3px #172819,0 0 28px #70ef4d66,inset 0 0 18px #000b;
+}
+#jj-demo-cabinet .jj-hazard-frame{
+  border:3px solid #779d50;
+  background:linear-gradient(145deg,#18261a,#050806 70%);
+  box-shadow:inset 0 0 0 3px #172519,inset 0 0 42px #66ed4a22,0 0 0 2px #0a100b,0 0 30px #65ed4b24;
+}
+#jj-demo-cabinet .jj-reel-cell{
+  border:2px solid #526f43;
+  border-radius:9px;
+  background-color:#050906;
+  box-shadow:inset 0 0 0 2px #111b12,inset 0 0 22px #70d64a18,0 0 10px #50d83a20;
+}
+@media(max-width:650px){
+ .jj-game-card[data-game="bio-hazard-1000"] .jj-game-art{height:160px;min-height:160px}
+ #jj-demo-cabinet .jj-cabinet-window{outline-offset:2px}
+}
