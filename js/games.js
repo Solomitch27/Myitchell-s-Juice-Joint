@@ -12,6 +12,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/couch-lock.svg",
+    chip: "assets/chips/couch-lock.svg",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
   },
@@ -25,6 +26,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/solos-stash.svg",
+    chip: "assets/chips/solos-stash.svg",
     description: "Break into the midnight stash vault and chase the big haul.",
     featured: true
   },
@@ -38,6 +40,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/christmas-heist.svg",
+    chip: "assets/chips/christmas-heist.svg",
     description: "A cinematic North Pole vault job packed with loot, keys and wilds.",
     featured: true
   },
@@ -51,6 +54,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/bio-hazard.svg",
+    chip: "assets/chips/bio-hazard.svg",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
   },
@@ -63,6 +67,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "coming-soon",
     image: "assets/games/snowball-blitz.svg",
+    chip: "assets/games/snowball-blitz.svg",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
   },
@@ -74,6 +79,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/midnight-blackjack.svg",
+    chip: "assets/games/midnight-blackjack.svg",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: false
   }
