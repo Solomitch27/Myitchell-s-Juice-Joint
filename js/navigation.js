@@ -7,9 +7,10 @@ window.JJ_NAVIGATION = [
   { label: "The Vault", icon: "◈", target: "vault" },
   { label: "Promotions", icon: "✧", target: "bonus-hunt" },
   { label: "VIP", icon: "♛", target: "vip" },
-  { label: "Lounge", icon: "♧", target: "lounge" },
+  { label: "Lounge Chat", icon: "♧", target: "lounge" },
+  { label: "Recent Hits", icon: "✧", target: "recent-hits" },
   { label: "Bonuses", icon: "✦", target: "bonus-hunt" },
-  { label: "Pitboss 27", icon: "◷", target: "pitboss" }
+  { label: "PitBoss 27", icon: "◷", target: "pitboss" }
 ];
 
 window.JJ_openSection = function(target) {
