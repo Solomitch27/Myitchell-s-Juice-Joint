@@ -2989,6 +2989,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     position:static;min-height:34px;padding:3px 2px;border:1px solid #719d4d;border-radius:7px;
     background:linear-gradient(145deg,#263b27,#0d160f);color:#f4f0ce;font-size:9px;white-space:normal;
   }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-down,
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-up{
+    position:static;left:auto;bottom:auto;width:auto;height:auto;min-height:34px;
+    font-size:16px;font-weight:900;
+  }
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-down{grid-column:1;grid-row:1}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet{grid-column:2/4;grid-row:1}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-up{grid-column:4;grid-row:1}
