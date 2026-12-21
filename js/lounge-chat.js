@@ -57,7 +57,7 @@
   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Connecting to the shared lounge floor…";feed.replaceChildren(note);}
   refresh();window.setInterval(refresh,6000);
   window.addEventListener("jj:chatRefresh",refresh);
-  window.addEventListener("jj:roleChange",()=>{lastSignature="";refresh();});
+  document.addEventListener("jj:roleChange",()=>{lastSignature="";refresh();});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
