@@ -69,3 +69,16 @@ The VIP Club now presents the reward rules:
 `GET /api/rewards` exposes the configured rakeback rate and whether weekly/monthly rewards are enabled. Weekly and monthly rewards default to disabled. The schema includes verified wager events, reward claims, and reward periods so a future trusted settlement service can accrue and audit rewards.
 
 **Not activated:** the existing browser games do not yet submit server-authoritative wager, payout, game-edge, and net-result settlements. Therefore the endpoint reports zero claimable rewards and the VIP page keeps claiming disabled. Do not turn on reward flags or credit accounts from browser-reported values. The weekly/monthly tier multipliers and loss uplift remain policy choices and are not invented or represented as Stake's private rates. All rewards are virtual credits only.
+
+## Hotbox Vault, Tab and PitBoss stream deck (browser-local preview)
+
+The browser wallet now includes:
+- Hotbox Vault deposits with a five-minute Tilt Check lock; moving credits back to play requires the cooldown to expire and a confirmation.
+- A zero-balance emergency Tab with a $5,000 local demo limit. It only opens at exactly $0.00 with no outstanding Tab. Thirty percent of future game wins is withheld until the Tab is repaid.
+- Golden Ticket entries accrue locally at one ticket per $1,000 of lifetime demo wagers.
+- PitBoss 27 has a Host PIN gate (42027), a separate Mod PIN (default 27420) stored in localStorage and rotatable by Host, and Stream Events controls for code drops, rain, bounties and raffle draws. Host/Mod badges can appear beside the current local profile in chat.
+- Lounge chat has a local-preview redeem box and supports `/claim CODE`.
+
+These controls are **not shared-account features**. GitHub Pages stores the demo wallet and event claims in the viewer's browser. A Host/Mod PIN embedded in client JavaScript is not secure authorization, and localStorage cannot prevent duplicate claims across devices. Bounty results are not independently verified; raffle entry lists are local/manual; cross-player awards cannot be credited. The Host-only RTP dial and economy override tools are not part of the current PitBoss build.
+
+Before enabling real shared stream events, move role checks and event creation/claim/settlement to the authenticated Worker, use server-side player identities and idempotent claims, verify bounties from trusted game settlements, and draw raffle winners from server-recorded ticket balances. Do not treat local preview awards as network-wide credits. Virtual credits only.
