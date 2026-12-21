@@ -29,7 +29,7 @@ test("tumble preserves surviving symbol order and fills every vacancy", () => {
   assert.ok(next.every(Boolean));
   assert.equal(next[6], "s6");
   assert.equal(next[13], "s13");
-  assert.equal(next[14], "s15");
+  assert.equal(next[14], "s14");
 });
 
 test("round resolver returns a replayable event sequence and enforces win cap", () => {
