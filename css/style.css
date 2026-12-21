@@ -2109,6 +2109,11 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reels{
   gap:clamp(3px,.55vw,7px);
+  aspect-ratio:1;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reel-column{
+  aspect-ratio:auto;
+  height:100%;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell{
   overflow:hidden;
