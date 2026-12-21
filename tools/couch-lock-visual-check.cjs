@@ -34,8 +34,8 @@ async function inspectDevice(browser, name, options) {
   const liveUrl = new URL(site);
   liveUrl.searchParams.set("visual-check", Date.now().toString());
   await page.goto(liveUrl.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector('#jj-casino-lobby [data-launch="couch-lock"]', { timeout: 30000 });
-  await page.locator('#jj-casino-lobby [data-launch="couch-lock"]').first().click();
+  await page.waitForSelector('#jj-featured-games [data-launch="couch-lock"]', { timeout: 30000 });
+  await page.locator('#jj-featured-games [data-launch="couch-lock"]').first().click();
   await page.waitForFunction(() => {
     const root = document.querySelector("#jj-multi-cabinet");
     return root && !root.hidden;
