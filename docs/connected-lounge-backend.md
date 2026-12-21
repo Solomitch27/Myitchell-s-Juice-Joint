@@ -57,3 +57,15 @@ round settlement, recent-hit publishing is not implemented, and chat/player
 identity fields require the corresponding schema and account UX. Keep the
 visible local session and demo wallet labels honest until those integrations
 are completed and tested end to end.
+
+## VIP rewards foundation (migration 004)
+
+Apply `backend/migrations/004-vip-rewards.sql` after migrations 002 and 003.
+The VIP Club now presents the reward rules:
+- Rakeback formula: verified wager × configured game house edge × 3.5%.
+- Weekly Boost: Saturday at 12:30 UTC, designed around VIP tier, the previous seven days' eligible wager volume, game-specific edge, and net-loss uplift.
+- Monthly Bonus: around the 15th, designed around VIP tier, 30-day volume, average edge, and monthly profit/loss, with a stronger factor for losing months.
+
+`GET /api/rewards` exposes the configured rakeback rate and whether weekly/monthly rewards are enabled. Weekly and monthly rewards default to disabled. The schema includes verified wager events, reward claims, and reward periods so a future trusted settlement service can accrue and audit rewards.
+
+**Not activated:** the existing browser games do not yet submit server-authoritative wager, payout, game-edge, and net-result settlements. Therefore the endpoint reports zero claimable rewards and the VIP page keeps claiming disabled. Do not turn on reward flags or credit accounts from browser-reported values. The weekly/monthly tier multipliers and loss uplift remain policy choices and are not invented or represented as Stake's private rates. All rewards are virtual credits only.
