@@ -14,6 +14,8 @@
 - Maximum award is capped at 25,000× the wager.
 - The browser resolver uses Web Crypto for outcome symbol selection. Reel-only filler symbols are presentation and do not affect the outcome.
 - The frontend receives the initial board and a replayable list of cluster/tumble events from `js/couch-lock-engine.js`.
+- Reel animation is separate from the outcome: three filler boards scroll before the resolved board stops, and each tumble plays a short falling-symbol animation without blur.
+- Optional sound effects are off by default. Desktop spacebar spins when focus is not on a control, and autoplay requires an explicit confirmation. Turbo changes animation timing only.
 
 ## Math calibration
 
@@ -33,6 +35,8 @@ Current base values (before cluster-size multiplier):
 | Dog | 7.29× |
 
 The cluster-size multipliers are defined in the Couch Lock configuration in `js/multi-slot-demo.js`. `tools/couch-lock-rtp-audit.js` uses a fixed seed and one million rounds; CI fails if its simulated RTP drifts more than 0.25 percentage points from 96.5%.
+
+The current fixed-seed one-million-round audit reports 96.4852% simulated RTP, 17.6108% hit frequency, 0.1942 average cascades per spin, 2.6485× payout standard deviation, and a 98.66× largest observed result. Payout bands were 82.3892% no-win, 10.0323% in 1–5×, 7.4051% in 5–20×, and 0.1734% in 20–100×; no 100×+ result appeared in that sample.
 
 A Monte Carlo result is an estimate under the audited model, not a proof of exact theoretical RTP, certification, or a guarantee of future outcomes. The simulator must be rerun whenever symbol weights, pay values, cluster rules, tumble behavior, or win caps change.
 
