@@ -41,7 +41,7 @@ assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-window-grid")&&
 assert.ok(app.includes("data-vault-preset")&&app.includes("jj-vault-play-total")&&app.includes("VAULT ACTIVITY"),"Vault must expose quick transfer presets, balance split and transfer activity");
 assert.ok(app.includes('wallet.getBalance():wallet.getVault()')&&app.includes("available*Number(percent)/100"),"Vault presets must calculate from the current available balance");
 assert.ok(css.includes(".jj-vault-split")&&css.includes(".jj-vault-presets")&&css.includes(".jj-vault-history"),"Vault improvements must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-cagecashier2")&&index.includes("css/style.css?v=20261221-cagecashier2"),"cashier app and styles must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-cagecashier3")&&index.includes("css/style.css?v=20261221-cagecashier2"),"cashier app and styles must bypass stale caches");
 assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track daily reload claims in local storage");
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
