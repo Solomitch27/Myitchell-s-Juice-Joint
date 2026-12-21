@@ -39,7 +39,7 @@
  function requireEvents(id){if(canRunEvents())return true;status(id,"Unlock Host or Mod access first.");return false;}
  function currentEvent(){return events();}
  function history(e,type,detail){e.history=[{type,detail,at:Date.now()},...(e.history||[])].slice(0,30);save(e);}
- function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const tag=document.createElement("small"),h=document.createElement("strong"),p=document.createElement("p");tag.className="jj-stream-local-tag";tag.textContent="LOCAL PREVIEW · THIS BROWSER";h.textContent=title;p.textContent=body;box.append(tag,h,p);if(button)box.append(button);feed.prepend(box);}
+ function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const tag=document.createElement("small"),h=document.createElement("strong"),p=document.createElement("p");tag.className="jj-stream-local-tag";tag.textContent=window.JJ_API?.configured?"SERVER EVENT":"LOCAL PREVIEW · THIS BROWSER";h.textContent=title;p.textContent=body;box.append(tag,h,p);if(button)box.append(button);feed.prepend(box);}
  function renderChatEvents(){
   const feed=$("#jj-live-chat");if(!feed)return;
   document.querySelectorAll(".jj-stream-banner").forEach(n=>n.remove());
