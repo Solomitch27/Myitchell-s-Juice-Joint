@@ -33,7 +33,8 @@ test("tumble preserves surviving symbol order and fills every vacancy", () => {
 });
 
 test("round resolver returns a replayable event sequence and enforces win cap", () => {
-  const result = math.createRound(config, 1, {rng: () => 0});
+  const capConfig = {...config, tiers: [[5, 10000]]};
+  const result = math.createRound(capConfig, 1, {rng: () => 0});
   assert.equal(result.initialBoard.length, 49);
   assert.equal(result.finalBoard.length, 49);
   assert.equal(result.cascades.length, 1);
