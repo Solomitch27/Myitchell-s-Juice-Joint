@@ -38,7 +38,7 @@ async function inspectDevice(browser,name,options){
     const cells=[...document.querySelectorAll("#jj-demo-reels .jj-reel-cell")];
     const cellData=cells.map(el=>{
       const r=el.getBoundingClientRect(),art=el.querySelector(".jj-bio-sprite"),a=art?.getBoundingClientRect(),style=art?getComputedStyle(art):null;
-      return {width:r.width,height:r.height,artWidth:a?.width||0,artHeight:a?.height||0,backgroundImage:style?.backgroundImage||"",backgroundSize:style?.backgroundSize||"",backgroundPosition:style?.backgroundPosition||""};
+      return {width:r.width,height:r.height,artWidth:a?.width||0,artHeight:a?.height||0,hasArt:!!art,hasLetter:!!el.querySelector(".jj-bio-letter"),backgroundImage:style?.backgroundImage||"",backgroundSize:style?.backgroundSize||"",backgroundPosition:style?.backgroundPosition||""};
     });
     const root=document.querySelector("#jj-demo-cabinet"),modal=root.querySelector(".jj-cabinet-window"),portrait=modal.querySelector(".jj-toxin-portrait"),portraitStyle=getComputedStyle(portrait);
     const portraitUrl=portraitStyle.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]||"";
@@ -53,9 +53,9 @@ async function inspectDevice(browser,name,options){
   });
   const expectedSprite="bio-hazard-art-atlas.webp";
   const atlasPreview=before.atlas.preview;fs.writeFileSync("artifacts/bio-hazard-atlas.png",Buffer.from(atlasPreview.split(",")[1],"base64"));delete before.atlas.preview;
-  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%"));
+  const bad=before.cells.filter(c=>{const square=Math.abs(c.width-c.height)<=1;if(!square||(!c.hasArt&&!c.hasLetter))return true;if(c.hasArt)return !c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%");return false;});
   if(before.atlas.width!==768||before.atlas.height!==384)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 768×384 (4×2)");
-  if(before.cellCount!==30||bad.length)report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed original sprite-art mapping or square geometry");
+  if(before.cellCount!==30||bad.length||!before.cells.some(c=>c.hasArt)||!before.cells.some(c=>c.hasLetter))report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed square geometry or original art/low-pay rendering");
   if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");
   if(!before.portrait.loaded)report.errors.push(name+": original Dr. Toxin portrait did not load");
   if(before.meter!=="1×")report.errors.push(name+": sticky multiplier bank did not initialize at 1×");
