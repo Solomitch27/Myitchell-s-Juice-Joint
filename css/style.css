@@ -3615,3 +3615,25 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-cage-reload-button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.4)}
 .jj-cage-reload-note{grid-column:1/-1;color:#8f7d6d;font-size:8px;letter-spacing:.35px}
 @media(max-width:560px){.jj-cage-reload{grid-template-columns:1fr}.jj-cage-reload-button{width:100%}}
+
+/* Vault transfer presets, balances and activity */
+
+.jj-vault-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
+.jj-vault-split>div{display:grid;gap:5px;padding:11px;border:1px solid #6a4b34;border-radius:8px;background:#100d12a8}
+.jj-vault-split small{color:#a98b6c;font-size:8px;font-weight:900;letter-spacing:.7px}
+.jj-vault-split strong{color:#f2d4a1;font:900 clamp(13px,2vw,19px) Georgia,serif;overflow-wrap:anywhere}
+.jj-vault-transfer{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.jj-vault-transfer h2{margin:0;color:#ecd0a3;font:900 16px Georgia,serif}
+.jj-vault-transfer p{margin:0;color:#ad9b89;font-size:10px;line-height:1.5}
+.jj-vault-presets{display:flex;gap:7px}
+.jj-vault-presets button{flex:1;padding:8px 5px;border:1px solid #775536;border-radius:6px;background:linear-gradient(180deg,#2c211d,#171218);color:#e7c18a;font-size:9px;font-weight:900;cursor:pointer}
+.jj-vault-transfer input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #76583e;border-radius:7px;background:#0c0a0e;color:#f6e2c3;font:700 15px inherit}
+.jj-vault-transfer input:focus{outline:2px solid #c18b4b;outline-offset:1px}
+.jj-vault-transfer>small{color:#a28e7b;font-size:9px}
+.jj-vault-history{margin-top:13px}
+.jj-vault-history ul{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.jj-vault-history li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #4b392b;color:#b9a58e;font-size:9px}
+.jj-vault-history li:last-child{border-bottom:0}
+.jj-vault-history li strong{flex-shrink:0;color:#e7c28e}
+.jj-vault-history .jj-vault-empty{color:#918170}
+@media(max-width:560px){.jj-vault-split{grid-template-columns:1fr}.jj-vault-split>div{grid-template-columns:1fr auto;align-items:center}.jj-vault-history li{align-items:flex-start;flex-direction:column;gap:5px}}
