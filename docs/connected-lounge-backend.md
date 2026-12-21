@@ -143,3 +143,15 @@ When `js/lounge-config.js` points to the Worker, the Host and Mod unlock buttons
 
 ### Account PIN change and session revocation
 Signed-in Gamer Tag accounts can change their four-digit PIN from the Profile page. `POST /api/account/pin/change` requires the current account bearer session, verifies the existing PIN using the same PBKDF2-SHA-256 derivation, stores a fresh random salt and derived hash, and revokes every other account session while retaining the current device session. If a PIN is forgotten, this does not provide recovery; a separately verified recovery process is still required. The four-digit PIN remains a deliberately weak credential and should not be reused elsewhere.
+
+
+## Wallet operation and round-settlement ledger foundation (migration 006)
+
+Apply `backend/migrations/006-wallet-settlement-ledger.sql` after migrations 002–005. It adds:
+
+- `wallet_operations`: a unique idempotency key, player, operation type, pending/completed/failed state, signed integer-cent delta, request hash, optional resulting balance, reference, and timestamps. The unique key is the database-level duplicate guard for future wallet mutations.
+- `game_round_settlements`: one record per player fair-session nonce, with a unique idempotency key, game ID, integer-cent wager/payout, client seed, committed server-seed hash, outcome digest, engine/version identifier, and validated settlement JSON. Unique constraints prevent a nonce or request from being settled twice.
+
+**This is a data-layer foundation, not an activated settlement service.** No endpoint currently writes these tables, and the existing `POST /api/round` still returns a seed-derived HMAC digest and advances a nonce; it does not calculate a game result, validate a wager, or debit/credit the wallet. The browser games remain local demo games. Do not call the games server-settled or provably fair, and do not move browser balances into the shared account.
+
+The next implementation must run the exact game math in a trusted server environment, validate the committed seed and nonce, and use a single atomic D1 transaction/batch that claims the idempotency key, records the round, and updates the wallet and ledger together. It must reject reused keys/nonces, negative balances, mismatched game versions, and client-authored payout claims. Test concurrent duplicate submissions and forced failures against a disposable D1 database before enabling any settlement endpoint. Virtual credits only.
