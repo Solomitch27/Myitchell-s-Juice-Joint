@@ -2186,3 +2186,28 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reels{gap:2px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell{border-radius:3px}
 }
+
+
+/* COUCH LOCK — readable paytable and session accounting */
+#jj-multi-cabinet #jj-multi-pay-panel{
+  margin:0 18px 14px;padding:16px 18px;border:1px solid #80ad5c;
+  border-radius:12px;background:linear-gradient(145deg,#17251a,#0b100c);
+  box-shadow:inset 0 0 24px #75c94b12,0 8px 22px #0008;color:#dce9d2;
+}
+#jj-multi-cabinet #jj-multi-pay-panel[hidden]{display:none!important}
+#jj-multi-cabinet #jj-multi-pay-panel h3{margin:0 0 8px;color:#d9f1ad;font:900 17px Georgia,serif;letter-spacing:1px}
+#jj-multi-cabinet #jj-multi-pay-panel p{margin:7px 0;color:#b8c8ad;font-size:12px;line-height:1.5}
+#jj-multi-cabinet .jj-pay-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#jj-multi-cabinet .jj-pay-row{display:flex;justify-content:space-between;gap:5px;padding:8px;border:1px solid #7eae6244;border-radius:7px;background:#101a12;font-size:11px}
+#jj-multi-cabinet .jj-pay-row b{color:#e2f3b9}
+#jj-multi-cabinet .jj-pay-foot{border-top:1px solid #7eae6233;padding-top:8px}
+#jj-multi-cabinet .jj-multi-foot{align-items:center}
+#jj-multi-cabinet .jj-multi-foot>span{display:flex;flex-direction:column;gap:3px;min-width:68px}
+#jj-multi-cabinet .jj-multi-foot>span b{font-size:13px;color:#e0efc9}
+#jj-multi-cabinet .jj-multi-foot #jj-multi-net{color:#d9e7c9}
+@media(max-width:650px){
+ #jj-multi-cabinet #jj-multi-pay-panel{margin:0 8px 10px;padding:11px}
+ #jj-multi-cabinet .jj-pay-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jj-multi-cabinet .jj-multi-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #jj-multi-cabinet .jj-multi-foot button{grid-column:1/-1;justify-self:start}
+}
