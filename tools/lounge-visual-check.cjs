@@ -45,11 +45,15 @@ async function inspect(browser, name, viewport, mobile) {
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
+      bodyBackground:getComputedStyle(document.body).backgroundImage,
+      mainBackground:getComputedStyle($("#jj-main")).backgroundImage,
       gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 6) report.errors.push(name + ": expected six featured games, found "+before.cards+".");
+  if (!before.bodyBackground.includes("Moody%20Luxurious%20Speakeasy%20Lounge.png") || before.bodyBackground.includes("Midnight%20Juice%20Joint%20Casino%20Lounge.png")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
+  if (before.mainBackground !== "none") report.errors.push(name + ": main content must reveal the shared page background without a second image layer.");
   const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
