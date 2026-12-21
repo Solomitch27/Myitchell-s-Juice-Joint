@@ -26,7 +26,7 @@ assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reels\{[^}]*as
 assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reel-column\{[^}]*aspect-ratio:auto;[^}]*height:100%/.test(css),"Couch Lock reel columns must fill the square grid");
 assert.ok(css.includes(".jj-multi-window[data-game=\"couch-lock\"] .jj-multi-reel-strip{gap:clamp(3px,.55vw,7px)}"),"Couch Lock reel row gaps must match column gaps");
 assert.ok(css.includes("grid-template-columns:minmax(0,1fr) 340px"),"Desktop Couch Lock cabinet must place controls beside the reels");
-assert.ok(css.includes("width:min(100%,36dvh,380px)"),"Mobile Couch Lock cabinet must scale the reel area to the viewport");
+assert.ok(css.includes("width:min(100%,35dvh,380px)"),"Mobile Couch Lock cabinet must scale the reel area to the viewport");
 assert.ok(index.includes("js/couch-lock-engine.js"),"Couch Lock math engine must load before the slot UI");
 assert.ok(multi.includes("COUCH_LOCK_MATH.createRound"),"Couch Lock must resolve a complete round before visual playback");
 assert.ok(multi.includes('classList.add("jj-tumble-drop")'),"Couch Lock cascades must animate falling symbols");
@@ -40,6 +40,6 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock9"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock10"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock6"),"Couch Lock input and sound script must bypass stale caches");
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
