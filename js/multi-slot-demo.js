@@ -89,7 +89,7 @@
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+Number(active.pay[sym]||0)+'× BET</b></div>').join("");
-    const rule=active.cluster?"Connected groups of 5+ matching symbols pay. Only up, down, left and right connections count. Winning symbols clear and columns refill for cascades.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type. This prototype has no feature round.";
+    const rule=active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE BONUS</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span></div>':"";
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: 25,000× wager. Displayed symbol values are multipliers, not dollar amounts.</p>';
   }
@@ -146,7 +146,7 @@
     let respins=3,round=0;
     panel.hidden=false;
     const paint=()=>{
-      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+coins.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span>🎁</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+coins.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
+      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+coins.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span class="jj-bonus-symbol">'+symbolMarkup("gift")+'</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+coins.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
     };
     paint();
     const step=()=>{
