@@ -101,3 +101,10 @@ console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bon
 
 assert.ok(read("index.html").includes('src="logo-juice-joint.png"')&&read("index.html").includes('id="jj-lounge-banner"')&&read("index.html").includes('href="#jj-featured-games"'),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
 assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/style.css").includes("url('hero-lounge.png')")&&read("css/style.css").includes("height:160px"),"responsive speakeasy backgrounds and mobile hero sizing must be present");
+
+assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
+assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
+assert.ok(index.includes("logo-juice-joint.png")&&css.includes("url('bg-lounge.png')")&&css.includes("url('hero-lounge.png')"),"lounge images must remain referenced without editing image assets");
+assert.ok(css.includes("grid-template-columns:210px minmax(0,1fr) 275px")&&css.includes("grid-template-columns:repeat(6,minmax(0,1fr))")&&css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop and mobile compact grids must be defined");
+assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
+assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
