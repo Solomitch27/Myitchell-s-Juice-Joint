@@ -7,7 +7,7 @@
     "couch-lock": {
       title:"COUCH LOCK", subtitle:"7 × 7 CLUSTER PAY • GREENROOM SESSION",
       cols:7, rows:7, accent:"#7eae62", glow:"#1e422b",
-      art:"assets/symbols/couch-lock.svg",
+      art:"assets/symbols/couch-lock-real-art.webp", spriteAtlas:true,
       symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
       pay:{leaf:3,bud:4,bong:5,papers:6,jar:8,grinder:10,crown:12,dog:15},
       min:5, cluster:true, tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]], description:"7×7 connected cluster pays. Match five or more touching symbols to trigger cascading tumbles."
@@ -96,7 +96,13 @@
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
     el.style.setProperty("--cols",active.cols);
-    el.innerHTML=list.map((id,i)=>'<div class="jj-multi-cell'+(hits.includes(i)?" hit":"")+'"><svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg></div>').join("");
+    el.innerHTML=list.map((id,i)=>{
+      const index=active.symbols.indexOf(id);
+      const visual=active.spriteAtlas
+        ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
+        : '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
+      return '<div class="jj-multi-cell'+(hits.includes(i)?" hit":"")+'">'+visual+'</div>';
+    }).join("");
   }
   function say(t){const el=$("#jj-multi-message");if(el)el.textContent=t;}
   function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;}
