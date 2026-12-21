@@ -38,12 +38,12 @@
 
     return `
       <article class="jj-game-card" data-game="${game.id}">
-        <div class="jj-game-art">
+        <div class="jj-game-art" data-game-title="${game.name}" data-game-type="${game.type || game.category}">
           <img
             src="${game.image}"
             alt="${game.name}"
             loading="lazy"
-            onerror="this.style.display='none'"
+            onerror="this.style.display='none';this.parentElement.classList.add('jj-art-missing')"
           >
           <span class="jj-game-status">
             ${available ? "PLAY NOW" : "COMING SOON"}
