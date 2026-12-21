@@ -18,7 +18,7 @@ struct RNG {
 constexpr int N=30, MAX_CASCADES=12;
 constexpr double SCATTER=.02300914692247, WILD=.012, MULT=.001, HIGH=.13, LOW=.036798170615506;
 const double weights[14]={LOW,HIGH,HIGH,HIGH,HIGH,HIGH,HIGH,LOW,LOW,LOW,LOW,WILD,SCATTER,MULT};
-const int PAYMAP[11]={10,0,1,2,3,4,5,6,7,8,9};
+const int PAYMAP[10]={10,0,1,2,3,4,6,7,8,9};
 const double pay[11][31]={
 {0,0,0,0,0,0,0,0,.14,.25,.42,.7,1.1,1.7,2.6,4,6,9,13,18,25,34,45,60,80,110,150,200,275,375,500},
 {0,0,0,0,0,0,0,0,.12,.22,.36,.6,.95,1.45,2.2,3.4,5.1,7.6,11,15,21,28,37,49,65,88,120,160,220,300,400},
@@ -33,15 +33,15 @@ const double pay[11][31]={
 {0,0,0,0,0,0,0,0,.018,.034,.056,.09,.145,.22,.33,.5,.75,1.1,1.6,2.25,3.05,4.15,5.5,7.25,9.55,12.7,16.8,22.2,29.2,38.5,51}
 };
 struct Board { array<int,N> id{}; array<int,N> val{}; };
-int pickSymbol(RNG& r){double x=r.next(),s=0;for(int i=0;i<14;i++){s+=weights[i];if(x<s)return i;}return 13;}
+int pickSymbol(RNG& r){double x=r.next(),s=0;for(int i=0;i<13;i++){s+=weights[i];if(x<s)return i;}return 12;}
 int pickMult(RNG& r){double x=r.next()*100;int lo,hi;if(x<68){lo=2;hi=5;}else if(x<89.5){lo=8;hi=15;}else if(x<97){lo=25;hi=50;}else if(x<99.4){lo=100;hi=250;}else{lo=500;hi=1000;}return lo+int(r.next()*(hi-lo+1));}
-Board makeBoard(RNG& r){Board b;for(int i=0;i<N;i++){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==13?pickMult(r):0);}return b;}
-int scatterCount(const Board& b){int n=0;for(int id:b.id)if(id==12)n++;return n;}
+Board makeBoard(RNG& r){Board b;for(int i=0;i<N;i++){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==12?pickMult(r):0);}return b;}
+int scatterCount(const Board& b){int n=0;for(int id:b.id)if(id==11)n++;return n;}
 struct Eval{double payout=0;array<bool,N> remove{};bool hit=false;};
 Eval evaluate(const Board& b,double bet,double scale){
-  Eval e;array<int,11> counts{};int wilds=0;
-  for(int i=0;i<N;i++){int id=b.id[i];if(id==11)wilds++;else if(id<11)counts[id]++;}
-  for(int s=0;s<11;s++){int n=counts[s]+wilds;if(n<8)continue;double p=pay[PAYMAP[s]][min(n,30)]*bet*scale;if(p<=0)continue;e.payout+=p;e.hit=true;for(int i=0;i<N;i++)if(b.id[i]==s||b.id[i]==11)e.remove[i]=true;}
+  Eval e;array<int,10> counts{};int wilds=0;
+  for(int i=0;i<N;i++){int id=b.id[i];if(id==10)wilds++;else if(id<10)counts[id]++;}
+  for(int s=0;s<10;s++){int n=counts[s]+wilds;if(n<8)continue;double p=pay[PAYMAP[s]][min(n,30)]*bet*scale;if(p<=0)continue;e.payout+=p;e.hit=true;for(int i=0;i<N;i++)if(b.id[i]==s||b.id[i]==10)e.remove[i]=true;}
   return e;
 }
 struct Tum{double payout=0;bool hit=false;int scatters=0,cascades=0;};
@@ -49,9 +49,9 @@ Tum tumble(RNG& r,double bet,double scale,double cap){
   Board b=makeBoard(r);Tum out;out.scatters=scatterCount(b);double baseTotal=0;int multiplierSum=0;
   for(int c=0;c<MAX_CASCADES;c++){
     Eval e=evaluate(b,bet,scale);if(!e.hit)break;out.hit=true;out.cascades++;baseTotal+=e.payout;
-    for(int i=0;i<N;i++)if(b.id[i]==13){multiplierSum+=b.val[i];e.remove[i]=true;}
+    for(int i=0;i<N;i++)if(b.id[i]==12){multiplierSum+=b.val[i];e.remove[i]=true;}
     if(baseTotal*max(1,multiplierSum)>=cap)break;
-    for(int i=0;i<N;i++)if(e.remove[i]){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==13?pickMult(r):0);}
+    for(int i=0;i<N;i++)if(e.remove[i]){int id=pickSymbol(r);b.id[i]=id;b.val[i]=(id==12?pickMult(r):0);}
   }
   out.payout=min(baseTotal*max(1,multiplierSum),cap);return out;
 }
