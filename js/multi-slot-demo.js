@@ -76,7 +76,7 @@
   function spin(){
     if(!active||busy)return;const w=window.JJ_WALLET;const wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
-    busy=true;sync();w.balance-=wager;w.record("BET",-wager,active.title+" demo spin"+(ante+" ante":""));w.notify();
+    busy=true;sync();w.balance-=wager;w.record("BET",-wager,active.title+" demo spin"+(ante ? " + ante" : ""));w.notify();
     const board=cells(active),counts={};board.forEach((s,i)=>(counts[s]??=[]).push(i));
     let payout=0,hitCells=[];
     Object.entries(counts).forEach(([sym,idx])=>{if(idx.length>=active.min){const mult=active.pay[sym]||2;const factor=active.cluster?Math.max(1,idx.length-active.min+1):Math.min(idx.length,5);payout+=wager*mult*factor;hitCells.push(...idx);}});
