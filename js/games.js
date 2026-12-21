@@ -33,7 +33,7 @@ window.JJ_GAMES = [
   },
   {
     id: "christmas-heist",
-    name: "Santa's Vault: Christmas Heist",
+    name: "Christmas Heist",
     category: "Slots",
     type: "5×3 • HOLD & WIN • MAX 1000×",
     rows: 5,
