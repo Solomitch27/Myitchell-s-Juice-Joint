@@ -139,3 +139,7 @@ All balances and awards are virtual credits with no cash value. No feature shoul
 
 ### PitBoss 27 server role gate
 When `js/lounge-config.js` points to the Worker, the Host and Mod unlock buttons call `GET /api/stream/access` and only open the matching deck for the role returned by D1 `stream_roles`. A missing role or failed API check leaves the deck locked. The old browser PINs remain only as an offline preview when the API is not configured; they do not authorize connected event creation, awards, or raffle draws. Rotate or revoke connected roles by updating/deleting the account's `stream_roles` row in D1. The browser-local Mod PIN setting is disabled while connected.
+
+
+### Account PIN change and session revocation
+Signed-in Gamer Tag accounts can change their four-digit PIN from the Profile page. `POST /api/account/pin/change` requires the current account bearer session, verifies the existing PIN using the same PBKDF2-SHA-256 derivation, stores a fresh random salt and derived hash, and revokes every other account session while retaining the current device session. If a PIN is forgotten, this does not provide recovery; a separately verified recovery process is still required. The four-digit PIN remains a deliberately weak credential and should not be reused elsewhere.
