@@ -2860,3 +2860,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     font-size:clamp(18px,5vw,23px);letter-spacing:1px;
   }
 }
+
+/* COUCH LOCK — mobile uses the compact bulldog medallion, not the desktop portrait */
+@media(max-width:700px){
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background-image:none!important}
+}
