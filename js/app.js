@@ -34,7 +34,7 @@ function profilePage(){
 function updateWallet(){
  if(!wallet)return;
  const b=money(wallet.getBalance()),v=money(wallet.getVault());
- ["#jj-wallet-balance","[data-jj-balance]"].forEach(s=>document.querySelectorAll(s).forEach(e=>e.textContent=b));
+ ["#jj-wallet-balance","#jj-compact-wallet-balance","[data-jj-balance]"].forEach(s=>document.querySelectorAll(s).forEach(e=>e.textContent=b));
  ["#jj-vault-balance","[data-jj-vault]","#jj-vault-panel-balance"].forEach(s=>document.querySelectorAll(s).forEach(e=>e.textContent=v));
  const main=$("#jj-vault-total");if(main)main.textContent=v;
 }
@@ -127,10 +127,20 @@ function dashboardPanels(){
  return '<section id="jj-bottom-panels" aria-label="Lounge dashboard"><article class="jj-panel jj-panel-vip"><div class="jj-panel-kicker">LOYALTY & STATUS</div><h2>VIP CLUB</h2><strong class="jj-panel-metric">'+tiers[tier].name+'</strong><p>'+money(wagered)+' total tracked demo wagers</p><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small class="jj-panel-foot">'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' TO NEXT TIER':"TOP TIER REACHED")+'</small><button class="jj-text-action" data-section="vip">VIEW VIP STATUS →</button></article><article class="jj-panel jj-panel-cage"><div class="jj-panel-kicker">CASHIER WINDOW • OPEN</div><h2>THE CAGE</h2><strong class="jj-panel-metric">CHIP EXCHANGE</strong><p>Collect reloads, exchange stored credits for play chips, and review cashier activity.</p><button class="jj-text-action" data-section="cage">VISIT THE CASHIER →</button></article><article class="jj-panel jj-panel-hits" role="button" tabindex="0" data-section="recent-hits"><div class="jj-panel-kicker">LATEST SESSION RETURNS · TAP TO OPEN</div><h2>RECENT HITS</h2><ul class="jj-hit-list">'+hitRows+'</ul><div class="jj-panel-foot">'+stats.count+' ROUNDS · '+(stats.net>=0?"+":"−")+money(Math.abs(stats.net))+' SESSION NET</div><button class="jj-text-action" data-section="recent-hits">VIEW ALL RECENT HITS →</button></article><article class="jj-panel jj-panel-lounge"><div class="jj-panel-kicker">THE SOCIAL FLOOR</div><h2>THE LOUNGE</h2><strong class="jj-panel-metric">PULL UP A SEAT</strong><p>Chat, player tips and community drops are planned for the connected social release.</p><button class="jj-text-action" data-section="lounge">ENTER THE LOUNGE →</button></article></section>';
 }
 function refreshDashboardPanels(){const panel=$("#jj-bottom-panels");if(!panel)return;const wrap=document.createElement("div");wrap.innerHTML=dashboardPanels();panel.replaceWith(wrap.firstElementChild);}
+function compactHomeFeatures(){
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
+ const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
+ return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
+}
+function setDrawer(name,open){
+ const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
+ if(!el)return;el.classList.toggle("jj-drawer-open",open);if(button)button.setAttribute("aria-expanded",String(open));
+}
 function navigate(target){
  current=target;renderNav();
  if(target==="casino"){
-  const main=$("#jj-main");main.innerHTML='<section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>WELCOME TO THE MIDNIGHT LOUNGE</span><h1>GOOD VIBES. BIG WINS.</h1></div><div class="jj-floor-tools"><b>ORIGINALS • DEMO PLAYABLE</b><label class="jj-game-search-wrap"><span aria-hidden="true">⌕</span><input id="jj-game-search" type="search" placeholder="SEARCH GAMES..." aria-label="Search games"></label></div></div><div id="jj-featured-games"></div></section><section id="jj-lounge-quicklinks" aria-label="Lounge features"><button class="jj-quick-feature jj-bonus-feature" data-section="bonus-hunt"><span class="jj-quick-icon">♛</span><div><b>BONUS HUNT</b><small>CHASE THE BIGGEST WINS</small></div><strong class="jj-quick-count">'+read("jj_bonus_hunt").length+'</strong></button><button class="jj-quick-feature" data-section="vip"><span class="jj-quick-icon">♛</span><b>VIP CLUB</b><small>EXCLUSIVE PERKS</small></button><button class="jj-quick-feature" data-section="cage"><span class="jj-quick-icon">♜</span><b>THE CAGE</b><small>CHIP EXCHANGE</small></button><button class="jj-quick-feature" data-section="pitboss"><span class="jj-quick-icon">♟</span><b>LEADERBOARD</b><small>PLAYER ACTIVITY</small></button><button class="jj-quick-feature" data-section="sports"><span class="jj-quick-icon">🏆</span><b>TOURNAMENTS</b><small>COMING SOON</small></button></section>'+dashboardPanels()+'';
+  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><a class="jj-hero-cta" href="#jj-featured-games">Enter the Casino →</a></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>ORIGINALS • DEMO PLAYABLE</span><h1>FEATURED GAMES</h1></div><button type="button" class="jj-view-all" data-view-all>VIEW ALL →</button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures();
   renderCasino();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
@@ -161,7 +171,8 @@ function bind(){
   const reload=e.target.closest("[data-daily-reload]");if(reload&&!reload.disabled){const result=wallet?.claimDailyReload?.();if(result){cagePage();}else{const status=$("#jj-cage-status");if(status)status.textContent="Reloads are only claimable at a $0.00 Play Balance, up to four times per day."; }return;}
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
- document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
+ document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
+ document.addEventListener("click",e=>{const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(x=>x.hidden=false);$("#jj-global-search").value="";return;}});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino")refreshDashboardPanels();else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
 document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const count=document.querySelector(".jj-bonus-feature .jj-quick-count");if(count)count.textContent=read("jj_bonus_hunt").length;renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
@@ -170,7 +181,7 @@ document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const
  profileButton();
 }
 function applyFilters(){
- const query=($("#jj-game-search")?.value||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
+ const query=(($("#jj-global-search")?.value||$("#jj-game-search")?.value)||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
  document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(c=>{
   const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
   c.hidden=!(filter==="All"||g.category===filter);
