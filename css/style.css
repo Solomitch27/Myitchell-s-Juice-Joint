@@ -3756,3 +3756,18 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-cage-empty{color:#9e9290;font-size:12px}
 .jj-cage-disclaimer{color:#9e9290;font-size:11px;line-height:1.5}
 @media(max-width:760px){.jj-cage-counter{grid-template-columns:1fr;gap:12px;padding:18px}.jj-cage-balances{grid-template-columns:1fr 1fr}.jj-cage-balances>div:last-child{grid-column:1/-1}.jj-cage-window-grid{grid-template-columns:1fr}.jj-cage-window{padding:18px}.jj-cage-window p{min-height:0}}
+
+
+/* Recent hits ticker and Cage/Vault placement */
+.jj-recent-hits-page{margin-top:14px}
+.jj-recent-hit-list{display:grid;gap:7px}
+.jj-recent-hit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border:1px solid #526b52;border-radius:8px;background:linear-gradient(110deg,#1b2b21,#141519)}
+.jj-recent-hit-row>div{display:grid;gap:4px;min-width:0}
+.jj-recent-hit-row strong{color:#e8dfd0;font-size:11px}
+.jj-recent-hit-row small{color:#9f9b90;font-size:9px}
+.jj-recent-hit-row>b{color:#bde0a9;font-size:13px;white-space:nowrap}
+.jj-panel-hits{cursor:pointer;transition:border-color .18s,transform .18s}
+.jj-panel-hits:hover,.jj-panel-hits:focus-visible{border-color:#ef7a2b;transform:translateY(-2px);outline:none}
+.jj-cage-open-vault{margin-top:16px}
+.jj-quick-count{font-size:13px;color:#c6e5b4;white-space:nowrap}
+@media(max-width:560px){.jj-recent-hit-row{align-items:flex-start}.jj-cage-open-vault{width:100%}}
