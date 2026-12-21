@@ -3196,3 +3196,38 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 8px;padding:6px;
   }
 }
+
+
+/* MOBILE NAV + HEADER FIT — compact bottom navigation, no clipped sidebar labels. */
+#jj-mobile-nav{display:none}
+@media(max-width:760px){
+ #jj-app{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ #jj-sidebar{display:none!important}
+ #jj-mobile-nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:7px 7px calc(7px + env(safe-area-inset-bottom));background:rgba(19,16,21,.97);border-top:1px solid #6a4a32;box-shadow:0 -8px 24px #0009;backdrop-filter:blur(14px)}
+ #jj-mobile-nav .jj-mobile-tab{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 2px;border:1px solid transparent;border-radius:8px;background:transparent;color:#b8a9ae;font:inherit;cursor:pointer}
+ #jj-mobile-nav .jj-mobile-tab span{font-size:18px;line-height:1;color:#d8a15b}
+ #jj-mobile-nav .jj-mobile-tab small{font-size:8px;line-height:1.1;font-weight:900;letter-spacing:.35px;white-space:nowrap}
+ #jj-mobile-nav .jj-mobile-tab.active{background:linear-gradient(180deg,#3b2a20,#21191e);border-color:#795533;color:#ffe0ad}
+ #jj-header{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:8px 10px!important}
+ #jj-header .jj-brand{flex:0 0 29%;width:29%;max-width:29%;min-width:0}
+ #jj-header .jj-header-actions{flex:1 1 71%;width:71%;min-width:0;display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:7px;align-items:stretch}
+ #jj-header .jj-wallet-display{min-width:0;max-width:none;padding:7px 9px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;border-radius:7px}
+ #jj-header .jj-wallet-display::-webkit-scrollbar{display:none}
+ #jj-header .jj-wallet-display span{font-size:8px;letter-spacing:.65px;white-space:nowrap}
+ #jj-header .jj-wallet-display strong{display:block;font-size:clamp(10px,3vw,14px);line-height:1.2;white-space:nowrap;letter-spacing:-.2px}
+ #jj-header #jj-vault-button{min-width:0;max-width:none;padding:7px 8px;font-size:9px;white-space:normal;line-height:1.15}
+ #jj-header #jj-vault-button strong{display:block;font-size:clamp(10px,2.8vw,13px);white-space:nowrap}
+ #jj-header #jj-profile-button{display:none!important}
+ #jj-main{min-width:0;width:100%;padding:12px!important}
+ #jj-chat-panel{display:none!important}
+}
+@media(max-width:390px){
+ #jj-header .jj-brand{flex-basis:26%;width:26%;max-width:26%}
+ #jj-header .jj-header-actions{flex-basis:74%;width:74%;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:5px}
+ #jj-header .jj-wallet-display{padding:6px 6px}
+ #jj-header #jj-vault-button{padding:6px}
+ #jj-mobile-nav .jj-mobile-tab small{font-size:7px;letter-spacing:0}
+}
+.jj-game-card[data-game="couch-lock"] .jj-game-art img{object-position:center 58%}
+.jj-game-card[data-game="solos-stash"] .jj-game-art img{object-position:center 52%}
+.jj-game-card[data-game="christmas-heist"] .jj-game-art img{object-position:center 52%}
