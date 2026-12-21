@@ -31,6 +31,8 @@ jobs:
           done
       - name: Run Couch Lock math regression tests
         run: node --test tools/couch-lock-engine.test.js
+      - name: Run Bio Hazard multiplier regression tests
+        run: node --test tools/bio-hazard-engine.test.js
       - name: Simulate Couch Lock math distribution
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
