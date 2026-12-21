@@ -3845,3 +3845,99 @@ body{
   html{scroll-behavior:auto}
   .jj-hero-cta{transition:none}
 }
+
+/* COMPACT 3-COLUMN MIDNIGHT LOUNGE SHELL */
+#jj-app{grid-template-columns:210px minmax(0,1fr) 275px;grid-template-rows:60px minmax(0,1fr);max-width:none;min-height:100vh}
+#jj-header{grid-column:1/-1;grid-row:1;height:60px;min-height:60px;display:flex;align-items:center;gap:14px;padding:6px 16px}
+#jj-header .jj-brand{flex:0 0 190px;max-width:190px}
+#jj-header .jj-brand img{height:44px;width:auto;max-width:190px;object-fit:contain}
+#jj-header #jj-top-nav{display:none}
+.jj-header-search{display:flex;align-items:center;gap:9px;flex:1;max-width:520px;min-width:90px;margin:0 auto;padding:0 13px;height:38px;border:1px solid #46362d;border-radius:10px;background:#100e12;color:#d7b887}
+.jj-header-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f4e5d2;font:500 12px inherit}
+.jj-header-search input::placeholder{color:#8e8178}
+#jj-header .jj-header-actions{display:flex;align-items:center;gap:7px;margin-left:auto}
+#jj-header .jj-wallet-display{padding:6px 10px!important;border-radius:9px}
+#jj-header .jj-wallet-display span{font-size:7px!important}
+#jj-header .jj-wallet-display strong{font-size:15px!important}
+#jj-header .jj-header-wallet,#jj-header .jj-header-icon,#jj-header .jj-avatar-button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border:1px solid #755132;border-radius:8px;background:linear-gradient(145deg,#34241d,#1b171b);color:#f3c17d;font-size:12px;font-weight:900;cursor:pointer}
+#jj-header .jj-header-wallet{background:linear-gradient(110deg,#d36b29,#f2a24f);color:#21140e;border-color:#f5b96d}
+#jj-header .jj-avatar-button{width:34px;min-width:34px;border-radius:50%;background:linear-gradient(145deg,#c77b3c,#63351e);color:#fff0d5}
+.jj-drawer-toggle{display:none}
+#jj-sidebar{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-width:0;padding:15px 10px 12px}
+#jj-sidebar nav{display:grid;gap:4px}
+#jj-sidebar .jj-nav-item{min-height:40px;padding:5px 8px}
+.jj-drop-countdown{display:grid;gap:6px;margin-top:auto;padding:13px 10px;border:1px solid #8d5c31;border-radius:10px;background:linear-gradient(145deg,#3b291e,#171318);color:#eec58e}
+.jj-drop-countdown span{font-size:9px;font-weight:900;letter-spacing:1px;color:#f2a45a}
+.jj-drop-countdown strong{font-size:10px;color:#cbb49b}
+.jj-drop-countdown b{font:900 19px Georgia,serif;color:#ffdcaa;font-variant-numeric:tabular-nums}
+#jj-main{grid-column:2;grid-row:2;min-width:0;padding:12px 15px 22px}
+#jj-chat-panel{grid-column:3;grid-row:2;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:calc(100vh - 60px);padding:12px;border-left:1px solid #5b4430}
+.jj-chat-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid #4b392c;border-radius:9px;background:#100e12}
+.jj-chat-tabs button{padding:9px 5px;border:0;border-radius:6px;background:transparent;color:#a99785;font-size:9px;font-weight:900;cursor:pointer}
+.jj-chat-tabs button.active{background:linear-gradient(110deg,#55341f,#2b211d);color:#ffd59a}
+.jj-chat-feed{display:flex;flex:1;flex-direction:column;gap:12px;min-height:160px;overflow:auto;color:#c9b8a6;font-size:10px;line-height:1.5}
+.jj-chat-feed p{margin:0;padding:9px;border:1px solid #3c302a;border-radius:8px;background:#171319}
+.jj-chat-feed b{color:#f0c88e}.jj-chat-feed .jj-chat-user{color:#a9d39c}.jj-chat-feed .jj-chat-bot{color:#d9a4ef}
+.jj-rain-promo{display:grid;gap:5px;width:100%;padding:12px;border:1px solid #bb7a36;border-radius:9px;background:linear-gradient(120deg,#52321e,#261b1c);color:#ffe1ae;text-align:left;cursor:pointer}
+.jj-rain-promo b{font-size:10px;letter-spacing:.7px}.jj-rain-promo strong{font:900 18px Georgia,serif}.jj-rain-promo small{color:#d3a56e;font-size:8px}
+.jj-chat-compose{display:flex;gap:6px;padding-top:8px;border-top:1px solid #4a382d}
+.jj-chat-compose input{flex:1;min-width:0;padding:10px;border:1px solid #493a31;border-radius:8px;background:#100e12;color:#eee}
+.jj-chat-compose button{width:36px;border:1px solid #7e5733;border-radius:8px;background:#35251d;color:#edbd7c}
+#jj-lounge-banner{height:220px;min-height:220px;align-items:center}
+.jj-featured-floor{margin:0}
+.jj-floor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px}
+.jj-floor-heading h1{margin:4px 0;color:#f4dfc1;font:900 clamp(19px,2vw,27px) Georgia,serif}
+.jj-floor-heading span{color:#e9a15b;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.jj-view-all{border:0;background:transparent;color:#f0b76e;font-size:9px;font-weight:900;cursor:pointer}
+#jj-featured-games{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#jj-featured-games .jj-game-card{aspect-ratio:1/1;min-width:0;min-height:0;display:flex;flex-direction:column}
+#jj-featured-games .jj-game-art{position:relative;flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+#jj-featured-games .jj-game-art>img{width:100%;height:100%;object-fit:cover}
+#jj-featured-games .jj-game-info{flex:0 0 auto;gap:3px;padding:6px}
+#jj-featured-games .jj-game-info h3{font-size:clamp(8px,.75vw,11px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jj-featured-games .jj-game-type,#jj-featured-games .jj-game-description{display:none}
+#jj-featured-games .jj-card-actions{gap:3px}
+#jj-featured-games .jj-game-button{padding:6px 2px;font-size:7px}
+#jj-featured-games .jj-icon-action{width:23px;height:25px;flex-basis:23px;font-size:10px}
+.jj-compact-feature-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:13px 0 20px}
+.jj-compact-feature{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #6a4d35;border-radius:10px;background:linear-gradient(145deg,#282027,#111015);box-shadow:inset 0 1px #fff1,0 7px 18px #0005}
+.jj-compact-feature>span{color:#e8ad69;font-size:8px;font-weight:900;letter-spacing:.7px}
+.jj-compact-feature>strong{color:#f1e0c8;font:900 17px Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jj-compact-feature>p{margin:0;color:#aa9b8d;font-size:9px}
+.jj-compact-feature>div:not(.jj-compact-progress){display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
+.jj-compact-feature button{padding:6px 8px;border:1px solid #795536;border-radius:6px;background:#30231d;color:#f4c98c;font-size:8px;font-weight:900;cursor:pointer}
+.jj-compact-progress{height:6px;overflow:hidden;border-radius:9px;background:#342c2a}
+.jj-compact-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#63845d,#c6d69a)}
+#jj-bottom-panels{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:1023px){
+ #jj-app{display:block;min-height:100vh;padding-bottom:16px}
+ #jj-header{position:sticky;top:0;z-index:1000;height:60px;min-height:60px;gap:8px;padding:5px 9px}
+ #jj-header .jj-brand{flex:0 0 auto;max-width:155px}
+ #jj-header .jj-brand img{height:40px;max-width:155px}
+ .jj-header-search{max-width:none;margin:0 3px;padding:0 8px;height:35px}
+ #jj-header .jj-header-actions{gap:4px}
+ #jj-header .jj-wallet-display{display:none}
+ #jj-header .jj-header-icon{display:none}
+ #jj-header .jj-header-wallet{height:32px;padding:0 8px;font-size:9px}
+ #jj-header .jj-avatar-button{height:31px;width:31px;min-width:31px}
+ .jj-drawer-toggle{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 32px;border:1px solid #765335;border-radius:8px;background:#21191a;color:#f2c181;font-size:15px}
+ #jj-sidebar,#jj-chat-panel{position:fixed;z-index:1200;top:60px;bottom:0;width:min(82vw,300px);min-height:0;max-height:calc(100dvh - 60px);overflow:auto;box-shadow:0 15px 40px #000b;transition:transform .24s ease;display:flex}
+ #jj-sidebar{left:0;transform:translateX(-105%)}
+ #jj-sidebar.jj-drawer-open{transform:translateX(0)}
+ #jj-chat-panel{right:0;transform:translateX(105%)}
+ #jj-chat-panel.jj-drawer-open{transform:translateX(0)}
+ #jj-main{padding:10px 12px}
+ #jj-lounge-banner{height:155px;min-height:155px;margin-bottom:12px}
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .jj-compact-feature-row{grid-template-columns:1fr;gap:8px}
+ .jj-compact-feature{min-height:100px}
+ #jj-bottom-panels{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ #jj-header .jj-brand{max-width:105px}
+ #jj-header .jj-brand img{max-width:105px;height:36px}
+ .jj-header-search{font-size:10px}
+ #jj-header .jj-header-actions{gap:3px}
+ #jj-header .jj-header-wallet{padding:0 6px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){#jj-sidebar,#jj-chat-panel{transition:none}}
