@@ -13,7 +13,7 @@
   function makeCabinet(){
     if($("jj-demo-cabinet"))return;
     const shell=document.createElement("section");shell.id="jj-demo-cabinet";shell.hidden=true;
-    shell.innerHTML='<div class="jj-cabinet-backdrop" data-demo-close></div><div class="jj-cabinet-window" role="dialog" aria-modal="true" aria-label="Bio Hazard 1000 demo slot"><header class="jj-cabinet-head"><div class="jj-cabinet-title"><small>MYITCHELL’S JUICE JOINT PRESENTS</small><h2>BIO HAZARD <em>1000</em></h2><p>CONTAINMENT BREACH // DR. TOXIN’S LAB</p></div><div class="jj-toxin-portrait" role="img" aria-label="Dr. Toxin in his toxic laboratory"></div><button class="jj-cabinet-close" type="button" data-demo-close aria-label="Close game">✕</button></header><div class="jj-cabinet-status"><span>VIRTUAL CREDIT DEMO • RTP 96.50% SIMULATED</span><strong id="jj-demo-balance">$10,000.00</strong></div><div class="jj-hazard-frame"><div class="jj-hazard-top"><span>HAZARD REELS</span><span>6 × 5 • 8+ ANYWHERE PAYS • 15,000× MAX</span></div><div id="jj-demo-reels" class="jj-demo-reels" aria-live="polite"></div></div><div class="jj-demo-message" id="jj-demo-message">Containment is stable. Ready when you are.</div><div class="jj-demo-controls"><button type="button" id="jj-bet-down" class="jj-bet-adjust" aria-label="Decrease bet">−</button><div class="jj-demo-bet">BET <strong id="jj-demo-bet">$1.00</strong></div><button type="button" id="jj-bet-up" class="jj-bet-adjust" aria-label="Increase bet">+</button><button type="button" id="jj-demo-ante" aria-pressed="false">ANTE OFF</button><button type="button" id="jj-demo-turbo" aria-pressed="false">TURBO OFF</button><button type="button" id="jj-demo-spin" class="jj-spin-button">SPIN</button><button type="button" id="jj-demo-auto-stop">STOP AUTO</button></div><div class="jj-auto-row"><span>AUTO SPINS</span><button data-bh-auto="10">10</button><button data-bh-auto="25">25</button><button data-bh-auto="50">50</button><button data-bh-auto="75">75</button><button data-bh-auto="100">100</button><button data-bh-auto="Infinity">∞</button></div><div class="jj-demo-foot"><span>SPINS <b id="jj-demo-spins">0</b></span><span>WON <b id="jj-demo-won">$0.00</b></span><button type="button" id="jj-demo-reset">RESET DEMO CREDITS</button></div><p class="jj-demo-disclaimer">Virtual credits only. No cash value. RTP is a simulated model estimate, not a certified casino return.</p></div>';
+    shell.innerHTML='<div class="jj-cabinet-backdrop" data-demo-close></div><div class="jj-cabinet-window" role="dialog" aria-modal="true" aria-label="Bio Hazard 1000 demo slot"><header class="jj-cabinet-head"><div class="jj-cabinet-title"><small>MYITCHELL’S JUICE JOINT PRESENTS</small><h2>BIO HAZARD <em>1000</em></h2><p>CONTAINMENT BREACH // DR. TOXIN’S LAB</p></div><div class="jj-toxin-portrait" role="img" aria-label="Dr. Toxin in his toxic laboratory"></div><button class="jj-cabinet-close" type="button" data-demo-close aria-label="Close game">✕</button></header><div class="jj-cabinet-status"><span>VIRTUAL CREDIT DEMO • RTP 96.50% SIMULATED</span><strong id="jj-demo-balance">$10,000.00</strong></div><div class="jj-hazard-frame"><div class="jj-hazard-top"><span>HAZARD REELS</span><span>6 × 5 • 8+ ANYWHERE PAYS • 15,000× MAX</span></div><div id="jj-demo-reels" class="jj-demo-reels" aria-live="polite"></div></div><div class="jj-demo-message" id="jj-demo-message">Containment is stable. Ready when you are.</div><div class="jj-demo-controls"><button type="button" id="jj-bet-down" class="jj-bet-adjust" aria-label="Decrease bet">−</button><div class="jj-demo-bet">BET <strong id="jj-demo-bet">$1.00</strong></div><button type="button" id="jj-bet-up" class="jj-bet-adjust" aria-label="Increase bet">+</button><button type="button" id="jj-demo-ante" aria-pressed="false">ANTE OFF</button><button type="button" id="jj-demo-turbo" aria-pressed="false">TURBO OFF</button><button type="button" id="jj-demo-spin" class="jj-spin-button">SPIN</button><button type="button" id="jj-demo-auto-stop">STOP AUTO</button><button type="button" id="jj-demo-buy" class="jj-bonus-buy">BUY BONUS 100×</button></div><div class="jj-auto-row"><span>AUTO SPINS</span><button data-bh-auto="10">10</button><button data-bh-auto="25">25</button><button data-bh-auto="50">50</button><button data-bh-auto="75">75</button><button data-bh-auto="100">100</button><button data-bh-auto="Infinity">∞</button></div><div class="jj-demo-foot"><span>SPINS <b id="jj-demo-spins">0</b></span><span>WON <b id="jj-demo-won">$0.00</b></span><button type="button" id="jj-demo-reset">RESET DEMO CREDITS</button></div><p class="jj-demo-disclaimer">Virtual credits only. No cash value. RTP is a simulated model estimate, not a certified casino return.</p></div>';
     document.body.appendChild(shell);
     shell.querySelectorAll("[data-demo-close]").forEach(el=>el.addEventListener("click",close));
     $("jj-bet-down").onclick=()=>{const i=BETS.indexOf(bet);bet=BETS[Math.max(0,(i<0?0:i)-1)];sync();};
@@ -21,7 +21,7 @@
     $("jj-demo-ante").onclick=e=>{ante=!ante;e.currentTarget.textContent=ante?"ANTE ON":"ANTE OFF";e.currentTarget.setAttribute("aria-pressed",String(ante));sync();};
     $("jj-demo-turbo").onclick=e=>{turbo=!turbo;e.currentTarget.textContent=turbo?"TURBO ON":"TURBO OFF";e.currentTarget.setAttribute("aria-pressed",String(turbo));};
     shell.querySelectorAll("[data-bh-auto]").forEach(b=>b.onclick=()=>startAuto(b.dataset.bhAuto==="Infinity"?Infinity:Number(b.dataset.bhAuto)));
-    $("jj-demo-auto-stop").onclick=stopAuto;$("jj-demo-spin").onclick=spin;
+    $("jj-demo-auto-stop").onclick=stopAuto;$("jj-demo-spin").onclick=spin;$("jj-demo-buy").onclick=buyBonus;
     $("jj-demo-reset").onclick=()=>{const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Bio Hazard demo reset");w.notify();say("Demo credits reset to $10,000.00.");sync();};
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!shell.hidden)close();});
     renderBoard(Engine.makeBoard(Math.random));
@@ -66,7 +66,7 @@
     if($("jj-demo-spins"))$("jj-demo-spins").textContent=spins;
     if($("jj-demo-won"))$("jj-demo-won").textContent=money(totalWon);
     if($("jj-demo-spin"))$("jj-demo-spin").disabled=busy||balance<wager;
-    if($("jj-demo-reset"))$("jj-demo-reset").disabled=busy;
+    if($("jj-demo-reset"))$("jj-demo-reset").disabled=busy;if($("jj-demo-buy"))$("jj-demo-buy").disabled=busy||balance<bet*100;
     if($("jj-bet-down"))$("jj-bet-down").disabled=busy||BETS.indexOf(bet)<=0;
     if($("jj-bet-up"))$("jj-bet-up").disabled=busy||BETS.indexOf(bet)>=BETS.length-1;
   }
@@ -118,6 +118,19 @@
       }else if(win>0)say((win/wager>=100?"MASSIVE LAB BREAKOUT! ":win/wager>=20?"THAT’S TOXIC! ":"TUMBLE PAYOUT! ")+money(win)+" • "+result.base.toFixed(2)+" BASE + "+result.bonus.payout.toFixed(2)+" BONUS");
       else say("NO QUALIFYING 8+ MATCH. THE LAB IS STILL HUNGRY.");
       w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();
+    });
+  }
+  function buyBonus(){
+    if(busy)return;
+    const w=window.JJ_WALLET,cost=bet*100;
+    if(!w||w.getBalance()<cost){say("THE 100× BUY NEEDS "+money(cost)+" IN DEMO CREDITS.");return;}
+    stopAuto();busy=true;sync();w.balance-=cost;w.record("BONUS BUY",-cost,"Bio Hazard 1000 • 100× Free Spins");w.notify();
+    const bonus=Engine.playFreeSpins(Math.random,bet,Engine.CONFIG.freeSpins,Engine.CONFIG.maxWin*bet,Engine.CONFIG.bonusBuyScale);
+    animateBoard(bonus.board||Engine.makeBoard(Math.random),()=>{
+      const award=bonus.payout||0;spins++;
+      if(award>0){w.balance+=award;totalWon+=award;w.record("WIN",award,"Bio Hazard 1000 • 100× Bonus Buy return");}
+      say("100× BONUS COMPLETE • "+bonus.spinsPlayed+" FREE SPINS"+(bonus.retriggers?" • "+bonus.retriggers+" RETRIGGERS":"")+" • "+money(award)+" RETURN. "+(award>=cost*2?"THAT’S A MONSTER HIT!":"BACK TO THE LAB!"));
+      w.notify();busy=false;sync();
     });
   }
   document.addEventListener("jj:walletUpdate",()=>{if(!$("jj-demo-cabinet")?.hidden)sync();});
