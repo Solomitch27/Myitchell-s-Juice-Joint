@@ -23,6 +23,7 @@
     configured: !!base,
     session: () => request("/session"),
     wallet: () => request("/wallet"),
+    rewards: () => request("/rewards"),
     presence: () => request("/presence", { method: "POST", body: {} }),
     saveProfile: displayName => request("/profile", { method: "POST", body: { displayName } }),
     players: query => request("/players?q=" + encodeURIComponent(query)),
