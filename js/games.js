@@ -54,7 +54,7 @@ window.JJ_GAMES = [
     cols: 6,
     status: "live",
     demo: true,
-    image: "Neon%20Biohazard%20Slot%20Machine%20Interface(1).png",
+    image: "Neon%20Biohazard%20Slot%20Machine%20Interface%281%29.png",
     chip: "assets/chips/bio-hazard.svg?v=logo3",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
@@ -79,7 +79,7 @@ window.JJ_GAMES = [
     type: "Blackjack",
     status: "live",
     demo: true,
-    image: "1000022162.webp",
+    image: "assets/chips/midnight-blackjack.svg?v=20261221-cardart2",
     chip: "assets/chips/midnight-blackjack.svg?v=logo3",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: true
