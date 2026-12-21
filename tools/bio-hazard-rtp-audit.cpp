@@ -69,7 +69,7 @@ Paid paidSpin(RNG& r,double baseScale,double bonusScale){
 }
 void natural(uint64_t n,uint32_t seed){
   RNG r(seed);long double base=0,scatter=0,bonus=0;uint64_t hits=0,features=0;double maxwin=0;
-  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,6.212,41.66);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
+  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,5.9055,40.70);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
   long double total=base+scatter+bonus;
   cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" max="<<maxwin<<"\n";
 }
