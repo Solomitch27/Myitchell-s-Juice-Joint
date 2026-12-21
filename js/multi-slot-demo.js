@@ -102,7 +102,7 @@
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
     const flat=Array.isArray(list[0])?list.flat():list;
-    el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);el.style.setProperty("--rows",active.rows);
+    el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);
     el.innerHTML=Array.from({length:active.cols},(_,col)=>{
       const symbols=Array.from({length:active.rows},(_,row)=>{
         const index=row*active.cols+col,id=flat[index];
@@ -116,7 +116,7 @@
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduced){draw(finalBoard);done();return;}
     const randomBoard=cells(active),duration=turbo?460:760,stagger=turbo?48:86;
-    el.style.setProperty("--cols",active.cols);
+    el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);
     el.innerHTML=Array.from({length:active.cols},(_,col)=>{
       const strip=Array.from({length:active.rows*2},(_,slot)=>{
         const row=slot%active.rows,index=row*active.cols+col,id=slot<active.rows?randomBoard[index]:finalBoard[index];
