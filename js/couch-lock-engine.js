@@ -47,7 +47,7 @@
     const tiers=config.tiers||[];
     let multiplier=tiers.length?tiers[0][1]:1;
     for(const tier of tiers)if(group.size>=tier[0])multiplier=tier[1];
-    return wager*(Number(config.pay[group.symbol])||0)*multiplier;
+    return Math.round(wager*(Number(config.pay[group.symbol])||0)*multiplier*100)/100;
   }
   function createRound(config,wager,options){
     if(!config||!Array.isArray(config.symbols)||config.symbols.length<2)throw new TypeError("A valid symbol configuration is required.");
