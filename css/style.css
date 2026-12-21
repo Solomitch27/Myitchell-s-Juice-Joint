@@ -2790,7 +2790,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet{padding:4px;overflow:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{display:flex;flex-direction:column;gap:2px;width:calc(100vw - 12px);height:calc(100dvh - 8px - env(safe-area-inset-bottom));max-height:calc(100dvh - 8px - env(safe-area-inset-bottom));overflow-y:auto;padding:5px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::before{flex:0 0 7px;height:7px;margin:0 3px 1px}
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{min-height:64px;margin:0;padding:6px 8px;gap:5px}
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{min-height:64px;margin:0;padding:6px 8px;gap:5px;background-image:none}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head::after{display:none}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head small{font-size:7px;letter-spacing:1px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{font-size:clamp(19px,5.4vw,24px)}
@@ -2824,13 +2824,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 /* COUCH LOCK — keep the 7x7 live playfield free of the legacy 5-reel backdrop */
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
   background-image:
-    url("../assets/mascots/couch-lock-bulldog.svg?v=dog1"),
     radial-gradient(ellipse at 50% 18%,rgba(35,73,43,.32),transparent 46%),
     radial-gradient(ellipse at 4% 90%,rgba(24,53,31,.22),transparent 34%),
     linear-gradient(180deg,#0d160f 0%,#090d0b 52%,#0a0b0d 100%);
-  background-repeat:no-repeat;
-  background-size:230px auto,auto,auto,auto;
-  background-position:right 22px bottom 20px,center,center,center;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{
   background-image:none!important;opacity:0!important;
@@ -2838,12 +2834,16 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* COUCH LOCK — repeat the exact lobby medallion as the in-cabinet title mark */
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
+  background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog2");
+  background-repeat:no-repeat;background-size:104px auto;background-position:right 104px center;
+}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
-  position:relative;min-height:78px;padding-left:92px;display:flex;flex-direction:column;justify-content:center;
+  position:relative;min-height:78px;padding-left:100px;display:flex;flex-direction:column;justify-content:center;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{content:none}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{
-  display:block;position:absolute;left:0;top:50%;width:76px;height:76px;transform:translateY(-50%);
+  display:block;position:absolute;left:0;top:50%;width:84px;height:84px;transform:translateY(-50%);
   object-fit:contain;filter:drop-shadow(0 0 9px #76d88766);
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
@@ -2853,9 +2853,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head small{color:#a6f3a4}
 @media(max-width:700px){
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
-    min-height:54px;padding-left:62px;
+    min-height:54px;padding-left:66px;
   }
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{width:52px;height:52px}
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{width:56px;height:56px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
     font-size:clamp(18px,5vw,23px);letter-spacing:1px;
   }
