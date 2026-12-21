@@ -1,11 +1,11 @@
 const enc=new TextEncoder();
-const cors={"access-control-allow-origin":"https://solomitch27.github.io","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"authorization,content-type","vary":"Origin"};
+const cors={"access-control-allow-origin":"https://solomitch27.github.io","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"authorization,content-type","access-control-allow-credentials":"true","vary":"Origin"};
 const out=(v,s=200)=>new Response(JSON.stringify(v),{status:s,headers:{...cors,"content-type":"application/json","cache-control":"no-store"}});
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const rand=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
 const hash=async s=>hex(await crypto.subtle.digest("SHA-256",enc.encode(s)));
 async function auth(req,e){
- const t=(req.headers.get("authorization")||"").replace(/^Bearer /i,"").split(".");
+ const cookie=(req.headers.get("cookie")||"").split(";").map(x=>x.trim()).find(x=>x.startsWith("CF_Authorization="));\n  const token=(req.headers.get("authorization")||"").replace(/^Bearer /i,"")||(cookie?decodeURIComponent(cookie.slice("CF_Authorization=".length)):"");\n  const t=token.split(".");
  if(t.length!==3||!e.ACCESS_TEAM_DOMAIN||!e.ACCESS_AUD)throw Error("AUTH");
  const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")),c=>c.charCodeAt(0))));
  const h=dec(t[0]),c=dec(t[1]),aud=Array.isArray(c.aud)?c.aud:[c.aud];
