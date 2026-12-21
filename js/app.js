@@ -93,6 +93,16 @@ function activityPage(){
  $("#jj-reset-session").onclick=()=>{if(!window.confirm("Start a new local session? Your wallet and lifetime VIP wager total will stay unchanged."))return;wallet.resetSession?.();activityPage();$("#jj-session-status")?.replaceChildren(document.createTextNode("New session started. Wallet and lifetime wager total preserved."));};
  $("#jj-clear-history").onclick=()=>{wallet.transactions=[];try{localStorage.removeItem("jj_demo_transactions");}catch{}navigate("pitboss");};
 }
+function vipPage(){
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
+ const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
+ const ladder=tiers.map((x,i)=>'<article class="jj-vip-tier '+(i===tier?"current":"")+'"><span>'+(i===tier?"CURRENT STATUS":i<tier?"UNLOCKED":"UP NEXT")+'</span><strong>'+x.name+'</strong><small>'+(i===0?"0":money(tiers[i-1].next))+' – '+(Number.isFinite(x.next)?money(x.next):"TOP TIER")+'</small></article>').join("");
+ page("VIP CLUB","LOYALTY & STATUS",'<section class="jj-vip-hero"><div><span class="jj-panel-kicker">YOUR CURRENT MEMBERSHIP</span><h2>'+tiers[tier].name+'</h2><p>'+money(wagered)+' cumulative demo wagers tracked on this browser.</p></div><div class="jj-vip-progress"><div><span>PROGRESS TO '+(Number.isFinite(goal)?tiers[tier+1]?.name||"NEXT TIER":"TOP TIER")+'</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small>'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' MORE WAGERED TO NEXT TIER':"OBSIDIAN STATUS REACHED")+'</small></div></section><section class="jj-vip-ladder">'+ladder+'</section><p class="jj-muted">VIP progression is currently a local demo status tracker only. Reward points, cashback, rakeback, missions and server-synced membership benefits are not active yet. Clearing browser data may reset this local record.</p>');
+}
+function cagePage(){
+ page("THE CAGE","TABLE GAMES & LIVE DEALS",'<section class="jj-cage-feature"><div class="jj-cage-copy"><span class="jj-panel-kicker">TABLE 01 • NOW OPEN</span><h2>MIDNIGHT BLACKJACK</h2><p>Take a seat at the felt. Deal, hit, stand, double down and play through a dedicated blackjack table.</p><div class="jj-cage-tags"><span>VIRTUAL CREDITS</span><span>PLAYER VS DEALER</span><span>LOCAL DEMO</span></div><button class="jj-cage-enter" data-launch="midnight-blackjack">TAKE YOUR SEAT →</button></div><div class="jj-cage-table-art" aria-hidden="true"><div class="jj-cage-table-ring"></div><div class="jj-cage-card-mark">A♠</div><div class="jj-cage-card-mark second">K♥</div></div></section><section class="jj-cage-upcoming"><article><span>TABLE 02</span><h3>EUROPEAN ROULETTE</h3><p>Single-zero wheel and full table layout are on the build list.</p><b>COMING SOON</b></article><article><span>TABLE 03</span><h3>HIGH CARD DRAW</h3><p>A quick head-to-head table concept for the next Cage expansion.</p><b>PLANNED</b></article></section>');
+}
 function dashboardPanels(){
  const tx=wallet?.getTransactions?.()||[],stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
  const hunt=read("jj_bonus_hunt"),wagered=wallet?.getTotalWagered?.()||0;
@@ -112,8 +122,8 @@ function navigate(target){
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
  else if(target==="sports")placeholder("SPORTSBOOK","THE SPORTS DESK","A sports hub is on the roadmap. No odds, bets, or live sports feeds are active in this demo.",[["LIVE BOARD","Live events","Scores and schedules will appear here when a sports data service is connected."],["BET SLIP","Wager builder","A virtual-credit bet slip and settlement engine are still to be built."]]);
- else if(target==="cage")placeholder("THE CAGE","TABLE GAMES","The table room is reserved for real table-game interfaces, not slot-grid substitutes.",[["BLACKJACK","Midnight Blackjack","Dedicated card dealing, hit, stand, double and split flow."],["ROULETTE","European Roulette","Single-zero wheel, table layout and round history."]]);
- else if(target==="vip")placeholder("VIP CLUB","LOYALTY & REWARDS","VIP progression, tiers and reward accounting are planned but not yet connected.",[["XP TRACKER","Earn your status","Session-based XP and transparent tier thresholds."],["REWARDS","Member benefits","Daily rewards, cashback-style demo perks and VIP missions."]]);
+ else if(target==="cage")cagePage();
+ else if(target==="vip")vipPage();
  else if(target==="lounge")placeholder("THE LOUNGE","SOCIAL FLOOR","The lounge chat panel is currently a visual preview. Live player accounts and messaging are not connected.",[["PLAYER CHAT","Live conversation","Requires authenticated accounts and realtime messaging."],["FRIENDS & TIPS","Community tools","Friend requests, credit tips and Make It Rain require server-side controls."]]);
  else if(target==="pitboss")activityPage();
  else if(target==="profile")profilePage();
