@@ -1,0 +1,73 @@
+/* FINAL LOUNGE ENVIRONMENT — one source of truth for the room photography.
+   The speakeasy image is the page environment; the welcome artwork is hero-only.
+   Game-card artwork and chip placement are deliberately untouched. */
+:root{
+  --jj-final-gold:rgba(224,174,115,.34);
+  --jj-final-glass:rgba(9,7,10,.78);
+}
+html,body{
+  min-height:100%;
+  background-color:#080709!important;
+}
+body{
+  background-image:
+    linear-gradient(180deg,rgba(5,4,6,.18) 0%,rgba(5,4,6,.30) 48%,rgba(5,4,6,.48) 100%),
+    url("../Moody%20Luxurious%20Speakeasy%20Lounge.png")!important;
+  background-position:center top!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-attachment:fixed!important;
+}
+#jj-app{background:transparent!important}
+#jj-main{
+  background:transparent!important;
+  background-image:none!important;
+  background-color:transparent!important;
+}
+#jj-header{
+  background:rgba(7,6,8,.88)!important;
+  border-bottom:1px solid var(--jj-final-gold)!important;
+  backdrop-filter:blur(18px) saturate(120%)!important;
+}
+#jj-sidebar{
+  background:linear-gradient(180deg,rgba(10,8,11,.88),rgba(8,7,9,.78))!important;
+  backdrop-filter:blur(16px) saturate(115%)!important;
+}
+#jj-chat-panel{
+  background:linear-gradient(180deg,rgba(11,9,12,.92),rgba(7,6,9,.88))!important;
+  backdrop-filter:blur(16px) saturate(115%)!important;
+}
+#jj-lounge-banner{
+  background-image:
+    linear-gradient(90deg,rgba(5,4,6,.10),rgba(5,4,6,.015) 70%),
+    url("../Welcome%20to%20the%20Juice%20Joint.png")!important;
+  background-position:center 48%!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+}
+.jj-lobby-tools,.jj-feature-panel,.jj-page-top,
+#jj-bottom-panels .jj-panel,.jj-compact-feature-row .jj-compact-feature{
+  background-color:rgba(12,9,12,.78)!important;
+  border-color:var(--jj-final-gold)!important;
+  backdrop-filter:blur(10px) saturate(112%)!important;
+}
+.jj-lounge-signoff{
+  background:linear-gradient(90deg,rgba(8,6,9,.76),rgba(13,9,12,.66),rgba(8,6,9,.76))!important;
+  border-color:var(--jj-final-gold)!important;
+  backdrop-filter:blur(8px)!important;
+}
+#jj-footer{
+  background:rgba(7,6,8,.94)!important;
+  background-image:none!important;
+  border-top:1px solid var(--jj-final-gold)!important;
+  color:#c5b6aa!important;
+  backdrop-filter:blur(14px)!important;
+}
+@media(max-width:760px){
+  body{
+    background-attachment:scroll!important;
+    background-position:center top!important;
+    background-size:auto 100vh!important;
+  }
+  #jj-app,#jj-main{background:transparent!important}
+}
