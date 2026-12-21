@@ -20,7 +20,7 @@ function hit(){if(phase!=="player")return;player.push(draw());render(true);if(sc
 function stand(){if(phase!=="player")return;phase="dealer";while(score(dealer)<17)dealer.push(draw());render(false);const p=score(player),d=score(dealer);if(d>21||p>d)pay(bet*2,"YOU WIN — "+p+" beats "+d+".");else if(p===d)pay(bet,"PUSH — your wager is returned.");else finish("DEALER WINS — "+d+" to "+p+".");sync();}
 function doubleDown(){const w=window.JJ_WALLET;if(phase!=="player"||player.length!==2||w.getBalance()<bet)return;w.balance-=bet;w.record("BET",-bet,"Blackjack double down");w.notify();bet*=2;player.push(draw());render(true);if(score(player)>21)finish("DOUBLE DOWN — BUST.");else stand();sync();}
 function finishNatural(){render(false);if(natural(player)&&natural(dealer))pay(bet,"PUSH — both have blackjack.");else if(natural(player))pay(bet*2.5,"BLACKJACK! Paid 3:2.");else finish("Dealer blackjack.");sync();}
-function pay(amount,text){const w=window.JJ_WALLET;if(amount>0){w.creditWin(amount,"Midnight Blackjack payout");}phase="ready";message(text);render(false);}
+function pay(amount,text){const w=window.JJ_WALLET;if(amount>0){if(String(text).startsWith("PUSH")){w.balance+=amount;w.record("RETURN",amount,"Midnight Blackjack push return");w.notify();}else w.creditWin(amount,"Midnight Blackjack payout");}phase="ready";message(text);render(false);}
 function finish(text){phase="ready";message(text);render(false);}
 document.addEventListener("jj:launchGame",e=>{if(e.detail?.gameId==="midnight-blackjack")open();});
 window.JJ_BLACKJACK={open,close};
