@@ -55,6 +55,8 @@ assert.ok(index.includes("css/style.css?v=20261221-lobby6"),"updated styles must
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock16"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
+assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app.js").includes("RECENT HITS")&&read("js/app.js").includes("VIP CLUB"),"lounge floor must render functional bonus, VIP, Cage, recent-hit and Vault panels");
+assert.ok(css.includes("jj-vip-track")||read("css/style.css").includes("jj-vip-track"),"VIP progress track styles must exist");
 assert.ok(!read("js/app.js").includes("EXPLORE THE CASINO")&&!read("js/app.js").includes("id=\"jj-casino-lobby\""),"duplicate lower casino game grid must be removed");
 assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop featured lobby must use a balanced three-column grid");
 assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
