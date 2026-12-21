@@ -26,7 +26,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "live",
     demo: true,
-    image: "assets/games/solos-stash.svg?v=logo3",
+    image: "assets/covers/solos-stash-cover.svg?v=cover2",
     chip: "assets/chips/solos-stash.svg?v=logo3",
     description: "Break into the midnight stash vault and chase the big haul.",
     featured: true
@@ -40,7 +40,7 @@ window.JJ_GAMES = [
     cols: 3,
     status: "live",
     demo: true,
-    image: "assets/games/christmas-heist.svg?v=logo3",
+    image: "assets/covers/christmas-heist-cover.svg?v=cover2",
     chip: "assets/chips/christmas-heist.svg?v=logo3",
     description: "A cinematic North Pole vault job packed with loot, keys and wilds.",
     featured: true
