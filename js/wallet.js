@@ -56,6 +56,30 @@ window.JJ_WALLET = {
     return { ...this.getDailyReloadStatus(), credited: status.amount };
   },
 
+  getVaultUnlockAt() { try { return Math.max(0, Number(localStorage.getItem("jj_hotbox_unlock_at") || 0)); } catch { return 0; } },
+
+  getTabStatus() {
+    let debt=0;try{debt=Math.max(0,Number(localStorage.getItem("jj_tab_debt")||0));}catch{}
+    return { debt, limit:5000, available:this.balance===0&&debt===0, garnishRate:0.30 };
+  },
+
+  claimTab() {
+    const status=this.getTabStatus();
+    if(this.balance!==0||status.debt>0)return false;
+    const amount=status.limit;
+    try{localStorage.setItem("jj_tab_debt",String(amount));}catch{return false;}
+    this.balance+=amount;this.record("TAB ADVANCE",amount,"Zero-balance emergency play-credit tab");this.notify();
+    return {amount,debt:amount};
+  },
+
+  creditWin(amount,note) {
+    amount=Number(amount);if(!Number.isFinite(amount)||amount<=0)return false;
+    const debt=this.getTabStatus().debt,garnish=Math.min(debt,Math.round(amount*0.30*100)/100),net=amount-garnish;
+    this.balance+=net;this.record("WIN",amount,note||"Game payout");
+    if(garnish>0){const remaining=Math.max(0,Math.round((debt-garnish)*100)/100);try{localStorage.setItem("jj_tab_debt",String(remaining));}catch{}this.record("TAB GARNISH",-garnish,"30% of win applied to outstanding Tab");}
+    this.notify();return {gross:amount,garnish,credited:net,debtRemaining:this.getTabStatus().debt};
+  },
+
   getReplays() { try { const rows = JSON.parse(localStorage.getItem("jj_demo_big_win_replays") || "[]"); return Array.isArray(rows) ? rows.slice(0,30) : []; } catch { return []; } },
 
   recordReplay(replay) {
@@ -92,7 +116,7 @@ window.JJ_WALLET = {
       date: new Date().toISOString()
     });
     this.transactions = this.transactions.slice(0, 100);
-    if (type === "BET" || type === "BONUS BUY") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; try { localStorage.setItem("jj_demo_total_wagered", String(wageredBefore + Math.abs(Number(amount) || 0))); } catch (error) { console.warn("Lifetime demo wager total unavailable", error); } } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
+    if (type === "BET" || type === "BONUS BUY") { const wager=Math.abs(Number(amount)||0),after=wageredBefore+wager;jjSessionStats.bets+=wager;jjSessionStats.count+=1;try{localStorage.setItem("jj_demo_total_wagered",String(after));const tickets=Math.floor(after/1000);localStorage.setItem("jj_raffle_ticket_total",String(tickets));}catch(error){console.warn("Lifetime wager or raffle ticket storage unavailable",error);} } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
     try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session stats unavailable", error); }
     try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
@@ -128,7 +152,8 @@ window.JJ_WALLET = {
 
     this.balance -= amount;
     this.vault += amount;
-    this.record("VAULT IN", amount, "Transferred to Vault");
+    try{localStorage.setItem("jj_hotbox_unlock_at",String(Date.now()+5*60*1000));}catch(error){}
+    this.record("VAULT IN", amount, "Hotbox Vault deposit · 5-minute Tilt Check lock");
     this.notify();
     return true;
   },
@@ -138,6 +163,7 @@ window.JJ_WALLET = {
 
     if (!Number.isFinite(amount) || amount <= 0) return false;
     if (amount > this.vault) return false;
+    if(this.getVaultUnlockAt()>Date.now())return false;
 
     this.vault -= amount;
     this.balance += amount;
