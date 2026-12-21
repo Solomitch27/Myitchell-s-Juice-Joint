@@ -94,7 +94,7 @@
   function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-won").textContent=money(won);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);}
   function stopAuto(){autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){stopAuto();autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
-  function autoNext(){if(autoLeft===0||!active)return;const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}spin();if(autoLeft!==Infinity)autoLeft--;if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?120:650);else say("Auto spin sequence complete.");}
+  function autoNext(){if(autoLeft===0||!active)return;if(busy){autoTimer=setTimeout(autoNext,120);return;}const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}if(autoLeft!==Infinity)autoLeft--;spin();if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?180:850);else say("Auto spin sequence complete.");}
   function open(id){
     active=CONFIG[id];if(!active)return;make();
     const root=$("#jj-multi-cabinet");root.hidden=false;
@@ -127,7 +127,7 @@
       total=Math.min(total,wager*25000);
       if(total>0){w.balance+=total;won+=total;w.record("WIN",total,active.title+" total tumble win");say("WIN "+money(total)+" • "+round+" CASCADE"+(round===1?"":"S"));}
       else say("No connected cluster this spin. Give it another go.");
-      draw(board,allHits);spins++;w.notify();busy=false;sync();
+      draw(board);spins++;w.notify();busy=false;sync();
     };
     draw(board);setTimeout(settle,turbo?70:180);
   }
