@@ -89,7 +89,8 @@
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+money(active.pay[sym])+'</b></div>').join("");
     const rule=active.cluster?"Connected groups of 5+ matching symbols pay. Only up, down, left and right connections count. Winning symbols clear and columns refill for cascades.":"Three or more matching symbols anywhere on the board pay. This prototype has no feature round.";
-    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div><p class="jj-pay-foot">Displayed symbol values are base multipliers before cluster-size tiers. Actual demo wins depend on the current wager and game rules. Maximum win per spin: 25,000× wager.</p>';
+    const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE BONUS</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span></div>':"";
+    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: 25,000× wager.</p>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
