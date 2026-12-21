@@ -100,7 +100,7 @@ assert.ok(!multi.includes('assets/chips/couch-lock.svg?v=dog3'),"Couch Lock game
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
 assert.ok(read("index.html").includes('src="logo-juice-joint.png"')&&read("index.html").includes('id="jj-lounge-banner"')&&read("index.html").includes('href="#jj-featured-games"'),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
-assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/style.css").includes("url('hero-lounge.png')")&&read("css/style.css").includes("height:160px"),"responsive speakeasy backgrounds and mobile hero sizing must be present");
+assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/style.css").includes("url('hero-lounge.png')")&&read("css/style.css").includes("#jj-lounge-banner{height:155px;min-height:155px"),"responsive speakeasy backgrounds and mobile hero sizing must be present");
 
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
@@ -112,5 +112,5 @@ assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.i
 assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&read("js/navigation.js").includes("Bonuses"),"sidebar must include the requested lounge destinations");
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
 
-assert.ok(app.includes("LOCAL</b>")&&html.includes('placeholder="Type a message..."')&&!html.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
+assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('placeholder="Type a message..."')&&!index.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
 assert.ok(app.includes('b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S"'),"profile control must retain a compact circular avatar initial");
