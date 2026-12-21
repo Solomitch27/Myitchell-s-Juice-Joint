@@ -1317,3 +1317,35 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-foot button{border:0;background:none;color:#e0b879;text-decoration:underline}
 .jj-multi-note{text-align:center;color:#887e83;font-size:10px;padding:0 18px 15px}
 @media(max-width:650px){#jj-multi-cabinet{padding:5px}.jj-multi-window{max-height:99vh;border-radius:10px}.jj-multi-head{padding:12px}.jj-multi-reel-wrap{margin:8px;padding:8px}.jj-multi-reels{gap:4px}.jj-multi-cell{border-radius:5px}.jj-multi-controls{gap:6px;padding:8px}.jj-multi-controls button{padding:10px 12px}.jj-multi-controls .jj-multi-spin{min-width:125px}.jj-multi-wallet{padding:9px 12px}}
+
+
+/* FINAL RESPONSIVE + GAME ART PASS */
+.jj-game-art{height:190px;min-height:190px;background:#100e12}
+.jj-game-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.jj-game-art.jj-art-missing{background:#151218}
+.jj-game-description{min-height:32px;line-height:1.45}
+.jj-game-card{position:relative}
+.jj-game-card:focus-within{outline:2px solid #d7a15c;outline-offset:2px}
+.jj-game-button:focus-visible,#jj-header button:focus-visible{outline:2px solid #f0c98d;outline-offset:3px}
+@media(max-width:650px){
+  #jj-header{position:sticky;top:0;z-index:30;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;height:auto;min-height:0;padding:10px 12px}
+  .jj-brand{text-align:center}
+  .jj-brand-name{font-size:15px;letter-spacing:1.5px}
+  .jj-brand-subtitle{font-size:9px;letter-spacing:3px;margin-top:2px}
+  .jj-header-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;align-items:stretch}
+  .jj-wallet-display,#jj-vault-button,#jj-header button{min-width:0;padding:8px 6px;text-align:center;font-size:10px}
+  .jj-wallet-display span{font-size:8px;letter-spacing:.5px}
+  .jj-wallet-display strong{font-size:13px;white-space:nowrap}
+  #jj-vault-button strong{display:block;font-size:12px}
+  #jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #jj-featured-games .jj-game-art{height:145px;min-height:145px}
+  #jj-casino-lobby{padding:12px}
+  .jj-game-info{padding:10px}
+  .jj-game-info h3{font-size:14px}
+  .jj-game-description{font-size:11px;min-height:44px}
+  .jj-game-button{width:calc(100% - 20px);margin:0 10px 10px;padding:10px 6px;font-size:10px}
+}
+@media(max-width:370px){
+  #jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:1fr}
+  .jj-game-art,#jj-featured-games .jj-game-art{height:170px;min-height:170px}
+}
