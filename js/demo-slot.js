@@ -5,7 +5,7 @@
   "use strict";
   const Engine=window.BioHazardEngine;
   if(!Engine){console.error("Bio Hazard engine did not load");return;}
-  const SYMBOL_ICON={scatter:"hazard",barrel:"barrel",mask:"mask",flask:"flask",specimen:"dna",injector:"injector",multiplier:"orb",wild:"bio"};
+  const SPRITE={wild:0,scatter:1,barrel:2,mask:3,flask:4,specimen:5,injector:6,A:7,K:8,Q:9,J:10,"10":11,multiplier:4};
   let bet=1,busy=false,spins=0,totalWon=0,ante=false,turbo=false,autoLeft=0,autoTimer=null,autoRunning=false;
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=id=>document.getElementById(id);
@@ -27,11 +27,9 @@
     renderBoard(Engine.makeBoard(Math.random));
   }
   function tileMarkup(tile,i){
-    const id=typeof tile==="string"?tile:tile.id,icon=SYMBOL_ICON[id];
-    const art=id==="wild"
-      ?'<img class="jj-bio-wild-image" src="https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png" alt="" loading="lazy">'
-      :icon?'<svg class="jj-bio-symbol-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="assets/symbols/bio-hazard.svg#'+icon+'"></use></svg>'
-      :'<span class="jj-bio-symbol-letter" data-symbol="'+id+'">'+id+'</span>';
+    const id=typeof tile==="string"?tile:tile.id,index=SPRITE[id]??11;
+    const col=index%3,row=Math.floor(index/3);
+    const art='<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+(col*50)+'%;--sprite-y:'+(row*(100/3))+'%"></span>';
     const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
     return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
   }
