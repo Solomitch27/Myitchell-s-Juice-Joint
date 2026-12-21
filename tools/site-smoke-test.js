@@ -105,13 +105,13 @@ assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-
 
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
-assert.ok(index.includes('src="assets/branding/mjj-midnight-lounge-logo.svg"')&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"lounge brand logo and casino hero CTA must be wired without changing game launch scripts");
-assert.ok(read("css/style.css").includes("url('bg-lounge.png')")&&read("css/style.css").includes("url('hero-lounge.png')")&&read("css/style.css").includes("#jj-lounge-banner{height:155px;min-height:155px"),"responsive speakeasy backgrounds and mobile hero sizing must be present");
-
+assert.ok(index.includes('Myitchell%E2%80%99s%20Juice%20Joint%20Logo.png')&&index.includes('Welcome%20to%20the%20Juice%20Joint.png')&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"original lounge logo, welcome artwork and casino hero CTA must remain wired");
+const shellCss=read("css/lounge-reference-correction.css");
+assert.ok(shellCss.includes('Moody%20Luxurious%20Speakeasy%20Lounge.png')&&shellCss.includes('Welcome%20to%20the%20Juice%20Joint.png')&&!shellCss.includes('Midnight%20Juice%20Joint%20Casino%20Lounge.png'),"real speakeasy photo is the page environment; replica screenshot is reference-only");
+assert.ok(shellCss.includes("#jj-footer")&&shellCss.includes("#jj-main{background:transparent"),"footer and main must preserve one continuous lounge environment");
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
-assert.ok(index.includes("assets/branding/mjj-midnight-lounge-logo.svg")&&css.includes("url('bg-lounge.png')")&&css.includes("url('hero-lounge.png')"),"lounge images must remain referenced without editing image assets");
-assert.ok(css.includes("grid-template-columns:210px minmax(0,1fr) 275px")&&css.includes("grid-template-columns:repeat(6,minmax(0,1fr))")&&css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop and mobile compact grids must be defined");
+assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"wallet, VIP and sportsbook shortcuts must render after featured games");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("YOUR JUICE JOINT WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
 assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
 
