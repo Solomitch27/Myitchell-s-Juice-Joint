@@ -109,7 +109,7 @@ async function inspectDevice(browser, name, options) {
   if (before.dogBranding.chipNaturalSize[0] !== 200 || before.dogBranding.chipRenderedSize[0] < 40) {
     report.errors.push(name + ": crowned dog medallion did not load at a visible cabinet-header size");
   }
-  if (name === "desktop" && !before.dogBranding.headerBackground.includes("couch-lock-bulldog.svg?v=dog3")) {
+  if (!before.dogBranding.headerBackground.includes("couch-lock-bulldog.svg?v=dog3")) {
     report.errors.push(name + ": cabinet portrait is not using the current original crowned dog asset");
   }
   if (before.atlas.width !== 384 || before.atlas.height !== 192) {
