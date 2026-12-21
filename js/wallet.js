@@ -36,6 +36,17 @@ window.JJ_WALLET = {
     return [...this.transactions];
   },
 
+  getReplays() { try { const rows = JSON.parse(localStorage.getItem("jj_demo_big_win_replays") || "[]"); return Array.isArray(rows) ? rows.slice(0,30) : []; } catch { return []; } },
+
+  recordReplay(replay) {
+    if (!replay || !replay.gameId || !Array.isArray(replay.finalBoard)) return false;
+    const item = { ...replay, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    const rows = [item, ...this.getReplays()].slice(0,30);
+    try { localStorage.setItem("jj_demo_big_win_replays", JSON.stringify(rows)); } catch (error) { console.warn("Big win replay storage unavailable", error); return false; }
+    document.dispatchEvent(new CustomEvent("jj:replayUpdate", { detail: { replay: item } }));
+    return item;
+  },
+
   getTotalWagered() { const saved = readDemoAmount("jj_demo_total_wagered", -1); return saved >= 0 ? saved : this.transactions.filter(t => t.type === "BET" || t.type === "BONUS BUY").reduce((sum,t) => sum + Math.abs(Number(t.amount) || 0), 0); },
 
   getSessionStats() { return { id: jjSessionStats.id, startedAt: jjSessionStats.startedAt, bets: jjSessionStats.bets, wins: jjSessionStats.wins, net: jjSessionStats.wins - jjSessionStats.bets, count: jjSessionStats.count }; },
