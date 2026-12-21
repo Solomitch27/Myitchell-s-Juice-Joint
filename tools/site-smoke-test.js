@@ -24,6 +24,7 @@ assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strip
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
 assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reels\{[^}]*aspect-ratio:1;/.test(css),"Couch Lock 7x7 reel grid must be square");
 assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reel-column\{[^}]*aspect-ratio:auto;[^}]*height:100%/.test(css),"Couch Lock reel columns must fill the square grid");
+assert.ok(css.includes(".jj-multi-window[data-game=\"couch-lock\"] .jj-multi-reel-strip{gap:clamp(3px,.55vw,7px)}"),"Couch Lock reel row gaps must match column gaps");
 assert.ok(index.includes("js/couch-lock-engine.js"),"Couch Lock math engine must load before the slot UI");
 assert.ok(multi.includes("COUCH_LOCK_MATH.createRound"),"Couch Lock must resolve a complete round before visual playback");
 assert.ok(multi.includes('classList.add("jj-tumble-drop")'),"Couch Lock cascades must animate falling symbols");
@@ -37,6 +38,6 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock5"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock6"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock6"),"Couch Lock input and sound script must bypass stale caches");
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
