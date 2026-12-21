@@ -4,6 +4,9 @@ const { chromium } = require("playwright");
 const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
 fs.mkdirSync("artifacts", { recursive: true });
 const report = { site, checks: [], errors: [] };
+if (!j.includes("duration=turbo?680:1450,stagger=turbo?28:92")) throw new Error("Couch Lock reel timing is not the calm staggered profile");
+if (!c.includes("jj-tumble-drop .38s ease-out")) throw new Error("Couch Lock tumble motion is not using the softened transition");
+
 
 async function waitForDeployedBuild() {
   const index = fs.readFileSync("index.html", "utf8");
