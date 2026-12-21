@@ -2507,7 +2507,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-multi-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,760ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
 @keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-75%)}}
 .jj-multi-cell.spinning,.jj-multi-cell.stop-pop,.jj-multi-cell.hit{animation:none!important;filter:none!important;transform:none!important}
-.jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:none!important}
+.jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:jj-tumble-drop .28s cubic-bezier(.2,.8,.2,1)!important}
 .jj-game-chip{overflow:hidden}
 .jj-game-chip img{object-fit:contain!important;padding:2px;background:transparent}
 .jj-game-chip b{display:none!important}
