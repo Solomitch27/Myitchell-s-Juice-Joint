@@ -1373,3 +1373,15 @@ a {
 .jj-bj-dialog .jj-seat .jj-card-row{flex-wrap:wrap}
 .jj-bj-dialog .jj-seat .jj-playing-card{width:32px;height:46px}
 @media(max-width:620px){.jj-bj-dialog .jj-bj-table{padding:12px}.jj-bj-dialog .jj-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-bj-dialog .jj-seat{padding:8px 4px}.jj-bj-dialog .jj-seat .jj-playing-card{width:27px;height:40px;padding:3px}.jj-bj-dialog .jj-seat .jj-playing-card i{font-size:12px}}
+
+/* DESKTOP LOBBY FIX — featured cards must be a real grid, not stacked blocks. */
+#jj-featured-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+#jj-featured-games>.jj-game-card{width:100%;min-width:0}
+#jj-featured-games .jj-game-info{display:flex;flex-direction:column;align-items:flex-start;min-height:150px}
+#jj-featured-games .jj-game-button{margin-top:auto}
+@media(min-width:1051px){#jj-sidebar{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto}#jj-chat-panel{position:sticky;top:88px;align-self:start;max-height:calc(100vh - 88px);overflow-y:auto}#jj-main{min-width:0;padding:24px clamp(18px,2vw,30px)}}
+@media(max-width:1050px){#jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#jj-featured-games .jj-game-art{height:130px;min-height:130px}}
+@media(max-width:380px){#jj-featured-games{grid-template-columns:1fr}}
+.jj-art-fallback strong{font:700 17px Georgia,serif;letter-spacing:1px;color:#f4c27e;text-transform:uppercase}
+.jj-art-fallback span{font-size:8px;font-weight:900;letter-spacing:1.3px;color:#9c8a79}
