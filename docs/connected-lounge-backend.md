@@ -117,7 +117,7 @@ SELECT id, display_name FROM players ORDER BY created_at DESC;
 Assign roles explicitly in the D1 console:
 ```sql
 INSERT OR REPLACE INTO stream_roles(player_id, role, created_at)
-SELECT id, 'host', CAST(unixepoch('subsec') * 1000 AS INTEGER)
+SELECT id, 'host', CAST(strftime('%s','now') AS INTEGER) * 1000
 FROM players WHERE lower(display_name) = lower('YOUR_HOST_GAMERTAG');
 
 INSERT OR REPLACE INTO stream_roles(player_id, role, created_at)
