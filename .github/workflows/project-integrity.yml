@@ -24,6 +24,11 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done < <(find js -type f -name '*.js' -print0)
+      - name: Syntax-check browser JavaScript
+        run: |
+          for file in js/*.js tools/*.js; do
+            node --check "$file"
+          done
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
       - name: Validate all SVG artwork
