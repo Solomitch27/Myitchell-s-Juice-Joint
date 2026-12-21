@@ -3103,3 +3103,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-bio-letter.pay-j{color:#bca1ee}
 #jj-demo-reels .jj-bio-letter.pay-10{color:#a8c7d2;font-size:clamp(19px,3.3vw,40px)}
 #jj-demo-cabinet .jj-reel-cell{aspect-ratio:1;min-height:0;box-sizing:border-box;padding:0}
+
+
+/* Keep the complete 5-row Bio Hazard board in the first cabinet view. */
+#jj-demo-cabinet #jj-demo-reels{width:100%;max-width:720px;margin-inline:auto}
+@media(max-width:600px){
+  #jj-demo-cabinet .jj-cabinet-window>*{flex-shrink:0}
+  #jj-demo-cabinet .jj-hazard-frame{flex:0 0 auto}
+  #jj-demo-cabinet #jj-demo-reels{max-width:none}
+}
