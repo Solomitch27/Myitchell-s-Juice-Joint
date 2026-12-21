@@ -1072,3 +1072,147 @@ a {
     font-size: 11px;
   }
 }
+
+
+/* RESPONSIVE PASS — DESKTOP, LAPTOP, TABLET AND PHONE */
+#jj-app {
+  width: 100%;
+  min-width: 0;
+}
+
+#jj-main,
+#jj-sidebar,
+#jj-chat-panel {
+  min-width: 0;
+}
+
+#jj-footer {
+  grid-column: 1 / -1;
+}
+
+#jj-chat-panel {
+  padding: 18px 14px;
+}
+
+@media (min-width: 1400px) {
+  #jj-app {
+    grid-template-columns: 220px minmax(0, 1fr) 300px;
+  }
+  #jj-main {
+    padding: 28px;
+  }
+  #jj-featured-games,
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 651px) and (max-width: 1050px) {
+  #jj-app {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+  #jj-header {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+  #jj-sidebar {
+    display: block;
+  }
+  #jj-chat-panel {
+    display: none;
+  }
+  #jj-featured-games,
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  #jj-app {
+    display: block;
+    width: 100%;
+    padding-bottom: 18px;
+  }
+  #jj-header {
+    position: relative;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 12px;
+  }
+  .jj-brand-name {
+    font-size: clamp(14px, 4vw, 17px);
+    letter-spacing: 1px;
+  }
+  .jj-brand-subtitle {
+    letter-spacing: 2px;
+  }
+  .jj-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .jj-wallet-display {
+    grid-column: 1 / -1;
+  }
+  #jj-sidebar {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #49382d;
+  }
+  #jj-sidebar nav {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+  #jj-sidebar nav .jj-nav-item {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 42px;
+    white-space: nowrap;
+  }
+  #jj-main {
+    width: 100%;
+    padding: 14px 12px;
+  }
+  #jj-featured-games,
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #jj-casino-lobby {
+    padding: 12px;
+  }
+  #jj-chat-panel {
+    display: block;
+    width: auto;
+    margin: 12px;
+    padding: 16px;
+    border: 1px solid #393039;
+    border-radius: 10px;
+  }
+  #jj-footer {
+    padding: 16px 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  #jj-featured-games,
+  #jj-casino-lobby .jj-game-grid {
+    grid-template-columns: 1fr;
+  }
+  #jj-header button {
+    font-size: 10px;
+    padding: 9px 6px;
+  }
+}
