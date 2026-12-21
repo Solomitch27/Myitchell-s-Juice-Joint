@@ -1,0 +1,42 @@
+name: Midnight Lounge responsive visual QA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: midnight-lounge-visual-qa
+  cancel-in-progress: true
+
+jobs:
+  browser-visual-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out current source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check deployed mobile and desktop lounge
+        run: node tools/lounge-visual-check.cjs
+        env:
+          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+      - name: Upload screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: midnight-lounge-visual-qa-${{ github.sha }}
+          path: artifacts/
+          retention-days: 7
