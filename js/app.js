@@ -461,3 +461,29 @@ window.JJ_RECENT = {
 };
 
 console.log("JJ RECENT GAMES READY");
+/* PROMPT 032 - GAME LAUNCH TRACKING */
+
+document.addEventListener("jj:launchGame", function(event) {
+  const gameId = event.detail?.gameId ||
+                 event.detail?.id;
+
+  if (!gameId || !window.JJ_RECENT) return;
+
+  window.JJ_RECENT.add(gameId);
+
+  console.log("RECENT GAME UPDATED:", gameId);
+});
+
+/* Track launch buttons directly */
+
+document.addEventListener("click", function(event) {
+  const button = event.target.closest("[data-launch]");
+
+  if (!button) return;
+
+  const gameId = button.dataset.launch;
+
+  if (!gameId || !window.JJ_RECENT) return;
+
+  window.JJ_RECENT.add(gameId);
+});
