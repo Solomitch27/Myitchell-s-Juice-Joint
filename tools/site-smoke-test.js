@@ -25,5 +25,5 @@ assert.match(multi,/spin\(onComplete\)/,"multi-game auto spins must wait for a c
 assert.match(css,/@keyframes jj-column-spin/,"reel motion must use a single smooth column roll");
 assert.match(css,/prefers-reduced-motion:reduce/,"reduced-motion preferences must be respected");
 assert.doesNotMatch(games,/chip:\s*"assets\/games\//,"every lobby game must use a dedicated chip/logo asset");
-for(const chip of [...games.matchAll(/chip:\s*"([^"]+)"/g)].map(m=>m[1].split("?")[0])){assert.ok(fs.existsSync(chip),"missing dedicated lobby chip: "+chip);assert.doesNotMatch(read(chip),/<image\\s+href=/,"lobby chip must be self-contained: "+chip);}
+for(const chip of [...games.matchAll(/chip:\s*"([^"]+)"/g)].map(m=>m[1].split("?")[0])){assert.ok(fs.existsSync(chip),"missing dedicated lobby chip: "+chip);assert.doesNotMatch(read(chip),/<image\s+href=/,"lobby chip must be self-contained: "+chip);}
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard symbols/engine/bonus buy, and smooth reel motion.");
