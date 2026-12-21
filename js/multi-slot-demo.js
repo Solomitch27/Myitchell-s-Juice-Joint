@@ -172,7 +172,10 @@
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
-    spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;$("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(active.description);
+    spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;
+    $("#jj-multi-ante").textContent="ANTE OFF";$("#jj-multi-ante").setAttribute("aria-pressed","false");
+    $("#jj-multi-turbo").textContent="TURBO OFF";$("#jj-multi-turbo").setAttribute("aria-pressed","false");
+    $("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(active.description);
     document.body.classList.add("jj-game-open");root.querySelector("[data-multi-close]").focus();
   }
   function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
