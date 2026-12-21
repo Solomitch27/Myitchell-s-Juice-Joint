@@ -62,3 +62,6 @@
 .jj-vip-modal-row button{grid-column:1/-1}
 .jj-vip-modal p{color:#b0a69b;font-size:11px;line-height:1.6}
 @media(max-width:650px){.jj-event-tools{grid-template-columns:1fr}.jj-deck-login{align-items:stretch;flex-direction:column}.jj-hotbox-panel,.jj-tab-panel{align-items:flex-start;flex-direction:column}.jj-pitboss-deck{padding:14px}.jj-deck-tabs button:last-child{margin-left:0}}
+
+.jj-rain-countdown{display:inline-block;margin-left:6px;color:#c9efcf;font-weight:900;letter-spacing:.08em}
+.jj-rain-sidebar-timer{margin:10px 8px;padding:10px;border:1px solid #4b8b67;border-radius:8px;background:#14261b;color:#b9e6c7;text-align:center;font-size:10px;font-weight:900;letter-spacing:.08em}
