@@ -68,6 +68,25 @@ export default {async fetch(req,env){
  try{
   await env.DB.prepare("INSERT OR IGNORE INTO players(id,credits,created_at) VALUES(?,10000,?)").bind(u.id,Date.now()).run();
   if(req.method==="POST"&&p==="/account/logout"){const token=(req.headers.get("authorization")||"").replace(/^Bearer /i,"");if(/^[a-f0-9]{64}$/i.test(token))await env.DB.prepare("DELETE FROM account_sessions WHERE token_hash=?").bind(await hash(token)).run();return out({ok:true});}
+  if(req.method==="POST"&&p==="/account/pin/change"){
+   if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403);
+   const b=await read(req),current=String(b.currentPin||""),next=String(b.newPin||"");
+   if(!/^\d{4}$/.test(current)||!/^\d{4}$/.test(next)||current===next)return out({error:"USE_A_DIFFERENT_4_DIGIT_PIN"},400);
+   const authRow=await env.DB.prepare("SELECT pin_salt,pin_hash FROM account_auth WHERE player_id=?").bind(u.id).first();
+   if(!authRow)return out({error:"ACCOUNT_AUTH_NOT_FOUND"},404);
+   const oldKey=await crypto.subtle.importKey("raw",enc.encode(current),"PBKDF2",false,["deriveBits"]);
+   const oldHash=hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(authRow.pin_salt.match(/../g),x=>parseInt(x,16)),iterations:150000,hash:"SHA-256"},oldKey,256));
+   if(oldHash!==authRow.pin_hash)return out({error:"CURRENT_PIN_INCORRECT"},401);
+   const salt=rand(16),newKey=await crypto.subtle.importKey("raw",enc.encode(next),"PBKDF2",false,["deriveBits"]);
+   const newHash=hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(salt.match(/../g),x=>parseInt(x,16)),iterations:150000,hash:"SHA-256"},newKey,256));
+   const token=(req.headers.get("authorization")||"").replace(/^Bearer /i,""),tokenHash=await hash(token),now=Date.now();
+   await env.DB.batch([
+    env.DB.prepare("UPDATE account_auth SET pin_salt=?,pin_hash=?,updated_at=? WHERE player_id=?").bind(salt,newHash,now,u.id),
+    env.DB.prepare("DELETE FROM account_sessions WHERE player_id=? AND token_hash<>?").bind(u.id,tokenHash),
+    env.DB.prepare("DELETE FROM account_login_limits WHERE gamer_tag=(SELECT lower(display_name) FROM players WHERE id=?)").bind(u.id)
+   ]);
+   return out({ok:true,revokedOtherSessions:true});
+  }
   if(req.method==="GET"&&p==="/session"){const s=await getSession(env.DB,u.id);return out({clientSeed:s.client_seed,serverSeedHash:s.server_hash,nonce:s.nonce,algorithm:"HMAC-SHA256(serverSeed, clientSeed:nonce)"});}
   if(req.method==="POST"&&p==="/round"){const s=await getSession(env.DB,u.id),key=await crypto.subtle.importKey("raw",enc.encode(s.server_seed),{name:"HMAC",hash:"SHA-256"},false,["sign"]),result=hex(await crypto.subtle.sign("HMAC",key,enc.encode(s.client_seed+":"+s.nonce)));await env.DB.prepare("UPDATE fair_sessions SET nonce=nonce+1 WHERE id=? AND nonce=?").bind(s.id,s.nonce).run();return out({clientSeed:s.client_seed,serverSeedHash:s.server_hash,nonce:s.nonce,result});}
   if(req.method==="POST"&&p==="/seed/rotate"){const s=await getSession(env.DB,u.id);await env.DB.prepare("UPDATE fair_sessions SET active=0,revealed_seed=? WHERE id=?").bind(s.server_seed,s.id).run();const seed=rand(32),client=rand(16),commit=await hash(seed);await env.DB.prepare("INSERT INTO fair_sessions(player_id,server_seed,server_hash,client_seed,nonce,active,created_at) VALUES(?,?,?,?,0,1,?)").bind(u.id,seed,commit,client,Date.now()).run();return out({clientSeed:client,serverSeedHash:commit,revealedPreviousSeed:s.server_seed,previousHash:s.server_hash,previousNonce:s.nonce});}
