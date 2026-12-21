@@ -20,7 +20,7 @@ window.JJ_GAMES = [
     name: "Solo's Stash",
     category: "Slots",
     type: "Expanding Wilds",
-    rows: 5,
+    rows: 4,
     cols: 5,
     status: "live",
     demo: true,
