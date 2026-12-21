@@ -45,13 +45,14 @@ async function inspect(browser, name, viewport, mobile) {
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
-      gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth}))
+      gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 6) report.errors.push(name + ": expected six featured games, found "+before.cards+".");
   const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
+  if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
   if (!mobile && before.cardColumns !== 4) report.errors.push(name + ": featured lobby should use four spacious columns on wide desktop, found "+before.cardColumns+".");
   if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
