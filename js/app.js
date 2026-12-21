@@ -123,6 +123,7 @@ function bind(){
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
   const fav=e.target.closest("[data-favorite]");if(fav){const a=read("jj_favorite_games"),id=fav.dataset.favorite;store("jj_favorite_games",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
   const q=e.target.closest("[data-queue]");if(q){const a=read("jj_bonus_hunt"),id=q.dataset.queue,next=a.includes(id)?a.filter(x=>x!==id):[...a,id];store("jj_bonus_hunt",next);document.dispatchEvent(new CustomEvent("jj:bonusHuntUpdate",{detail:{gameId:id,queued:next.includes(id)}}));return;}
+  const replayButton=e.target.closest("[data-replay-id]");if(replayButton){if(!window.JJ_MULTI_DEMOS?.replay?.(replayButton.dataset.replayId))$("#jj-session-status")?.replaceChildren(document.createTextNode("That replay is unavailable or a game is already active."));return;}
   const filter=e.target.closest("[data-filter]");if(filter){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===filter));applyFilters();return;}
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
