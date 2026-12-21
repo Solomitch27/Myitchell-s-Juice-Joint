@@ -23,6 +23,7 @@
     configured: !!base,
     accountRegister: (gamerTag,pin) => request("/account/register",{method:"POST",body:{gamerTag,pin}}),
     accountLogin: (gamerTag,pin) => request("/account/login",{method:"POST",body:{gamerTag,pin}}),
+    accountLogout: () => request("/account/logout",{method:"POST",body:{}}),
     session: () => request("/session"),
     wallet: () => request("/wallet"),
     vaultTransfer: (direction,amount) => request("/vault/transfer",{method:"POST",body:{direction,amount}}),
