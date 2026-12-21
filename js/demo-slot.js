@@ -31,7 +31,7 @@
     const art=id==="wild"
       ?'<img class="jj-bio-wild-image" src="https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png" alt="" loading="lazy">'
       :icon?'<svg class="jj-bio-symbol-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="assets/symbols/bio-hazard.svg#'+icon+'"></use></svg>'
-      :'<span class="jj-bio-symbol-letter">'+id+'</span>';
+      :'<span class="jj-bio-symbol-letter" data-symbol="'+id+'">'+id+'</span>';
     const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
     return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
   }
