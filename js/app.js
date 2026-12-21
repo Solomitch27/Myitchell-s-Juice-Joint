@@ -17,7 +17,7 @@ function updateWallet(){
 }
 function card(g){
  const fav=read("jj_favorite_games").includes(g.id),queue=read("jj_bonus_hunt").includes(g.id);
- return '<article class="jj-game-card" data-game="'+g.id+'"><div class="jj-game-art"><img src="'+g.image+'" alt="'+g.name+' artwork" loading="lazy"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
+ return '<article class="jj-game-card" data-game="'+g.id+'"><div class="jj-game-art"><img src="'+g.image+'" alt="'+g.name+' artwork" loading="lazy" onerror="this.closest(\'.jj-game-art\').classList.add(\'art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip"><img src="'+g.image+'" alt="" loading="lazy"><b>JJ</b></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
 }
 function renderCasino(){
  const featured=$("#jj-featured-games"),lobby=$("#jj-casino-lobby");
@@ -26,7 +26,7 @@ function renderCasino(){
 }
 function renderNav(){
  const nav=$("[data-jj-navigation]");if(!nav)return;
- nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span>'+x.icon+'</span>'+x.label+'</button>').join("");
+ const marks={casino:"♠",sports:"▥",cage:"♣",vault:"◇",vip:"✧",lounge:"◉","bonus-hunt":"✦",pitboss:"⌘"};nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
