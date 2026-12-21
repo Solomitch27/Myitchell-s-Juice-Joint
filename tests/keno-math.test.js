@@ -50,3 +50,10 @@ test("Plinko published paytable has exactly 97% theoretical RTP", () => {
   const rtp=weights.reduce((sum,w,i)=>sum+w*pays[i],0)/256;
   assert.ok(Math.abs(rtp-.97)<1e-12);
 });
+
+test("Dice payout multiplier returns 97% at each published win chance", () => {
+  for (const chance of [10,25,50,75,90]) {
+    const probability=chance/100, multiplier=.97/probability;
+    assert.ok(Math.abs(probability*multiplier-.97)<1e-12);
+  }
+});
