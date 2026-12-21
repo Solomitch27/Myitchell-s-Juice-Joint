@@ -16,8 +16,8 @@ struct RNG {
   double next(){a+=0x6D2B79F5u;uint32_t t=a;t=(t^(t>>15))*(1u|a);t=(t+(t^(t>>7))*(61u|t))^(t);return double(t^(t>>14))/4294967296.0;}
 };
 constexpr int N=30, MAX_CASCADES=12;
-constexpr double SCATTER=.02300914692247, WILD=.012, MULT=.001, HIGH=.13, LOW=.036798170615506;
-const double weights[14]={LOW,HIGH,HIGH,HIGH,HIGH,HIGH,HIGH,LOW,LOW,LOW,LOW,WILD,SCATTER,MULT};
+constexpr double SCATTER=.02300914692247, WILD=.012, MULT=.001, HIGH=.135, LOW=.057798170615506;
+const double weights[13]={LOW,HIGH,HIGH,HIGH,HIGH,HIGH,LOW,LOW,LOW,LOW,WILD,SCATTER,MULT};
 const int PAYMAP[10]={10,0,1,2,3,4,6,7,8,9};
 const double pay[11][31]={
 {0,0,0,0,0,0,0,0,.14,.25,.42,.7,1.1,1.7,2.6,4,6,9,13,18,25,34,45,60,80,110,150,200,275,375,500},
@@ -75,7 +75,7 @@ void natural(uint64_t n,uint32_t seed){
 }
 void buys(uint64_t n,uint32_t seed){
   RNG r(seed);long double ret=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,57.0);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,54.66);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
   cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" max="<<mx<<"\n";
 }
 int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;natural(n,20261220);natural(n,20261221);buys(b,20261223);buys(b,20261224);}
