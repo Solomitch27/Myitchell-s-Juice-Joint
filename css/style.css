@@ -1225,7 +1225,7 @@ a {
 .jj-cabinet-window{position:relative;width:min(1120px,100%);max-height:94dvh;overflow:auto;padding:clamp(14px,2.5vw,28px);border:1px solid #527a45;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#263b2b 0,#111916 42%,#0b0e0d 100%);box-shadow:0 0 65px #37e65b22,0 25px 90px #000}
 .jj-cabinet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #42603c;padding-bottom:16px}
 .jj-cabinet-title{flex:1;min-width:0}
-.jj-toxin-portrait{flex:0 0 auto;height:clamp(82px,13vw,150px);aspect-ratio:2/3;border:1px solid #6a9c4b;border-radius:10px;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-size:400% 300%;background-position:0 0;background-repeat:no-repeat;box-shadow:0 0 24px #65ed4b2b,inset 0 0 16px #0008}
+.jj-toxin-portrait{flex:0 0 auto;height:clamp(82px,13vw,150px);aspect-ratio:2/3;border:1px solid #6a9c4b;border-radius:10px;background-image:url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png");background-size:cover;background-position:center 35%;background-repeat:no-repeat;box-shadow:0 0 24px #65ed4b2b,inset 0 0 16px #0008}
 .jj-cabinet-head small,.jj-cabinet-head p{color:#a4c49a;letter-spacing:2px;font-size:10px;margin:0}
 .jj-cabinet-head h2{font:900 clamp(25px,5vw,44px)/1 Georgia,serif;letter-spacing:2px;margin:8px 0;color:#e9f3dc;text-shadow:0 0 18px #59ff6b55}
 .jj-cabinet-head h2 em{color:#8ef36c;font-style:normal}
@@ -1236,7 +1236,7 @@ a {
 .jj-hazard-frame{padding:clamp(9px,2vw,20px);border:2px solid #597b45;border-radius:14px;background:linear-gradient(145deg,#111a13,#050807);box-shadow:inset 0 0 35px #50dc4b18,0 0 28px #6aff3a12}
 .jj-hazard-top{color:#a8d48d;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
 .jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,9px)}
-.jj-reel-cell{position:relative;aspect-ratio:1/1;display:block;min-width:0;overflow:hidden;border:1px solid #3d5940;border-radius:8px;background-color:#020502;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);box-shadow:inset 0 0 18px #8bff6b12,0 0 10px #50d83a12;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
+.jj-reel-cell{position:relative;aspect-ratio:1/1;display:block;min-width:0;overflow:hidden;border:1px solid #3d5940;border-radius:8px;background-color:#020502;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-repeat:no-repeat;background-size:300% 400%;background-position:var(--sprite-x) var(--sprite-y);box-shadow:inset 0 0 18px #8bff6b12,0 0 10px #50d83a12;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
 .jj-reel-cell.wild{border-color:#d2c078;box-shadow:inset 0 0 22px #c8e36c33,0 0 14px #a6d25a44}
 .jj-reel-cell.scatter{border-color:#8ee34c;box-shadow:inset 0 0 24px #5cff4b44,0 0 14px #55eb4b55}
 .jj-reel-cell.multiplier{border-color:#b184e9;box-shadow:inset 0 0 24px #9e59ee55,0 0 15px #9d57e955}
