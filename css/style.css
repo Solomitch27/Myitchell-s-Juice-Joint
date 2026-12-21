@@ -3057,3 +3057,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     position:relative;inset:auto;max-height:55dvh;overflow:auto;margin:4px 8px 8px;padding:8px;
   }
 }
+
+
+/* LOBBY CARD CLEANUP — remove the decorative bottom-right game chip from every card. */
+.jj-game-chip{display:none!important;}
