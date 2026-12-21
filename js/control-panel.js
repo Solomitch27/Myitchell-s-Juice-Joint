@@ -94,6 +94,7 @@
   $("#jj-raffle-draw").onclick=()=>{
    if(!requireEvents("jj-raffle-result"))return;
    const prize=Number($("#jj-raffle-prize").value);if(!Number.isFinite(prize)||prize<=0||prize>1e6)return status("jj-raffle-result","Enter a valid prize.");
+   if(window.JJ_API?.configured){window.JJ_API.raffles().then(r=>{const active=(r.raffles||[])[0];if(!active)throw Error("No active server raffle.");return window.JJ_API.drawRaffle(active.id,prize);}).then(r=>{if($("#jj-raffle-wheel"))$("#jj-raffle-wheel").textContent=r.gamerTag;status("jj-raffle-result","SERVER DRAW · "+r.gamerTag+" wins "+money(r.prize)+" · "+r.tickets+" of "+r.totalTickets+" tickets.");announcement("🎟 GOLDEN TICKET WINNER",r.gamerTag+" wins "+money(r.prize)+" virtual credits.","gold");}).catch(err=>status("jj-raffle-result","SERVER DRAW NOT COMPLETED · "+err.message));return;}
    const entries=[];const raw=$("#jj-raffle-entries").value.trim();if(raw)raw.split(/\n/).forEach(line=>{const m=line.match(/^\s*([^:]{2,24})\s*:\s*(\d+)\s*$/);if(m&&Number(m[2])>0)entries.push({name:m[1].trim(),tickets:Math.min(100000,Number(m[2]))});});
    const own=Number(localStorage.getItem("jj_raffle_ticket_total")||0);if(!entries.length&&own>0)entries.push({name:user(),tickets:own});
    const total=entries.reduce((n,x)=>n+x.tickets,0);if(!total)return status("jj-raffle-result","No ticket entries are available for this local draw.");
