@@ -24,6 +24,8 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done < <(find js -type f -name '*.js' -print0)
+      - name: Run site regression smoke tests
+        run: node tools/site-smoke-test.js
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
