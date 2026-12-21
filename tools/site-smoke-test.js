@@ -17,7 +17,7 @@ assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the origi
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
 assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
 assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
-assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%}"),"Bio Hazard settled reel cells must remain square");
+assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
 assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard CSS must use the original art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
