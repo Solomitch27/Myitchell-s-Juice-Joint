@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 360" opacity=".26">
 <defs>
  <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#e5b77c"/><stop offset=".48" stop-color="#a96f49"/><stop offset="1" stop-color="#633b2d"/></linearGradient>
  <linearGradient id="muzzle" x2="0" y2="1"><stop stop-color="#f8dfb5"/><stop offset="1" stop-color="#c28d65"/></linearGradient>
