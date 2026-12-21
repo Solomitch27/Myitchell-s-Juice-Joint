@@ -6,7 +6,7 @@
   const Engine=window.BioHazardEngine;
   if(!Engine){console.error("Bio Hazard engine did not load");return;}
   const SPRITE={wild:0,scatter:1,barrel:2,mask:3,flask:4,specimen:5,injector:6,A:7,K:8,Q:9,J:10,"10":11,multiplier:4};
-  let bet=1,busy=false,spins=0,totalWon=0,ante=false,turbo=false,autoLeft=0,autoTimer=null;
+  let bet=1,busy=false,spins=0,totalWon=0,ante=false,turbo=false,autoLeft=0,autoTimer=null,autoRunning=false;
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=id=>document.getElementById(id);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -31,16 +31,32 @@
     const col=index%3,row=Math.floor(index/3);
     return {x:col*50,y:row*(100/3)};
   }
+  function tileMarkup(tile,i){
+    const id=typeof tile==="string"?tile:tile.id,pos=spritePosition(id);
+    const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
+    return '<div class="jj-reel-cell '+id+'" style="--i:'+i+';--sprite-x:'+pos.x+'%;--sprite-y:'+pos.y+'%" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+extra+'</div>';
+  }
   function renderBoard(board){
     const root=$("jj-demo-reels");if(!root)return;
     const cells=Array.isArray(board[0])?board.flat():board;
-    root.style.setProperty("--cols",6);
-    root.innerHTML=cells.map((tile,i)=>{
-      const id=typeof tile==="string"?tile:tile.id;
-      const pos=spritePosition(id);
-      const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
-      return '<div class="jj-reel-cell '+id+'" style="--i:'+i+';--sprite-x:'+pos.x+'%;--sprite-y:'+pos.y+'%" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+extra+'</div>';
+    root.style.setProperty("--cols",6);root.style.setProperty("--rows",5);
+    root.innerHTML=Array.from({length:6},(_,col)=>{
+      const symbols=Array.from({length:5},(_,row)=>{const i=row*6+col;return tileMarkup(cells[i],i);}).join("");
+      return '<div class="jj-demo-reel-column"><div class="jj-demo-reel-strip">'+symbols+'</div></div>';
     }).join("");
+  }
+  function animateBoard(board,done){
+    const root=$("jj-demo-reels");if(!root){done();return;}
+    const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced){renderBoard(board);done();return;}
+    const random=Engine.makeBoard(Math.random).flat(),final=Array.isArray(board[0])?board.flat():board;
+    const duration=turbo?420:680,stagger=turbo?45:85;
+    root.style.setProperty("--cols",6);root.style.setProperty("--rows",5);
+    root.innerHTML=Array.from({length:6},(_,col)=>{
+      const symbols=Array.from({length:10},(_,slot)=>{const row=slot%5,i=row*6+col;return tileMarkup(slot<5?random[i]:final[i],i);}).join("");
+      return '<div class="jj-demo-reel-column"><div class="jj-demo-reel-strip jj-column-spinning" style="--spin-duration:'+duration+'ms;--spin-delay:'+(col*stagger)+'ms">'+symbols+'</div></div>';
+    }).join("");
+    setTimeout(()=>{renderBoard(board);done();},duration+5*stagger+60);
   }
   function say(s){const el=$("jj-demo-message");if(el)el.textContent=s;}
   function sync(){
@@ -50,15 +66,22 @@
     if($("jj-demo-spins"))$("jj-demo-spins").textContent=spins;
     if($("jj-demo-won"))$("jj-demo-won").textContent=money(totalWon);
     if($("jj-demo-spin"))$("jj-demo-spin").disabled=busy||balance<wager;
+    if($("jj-demo-reset"))$("jj-demo-reset").disabled=busy;
     if($("jj-bet-down"))$("jj-bet-down").disabled=busy||BETS.indexOf(bet)<=0;
     if($("jj-bet-up"))$("jj-bet-up").disabled=busy||BETS.indexOf(bet)>=BETS.length-1;
   }
-  function stopAuto(){autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;}
-  function startAuto(n){stopAuto();autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
+  function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;}
+  function startAuto(n){stopAuto();autoRunning=true;autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
   function autoNext(){
-    if(autoLeft===0||$("jj-demo-cabinet")?.hidden)return;
-    const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}
-    spin();if(autoLeft!==Infinity)autoLeft--;if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?120:650);else say("Auto spin sequence complete.");
+    if(!autoRunning||autoLeft===0||$("jj-demo-cabinet")?.hidden)return;
+    const w=window.JJ_WALLET;
+    if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}
+    if(autoLeft!==Infinity)autoLeft--;
+    spin(()=>{
+      if(!autoRunning)return;
+      if(autoLeft===0){autoRunning=false;say("AUTO SPIN SEQUENCE COMPLETE.");return;}
+      autoTimer=setTimeout(autoNext,turbo?120:480);
+    });
   }
   let previousBodyOverflow="";
   function open(){
@@ -80,17 +103,21 @@
     document.body.style.overflow=previousBodyOverflow;
     document.body.classList.remove("jj-game-open");
   }
-  function spin(){
+  function spin(onComplete){
     if(busy)return;const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Insufficient demo credits. Reset your demo balance to continue.");return;}
     busy=true;sync();w.balance-=wager;w.record("BET",-wager,"Bio Hazard 1000 tumble spin"+(ante?" + ante":""));w.notify();
     const result=Engine.paidSpin(Math.random,bet,ante),win=result.return;
-    renderBoard(result.board);spins++;
-    if(win>0){w.balance+=win;totalWon+=win;w.record("WIN",win,"Bio Hazard 1000 simulated tumble payout");}
-    if(result.scatters>=4)say("CONTAINMENT BREACH • "+result.scatters+" SCATTERS • "+money(result.scatterAward)+" SCATTER AWARD + "+money(result.bonus.payout)+" FREE-SPIN RETURN");
-    else if(win>0)say("TUMBLE PAYOUT • "+money(win)+" • "+result.base.toFixed(2)+" BASE + "+result.bonus.payout.toFixed(2)+" BONUS");
-    else say("No qualifying 8+ symbol match. The lab is still hungry.");
-    w.notify();busy=false;sync();
+    animateBoard(result.board,()=>{
+      spins++;
+      if(win>0){w.balance+=win;totalWon+=win;w.record("WIN",win,"Bio Hazard 1000 simulated tumble payout");}
+      if(result.scatters>=4){
+        const retrigger=result.bonus.retriggers? " • "+result.bonus.retriggers+" RETRIGGER"+(result.bonus.retriggers===1?"":"S"):"";
+        say("CONTAINMENT BREACH! "+result.scatters+" SCATTERS • "+result.bonus.spinsPlayed+" FREE SPINS"+retrigger+" • "+money(win)+" RETURN. LET’S GO!");
+      }else if(win>0)say((win/wager>=100?"MASSIVE LAB BREAKOUT! ":win/wager>=20?"THAT’S TOXIC! ":"TUMBLE PAYOUT! ")+money(win)+" • "+result.base.toFixed(2)+" BASE + "+result.bonus.payout.toFixed(2)+" BONUS");
+      else say("NO QUALIFYING 8+ MATCH. THE LAB IS STILL HUNGRY.");
+      w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();
+    });
   }
   document.addEventListener("jj:walletUpdate",()=>{if(!$("jj-demo-cabinet")?.hidden)sync();});
   window.addEventListener("jj:walletUpdate",()=>{if(!$("jj-demo-cabinet")?.hidden)sync();});
