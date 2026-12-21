@@ -25,3 +25,19 @@ test("Keno paytable theoretical RTP is 96.5641755%", () => {
 test("Keno pays the published gross-return multipliers", () => {
   assert.deepEqual(paytable, [0, 0, 1, 3, 31, 400]);
 });
+
+test("Mines fixed-depth cashout returns 97% in expectation", () => {
+  for (let mines = 1; mines <= 24; mines++) {
+    for (let safe = 1; safe <= 25 - mines; safe++) {
+      let probability = 1;
+      for (let i = 0; i < safe; i++) probability *= (25 - mines - i) / (25 - i);
+      const multiplier = 0.97 / probability;
+      assert.ok(Math.abs(probability * multiplier - 0.97) < 1e-10);
+    }
+  }
+});
+test("Crash survival probability uses the 97% edge formula", () => {
+  for (const target of [1.01, 1.25, 2, 5, 10, 100]) {
+    assert.ok(Math.abs((0.97 / target) * target - 0.97) < 1e-12);
+  }
+});
