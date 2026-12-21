@@ -5,7 +5,7 @@
   "use strict";
   const Engine=window.BioHazardEngine;
   if(!Engine){console.error("Bio Hazard engine did not load");return;}
-  const SPRITE={wild:0,scatter:1,barrel:2,mask:3,flask:4,specimen:5,injector:6,A:7,K:8,Q:9,J:10,"10":11,multiplier:4};
+  const SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7};
   let bet=1,busy=false,spins=0,totalWon=0,ante=false,turbo=false,autoLeft=0,autoTimer=null,autoRunning=false,stickyBonusMultiplier=0;
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=id=>document.getElementById(id);
@@ -27,9 +27,10 @@
     renderBoard(Engine.makeBoard(Math.random));
   }
   function tileMarkup(tile,i){
-    const id=typeof tile==="string"?tile:tile.id,index=SPRITE[id]??11;
-    const col=index%3,row=Math.floor(index/3);
-    const art='<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+(col*50)+'%;--sprite-y:'+(row*(100/3))+'%"></span>';
+    const id=typeof tile==="string"?tile:tile.id,index=SPRITE[id];
+    const art=index!==undefined
+      ?'<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
+      :'<span class="jj-bio-letter '+String(id).toLowerCase()+'" aria-hidden="true">'+id+'</span>';
     const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
     return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
   }
