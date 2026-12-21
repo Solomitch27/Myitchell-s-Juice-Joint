@@ -29,7 +29,7 @@
       min:3, cluster:false, description:"Match three or more loot symbols anywhere; feature rounds are not yet implemented."
     }
   };
-  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, autoLeft=0, autoTimer=null;
+  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, autoLeft=0, autoTimer=null, returnFocus=null, previousOverflow="";
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -84,7 +84,7 @@
     $("#jj-auto-stop").onclick=stopAuto;$("#jj-multi-spin").onclick=spin;
     $("#jj-multi-paytable").onclick=e=>{const panel=$("#jj-multi-pay-panel"),show=panel.hidden;panel.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"HIDE PAYTABLE":"PAYTABLE / RULES";if(show)renderPaytable();};
     $("#jj-multi-reset").onclick=()=>{if(busy)return;const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
-    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)close();});
+    document.addEventListener("keydown",e=>{if(root.hidden)return;if(e.key==="Escape"){e.preventDefault();close();return;}if(e.key==="Tab"){const focusable=[...root.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
   }
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
@@ -105,15 +105,15 @@
   function autoNext(){if(autoLeft===0||!active)return;if(busy){autoTimer=setTimeout(autoNext,120);return;}const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}if(autoLeft!==Infinity)autoLeft--;spin();if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?180:850);else say("Auto spin sequence complete.");}
   function open(id){
     active=CONFIG[id];if(!active)return;make();
-    const root=$("#jj-multi-cabinet");root.hidden=false;
+    const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
     spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(active.description);
-    document.body.classList.add("jj-game-open");
+    document.body.classList.add("jj-game-open");root.querySelector("[data-multi-close]").focus();
   }
-  function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");}
+  function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
   function spin(){
     if(!active||busy)return;
     const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
