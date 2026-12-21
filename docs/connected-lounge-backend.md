@@ -129,7 +129,7 @@ Remove access with `DELETE FROM stream_roles WHERE player_id='...';`. The Worker
 ### Deployment checklist
 1. Apply migration 005 to the same D1 database used by the Worker.
 2. Deploy the latest `backend/worker.js`.
-3. Configure `window.JJ_API_BASE` to the Worker HTTPS origin **before** `js/lounge-api.js` loads. The static GitHub Pages site cannot infer your private Worker URL.
+3. Edit `js/lounge-config.js` and set `window.JJ_API_BASE` to the Worker HTTPS origin. `index.html` loads this public-origin config before `js/lounge-api.js`. Only put the public HTTPS URL there—never add a Cloudflare secret, Access service token, or private key.
 4. Keep Cloudflare Access configured for legacy admin endpoints; account sessions use the new bearer-token flow.
 5. Create the Host and Mod Gamer Tag accounts, then provision their `stream_roles` rows as above.
 6. Test registration, login from a second device, session revocation, code claim duplicates, expired Rain claims, and one-time bounty awards against a non-production D1 database first.
