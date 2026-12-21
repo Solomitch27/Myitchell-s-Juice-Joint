@@ -29,7 +29,6 @@
     vaultTransfer: (direction,amount) => request("/vault/transfer",{method:"POST",body:{direction,amount}}),
     events: () => request("/events"),
     streamAccess: () => request("/stream/access"),
-    streamAccess: () => request("/stream/access"),
     createCodeDrop: (amount,maxClaims,expiresMinutes,revealCode=false) => request("/events/code",{method:"POST",body:{amount,maxClaims,expiresMinutes,revealCode}}),
     claimStreamCode: code => request("/events/code/claim",{method:"POST",body:{code}}),
     createRainDrop: (amount,windowSeconds=60,maxClaims=1000) => request("/events/rain",{method:"POST",body:{amount,windowSeconds,maxClaims}}),
