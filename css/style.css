@@ -1229,3 +1229,13 @@ a {
 #jj-footer{text-align:center;letter-spacing:1px}
 @media(max-width:800px){#jj-header{align-items:center}.jj-city-preview{grid-template-columns:1fr}.jj-city-art{min-height:170px;grid-row:1}.jj-city-copy{padding:20px}.jj-city-hotel{height:112px;bottom:30px}}
 @media(max-width:650px){#jj-header{align-items:stretch}.jj-brand-mark{width:46px;height:46px;flex-basis:46px}.jj-brand-name{font-size:15px}.jj-brand-subtitle{font-size:8px;letter-spacing:3px}.jj-city-preview{margin-bottom:22px}.jj-city-art{min-height:155px}.jj-city-sun{width:65px;height:65px}.jj-city-hotel{width:82px;height:100px;right:30%}.jj-city-palm{font-size:52px}}
+
+/* HERO ACTIONS + FINISHING DETAILS */
+.jj-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.jj-hero-actions button{min-height:42px}
+.jj-hero-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:#8f8589;font-size:8px;font-weight:800;letter-spacing:1.5px}
+.jj-hero-meta span{display:flex;align-items:center;gap:7px}
+.jj-hero-meta i{width:7px;height:7px;border-radius:50%;background:#71bd77;box-shadow:0 0 10px #71bd77;display:inline-block}
+.jj-city-copy .jj-button{box-shadow:0 5px 18px #0003}
+.jj-brand:focus-visible{outline:2px solid #e5a451;outline-offset:5px;border-radius:5px}
+@media(max-width:650px){.jj-hero-actions{display:grid;grid-template-columns:1fr 1fr}.jj-hero-actions button{padding:10px 8px;font-size:10px}.jj-hero-meta{gap:9px;font-size:7px}}
