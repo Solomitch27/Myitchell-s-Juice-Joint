@@ -19,3 +19,4 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+          node --test tests/*.test.js
