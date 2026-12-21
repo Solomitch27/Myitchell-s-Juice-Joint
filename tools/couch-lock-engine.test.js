@@ -17,6 +17,11 @@ test("7x7 all-one-symbol board is one connected 49-cell cluster", () => {
   assert.equal(groups[0].cells.length, 49);
 });
 
+test("cluster payout uses the displayed base value and rounds to cents", () => {
+  assert.equal(math.groupPayout({symbol:"leaf",size:5},1,config),1.46);
+  assert.equal(math.groupPayout({symbol:"leaf",size:5},0.2,config),0.29);
+});
+
 test("orthogonal-only cluster rules do not join diagonal symbols", () => {
   const board = Array.from({length:49}, (_,i) => ["leaf","bud","bong","papers"][(i%7 + Math.floor(i/7))%4]);
   assert.equal(math.findClusters(board, config).length, 0);
