@@ -10,6 +10,7 @@ assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have on
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
   assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
+  if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog1"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 3×4 atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
