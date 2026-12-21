@@ -26,7 +26,7 @@
       art:"assets/symbols/christmas-heist.svg",
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
-      min:3, cluster:false, description:"Match three or more loot symbols anywhere; feature rounds are not yet implemented."
+      min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger the playable Hold & Win feature; expanding wilds are not active yet."
     }
   };
   let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, autoLeft=0, autoTimer=null, returnFocus=null, previousOverflow="";
