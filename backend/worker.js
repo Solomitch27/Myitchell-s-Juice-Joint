@@ -43,6 +43,39 @@ export default {async fetch(req,env){
   if(req.method==="GET"&&p==="/raffle"){const r=await env.DB.prepare("SELECT id,title,description,closes_at FROM raffles WHERE active=1 AND closes_at>? ORDER BY closes_at").bind(Date.now()).all();const t=await env.DB.prepare("SELECT COALESCE(SUM(ticket_count),0) n FROM raffle_tickets WHERE player_id=?").bind(u.id).first();return out({raffles:r.results,myTickets:t.n});}
   if(req.method==="GET"&&p==="/bounties"){const r=await env.DB.prepare("SELECT id,title,game_id,target_multiplier,reward,description,closes_at FROM bounties WHERE active=1 AND closes_at>? ORDER BY closes_at").bind(Date.now()).all();return out({bounties:r.results});}
   if(req.method==="POST"&&p==="/admin/bounty"){if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),title=String(b.title||"").slice(0,80),game=String(b.gameId||"").slice(0,60),mult=+b.targetMultiplier,reward=amt(b.reward),close=+b.closesAt;if(!title||!game||mult<1||mult>15000||!reward||close<=Date.now())return out({error:"BAD_BOUNTY"},400);const r=await env.DB.prepare("INSERT INTO bounties(title,game_id,target_multiplier,reward,description,closes_at,created_by) VALUES(?,?,?,?,?,?,?)").bind(title,game,mult,reward,String(b.description||"").slice(0,240),close,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);}
+
+  if(req.method==="POST"&&p==="/rain"){
+   const b=await read(req),n=amt(b.amount),limit=Math.min(50,Math.max(2,Math.floor(+b.recipients||10)));
+   if(!n)return out({error:"BAD_RAIN_AMOUNT"},400);
+   const debit=await env.DB.prepare("UPDATE players SET credits=credits-? WHERE id=? AND credits>=? RETURNING id").bind(n,u.id,n).first();
+   if(!debit)return out({error:"INSUFFICIENT_CREDITS"},409);
+   const people=await env.DB.prepare("SELECT id FROM players WHERE id<>? ORDER BY RANDOM() LIMIT ?").bind(u.id,limit).all();
+   if(!people.results.length){await env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n,u.id).run();return out({error:"NO_PLAYERS_TO_RAIN_ON"},409);}
+   const each=Math.floor(n*100/people.results.length)/100,total=each*people.results.length,ops=[];
+   for(const person of people.results){ops.push(env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(each,person.id));ops.push(env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(person.id,"RAIN_RECEIVED",each,"Community rain",Date.now()));}
+   ops.push(env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"RAIN_SENT",-total,"Community rain",Date.now()));
+   await env.DB.batch(ops);if(total<n)await env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n-total,u.id).run();
+   return out({ok:true,recipients:people.results.length,each,total});
+  }
+  if(req.method==="GET"&&p==="/bonus-codes"){const r=await env.DB.prepare("SELECT id,label,amount,remaining,expires_at FROM bonus_codes WHERE active=1 AND expires_at>? AND remaining>0 ORDER BY id DESC LIMIT 20").bind(Date.now()).all();return out({codes:r.results});}
+  if(req.method==="POST"&&p==="/bonus/redeem"){
+   const b=await read(req),code=String(b.code||"").trim().toUpperCase();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
+   const c=await env.DB.prepare("SELECT id,amount FROM bonus_codes WHERE code=? AND active=1 AND expires_at>? AND remaining>0").bind(code,Date.now()).first();if(!c)return out({error:"CODE_UNAVAILABLE"},404);
+   try{const claim=await env.DB.prepare("INSERT INTO bonus_claims(code_id,player_id,claimed_at) VALUES(?,?,?)").bind(c.id,u.id,Date.now()).run();if(!claim.meta.changes)return out({error:"ALREADY_CLAIMED"},409);
+    const dec=await env.DB.prepare("UPDATE bonus_codes SET remaining=remaining-1 WHERE id=? AND remaining>0").bind(c.id).run();if(!dec.meta.changes){await env.DB.prepare("DELETE FROM bonus_claims WHERE code_id=? AND player_id=?").bind(c.id,u.id).run();return out({error:"CODE_EXHAUSTED"},409);}
+    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(c.amount,u.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"BONUS_CODE",c.amount,"Bonus code "+code,Date.now())]);return out({ok:true,amount:c.amount});
+   }catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"ALREADY_CLAIMED"},409);throw e;}
+  }
+  if(req.method==="POST"&&p==="/admin/bonus-code"){
+   if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),code=String(b.code||"").trim().toUpperCase(),label=String(b.label||"Bonus Drop").slice(0,80),n=amt(b.amount),remaining=Math.floor(+b.remaining),expires=+b.expiresAt;
+   if(!/^[A-Z0-9-]{4,32}$/.test(code)||!n||!Number.isInteger(remaining)||remaining<1||remaining>10000||!Number.isFinite(expires)||expires<=Date.now())return out({error:"INVALID_BONUS_CODE"},400);
+   await env.DB.prepare("INSERT INTO bonus_codes(code,label,amount,remaining,expires_at,active,created_by) VALUES(?,?,?,?,?,1,?)").bind(code,label,n,remaining,expires,u.id).run();return out({ok:true,code},201);
+  }
+  if(req.method==="POST"&&p==="/admin/raffle"){
+   if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),title=String(b.title||"").slice(0,80),desc=String(b.description||"").slice(0,240),closes=+b.closesAt;
+   if(!title||!Number.isFinite(closes)||closes<=Date.now())return out({error:"INVALID_RAFFLE"},400);
+   const r=await env.DB.prepare("INSERT INTO raffles(title,description,closes_at,active,created_by) VALUES(?,?,?,1,?)").bind(title,desc,closes,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);
+  }
   return out({error:"NOT_FOUND"},404);
  }catch(e){return out({error:e.message||"SERVER_ERROR"},500);}
 }};
