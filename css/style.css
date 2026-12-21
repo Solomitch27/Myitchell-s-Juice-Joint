@@ -2868,3 +2868,16 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     background-repeat:no-repeat;background-size:40px auto;background-position:right 68px center;
   }
 }
+
+
+/* COUCH LOCK LOBBY CHIP — remove the inner overlay ring obscuring the artwork */
+.jj-game-chip::before,
+.jj-game-chip::after {
+  content: none !important;
+  display: none !important;
+}
+.jj-game-chip img {
+  border: 0 !important;
+  border-radius: 50%;
+  object-fit: cover !important;
+}
