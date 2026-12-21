@@ -48,6 +48,13 @@ function bonusPage(){
  const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean);
  page("BONUS HUNT","YOUR HUNT QUEUE",'<section class="jj-feature-panel"><h2>HUNT LIST</h2><p>Save games to your hunt from the casino lobby. Your queue is stored on this device.</p><div class="jj-hunt-list">'+(items.length?items.map(g=>'<div><strong>'+g.name+'</strong><button data-queue="'+g.id+'">REMOVE</button></div>').join(""):'<p class="jj-empty-state">Your hunt is empty. Add games using the ✦ button on a game card.</p>')+'</div></section>');
 }
+function activityPage(){
+ const stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
+ const tx=wallet?.getTransactions?.()||[];
+ const rows=tx.slice(0,20).map(t=>'<tr><td>'+new Date(t.date).toLocaleString()+'</td><td>'+String(t.type).replace(/[<>]/g,"")+'</td><td>'+String(t.note).replace(/[<>]/g,"")+'</td><td class="'+(t.amount>=0?"positive":"negative")+'">'+(t.amount>=0?"+":"−")+money(Math.abs(t.amount))+'</td></tr>').join("");
+ page("PITBOSS 27","SESSION CONTROL",'<section class="jj-feature-grid jj-session-stats"><article class="jj-feature-panel"><span>WAGERED</span><h2>'+money(stats.bets)+'</h2></article><article class="jj-feature-panel"><span>RETURNED</span><h2>'+money(stats.wins)+'</h2></article><article class="jj-feature-panel"><span>SESSION NET</span><h2 class="'+(stats.net>=0?"positive":"negative")+'">'+(stats.net>=0?"+":"−")+money(Math.abs(stats.net))+'</h2></article><article class="jj-feature-panel"><span>ROUNDS</span><h2>'+stats.count+'</h2></article></section><section class="jj-feature-panel jj-activity-panel"><div class="jj-section-heading"><div><span>LOCAL DEMO RECORD</span><h2>RECENT WALLET ACTIVITY</h2></div><button id="jj-clear-history" class="jj-text-action">CLEAR HISTORY</button></div><div class="jj-table-scroll"><table><thead><tr><th>TIME</th><th>TYPE</th><th>DETAIL</th><th>AMOUNT</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No activity recorded yet. Play a demo game to begin.</td></tr>')+'</tbody></table></div><p class="jj-muted">History is stored in this browser only. It is not an account ledger and may be cleared with browser data.</p></section>');
+ $("#jj-clear-history").onclick=()=>{wallet.transactions=[];try{localStorage.removeItem("jj_demo_transactions");}catch{}navigate("pitboss");};
+}
 function navigate(target){
  current=target;renderNav();
  if(target==="casino"){
@@ -59,7 +66,7 @@ function navigate(target){
  else if(target==="cage")placeholder("THE CAGE","TABLE GAMES","The table room is reserved for real table-game interfaces, not slot-grid substitutes.",[["BLACKJACK","Midnight Blackjack","Dedicated card dealing, hit, stand, double and split flow."],["ROULETTE","European Roulette","Single-zero wheel, table layout and round history."]]);
  else if(target==="vip")placeholder("VIP CLUB","LOYALTY & REWARDS","VIP progression, tiers and reward accounting are planned but not yet connected.",[["XP TRACKER","Earn your status","Session-based XP and transparent tier thresholds."],["REWARDS","Member benefits","Daily rewards, cashback-style demo perks and VIP missions."]]);
  else if(target==="lounge")placeholder("THE LOUNGE","SOCIAL FLOOR","The lounge chat panel is currently a visual preview. Live player accounts and messaging are not connected.",[["PLAYER CHAT","Live conversation","Requires authenticated accounts and realtime messaging."],["FRIENDS & TIPS","Community tools","Friend requests, credit tips and Make It Rain require server-side controls."]]);
- else if(target==="pitboss")placeholder("PITBOSS 27","SESSION CONTROL","Responsible-play controls and session tools are planned. No account-level controls are active in this local demo.",[["SESSION LIMITS","Stay in control","Session timers, reminders and spend limits."],["ACTIVITY","Your session","Bet, win, loss and session summaries."]]);
+ else if(target==="pitboss")activityPage();
 }
 function bind(){
  document.addEventListener("click",e=>{
@@ -70,7 +77,9 @@ function bind(){
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
- document.addEventListener("jj:walletUpdate",updateWallet);
+ document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();});
+ $("#jj-vault-button")?.addEventListener("click",()=>navigate("vault"));
+ $("#jj-profile-button")?.addEventListener("click",()=>navigate("pitboss"));
 }
 function applyFilters(){
  const query=($("#jj-game-search")?.value||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
