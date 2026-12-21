@@ -82,7 +82,7 @@ window.JJ_GAMES = [
     image: "assets/games/midnight-blackjack.svg?v=logo3",
     chip: "assets/chips/midnight-blackjack.svg?v=logo3",
     description: "Classic blackjack at the Midnight Lounge.",
-    featured: false
+    featured: true
   }
 ];
 
