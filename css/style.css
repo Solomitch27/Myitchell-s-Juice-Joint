@@ -1359,3 +1359,17 @@ a {
 .jj-seat .jj-playing-card{width:34px;height:49px;padding:4px;font-size:10px}
 .jj-seat .jj-playing-card i{font-size:14px}
 @media(max-width:540px){.jj-whatif-grid{grid-template-columns:1fr}.jj-dealer-stage{grid-template-columns:48px 1fr}.jj-dealer-avatar{width:44px;height:54px}.jj-dealer-hand{grid-column:1/-1;text-align:left}.jj-dealer-hand .jj-card-row{justify-content:flex-start}.jj-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-seat{min-height:94px}}
+
+
+.jj-bj-table-status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c5aa83;font-size:8px;font-weight:900;letter-spacing:1px}
+.jj-bj-table-status span:first-child{color:#f2c37d}
+.jj-seat strong{display:block;margin:5px;color:#f4c27a;font-size:18px}
+.jj-seat.bust{border-color:#9b4d43;background:#301b1c}
+.jj-seat.bust strong{color:#e78375}
+.jj-bj-help{display:block;margin:12px auto 0;padding:8px 12px;border:1px solid #775533;border-radius:22px;background:#211a1b;color:#eac18a;font-size:10px;font-weight:900;letter-spacing:.7px}
+.jj-bj-dialog{width:min(850px,100%)}
+.jj-bj-dialog .jj-bj-table{min-height:300px}
+.jj-bj-dialog .jj-seat{min-width:0}
+.jj-bj-dialog .jj-seat .jj-card-row{flex-wrap:wrap}
+.jj-bj-dialog .jj-seat .jj-playing-card{width:32px;height:46px}
+@media(max-width:620px){.jj-bj-dialog .jj-bj-table{padding:12px}.jj-bj-dialog .jj-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-bj-dialog .jj-seat{padding:8px 4px}.jj-bj-dialog .jj-seat .jj-playing-card{width:27px;height:40px;padding:3px}.jj-bj-dialog .jj-seat .jj-playing-card i{font-size:12px}}
