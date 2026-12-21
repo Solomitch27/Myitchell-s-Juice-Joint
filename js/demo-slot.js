@@ -30,7 +30,7 @@
     const id=typeof tile==="string"?tile:tile.id,index=SPRITE[id];
     const art=index!==undefined
       ?'<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
-      :'<span class="jj-bio-letter '+String(id).toLowerCase()+'" aria-hidden="true">'+id+'</span>';
+      :'<span class="jj-bio-letter pay-'+String(id).toLowerCase()+'" aria-hidden="true">'+id+'</span>';
     const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
     return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
   }
