@@ -173,17 +173,8 @@
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
-    if(active.cabinet){
-      win.style.backgroundImage="linear-gradient(180deg,rgba(4,8,5,.28),rgba(4,8,5,.78) 35%,rgba(4,8,5,.96) 100%),url('"+active.cabinet+"')";
-      win.style.backgroundSize="cover";
-      win.style.backgroundPosition="center top";
-      win.style.backgroundRepeat="no-repeat";
-    }else{
-      win.style.removeProperty("background-image");
-      win.style.removeProperty("background-size");
-      win.style.removeProperty("background-position");
-      win.style.removeProperty("background-repeat");
-    }
+    if(active.cabinet) win.style.setProperty("--couch-lock-cabinet","url('"+active.cabinet+"')");
+    else win.style.removeProperty("--couch-lock-cabinet");
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
     spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;
