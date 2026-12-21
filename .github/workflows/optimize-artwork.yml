@@ -1,0 +1,35 @@
+name: Optimize original lounge artwork
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "*.png"
+      - "*.jpg"
+      - "*.jpeg"
+permissions:
+  contents: write
+concurrency:
+  group: optimize-lounge-artwork
+  cancel-in-progress: true
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save sharp
+      - run: node tools/optimize-artwork.cjs
+      - name: Commit optimized WebP assets
+        run: |
+          if [[ -n "$(git status --porcelain assets/optimized)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/optimized
+            git commit -m "Add optimized WebP lounge artwork"
+            git push
+          else
+            echo "Optimized artwork is already current."
+          fi
