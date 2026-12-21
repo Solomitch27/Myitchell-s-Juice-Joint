@@ -3945,3 +3945,6 @@ body{
 @media(prefers-reduced-motion:reduce){#jj-sidebar,#jj-chat-panel{transition:none}}
 
 @media(max-width:560px){#jj-header{gap:5px;padding-inline:6px}#jj-header .jj-brand{max-width:88px}#jj-header .jj-brand img{max-width:88px;height:33px}.jj-header-search{min-width:42px;margin:0;padding:0 6px;height:32px}.jj-header-search input{font-size:10px}#jj-header .jj-header-actions{gap:3px}#jj-header .jj-header-wallet{height:30px;padding:0 6px;font-size:7px}#jj-header .jj-avatar-button{width:28px;min-width:28px;height:28px}.jj-drawer-toggle{width:28px;height:28px;flex-basis:28px;font-size:13px}}
+
+#jj-footer{grid-column:1/-1}
+.jj-chat-compose button{cursor:pointer}.jj-chat-compose button:disabled{opacity:.5;cursor:not-allowed}
