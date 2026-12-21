@@ -76,9 +76,11 @@ function vaultPage(){
  document.querySelectorAll("[data-vault-preset]").forEach(button=>button.onclick=()=>{const [dir,percent]=button.dataset.vaultPreset.split(":");const available=dir==="in"?wallet.getBalance():wallet.getVault();const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out");input.value=(available*Number(percent)/100).toFixed(2);});
 }
 function moveVault(dir){
- const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input.value),ok=dir==="in"?wallet?.transferToVault(amount):wallet?.withdrawFromVault(amount);
- $("#jj-vault-status").textContent=ok?"Transfer complete.":"Enter a valid amount within the available balance.";
- updateWallet();if(ok)$("#jj-vault-total").textContent=money(wallet.getVault());
+ const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input?.value);
+ const ok=dir==="in"?wallet?.transferToVault(amount):wallet?.withdrawFromVault(amount);
+ if(ok){vaultPage();$("#jj-vault-status").textContent="Transfer complete. Your balances have been updated.";}
+ else{$("#jj-vault-status").textContent="Enter a valid amount within the available balance.";}
+ updateWallet();
 }
 function placeholder(title,kicker,desc,features){
  page(title,kicker,'<section class="jj-feature-panel jj-coming-panel"><div class="jj-coming-mark">✦</div><h2>THE ROOM IS BEING BUILT</h2><p>'+desc+'</p><span class="jj-status-pill">PLATFORM MODULE • NOT CONNECTED YET</span></section><div class="jj-feature-grid">'+features.map(x=>'<article class="jj-feature-panel"><span>'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p></article>').join("")+'</div>');
@@ -155,7 +157,15 @@ function navigate(target){
  else if(target==="profile")profilePage();
 }
 function bind(){
- document.addEventListener("keydown",e=>{if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);}});
+ document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);return;}
+  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".jj-game-card[role='button'][data-launch]")){
+   e.preventDefault();const id=e.target.dataset.launch;
+   if(e.target.querySelector(".jj-game-button:disabled"))return;
+   store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));
+   document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));
+  }
+ });
  document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
   const fav=e.target.closest("[data-favorite]");if(fav){const a=read("jj_favorite_games"),id=fav.dataset.favorite;store("jj_favorite_games",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
@@ -176,7 +186,7 @@ function bind(){
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
  document.addEventListener("submit",e=>{if(e.target.id!=="jj-chat-compose")return;e.preventDefault();const input=e.target.querySelector("input"),feed=$("#jj-live-chat"),value=input?.value.trim();if(!value||!feed)return;const profile=profileData(),name=profile?.username||"YOU";const item=document.createElement("p"),badge=document.createElement("b");badge.className="jj-chat-user";badge.textContent=name+" · LOCAL";item.appendChild(badge);item.appendChild(document.createTextNode(" "+value));feed.appendChild(item);feed.scrollTop=feed.scrollHeight;input.value="";});
- document.addEventListener("click",e=>{if(e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(x=>x.hidden=false);$("#jj-global-search").value="";return;}});
+ document.addEventListener("click",e=>{if(e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));if($("#jj-global-search"))$("#jj-global-search").value="";if($("#jj-game-search"))$("#jj-game-search").value="";applyFilters();return;}});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino")refreshDashboardPanels();else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
 document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const count=document.querySelector(".jj-bonus-feature .jj-quick-count");if(count)count.textContent=read("jj_bonus_hunt").length;renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
@@ -186,13 +196,20 @@ document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const
 }
 function applyFilters(){
  const query=(($("#jj-global-search")?.value||$("#jj-game-search")?.value)||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
- document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(c=>{
+ const cards=[...document.querySelectorAll("#jj-featured-games .jj-game-card")];
+ cards.forEach(c=>{
   const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
-  c.hidden=!(filter==="All"||g.category===filter);
-  if(filter==="Favorites")c.hidden=!read("jj_favorite_games").includes(g.id);
-  if(filter==="Recently Played")c.hidden=!read("jj_recent_games").includes(g.id);
-  if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))c.hidden=true;
+  let visible=filter==="All"||g.category===filter;
+  if(filter==="Favorites")visible=read("jj_favorite_games").includes(g.id);
+  if(filter==="Recently Played")visible=read("jj_recent_games").includes(g.id);
+  if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))visible=false;
+  c.hidden=!visible;
  });
+ const grid=$("#jj-featured-games");let empty=$("#jj-no-games");
+ if(!cards.some(c=>!c.hidden)&&grid){
+  if(!empty){empty=document.createElement("p");empty.id="jj-no-games";empty.className="jj-empty-state";empty.setAttribute("role","status");grid.appendChild(empty);}
+  empty.textContent="No games match that search. Try another title or switch the category.";
+ }else empty?.remove();
 }
 function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
