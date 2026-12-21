@@ -3916,7 +3916,9 @@ body{
  #jj-header .jj-brand img{height:40px;max-width:155px}
  .jj-header-search{max-width:none;margin:0 3px;padding:0 8px;height:35px}
  #jj-header .jj-header-actions{gap:4px}
- #jj-header .jj-wallet-display{display:none}
+ #jj-header .jj-wallet-display{display:flex;flex-direction:column;gap:1px;padding:4px 6px!important;min-width:0}
+ #jj-header .jj-wallet-display span{font-size:6px!important;line-height:1}
+ #jj-header .jj-wallet-display strong{font-size:10px!important;line-height:1.1}
  #jj-header .jj-header-icon{display:none}
  #jj-header .jj-header-wallet{height:32px;padding:0 8px;font-size:9px}
  #jj-header .jj-avatar-button{height:31px;width:31px;min-width:31px}
@@ -3941,3 +3943,5 @@ body{
  #jj-header .jj-header-wallet{padding:0 6px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){#jj-sidebar,#jj-chat-panel{transition:none}}
+
+@media(max-width:560px){#jj-header{gap:5px;padding-inline:6px}#jj-header .jj-brand{max-width:88px}#jj-header .jj-brand img{max-width:88px;height:33px}.jj-header-search{min-width:42px;margin:0;padding:0 6px;height:32px}.jj-header-search input{font-size:10px}#jj-header .jj-header-actions{gap:3px}#jj-header .jj-header-wallet{height:30px;padding:0 6px;font-size:7px}#jj-header .jj-avatar-button{width:28px;min-width:28px;height:28px}.jj-drawer-toggle{width:28px;height:28px;flex-basis:28px;font-size:13px}}
