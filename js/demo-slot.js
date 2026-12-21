@@ -125,7 +125,7 @@
     const result=Engine.paidSpin(Math.random,bet,ante),win=result.return;stickyBonusMultiplier=result.scatters>=4?result.bonus.stickyMultiplier:0;
     animateBoard(result.board,()=>{
       spins++;
-      if(win>0){w.balance+=win;totalWon+=win;w.record("WIN",win,"Bio Hazard 1000 simulated tumble payout");}
+      if(win>0){w.creditWin(win,"Bio Hazard 1000 simulated tumble payout");totalWon+=win;}
       if(result.scatters>=4){
         const retrigger=result.bonus.retriggers? " • "+result.bonus.retriggers+" RETRIGGER"+(result.bonus.retriggers===1?"":"S"):"";
         say("CONTAINMENT BREACH! "+result.scatters+" SCATTERS • "+result.bonus.spinsPlayed+" FREE SPINS"+retrigger+" • STICKY MULTIPLIER "+Math.max(1,result.bonus.stickyMultiplier)+"× • "+money(win)+" RETURN. LET’S GO!");
@@ -142,7 +142,7 @@
     const bonus=Engine.playFreeSpins(Math.random,bet,Engine.CONFIG.freeSpins,Engine.CONFIG.maxWin*bet,Engine.CONFIG.bonusBuyScale);stickyBonusMultiplier=bonus.stickyMultiplier;
     animateBoard(bonus.board||Engine.makeBoard(Math.random),()=>{
       const award=bonus.payout||0;spins++;
-      if(award>0){w.balance+=award;totalWon+=award;w.record("WIN",award,"Bio Hazard 1000 • 100× Bonus Buy return");}
+      if(award>0){w.creditWin(award,"Bio Hazard 1000 • 100× Bonus Buy return");totalWon+=award;}
       say("100× BONUS COMPLETE • "+bonus.spinsPlayed+" FREE SPINS"+(bonus.retriggers?" • "+bonus.retriggers+" RETRIGGERS":"")+" • STICKY MULTIPLIER "+Math.max(1,bonus.stickyMultiplier)+"× • "+money(award)+" RETURN. "+(award>=cost*2?"THAT’S A MONSTER HIT!":"BACK TO THE LAB!"));
       w.notify();busy=false;sync();
     });
