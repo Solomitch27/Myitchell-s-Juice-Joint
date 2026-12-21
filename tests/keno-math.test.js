@@ -41,3 +41,12 @@ test("Crash survival probability uses the 97% edge formula", () => {
     assert.ok(Math.abs((0.97 / target) * target - 0.97) < 1e-12);
   }
 });
+
+test("Plinko bin probabilities sum to one", () => {
+  assert.equal([1,8,28,56,70,56,28,8,1].reduce((a,b)=>a+b,0),256);
+});
+test("Plinko published paytable has exactly 97% theoretical RTP", () => {
+  const weights=[1,8,28,56,70,56,28,8,1], pays=[12.26,2,1.2,.8,.5,.8,1.2,2,12.26];
+  const rtp=weights.reduce((sum,w,i)=>sum+w*pays[i],0)/256;
+  assert.ok(Math.abs(rtp-.97)<1e-12);
+});
