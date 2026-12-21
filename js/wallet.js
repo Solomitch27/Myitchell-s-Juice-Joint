@@ -2,7 +2,7 @@
 window.JJ_WALLET = {
   balance: Number(localStorage.getItem("jj_demo_balance")) || 10000,
   vault: Number(localStorage.getItem("jj_demo_vault")) || 0,
-  transactions: [],
+  transactions: (() => { try { return JSON.parse(localStorage.getItem("jj_demo_transactions") || "[]").slice(0,100); } catch { return []; } })(),
 
   format(amount) {
     return Number(amount).toLocaleString("en-US", {
@@ -23,6 +23,12 @@ window.JJ_WALLET = {
     return [...this.transactions];
   },
 
+  getSessionStats() {
+    const bets = this.transactions.filter(t => t.type === "BET").reduce((n,t) => n + Math.abs(Number(t.amount)||0), 0);
+    const wins = this.transactions.filter(t => t.type === "WIN").reduce((n,t) => n + Math.max(0,Number(t.amount)||0), 0);
+    return { bets, wins, net: wins - bets, count: this.transactions.filter(t => t.type === "BET").length };
+  },
+
   record(type, amount, note) {
     this.transactions.unshift({
       id: crypto.randomUUID(),
@@ -31,6 +37,8 @@ window.JJ_WALLET = {
       note,
       date: new Date().toISOString()
     });
+    this.transactions = this.transactions.slice(0, 100);
+    try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
 
   notify() {
