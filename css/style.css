@@ -3771,3 +3771,77 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-cage-open-vault{margin-top:16px}
 .jj-quick-count{font-size:13px;color:#c6e5b4;white-space:nowrap}
 @media(max-width:560px){.jj-recent-hit-row{align-items:flex-start}.jj-cage-open-vault{width:100%}}
+
+
+/* COMPACT SPEAKEASY LOUNGE — image-led responsive shell.
+   Game cards, wallet values and application scripts remain untouched. */
+html{scroll-behavior:smooth;background:#0d0a0e}
+body{
+  min-height:100vh;
+  background:linear-gradient(rgba(13,10,14,.78),rgba(13,10,14,.88)),url('bg-lounge.png') center/cover fixed no-repeat;
+  background-color:#0d0a0e;
+}
+#jj-app{min-height:100vh;grid-template-columns:clamp(164px,17vw,205px) minmax(0,1fr) clamp(230px,23vw,280px);grid-template-rows:68px 1fr}
+#jj-header{
+  min-height:68px;height:68px;padding:8px 18px;gap:14px;
+  background:rgba(18,14,20,.91);backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(245,158,11,.22)
+}
+.jj-brand{display:flex;align-items:center;flex:0 0 auto;min-width:0}
+.jj-brand img{display:block;height:44px;width:auto;max-width:min(220px,25vw);object-fit:contain}
+#jj-sidebar,#jj-chat-panel,#jj-bottom-panels .jj-panel{
+  background:rgba(18,14,20,.82)!important;
+  backdrop-filter:blur(8px);
+  border-color:rgba(245,158,11,.22)!important
+}
+#jj-sidebar{padding:16px 11px}
+#jj-chat-panel{padding:16px 13px}
+#jj-main{padding:clamp(12px,1.5vw,20px);min-width:0}
+#jj-lounge-banner{
+  position:relative;display:flex;align-items:flex-end;justify-content:center;
+  height:230px;min-height:180px;margin:0 0 20px;padding:18px;
+  overflow:hidden;border:1px solid rgba(245,158,11,.35);border-radius:16px;
+  background:linear-gradient(to top,rgba(13,10,14,.9) 5%,rgba(13,10,14,.15) 60%),url('hero-lounge.png') center/cover no-repeat;
+  box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px rgba(255,220,170,.12)
+}
+.jj-hero-cta{
+  display:inline-flex;align-items:center;justify-content:center;min-height:42px;
+  padding:0 22px;border:1px solid #e6a34d;border-radius:8px;
+  background:linear-gradient(180deg,rgba(79,48,26,.94),rgba(34,22,20,.96));
+  color:#ffe0ae;font-size:12px;font-weight:900;letter-spacing:.5px;
+  text-shadow:0 1px 8px #000;box-shadow:0 0 18px rgba(245,158,11,.24),inset 0 1px rgba(255,225,180,.14);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease
+}
+.jj-hero-cta:hover{transform:translateY(-2px);border-color:#ffd18a;box-shadow:0 0 24px rgba(245,158,11,.4)}
+#jj-featured-section{scroll-margin-top:82px}
+#jj-bottom-panels{gap:12px}
+#jj-bottom-panels .jj-panel{border:1px solid rgba(245,158,11,.22);box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#jj-footer{background:rgba(18,14,20,.76);border-color:rgba(245,158,11,.18)}
+@media(max-width:1050px){
+  #jj-app{grid-template-columns:170px minmax(0,1fr);grid-template-rows:68px 1fr}
+  #jj-header{grid-column:1/3}
+  #jj-chat-panel{display:none}
+}
+@media(max-width:650px){
+  #jj-app{display:block;min-height:100vh;padding-bottom:64px}
+  #jj-header{
+    position:sticky;top:0;height:62px;min-height:62px;
+    flex-direction:row;align-items:center;padding:6px 10px;gap:8px
+  }
+  .jj-brand img{height:40px;max-width:42vw}
+  .jj-header-actions{display:flex;width:auto;flex:0 1 auto;align-items:center;gap:6px;flex-wrap:nowrap}
+  .jj-wallet-display{padding:6px 9px!important;min-width:0}
+  .jj-wallet-display span{font-size:8px!important}
+  .jj-wallet-display strong{font-size:14px!important;white-space:nowrap}
+  #jj-header button{padding:8px 9px;font-size:9px;white-space:nowrap}
+  #jj-sidebar{display:none}
+  #jj-main{padding:10px}
+  #jj-lounge-banner{height:160px;min-height:160px;margin-bottom:16px;padding:12px}
+  .jj-hero-cta{min-height:38px;padding:0 17px;font-size:10px}
+  #jj-featured-section{scroll-margin-top:72px}
+  #jj-bottom-panels{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .jj-hero-cta{transition:none}
+}
