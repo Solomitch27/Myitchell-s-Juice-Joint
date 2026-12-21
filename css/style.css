@@ -2819,3 +2819,15 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-note{display:none}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-pay-panel{max-height:55dvh;overflow:auto;margin:4px 0;padding:8px}
 }
+
+
+/* COUCH LOCK — keep the 7x7 live playfield free of the legacy 5-reel backdrop */
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
+  background-image:
+    radial-gradient(ellipse at 50% 18%,rgba(35,73,43,.32),transparent 46%),
+    radial-gradient(ellipse at 4% 90%,rgba(24,53,31,.22),transparent 34%),
+    linear-gradient(180deg,#0d160f 0%,#090d0b 52%,#0a0b0d 100%);
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{
+  background-image:none!important;opacity:0!important;
+}
