@@ -40,14 +40,9 @@ window.JJ_WALLET = {
     } catch (error) {
       console.warn("Wallet persistence unavailable", error);
     }
-    window.dispatchEvent(
-      new CustomEvent("jj:walletUpdate", {
-        detail: {
-          balance: this.balance,
-          vault: this.vault
-        }
-      })
-    );
+    const detail = { balance: this.balance, vault: this.vault };
+    document.dispatchEvent(new CustomEvent("jj:walletUpdate", { detail }));
+    window.dispatchEvent(new CustomEvent("jj:walletUpdate", { detail }));
   },
 
   demoAdd(amount) {
