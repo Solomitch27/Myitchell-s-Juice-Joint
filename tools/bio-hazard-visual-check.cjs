@@ -1,0 +1,88 @@
+"use strict";
+const fs=require("node:fs");
+const {chromium}=require("playwright");
+const site=process.env.SITE_URL||"https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
+fs.mkdirSync("artifacts",{recursive:true});
+const report={site,checks:[],errors:[]};
+const index=fs.readFileSync("index.html","utf8");
+const cssVersion=index.match(/css\/style\.css\?v=([^"]+)/)?.[1];
+const engineVersion=index.match(/js\/bio-hazard-engine\.js\?v=([^"]+)/)?.[1];
+const slotVersion=index.match(/js\/demo-slot\.js\?v=([^"]+)/)?.[1];
+if(!cssVersion||!engineVersion||!slotVersion)throw new Error("Bio Hazard asset cache versions are missing");
+
+async function waitForDeployedBuild(){
+  for(let attempt=0;attempt<30;attempt++){
+    try{
+      const response=await fetch(site,{cache:"no-store"});
+      const html=await response.text();
+      if(response.ok&&html.includes(cssVersion)&&html.includes(engineVersion)&&html.includes(slotVersion))return;
+    }catch{}
+    await new Promise(resolve=>setTimeout(resolve,10000));
+  }
+  throw new Error("GitHub Pages did not publish the current Bio Hazard assets within five minutes");
+}
+
+async function inspectDevice(browser,name,options){
+  const context=await browser.newContext(options);
+  const page=await context.newPage();
+  const pageErrors=[];
+  page.on("pageerror",error=>pageErrors.push(error.message));
+  const url=new URL(site);url.searchParams.set("bio-visual-check",Date.now().toString());
+  await page.goto(url.toString(),{waitUntil:"domcontentloaded",timeout:60000});
+  await page.waitForSelector('#jj-casino-lobby [data-launch="bio-hazard-1000"]',{timeout:30000});
+  await page.locator('#jj-casino-lobby [data-launch="bio-hazard-1000"]').first().click();
+  await page.waitForFunction(()=>{const root=document.querySelector("#jj-demo-cabinet");return root&&!root.hidden;},undefined,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:15000});
+  const before=await page.evaluate(async()=>{
+    const atlas=new Image();atlas.src=new URL("assets/symbols/bio-hazard-art-atlas.webp",location.href).href;await atlas.decode();
+    const cells=[...document.querySelectorAll("#jj-demo-reels .jj-reel-cell")];
+    const cellData=cells.map(el=>{
+      const r=el.getBoundingClientRect(),art=el.querySelector(".jj-bio-sprite"),a=art?.getBoundingClientRect(),style=art?getComputedStyle(art):null;
+      return {width:r.width,height:r.height,artWidth:a?.width||0,artHeight:a?.height||0,backgroundImage:style?.backgroundImage||"",backgroundSize:style?.backgroundSize||"",backgroundPosition:style?.backgroundPosition||""};
+    });
+    const root=document.querySelector("#jj-demo-cabinet"),modal=root.querySelector(".jj-cabinet-window"),portrait=modal.querySelector(".jj-toxin-portrait"),portraitStyle=getComputedStyle(portrait);
+    const portraitUrl=portraitStyle.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]||"";
+    const portraitImage=new Image();portraitImage.src=portraitUrl;let portraitLoaded=false;
+    try{await portraitImage.decode();portraitLoaded=portraitImage.naturalWidth>0;}catch{}
+    const meter=modal.querySelector("#jj-bonus-multiplier");
+    const frame=modal.querySelector(".jj-hazard-frame"),board=modal.querySelector("#jj-demo-reels"),rect=modal.getBoundingClientRect();
+    return {atlas:{width:atlas.naturalWidth,height:atlas.naturalHeight},cellCount:cells.length,cells:cellData,
+      cabinet:{visible:!root.hidden,width:rect.width,height:rect.height,scrollHeight:modal.scrollHeight,clientHeight:modal.clientHeight},
+      portrait:{url:portraitUrl,loaded:portraitLoaded},meter:meter?.textContent||"",board:{width:board.getBoundingClientRect().width,height:board.getBoundingClientRect().height},frame:!!frame,
+      viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth}};
+  });
+  const expectedSprite="bio-hazard-art-atlas.webp";
+  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("300%")||!c.backgroundSize.includes("400%"));
+  if(before.atlas.width!==384||before.atlas.height!==512)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 384×512");
+  if(before.cellCount!==30||bad.length)report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed original sprite-art mapping or square geometry");
+  if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");
+  if(!before.portrait.loaded)report.errors.push(name+": original Dr. Toxin portrait did not load");
+  if(before.meter!=="1×")report.errors.push(name+": sticky multiplier bank did not initialize at 1×");
+  if(before.viewport.documentWidth>before.viewport.width+2)report.errors.push(name+": page has horizontal overflow");
+  if(name==="mobile"&&before.cabinet.height>before.viewport.height+2)report.errors.push(name+": mobile cabinet exceeds viewport height");
+  await page.screenshot({path:"artifacts/bio-hazard-"+name+"-open.png",fullPage:true});
+  await page.locator("#jj-demo-spin").click();
+  await page.waitForFunction(()=>document.querySelector("#jj-demo-spins")?.textContent==="1"&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
+  await page.screenshot({path:"artifacts/bio-hazard-"+name+"-spin.png",fullPage:true});
+  await page.locator("#jj-demo-buy").click();
+  await page.waitForFunction(()=>document.querySelector("#jj-demo-message")?.textContent.includes("100× BONUS COMPLETE"),undefined,{timeout:20000});
+  const bonus=await page.evaluate(()=>({message:document.querySelector("#jj-demo-message")?.textContent||"",multiplier:document.querySelector("#jj-bonus-multiplier")?.textContent||"",spins:document.querySelector("#jj-demo-spins")?.textContent||""}));
+  if(!bonus.message.includes("STICKY MULTIPLIER"))report.errors.push(name+": Bonus Buy result does not report its sticky multiplier");
+  if(!/^\d+×$/.test(bonus.multiplier))report.errors.push(name+": sticky multiplier bank did not update after Bonus Buy");
+  if(pageErrors.length)report.errors.push(name+": browser errors: "+pageErrors.join(" | "));
+  await page.screenshot({path:"artifacts/bio-hazard-"+name+"-bonus.png",fullPage:true});
+  report.checks.push({device:name,before,bonus,pageErrors});
+  await context.close();
+}
+
+(async()=>{
+  await waitForDeployedBuild();
+  const browser=await chromium.launch({headless:true});
+  try{
+    await inspectDevice(browser,"desktop",{viewport:{width:1440,height:1000},deviceScaleFactor:1});
+    await inspectDevice(browser,"mobile",{viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  }finally{await browser.close();}
+  fs.writeFileSync("artifacts/bio-hazard-visual-report.json",JSON.stringify(report,null,2));
+  if(report.errors.length){console.error(report.errors.join("\n"));process.exitCode=1;}
+  else console.log(JSON.stringify(report,null,2));
+})();
