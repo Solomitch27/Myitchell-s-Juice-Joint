@@ -3135,3 +3135,64 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-demo-cabinet .jj-hunt-row{flex-direction:column;gap:5px;padding:8px}
   #jj-demo-cabinet .jj-hunt-row button{width:100%;min-height:40px}
 }
+
+
+/* COUCH LOCK DESKTOP CLEANUP — transparent readouts and compact accessible quick tools. */
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet::after{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-wallet strong,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet strong{
+  background:transparent!important;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-quick-tools{
+  position:absolute;z-index:20;top:2.1%;right:2.2%;display:flex;align-items:center;gap:7px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-tool{
+  display:grid;place-items:center;min-width:38px;height:34px;padding:0 10px;
+  border:1px solid #8dbd65;border-radius:7px;background:#07110de8;
+  color:#e6f4c7;font:900 11px/1 Arial,sans-serif;letter-spacing:.4px;
+  text-shadow:0 1px 3px #000;box-shadow:0 2px 8px #0009;cursor:pointer;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-audio{
+  min-width:36px;padding:0;font-size:20px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-tool[aria-pressed="true"]{
+  border-color:#e5c77e;color:#ffe4a5;background:#332616ed;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row[hidden]{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row:not([hidden]){
+  position:absolute;z-index:21;left:2%;right:auto;top:9%;bottom:auto;width:118px;height:auto;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;
+  gap:4px;margin:0;padding:7px;border:1px solid #83ad5a;border-radius:8px;
+  background:#07110df2;box-shadow:0 8px 24px #000b;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row:not([hidden]) span{
+  display:block;grid-column:1/-1;text-align:center;font-size:9px;line-height:1.2;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row:not([hidden]) button{
+  min-width:0;min-height:29px;height:auto;padding:3px;border:1px solid #729b4d;
+  border-radius:5px;background:#172519;color:#e8f3c7;font-size:10px;line-height:1;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-ante,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-sound{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-auto-stop{
+  left:8.2%;bottom:1%;width:7%;height:4%;display:grid;place-items:center;
+  padding:0 3px;font-size:9px;line-height:1;text-align:center;
+}
+@media(max-width:700px){
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-quick-tools{
+    position:relative;top:auto;right:auto;order:-1;justify-content:flex-end;
+    margin:5px 8px 2px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-tool{min-height:34px}
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row:not([hidden]){
+    position:relative;left:auto;right:auto;top:auto;bottom:auto;width:auto;height:auto;
+    grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 8px;padding:6px;
+  }
+}
