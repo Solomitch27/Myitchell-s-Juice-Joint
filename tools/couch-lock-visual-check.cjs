@@ -101,6 +101,9 @@ async function inspectDevice(browser, name, options) {
   if (before.modal.scrollHeight > before.modal.clientHeight + 4) {
     report.errors.push(name + ": cabinet requires vertical scrolling (" + before.modal.scrollHeight + "px content in " + before.modal.clientHeight + "px)");
   }
+  if (before.rootScroll.height > before.rootScroll.clientHeight + 4) {
+    report.errors.push(name + ": overlay root requires vertical scrolling");
+  }
   await page.screenshot({ path: "artifacts/couch-lock-" + name + "-initial.png", fullPage: false });
 
   await page.locator("#jj-multi-spin").click();
@@ -113,6 +116,7 @@ async function inspectDevice(browser, name, options) {
   const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 0.25 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
   if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
   if (after.modal.scrollHeight > after.modal.clientHeight + 4) report.errors.push(name + ": post-spin cabinet requires vertical scrolling");
+  if (after.rootScroll.height > after.rootScroll.clientHeight + 4) report.errors.push(name + ": post-spin overlay root requires vertical scrolling");
   await page.screenshot({ path: "artifacts/couch-lock-" + name + "-after-spin.png", fullPage: false });
   if (pageErrors.length) report.errors.push(name + ": browser exceptions: " + pageErrors.join(" | "));
   report.checks.push({ device: name, initial: before, afterSpin: after, browserExceptions: pageErrors });
