@@ -126,3 +126,6 @@ assert.ok(app.includes('b.textContent=p&&p.username?p.username.charAt(0).toUpper
 assert.ok(css.includes("#jj-sidebar{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-chat-panel{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-sidebar.jj-drawer-open{transform:translateX(0)!important}")&&css.includes("#jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}"),"mobile drawers must slide in from the sides");
 
 assert.ok(css.includes("@media (min-width: 768px)")&&css.includes("grid-template-columns:200px minmax(0,1fr) 260px")&&css.includes("#jj-sidebar{grid-column:1!important;grid-row:2!important;display:flex!important")&&css.includes("#jj-chat-panel{grid-column:3!important;grid-row:2!important;display:flex!important"),"tablet and desktop must use the visible three-column frame");
+
+assert.ok(read("js/control-panel.js").includes("JJ_API.streamAccess()")&&read("js/control-panel.js").includes("serverRole!==which"),"connected PitBoss unlock must verify the matching server Host/Mod role");
+assert.ok(read("js/lounge-api.js").includes('streamAccess: () => request("/stream/access")')&&(read("js/lounge-api.js").match(/streamAccess: \(\) => request\("\/stream\/access"\)/g)||[]).length===1,"stream role API wrapper must be unique");
