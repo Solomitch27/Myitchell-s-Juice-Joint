@@ -102,7 +102,7 @@
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
     const flat=Array.isArray(list[0])?list.flat():list;
-    el.style.setProperty("--cols",active.cols);
+    el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);el.style.setProperty("--rows",active.rows);
     el.innerHTML=Array.from({length:active.cols},(_,col)=>{
       const symbols=Array.from({length:active.rows},(_,row)=>{
         const index=row*active.cols+col,id=flat[index];
