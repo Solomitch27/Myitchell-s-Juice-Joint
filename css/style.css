@@ -1320,3 +1320,42 @@ a {
 
 .jj-card-info{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;padding:5px 8px;border:1px solid #65503b;border-radius:20px;background:#1a171b;color:#d9b27a;font-size:9px;font-weight:800;letter-spacing:.5px}
 .jj-card-info:hover{border-color:#d58b36;background:#34251d;color:#ffe0ad}
+
+
+/* FAIRNESS LAB — counterfactual desk and nonce timeline */
+.jj-whatif-card{border-color:#a8733e;background:radial-gradient(ellipse at 90% 0,#69412235,transparent 48%),#1b171a}
+.jj-whatif-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+.jj-whatif-grid>div{padding:12px;border:1px solid #5a4431;border-radius:9px;background:#100e12}
+.jj-whatif-grid small,.jj-whatif-grid strong{display:block}
+.jj-whatif-grid small{color:#b99b7c;font-size:9px;letter-spacing:.8px}
+.jj-whatif-grid strong{margin-top:7px;color:#f4bd75;font-size:18px}
+.jj-preview-result{margin-top:12px;padding:10px;border:1px dashed #795a3c;border-radius:8px;color:#cdbda9;font-size:11px}
+.jj-preview-result code{display:block;overflow-wrap:anywhere;margin:8px 0;color:#eec58f}
+.jj-preview-result small{color:#f2b86c;font-weight:900;letter-spacing:1px}
+.jj-seed-card ol{padding-left:21px;color:#d0c1b2;line-height:1.7}
+.jj-seed-card ol li{padding:3px 0}
+.jj-keno-result button{margin-left:8px;border:1px solid #88623c;border-radius:18px;padding:5px 9px;background:#211a1a;color:#f0bf7d;font-size:10px;font-weight:800}
+/* BLACKJACK — four-seat visual table with one live solo seat */
+.jj-bj-table{gap:18px;background:radial-gradient(ellipse at 50% 45%,#1c6447,#0a281e 76%);border-radius:18px;box-shadow:inset 0 0 0 7px #50321f,inset 0 0 0 9px #b07b3c,0 12px 30px #0007}
+.jj-dealer-stage{display:grid;grid-template-columns:64px minmax(130px,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid #8e7046;border-radius:11px;background:#0c1713a8}
+.jj-dealer-avatar{width:58px;height:68px;display:grid;place-items:center;border:1px solid #c28c4b;border-radius:28px 28px 12px 12px;background:radial-gradient(circle at 50% 32%,#f0bd7b 0 13%,transparent 14%),linear-gradient(150deg,#32221e,#111014 72%);box-shadow:0 0 18px #d38a3544}
+.jj-dealer-avatar span{margin-top:28px;color:#f3c27e;font-size:22px}
+.jj-dealer-copy b,.jj-dealer-copy small{display:block}
+.jj-dealer-copy b{color:#f5d29d;font:700 15px Georgia,serif;letter-spacing:1px}
+.jj-dealer-copy small{margin-top:3px;color:#bba98f;font-size:8px;letter-spacing:1px}
+.jj-dealer-copy p{margin:8px 0 0;color:#e6d9c5;font-size:11px;font-style:italic}
+.jj-dealer-hand{min-width:100px;text-align:right}
+.jj-dealer-hand>small{display:block;margin-bottom:5px}
+.jj-dealer-hand .jj-card-row{justify-content:flex-end}
+.jj-seat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.jj-seat{min-height:112px;padding:10px 7px;border:1px solid #b18a56;border-radius:10px;background:#071c16b8;text-align:center}
+.jj-seat.active{border:2px solid #efb766;background:linear-gradient(145deg,#274b35,#10261e);box-shadow:0 0 17px #e6a54a33}
+.jj-seat>b,.jj-seat>span,.jj-seat>small{display:block}
+.jj-seat>b{color:#f6d49d;font-size:9px;letter-spacing:.6px}
+.jj-seat>span{margin:5px 0;color:#b8a58b;font-size:8px}
+.jj-seat>small{margin-top:8px;color:#9d927e;font-size:8px;line-height:1.4}
+.jj-seat.active>div:first-of-type{color:#f5c37c;font-weight:900;font-size:17px;margin:4px}
+.jj-seat .jj-card-row{justify-content:center;gap:4px}
+.jj-seat .jj-playing-card{width:34px;height:49px;padding:4px;font-size:10px}
+.jj-seat .jj-playing-card i{font-size:14px}
+@media(max-width:540px){.jj-whatif-grid{grid-template-columns:1fr}.jj-dealer-stage{grid-template-columns:48px 1fr}.jj-dealer-avatar{width:44px;height:54px}.jj-dealer-hand{grid-column:1/-1;text-align:left}.jj-dealer-hand .jj-card-row{justify-content:flex-start}.jj-seat-row{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-seat{min-height:94px}}
