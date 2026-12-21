@@ -63,6 +63,15 @@ async function inspectDevice(browser,name,options){
   if(before.viewport.documentWidth>before.viewport.width+2)report.errors.push(name+": page has horizontal overflow");
   if(name==="mobile"&&before.cabinet.height>before.viewport.height+2)report.errors.push(name+": mobile cabinet exceeds viewport height");
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-open.png",fullPage:true});
+  const huntButton=page.locator("#jj-save-hunt");
+  await huntButton.click();
+  await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVED TO HUNT")&&JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
+  const queuedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
+  if(queuedCard!=="true")report.errors.push(name+": SAVE TO HUNT did not update the lobby card");
+  await huntButton.click();
+  await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVE TO HUNT")&&!JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
+  const removedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
+  if(removedCard!=="false")report.errors.push(name+": removing Bio Hazard from Bonus Hunt did not update the lobby card");
   await page.locator("#jj-demo-spin").click();
   await page.waitForFunction(()=>document.querySelector("#jj-demo-spins")?.textContent==="1"&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-spin.png",fullPage:true});
@@ -73,7 +82,7 @@ async function inspectDevice(browser,name,options){
   if(!/^\d+×$/.test(bonus.multiplier))report.errors.push(name+": sticky multiplier bank did not update after Bonus Buy");
   if(pageErrors.length)report.errors.push(name+": browser errors: "+pageErrors.join(" | "));
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-bonus.png",fullPage:true});
-  report.checks.push({device:name,before,bonus,pageErrors});
+  report.checks.push({device:name,before,bonus,hunt:{queuedCard,removedCard},pageErrors});
   await context.close();
 }
 
