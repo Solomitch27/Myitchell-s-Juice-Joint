@@ -89,7 +89,7 @@
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+Number(active.pay[sym]||0)+'× BET</b></div>').join("");
-    const rule=active.cluster?"Connected groups of 5+ matching symbols pay. Only up, down, left and right connections count. Winning symbols clear and columns refill for cascades.":"Three or more matching symbols anywhere on the board pay. This prototype has no feature round.";
+    const rule=active.cluster?"Connected groups of 5+ matching symbols pay. Only up, down, left and right connections count. Winning symbols clear and columns refill for cascades.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type. This prototype has no feature round.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE BONUS</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span></div>':"";
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: 25,000× wager. Displayed symbol values are multipliers, not dollar amounts.</p>';
   }
@@ -135,7 +135,7 @@
       total=Math.min(total,wager*25000);
       if(total>0){w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total tumble win");say("WIN "+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}
       else say("NO WIN • "+round+" CASCADES • TRY AGAIN");
-      draw(board);spins++;w.notify();busy=false;sync();
+      draw(board,allHits);spins++;w.notify();busy=false;sync();
     };
     draw(board);setTimeout(settle,turbo?70:180);
   }
