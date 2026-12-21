@@ -10,7 +10,7 @@ assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have on
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
   assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
-  if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog1"),"Couch Lock lobby must bypass the old clover-chip cache");
+  if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 3×4 atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
@@ -41,9 +41,15 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock15"),"updated styles must bypass stale caches");
-assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock7"),"Couch Lock input and sound script must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock16"),"updated styles must bypass stale caches");
+assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock8"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(fs.existsSync("assets/mascots/couch-lock-bulldog.svg"),"Couch Lock crowned bulldog cabinet mascot must exist");
 assert.ok(read("assets/chips/couch-lock.svg").includes("COUCH")&&read("assets/chips/couch-lock.svg").includes("M17 42Q-4 3 4 79"),"Couch Lock lobby chip must use its crowned bulldog emblem");
 assert.ok(multi.includes("jj-couch-mascot")&&css.includes("couch-lock-bulldog.svg"),"Couch Lock cabinet must visibly use the crowned bulldog identity");
-console.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
+
+const originalDog=read("assets/games/couch-lock.svg").match(/<symbol id="dog" viewBox="0 0 220 240">[\\s\\S]*?<\\/symbol>/)?.[0];
+assert.ok(originalDog,"original crowned dog must exist in the approved Couch Lock cabinet artwork");
+assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"cabinet mascot must reuse the original crowned dog artwork, not a redraw");
+assert.ok(read("assets/chips/couch-lock.svg").includes(originalDog),"lobby chip must reuse the exact same crowned dog artwork as the cabinet");
+assert.ok(multi.includes('assets/chips/couch-lock.svg?v=dog3'),"cabinet header must load the current crowned dog medallion");
+\nconsole.log("Site smoke checks passed: profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
