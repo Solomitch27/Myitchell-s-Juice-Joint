@@ -25,7 +25,11 @@
    const row=document.createElement("p"),name=document.createElement("b"),body=document.createElement("span"),time=document.createElement("small");
    const vip=String(message.vip_tier||"").toLowerCase();
    name.className=vip==="obsidian"||vip==="platinum"?"jj-chat-user jj-chat-vip":"jj-chat-user";
-   name.textContent=String(message.display_name||"LOUNGE PLAYER").slice(0,32);
+   const displayName=String(message.display_name||"LOUNGE PLAYER").slice(0,32);
+   name.textContent=displayName;
+   const currentName=(()=>{try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null")?.username||"";}catch{return "";}})();
+   const localBadge=window.JJ_CONTROL?.getBadge?.();
+   if(localBadge&&currentName&&displayName.toLowerCase()===currentName.toLowerCase()){const tag=document.createElement("span");tag.className="jj-role-badge "+localBadge.cls;tag.textContent="["+localBadge.text+"]";name.appendChild(tag);}
    body.textContent=" "+String(message.message||"").slice(0,240);
    time.className="jj-chat-time";time.textContent=formatTime(message.created_at);
    row.append(name,body,time);fragment.appendChild(row);
