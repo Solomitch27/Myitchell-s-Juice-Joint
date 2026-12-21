@@ -1617,3 +1617,22 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-window[data-game="bio-hazard-1000"]:after{background-image:url("../assets/games/bio-hazard.svg")}
 .jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/games/christmas-heist.svg")}
 @media(max-width:650px){.jj-multi-cell:before{inset:1px}.jj-multi-cell svg{width:96%;height:96%}}
+
+
+/* MOBILE BETTING + AUTO-SPIN CONTROLS */
+.jj-multi-controls{gap:10px;padding:12px 4px}
+.jj-multi-controls .jj-bet-adjust{width:64px;height:58px;min-width:64px;min-height:58px;font-size:30px;touch-action:manipulation;user-select:none}
+.jj-multi-controls #jj-multi-ante,.jj-multi-controls #jj-multi-turbo,.jj-multi-controls #jj-auto-stop{min-height:46px;padding:0 13px;font-size:11px;letter-spacing:.5px;touch-action:manipulation}
+.jj-multi-controls [aria-pressed="true"]{border-color:#f6c879;background:linear-gradient(#674526,#2b1b12);color:#fff0b8;box-shadow:0 0 12px #e9a34b55}
+.jj-auto-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;padding:9px 4px 12px;border-top:1px solid #ffffff18}
+.jj-auto-row span{width:100%;text-align:center;color:#c6ad8b;font-size:9px;font-weight:900;letter-spacing:2px}
+.jj-auto-row button{min-width:48px;min-height:43px;padding:8px 12px;border:1px solid #87613c;border-radius:7px;background:linear-gradient(#342a2a,#141116);color:#f8d7a1;font-size:13px;font-weight:900;touch-action:manipulation}
+.jj-auto-row button:active,.jj-multi-controls button:active{transform:scale(.96)}
+@media(max-width:650px){
+ .jj-multi-controls{display:grid;grid-template-columns:64px minmax(74px,1fr) 64px;gap:8px;align-items:center}
+ .jj-multi-controls .jj-bet-adjust{width:64px;height:64px;min-width:64px;min-height:64px;font-size:34px}
+ .jj-multi-controls .jj-multi-spin{grid-column:1/-1;width:100%;min-height:58px;font-size:21px}
+ .jj-multi-controls #jj-multi-ante,.jj-multi-controls #jj-multi-turbo,.jj-multi-controls #jj-auto-stop{min-height:46px;padding:0 8px}
+ .jj-auto-row{gap:6px}
+ .jj-auto-row button{flex:1 1 25%;min-height:46px;font-size:14px}
+}
