@@ -1961,3 +1961,19 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  #jj-demo-cabinet .jj-toxin-portrait{width:48px;height:72px}
  .jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip{width:54px;height:54px}
 }
+
+/* Bio Hazard alignment correction: keep the title/portrait/close button in one balanced header row. */
+#jj-demo-cabinet .jj-cabinet-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.82)}
+#jj-demo-cabinet .jj-cabinet-window{position:relative;box-sizing:border-box;width:min(1120px,calc(100vw - 24px));margin:auto}
+#jj-demo-cabinet .jj-cabinet-head{display:flex!important;justify-content:space-between;align-items:center;gap:clamp(8px,1.5vw,16px)}
+#jj-demo-cabinet .jj-cabinet-title{flex:1 1 auto;min-width:0}
+#jj-demo-cabinet .jj-toxin-portrait{flex:0 0 auto;width:clamp(64px,8vw,96px);height:clamp(78px,10vw,112px)}
+#jj-demo-cabinet .jj-cabinet-close{flex:0 0 42px}
+#jj-demo-cabinet .jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(3px,.7vw,8px)}
+#jj-demo-cabinet .jj-reel-cell{background-position:var(--sprite-x) var(--sprite-y)!important;background-size:300% 400%!important}
+@media(max-width:600px){
+ #jj-demo-cabinet .jj-cabinet-head{display:flex!important;gap:7px}
+ #jj-demo-cabinet .jj-cabinet-title{flex:1 1 auto}
+ #jj-demo-cabinet .jj-toxin-portrait{width:44px;height:64px}
+ #jj-demo-cabinet .jj-cabinet-close{flex-basis:38px}
+}
