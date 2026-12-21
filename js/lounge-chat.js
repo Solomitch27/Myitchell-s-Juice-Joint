@@ -34,7 +34,7 @@
    time.className="jj-chat-time";time.textContent=formatTime(message.created_at);
    row.append(name,body,time);fragment.appendChild(row);
   }
-  feed.replaceChildren(fragment);feed.scrollTop=feed.scrollHeight;
+  feed.replaceChildren(fragment);feed.scrollTop=feed.scrollHeight;document.dispatchEvent(new CustomEvent("jj:chatRendered"));
  }
  async function refresh(){
   if(busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
