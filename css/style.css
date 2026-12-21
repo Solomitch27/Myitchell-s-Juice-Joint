@@ -2835,7 +2835,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* COUCH LOCK — repeat the exact lobby medallion as the in-cabinet title mark */
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
-  background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog2");
+  background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog3");
   background-repeat:no-repeat;background-size:104px auto;background-position:right 104px center;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
