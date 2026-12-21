@@ -101,32 +101,47 @@
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
+    const flat=Array.isArray(list[0])?list.flat():list;
     el.style.setProperty("--cols",active.cols);
-    el.innerHTML=list.map((id,i)=>'<div class="jj-multi-cell'+(hits.includes(i)?" hit":"")+'">'+symbolMarkup(id)+'</div>').join("");
+    el.innerHTML=Array.from({length:active.cols},(_,col)=>{
+      const symbols=Array.from({length:active.rows},(_,row)=>{
+        const index=row*active.cols+col,id=flat[index];
+        return '<div class="jj-multi-cell'+(hits.includes(index)?" hit":"")+'" data-cell-index="'+index+'">'+symbolMarkup(id)+'</div>';
+      }).join("");
+      return '<div class="jj-multi-reel-column"><div class="jj-multi-reel-strip">'+symbols+'</div></div>';
+    }).join("");
   }
   function animateReels(finalBoard,done){
     const el=$("#jj-multi-reels");if(!el||!active){done();return;}
-    const delay=turbo?70:180,stagger=turbo?42:95;
-    draw(cells(active));
-    const cellsNow=[...el.querySelectorAll(".jj-multi-cell")];
-    cellsNow.forEach(cell=>cell.classList.add("spinning"));
-    for(let col=0;col<active.cols;col++){
-      setTimeout(()=>{
-        for(let row=0;row<active.rows;row++){
-          const index=row*active.cols+col,target=el.children[index];
-          if(target){target.innerHTML=symbolMarkup(finalBoard[index]);target.classList.remove("spinning");target.classList.add("stop-pop");}
-        }
-        if(col===active.cols-1){
-          setTimeout(()=>{el.querySelectorAll(".stop-pop").forEach(x=>x.classList.remove("stop-pop"));done();},delay+40);
-        }
-      },delay+col*stagger);
-    }
+    const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced){draw(finalBoard);done();return;}
+    const randomBoard=cells(active),duration=turbo?460:760,stagger=turbo?48:86;
+    el.style.setProperty("--cols",active.cols);
+    el.innerHTML=Array.from({length:active.cols},(_,col)=>{
+      const strip=Array.from({length:active.rows*2},(_,slot)=>{
+        const row=slot%active.rows,index=row*active.cols+col,id=slot<active.rows?randomBoard[index]:finalBoard[index];
+        return '<div class="jj-multi-cell">'+symbolMarkup(id)+'</div>';
+      }).join("");
+      return '<div class="jj-multi-reel-column"><div class="jj-multi-reel-strip jj-column-spinning" style="--spin-duration:'+duration+'ms;--spin-delay:'+(col*stagger)+'ms">'+strip+'</div></div>';
+    }).join("");
+    setTimeout(()=>{draw(finalBoard);done();},duration+(active.cols-1)*stagger+50);
   }
   function say(t){const el=$("#jj-multi-message");if(el)el.textContent=t;}
   function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;}
-  function stopAuto(){autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
-  function startAuto(n){stopAuto();autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
-  function autoNext(){if(autoLeft===0||!active)return;if(busy){autoTimer=setTimeout(autoNext,120);return;}const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}if(autoLeft!==Infinity)autoLeft--;spin();if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?180:850);else say("Auto spin sequence complete.");}
+  let autoRunning=false;
+  function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
+  function startAuto(n){stopAuto();autoRunning=true;autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
+  function autoNext(){
+    if(!autoRunning||!active)return;
+    const w=window.JJ_WALLET;
+    if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}
+    if(autoLeft!==Infinity)autoLeft--;
+    spin(()=>{
+      if(!autoRunning)return;
+      if(autoLeft===0){autoRunning=false;say("AUTO SPIN SEQUENCE COMPLETE.");return;}
+      autoTimer=setTimeout(autoNext,turbo?160:520);
+    });
+  }
   function open(id){
     active=CONFIG[id];if(!active)return;active.id=id;make();
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
@@ -170,13 +185,13 @@
     };
     step();
   }
-  function spin(){
+  function spin(onComplete){
     if(!active||busy)return;
     const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;wagered+=wager;sync();w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
     let board=cells(active),total=0,round=0,allHits=[],bonusPlayed=false;
-    const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total win");say("WIN "+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • TRY AGAIN");draw(board,allHits);spins++;w.notify();busy=false;sync();};
+    const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){w.balance+=total;won+=total;bestWin=Math.max(bestWin,total);w.record("WIN",total,active.title+" total win");const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
