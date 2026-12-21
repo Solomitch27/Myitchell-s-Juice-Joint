@@ -96,12 +96,13 @@ function bind(){
  document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
   const fav=e.target.closest("[data-favorite]");if(fav){const a=read("jj_favorite_games"),id=fav.dataset.favorite;store("jj_favorite_games",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
-  const q=e.target.closest("[data-queue]");if(q){const a=read("jj_bonus_hunt"),id=q.dataset.queue;store("jj_bonus_hunt",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
+  const q=e.target.closest("[data-queue]");if(q){const a=read("jj_bonus_hunt"),id=q.dataset.queue,next=a.includes(id)?a.filter(x=>x!==id):[...a,id];store("jj_bonus_hunt",next);document.dispatchEvent(new CustomEvent("jj:bonusHuntUpdate",{detail:{gameId:id,queued:next.includes(id)}}));return;}
   const filter=e.target.closest("[data-filter]");if(filter){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===filter));applyFilters();return;}
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();});
+document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino")renderCasino();else if(current==="bonus-hunt")bonusPage();});
  $("#jj-vault-button")?.addEventListener("click",()=>navigate("vault"));
  $("#jj-profile-button")?.addEventListener("click",()=>navigate("profile"));
  profileButton();
