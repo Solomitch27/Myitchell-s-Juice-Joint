@@ -141,6 +141,7 @@ export default {async fetch(req,env){
    const r=await env.DB.prepare("INSERT INTO raffles(title,description,closes_at,active,created_by) VALUES(?,?,?,1,?)").bind(title,desc,closes,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);
   }
   if(req.method==="GET"&&p==="/stream/access"){return out({role:await streamRole(env.DB,u.id)});}
+  if(req.method==="GET"&&p==="/stream/access"){return out({role:await streamRole(env.DB,u.id)});}
   if(req.method==="GET"&&p==="/events"){
    const codes=await env.DB.prepare("SELECT id,CASE WHEN reveal_code=1 THEN code ELSE NULL END AS revealed_code,amount,max_claims,claims,expires_at FROM stream_code_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 10").bind(Date.now()).all();
    const rain=await env.DB.prepare("SELECT id,amount,max_claims,claims,expires_at FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(Date.now()).first();
