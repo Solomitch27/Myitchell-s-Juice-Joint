@@ -47,7 +47,7 @@ function renderCasino(){
  if(featured){const order=["couch-lock","solos-stash","bio-hazard-1000","christmas-heist","snowball-blitz","midnight-blackjack"];featured.innerHTML=games.filter(g=>g.featured).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).slice(0,6).map(card).join("");}
 
 }
-function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vault","♜","THE VAULT"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${(i===0&&current==="casino")||(i>1&&target===current)?"active":""}" aria-current="${(i===0&&current==="casino")||(i>1&&target===current)?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
+function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${(i===0&&current==="casino")||(i>1&&target===current)?"active":""}" aria-current="${(i===0&&current==="casino")||(i>1&&target===current)?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
 function renderNav(){
  const nav=$("[data-jj-navigation]");
  if(nav){
@@ -60,7 +60,7 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["vault","◈","VAULT"],["lounge","♧","LOUNGE"],["pitboss","◷","ACTIVITY"]];
+ const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["lounge","♧","LOUNGE"],["pitboss","◷","ACTIVITY"]];
  bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" data-section="'+target+'" class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+label+'" aria-current="'+(current===target?"page":"false")+'"><span aria-hidden="true">'+mark+'</span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
