@@ -1,492 +1,86 @@
-/* MYITCHELL'S JUICE JOINT
-   THE MIDNIGHT LOUNGE — APP ENGINE
+/* MYITCHELL'S JUICE JOINT — MIDNIGHT LOUNGE APP SHELL
+   Honest modular demo: virtual credits only; online services are not connected.
 */
-
 (() => {
-  "use strict";
-
-  const games = window.JJ_GAMES || [];
-  const wallet = window.JJ_WALLET;
-  const jokes = window.JJ_JOKES;
-
-  const $ = (selector) => document.querySelector(selector);
-
-  function money(value) {
-    return "$" + Number(value || 0).toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-  }
-
-  function updateWallet() {
-    if (!wallet) return;
-
-    const balance = money(wallet.getBalance());
-    const vault = money(wallet.getVault());
-
-    document.querySelectorAll(
-      "#jj-wallet-balance, [data-jj-balance]"
-    ).forEach(el => el.textContent = balance);
-
-    document.querySelectorAll(
-      "#jj-vault-balance, [data-jj-vault]"
-    ).forEach(el => el.textContent = vault);
-  }
-
-  function gameCard(game) {
-    const available = game.status === "live";
-
-    return `
-      <article class="jj-game-card" data-game="${game.id}">
-        <div class="jj-game-art" data-game-title="${game.name}" data-game-type="${game.type || game.category}">
-          <img
-            src="${game.image}"
-            alt="${game.name}"
-            loading="lazy"
-            onerror="this.style.display='none';this.parentElement.classList.add('jj-art-missing')"
-          >
-          <span class="jj-game-status">
-            ${available ? "PLAY NOW" : "COMING SOON"}
-          </span>
-        </div>
-        <div class="jj-game-info">
-          <h3>${game.name}</h3>
-          <p>${game.type || game.category}</p>
-          <p class="jj-game-description">${game.description || ""}</p>
-          <button
-            class="jj-game-button"
-            ${available ? "" : "disabled"}
-            data-launch="${game.id}"
-          >
-            ${available ? "ENTER GAME" : "COMING SOON"}
-          </button>
-        </div>
-      </article>
-    `;
-  }
-
-  function renderGames() {
-    const featured = $("#jj-featured-games");
-    const lobby = $("#jj-casino-lobby");
-
-    if (featured) {
-      featured.innerHTML = games.filter(game => game.featured)
-        .map(gameCard).join("");
-    }
-
-    if (lobby) {
-      lobby.innerHTML = `
-        <div class="jj-game-grid">
-          ${games.map(gameCard).join("")}
-        </div>
-      `;
-    }
-  }
-
-  function renderNavigation() {
-    const sidebar = $("#jj-sidebar");
-    if (!sidebar || !window.JJ_NAVIGATION) return;
-
-    const nav = sidebar.querySelector(
-      "[data-jj-navigation]"
-    );
-
-    if (!nav) return;
-
-    nav.innerHTML = window.JJ_NAVIGATION.map(item => `
-      <button
-        class="jj-nav-item"
-        data-section="${item.target}"
-      >
-        ${item.label}
-      </button>
-    `).join("");
-  }
-
-  function showJoke(category = "welcome") {
-    const target = $("#jj-joke");
-    if (!target || !jokes) return;
-
-    target.textContent = jokes.get(category);
-  }
-
-  function navigate(target) {
-    document.dispatchEvent(new CustomEvent("jj:navigate", {
-      detail: { target }
-    }));
-
-    const heading = $("#jj-section-title");
-    if (heading) {
-      heading.textContent = target
-        .replace(/-/g, " ")
-        .replace(/\b\w/g, letter => letter.toUpperCase());
-    }
-
-    showJoke("welcome");
-  }
-
-  function bindEvents() {
-    document.addEventListener("click", event => {
-      const navButton = event.target.closest("[data-section]");
-
-      if (navButton) {
-        navigate(navButton.dataset.section);
-        return;
-      }
-
-      const gameButton = event.target.closest("[data-launch]");
-
-      if (gameButton && !gameButton.disabled) {
-        const gameId = gameButton.dataset.launch;
-
-        document.dispatchEvent(new CustomEvent("jj:launchGame", {
-          detail: { gameId }
-        }));
-      }
-    });
-
-    document.addEventListener("jj:walletUpdate", updateWallet);
-    document.addEventListener("jj:navigate", event => {
-      console.log("Midnight Lounge section:", event.detail.target);
-    });
-  }
-
-  function start() {
-    renderGames();
-    renderNavigation();
-    updateWallet();
-    bindEvents();
-    showJoke("welcome");
-
-    console.log("MIDNIGHT LOUNGE ONLINE");
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
-  }
-
+"use strict";
+const games=window.JJ_GAMES||[],wallet=window.JJ_WALLET,$=s=>document.querySelector(s);
+const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
+let current="casino";
+function updateWallet(){
+ if(!wallet)return;
+ const b=money(wallet.getBalance()),v=money(wallet.getVault());
+ ["#jj-wallet-balance","[data-jj-balance]"].forEach(s=>document.querySelectorAll(s).forEach(e=>e.textContent=b));
+ ["#jj-vault-balance","[data-jj-vault]","#jj-vault-panel-balance"].forEach(s=>document.querySelectorAll(s).forEach(e=>e.textContent=v));
+ const main=$("#jj-vault-total");if(main)main.textContent=v;
+}
+function card(g){
+ const fav=read("jj_favorite_games").includes(g.id),queue=read("jj_bonus_hunt").includes(g.id);
+ return '<article class="jj-game-card" data-game="'+g.id+'"><div class="jj-game-art"><img src="'+g.image+'" alt="'+g.name+' artwork" loading="lazy"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
+}
+function renderCasino(){
+ const featured=$("#jj-featured-games"),lobby=$("#jj-casino-lobby");
+ if(featured)featured.innerHTML=games.filter(g=>g.featured).slice(0,3).map(card).join("");
+ if(lobby)lobby.innerHTML='<div class="jj-lobby-tools"><input id="jj-game-search" type="search" placeholder="Search the gaming floor…" aria-label="Search games"><div class="jj-filter-row"><button class="active" data-filter="All">ALL</button><button data-filter="Slots">SLOTS</button><button data-filter="Table Games">TABLE GAMES</button><button data-filter="Favorites">FAVORITES</button></div></div><div class="jj-game-grid">'+games.map(card).join("")+'</div>';
+}
+function renderNav(){
+ const nav=$("[data-jj-navigation]");if(!nav)return;
+ nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span>'+x.icon+'</span>'+x.label+'</button>').join("");
+}
+function page(title,kicker,body){
+ const main=$("#jj-main");if(!main)return;
+ main.innerHTML='<div class="jj-page-top"><div><span>'+kicker+'</span><h1>'+title+'</h1></div><button class="jj-back-casino" data-section="casino">← GAMING FLOOR</button></div>'+body;
+}
+function vaultPage(){
+ page("THE VAULT","PRIVATE CREDIT STORAGE",'<section class="jj-feature-panel jj-vault-hero"><span>PROTECTED VIRTUAL CREDITS</span><strong id="jj-vault-total">'+money(wallet?.getVault()||0)+'</strong><p>Move demo credits between your Play Balance and Vault. This is local demo storage, not a bank account.</p></section><div class="jj-two-panels"><section class="jj-feature-panel"><h2>MOVE INTO VAULT</h2><p>Set credits aside from your playable balance.</p><input id="jj-vault-in" type="number" min="0.01" step="0.01" placeholder="Amount"><button class="jj-primary-action" id="jj-vault-deposit">TRANSFER TO VAULT</button></section><section class="jj-feature-panel"><h2>RETURN TO PLAY</h2><p>Move stored credits back to your playable balance.</p><input id="jj-vault-out" type="number" min="0.01" step="0.01" placeholder="Amount"><button class="jj-primary-action" id="jj-vault-withdraw">WITHDRAW TO PLAY</button></section></div><p class="jj-inline-status" id="jj-vault-status" aria-live="polite"></p>');
+ $("#jj-vault-deposit").onclick=()=>moveVault("in");$("#jj-vault-withdraw").onclick=()=>moveVault("out");
+}
+function moveVault(dir){
+ const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input.value),ok=dir==="in"?wallet?.transferToVault(amount):wallet?.withdrawFromVault(amount);
+ $("#jj-vault-status").textContent=ok?"Transfer complete.":"Enter a valid amount within the available balance.";
+ updateWallet();if(ok)$("#jj-vault-total").textContent=money(wallet.getVault());
+}
+function placeholder(title,kicker,desc,features){
+ page(title,kicker,'<section class="jj-feature-panel jj-coming-panel"><div class="jj-coming-mark">✦</div><h2>THE ROOM IS BEING BUILT</h2><p>'+desc+'</p><span class="jj-status-pill">PLATFORM MODULE • NOT CONNECTED YET</span></section><div class="jj-feature-grid">'+features.map(x=>'<article class="jj-feature-panel"><span>'+x[0]+'</span><h3>'+x[1]+'</h3><p>'+x[2]+'</p></article>').join("")+'</div>');
+}
+function bonusPage(){
+ const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean);
+ page("BONUS HUNT","YOUR HUNT QUEUE",'<section class="jj-feature-panel"><h2>HUNT LIST</h2><p>Save games to your hunt from the casino lobby. Your queue is stored on this device.</p><div class="jj-hunt-list">'+(items.length?items.map(g=>'<div><strong>'+g.name+'</strong><button data-queue="'+g.id+'">REMOVE</button></div>').join(""):'<p class="jj-empty-state">Your hunt is empty. Add games using the ✦ button on a game card.</p>')+'</div></section>');
+}
+function navigate(target){
+ current=target;renderNav();
+ if(target==="casino"){
+  const main=$("#jj-main");main.innerHTML='<section id="jj-hero"><div class="jj-hero-content"><p>WELCOME TO THE JOINT</p><h1>THE MIDNIGHT LOUNGE</h1><p id="jj-joke">Your seat is waiting. Let’s make some noise.</p></div></section><section class="jj-content-section"><h2>FEATURED GAMES</h2><div id="jj-featured-games"></div></section><section class="jj-content-section"><div class="jj-section-heading"><h2 id="jj-section-title">CASINO LOBBY</h2></div><div id="jj-casino-lobby"></div></section><section id="jj-bottom-panels"><article class="jj-panel"><h2>THE VAULT</h2><p>Your protected virtual-credit storage.</p><strong id="jj-vault-panel-balance">'+money(wallet?.getVault()||0)+'</strong><button class="jj-text-action" data-section="vault">OPEN THE VAULT →</button></article><article class="jj-panel"><h2>THE JOKES</h2><p id="jj-bottom-joke">The Joint is always open for a laugh.</p></article></section>';
+  renderCasino();
+ }else if(target==="vault")vaultPage();
+ else if(target==="bonus-hunt")bonusPage();
+ else if(target==="sports")placeholder("SPORTSBOOK","THE SPORTS DESK","A sports hub is on the roadmap. No odds, bets, or live sports feeds are active in this demo.",[["LIVE BOARD","Live events","Scores and schedules will appear here when a sports data service is connected."],["BET SLIP","Wager builder","A virtual-credit bet slip and settlement engine are still to be built."]]);
+ else if(target==="cage")placeholder("THE CAGE","TABLE GAMES","The table room is reserved for real table-game interfaces, not slot-grid substitutes.",[["BLACKJACK","Midnight Blackjack","Dedicated card dealing, hit, stand, double and split flow."],["ROULETTE","European Roulette","Single-zero wheel, table layout and round history."]]);
+ else if(target==="vip")placeholder("VIP CLUB","LOYALTY & REWARDS","VIP progression, tiers and reward accounting are planned but not yet connected.",[["XP TRACKER","Earn your status","Session-based XP and transparent tier thresholds."],["REWARDS","Member benefits","Daily rewards, cashback-style demo perks and VIP missions."]]);
+ else if(target==="lounge")placeholder("THE LOUNGE","SOCIAL FLOOR","The lounge chat panel is currently a visual preview. Live player accounts and messaging are not connected.",[["PLAYER CHAT","Live conversation","Requires authenticated accounts and realtime messaging."],["FRIENDS & TIPS","Community tools","Friend requests, credit tips and Make It Rain require server-side controls."]]);
+ else if(target==="pitboss")placeholder("PITBOSS 27","SESSION CONTROL","Responsible-play controls and session tools are planned. No account-level controls are active in this local demo.",[["SESSION LIMITS","Stay in control","Session timers, reminders and spend limits."],["ACTIVITY","Your session","Bet, win, loss and session summaries."]]);
+}
+function bind(){
+ document.addEventListener("click",e=>{
+  const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
+  const fav=e.target.closest("[data-favorite]");if(fav){const a=read("jj_favorite_games"),id=fav.dataset.favorite;store("jj_favorite_games",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
+  const q=e.target.closest("[data-queue]");if(q){const a=read("jj_bonus_hunt"),id=q.dataset.queue;store("jj_bonus_hunt",a.includes(id)?a.filter(x=>x!==id):[...a,id]);navigate(current);return;}
+  const filter=e.target.closest("[data-filter]");if(filter){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b===filter));applyFilters();return;}
+  const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
+ });
+ document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
+ document.addEventListener("jj:walletUpdate",updateWallet);
+}
+function applyFilters(){
+ const query=($("#jj-game-search")?.value||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
+ document.querySelectorAll("#jj-casino-lobby .jj-game-card").forEach(c=>{
+  const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
+  c.hidden=!(filter==="All"||(filter==="Favorites"&&read("jj_favorite_games").includes(g.id))||g.category===filter)&&filter!=="Favorites";
+  if(filter==="Favorites")c.hidden=!read("jj_favorite_games").includes(g.id);
+  if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))c.hidden=true;
+ });
+}
+function start(){renderNav();navigate("casino");updateWallet();bind();console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
-/* PROMPT 023 - GAME ARTWORK FALLBACK */
-
-window.JJ_ARTWORK = {
-  fallback: function(game) {
-    const art = document.createElement("div");
-    art.className = "jj-art-fallback";
-    art.dataset.game = game.id;
-    art.innerHTML = `
-      <span class="jj-art-fallback-icon">✦</span>
-      <strong>${game.name}</strong>
-      <small>${game.type}</small>
-    `;
-    return art;
-  },
-
-  prepare: function(container, game) {
-    const img = container.querySelector("img");
-
-    if (!img) {
-      container.appendChild(this.fallback(game));
-      return;
-    }
-
-    img.alt = game.name + " game artwork";
-    img.loading = "lazy";
-
-    img.onerror = () => {
-      img.style.display = "none";
-
-      if (!container.querySelector(".jj-art-fallback")) {
-        container.appendChild(this.fallback(game));
-      }
-    };
-  }
-};
-
-console.log("JJ ARTWORK SYSTEM READY");
-/* PROMPT 024 - FEATURED GAME INTEGRATION */
-
-function renderGames() {
-  const featured = document.getElementById("jj-featured-games");
-  const lobby = document.getElementById("jj-casino-lobby");
-
-  if (!featured || !lobby) return;
-
-  const games = window.JJ_GAMES || [];
-
-  const featuredGames = games.filter(
-    game => game.featured
-  );
-
-  featured.innerHTML = featuredGames
-    .map(game => gameCard(game, true))
-    .join("");
-
-  lobby.innerHTML = `
-    <div class="jj-game-grid">
-      ${games.map(game => gameCard(game)).join("")}
-    </div>
-  `;
-
-  featured.querySelectorAll(".jj-game-art").forEach((art, index) => {
-    window.JJ_ARTWORK?.prepare(art, featuredGames[index]);
-  });
-
-  lobby.querySelectorAll(".jj-game-card").forEach((card, index) => {
-    const art = card.querySelector(".jj-game-art");
-    if (art) window.JJ_ARTWORK?.prepare(art, games[index]);
-  });
-}
-/* PROMPT 027 - GAME CATEGORY FILTERS */
-
-function JJ_setupGameFilters() {
-  const lobby = document.getElementById("jj-casino-lobby");
-  if (!lobby || lobby.querySelector(".jj-game-filters")) return;
-
-  const categories = ["All Games", "Slots", "Table Games"];
-
-  const filters = document.createElement("div");
-  filters.className = "jj-game-filters";
-
-  categories.forEach(category => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = category;
-    button.dataset.category = category;
-
-    if (category === "All Games") {
-      button.classList.add("active");
-    }
-
-    button.addEventListener("click", () => {
-      filters.querySelectorAll("button").forEach(item => {
-        item.classList.toggle("active", item === button);
-      });
-
-      lobby.querySelectorAll(".jj-game-card").forEach(card => {
-        const game = window.JJ_GAMES.find(item =>
-          card.textContent.includes(item.name)
-        );
-
-        card.hidden = !!game &&
-          category !== "All Games" &&
-          game.category !== category;
-      });
-    });
-
-    filters.appendChild(button);
-  });
-
-  lobby.prepend(filters);
-}
-
-document.addEventListener("DOMContentLoaded", JJ_setupGameFilters);
-
-/* PROMPT 028 - CASINO GAME SEARCH */
-
-function JJ_setupGameSearch() {
-  const lobby = document.getElementById("jj-casino-lobby");
-  if (!lobby || lobby.querySelector(".jj-game-search")) return;
-
-  const search = document.createElement("input");
-
-  search.className = "jj-game-search";
-  search.type = "search";
-  search.placeholder = "Search games...";
-  search.setAttribute("aria-label", "Search casino games");
-
-  search.addEventListener("input", () => {
-    const query = search.value.trim().toLowerCase();
-
-    lobby.querySelectorAll(".jj-game-card").forEach(card => {
-      const game = window.JJ_GAMES.find(item =>
-        card.textContent.includes(item.name)
-      );
-
-      if (!game) return;
-
-      const searchable = [
-        game.name,
-        game.category,
-        game.type,
-        game.description
-      ].join(" ").toLowerCase();
-
-      card.hidden = !searchable.includes(query);
-    });
-  });
-
-  const filters = lobby.querySelector(".jj-game-filters");
-
-  if (filters) {
-    filters.insertAdjacentElement("afterend", search);
-  } else {
-    lobby.prepend(search);
-  }
-}
-
-document.addEventListener("DOMContentLoaded", JJ_setupGameSearch);
-/* PROMPT 029 - GAME FAVORITES */
-
-window.JJ_FAVORITES = {
-  get: function() {
-    try {
-      return JSON.parse(
-        localStorage.getItem("jj_favorite_games") || "[]"
-      );
-    } catch {
-      return [];
-    }
-  },
-
-  has: function(id) {
-    return this.get().includes(id);
-  },
-
-  toggle: function(id) {
-    const favorites = this.get();
-
-    const updated = favorites.includes(id)
-      ? favorites.filter(item => item !== id)
-      : [...favorites, id];
-
-    localStorage.setItem(
-      "jj_favorite_games",
-      JSON.stringify(updated)
-    );
-
-    document.dispatchEvent(
-      new CustomEvent("jj:favoritesUpdate", {
-        detail: { favorites: updated }
-      })
-    );
-
-    return updated;
-  }
-};
-
-console.log("JJ FAVORITES SYSTEM READY");
-/* PROMPT 030 - CONNECT GAME FAVORITES */
-
-function JJ_addFavoriteButtons() {
-  if (!window.JJ_FAVORITES) return;
-
-  document.querySelectorAll(".jj-game-card").forEach(card => {
-    const game = window.JJ_GAMES.find(item =>
-      card.textContent.includes(item.name)
-    );
-
-    if (!game || card.querySelector(".jj-favorite-button")) return;
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "jj-favorite-button";
-    button.setAttribute("aria-label", "Toggle favorite");
-
-    function update() {
-      const active = window.JJ_FAVORITES.has(game.id);
-
-      button.classList.toggle("active", active);
-      button.textContent = active ? "★" : "☆";
-      button.setAttribute(
-        "aria-pressed",
-        String(active)
-      );
-    }
-
-    button.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      window.JJ_FAVORITES.toggle(game.id);
-      update();
-    });
-
-    card.appendChild(button);
-    update();
-  });
-}
-
-document.addEventListener(
-  "DOMContentLoaded",
-  JJ_addFavoriteButtons
-);
-
-document.addEventListener(
-  "jj:favoritesUpdate",
-  JJ_addFavoriteButtons
-);
-/* PROMPT 031 - RECENTLY PLAYED */
-
-window.JJ_RECENT = {
-  get: function() {
-    try {
-      return JSON.parse(
-        localStorage.getItem("jj_recent_games") || "[]"
-      );
-    } catch {
-      return [];
-    }
-  },
-
-  add: function(id) {
-    const games = this.get().filter(item => item !== id);
-
-    games.unshift(id);
-
-    const updated = games.slice(0, 12);
-
-    localStorage.setItem(
-      "jj_recent_games",
-      JSON.stringify(updated)
-    );
-
-    document.dispatchEvent(
-      new CustomEvent("jj:recentUpdate", {
-        detail: { games: updated }
-      })
-    );
-
-    return updated;
-  },
-
-  clear: function() {
-    localStorage.removeItem("jj_recent_games");
-
-    document.dispatchEvent(
-      new CustomEvent("jj:recentUpdate", {
-        detail: { games: [] }
-      })
-    );
-  }
-};
-
-console.log("JJ RECENT GAMES READY");
-/* PROMPT 032 - GAME LAUNCH TRACKING */
-
-document.addEventListener("jj:launchGame", function(event) {
-  const gameId = event.detail?.gameId ||
-                 event.detail?.id;
-
-  if (!gameId || !window.JJ_RECENT) return;
-
-  window.JJ_RECENT.add(gameId);
-
-  console.log("RECENT GAME UPDATED:", gameId);
-});
-
-/* Track launch buttons directly */
-
-document.addEventListener("click", function(event) {
-  const button = event.target.closest("[data-launch]");
-
-  if (!button) return;
-
-  const gameId = button.dataset.launch;
-
-  if (!gameId || !window.JJ_RECENT) return;
-
-  window.JJ_RECENT.add(gameId);
-});
