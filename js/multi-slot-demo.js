@@ -215,7 +215,7 @@
       const outcome=window.COUCH_LOCK_MATH.createRound(active,wager);
       board=outcome.finalBoard.slice();
       animateReels(outcome.initialBoard,()=>{
-        let step=0;
+        let step=0,shownTotal=0;
         const replay=()=>{
           if(step>=outcome.cascades.length){
             total=outcome.totalWin;round=outcome.cascades.length;
@@ -223,8 +223,9 @@
             finishRound();return;
           }
           const event=outcome.cascades[step];
+          shownTotal=Math.min(shownTotal+event.win,wager*25000);
           draw(event.board,event.hits);
-          say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(Math.min(total+event.win,wager*25000)));
+          say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(shownTotal));
           setTimeout(()=>{
             draw(event.nextBoard);
             step++;
