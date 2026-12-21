@@ -34,7 +34,7 @@ async function inspectDevice(browser,name,options){
   await page.waitForFunction(()=>{const root=document.querySelector("#jj-demo-cabinet");return root&&!root.hidden;},undefined,{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:15000});
   const before=await page.evaluate(async()=>{
-    const atlas=new Image();atlas.src=new URL("assets/symbols/bio-hazard-art-atlas.webp",location.href).href;await atlas.decode();
+    const atlas=new Image();atlas.src=new URL("assets/symbols/bio-hazard-art-atlas.webp",location.href).href;await atlas.decode();const atlasCanvas=document.createElement("canvas");atlasCanvas.width=atlas.naturalWidth;atlasCanvas.height=atlas.naturalHeight;atlasCanvas.getContext("2d").drawImage(atlas,0,0);const atlasPreview=atlasCanvas.toDataURL("image/png");
     const cells=[...document.querySelectorAll("#jj-demo-reels .jj-reel-cell")];
     const cellData=cells.map(el=>{
       const r=el.getBoundingClientRect(),art=el.querySelector(".jj-bio-sprite"),a=art?.getBoundingClientRect(),style=art?getComputedStyle(art):null;
@@ -46,14 +46,14 @@ async function inspectDevice(browser,name,options){
     try{await portraitImage.decode();portraitLoaded=portraitImage.naturalWidth>0;}catch{}
     const meter=modal.querySelector("#jj-bonus-multiplier");
     const frame=modal.querySelector(".jj-hazard-frame"),board=modal.querySelector("#jj-demo-reels"),rect=modal.getBoundingClientRect();
-    return {atlas:{width:atlas.naturalWidth,height:atlas.naturalHeight},cellCount:cells.length,cells:cellData,
+    return {atlas:{width:atlas.naturalWidth,height:atlas.naturalHeight,preview:atlasPreview},cellCount:cells.length,cells:cellData,
       cabinet:{visible:!root.hidden,width:rect.width,height:rect.height,scrollHeight:modal.scrollHeight,clientHeight:modal.clientHeight},
       portrait:{url:portraitUrl,loaded:portraitLoaded},meter:meter?.textContent||"",board:{width:board.getBoundingClientRect().width,height:board.getBoundingClientRect().height},frame:!!frame,
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth}};
   });
   const expectedSprite="bio-hazard-art-atlas.webp";
-  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("300%")||!c.backgroundSize.includes("400%"));
-  if(before.atlas.width!==384||before.atlas.height!==512)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 384×512");
+  const atlasPreview=before.atlas.preview;fs.writeFileSync("artifacts/bio-hazard-atlas.png",Buffer.from(atlasPreview.split(",")[1],"base64"));delete before.atlas.preview;\n  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%"));
+  if(before.atlas.width!==768||before.atlas.height!==384)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 768×384 (4×2)");
   if(before.cellCount!==30||bad.length)report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed original sprite-art mapping or square geometry");
   if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");
   if(!before.portrait.loaded)report.errors.push(name+": original Dr. Toxin portrait did not load");
