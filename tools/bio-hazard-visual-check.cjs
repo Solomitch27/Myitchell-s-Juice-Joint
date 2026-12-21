@@ -68,6 +68,10 @@ async function inspectDevice(browser,name,options){
   await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVED TO HUNT")&&JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
   const queuedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
   if(queuedCard!=="true")report.errors.push(name+": SAVE TO HUNT did not update the lobby card");
+  await page.evaluate(()=>document.querySelector('[data-section="bonus-hunt"]')?.click());
+  await page.waitForFunction(()=>document.querySelector("#jj-main .jj-hunt-list")?.textContent.includes("BIO HAZARD 1000"),undefined,{timeout:5000});
+  await page.evaluate(()=>document.querySelector('[data-section="casino"]')?.click());
+  await page.waitForFunction(()=>document.querySelector('#jj-casino-lobby [data-queue="bio-hazard-1000"]')?.getAttribute("aria-pressed")==="true",undefined,{timeout:5000});
   await huntButton.click();
   await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVE TO HUNT")&&!JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
   const removedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
@@ -77,9 +81,10 @@ async function inspectDevice(browser,name,options){
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-spin.png",fullPage:true});
   await page.locator("#jj-demo-buy").click();
   await page.waitForFunction(()=>document.querySelector("#jj-demo-message")?.textContent.includes("100× BONUS COMPLETE"),undefined,{timeout:20000});
-  const bonus=await page.evaluate(()=>({message:document.querySelector("#jj-demo-message")?.textContent||"",multiplier:document.querySelector("#jj-bonus-multiplier")?.textContent||"",spins:document.querySelector("#jj-demo-spins")?.textContent||""}));
+  const bonus=await page.evaluate(()=>({message:document.querySelector("#jj-demo-message")?.textContent||"",multiplier:document.querySelector("#jj-bonus-multiplier")?.textContent||"",spins:document.querySelector("#jj-demo-spins")?.textContent||"",activity:window.JJ_WALLET.getSessionStats()}));
   if(!bonus.message.includes("STICKY MULTIPLIER"))report.errors.push(name+": Bonus Buy result does not report its sticky multiplier");
   if(!/^\d+×$/.test(bonus.multiplier))report.errors.push(name+": sticky multiplier bank did not update after Bonus Buy");
+  if(bonus.activity.count!==2||bonus.activity.bets<101||Math.abs(bonus.activity.net-(bonus.activity.wins-bonus.activity.bets))>.01)report.errors.push(name+": Bonus Buy did not feed the shared wager/NET session metrics");
   if(pageErrors.length)report.errors.push(name+": browser errors: "+pageErrors.join(" | "));
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-bonus.png",fullPage:true});
   report.checks.push({device:name,before,bonus,hunt:{queuedCard,removedCard},pageErrors});
