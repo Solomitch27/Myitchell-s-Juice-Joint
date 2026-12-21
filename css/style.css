@@ -1349,3 +1349,26 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
   #jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:1fr}
   .jj-game-art,#jj-featured-games .jj-game-art{height:170px;min-height:170px}
 }
+
+
+/* MOBILE PERFORMANCE PASS — DECEMBER 2026
+   Keep the premium look while avoiding expensive per-cell and backdrop effects. */
+@media (max-width: 800px) {
+  body { background-attachment: scroll; }
+  #jj-header { backdrop-filter: none; }
+  .jj-cabinet-backdrop,
+  #jj-multi-cabinet { backdrop-filter: none; }
+  .jj-reel-cell { animation: none !important; animation-delay: 0ms !important; }
+  .jj-multi-cell { box-shadow: inset 0 1px #ffffff12; }
+  .jj-multi-cell.hit { animation: none; filter: brightness(1.25); }
+  .jj-game-card,
+  .jj-game-art img { transition-duration: .12s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
