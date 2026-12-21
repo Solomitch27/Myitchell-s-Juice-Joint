@@ -3637,3 +3637,89 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-vault-history li strong{flex-shrink:0;color:#e7c28e}
 .jj-vault-history .jj-vault-empty{color:#918170}
 @media(max-width:560px){.jj-vault-split{grid-template-columns:1fr}.jj-vault-split>div{grid-template-columns:1fr auto;align-items:center}.jj-vault-history li{align-items:flex-start;flex-direction:column;gap:5px}}
+
+
+/* BRAND COLOR PASS — carry the logo orange and Play Balance green throughout */
+:root{
+  --jj-orange:#ef7a2b;
+  --jj-orange-bright:#f39a4d;
+  --jj-orange-soft:#d98a4b;
+  --jj-green:#263c32;
+  --jj-green-deep:#14221b;
+  --jj-green-edge:#55775e;
+  --jj-green-light:#9bc49a;
+}
+#jj-header .jj-wallet-display{
+  background:linear-gradient(135deg,#20392b 0%,#17271f 58%,#111b17 100%);
+  border:1px solid #55775e;
+  box-shadow:inset 0 1px 0 #b5d0a51a,0 0 18px #31583a26;
+}
+#jj-header .jj-wallet-display span{color:#b8cbb5}
+#jj-header .jj-wallet-display strong{
+  color:#b9e0ad;
+  text-shadow:0 0 12px #78b77a38;
+}
+#jj-header .jj-wallet-display:before{
+  content:"";
+  display:block;
+  position:absolute;
+}
+#jj-header .jj-wallet-display{position:relative}
+#jj-header .jj-wallet-display strong{font-variant-numeric:tabular-nums}
+.jj-brand-subtitle,.jj-sidebar-heading,.jj-panel-kicker,
+.jj-page-top span,.jj-feature-panel>span,
+.jj-section-heading>div>span,.jj-activity-panel .jj-section-heading span{
+  color:var(--jj-orange-bright)!important;
+}
+.jj-section-title,#jj-main .jj-content-section>h2,
+.jj-content-section h2,.jj-floor-heading h2{
+  text-decoration-color:var(--jj-orange);
+}
+.jj-section-title:after,#jj-main .jj-content-section>h2:after{
+  background:linear-gradient(90deg,var(--jj-orange),#ef7a2b00);
+}
+#jj-sidebar .jj-nav-item.active,
+#jj-sidebar nav button.jj-nav-item.active{
+  background:linear-gradient(100deg,#3b291f 0%,#20251f 100%);
+  border-color:#a96535;
+  color:#ffd0a0;
+  box-shadow:inset 3px 0 0 var(--jj-orange),0 0 14px #e8782c12;
+}
+#jj-sidebar .jj-nav-item:hover,
+#jj-sidebar nav button.jj-nav-item:hover{
+  border-color:#765038;
+  background:linear-gradient(100deg,#30231d,#1c201b);
+}
+.jj-top-link.active,.jj-top-link[aria-current="page"]{
+  color:#ffc18a!important;
+  border-color:#a65c2c!important;
+  background:linear-gradient(120deg,#38251c,#211b1b)!important;
+}
+.jj-button,.jj-primary-action,.jj-cage-enter,.jj-cage-reload-button{
+  background:linear-gradient(110deg,#c65f22 0%,#ef7a2b 55%,#f3a052 100%);
+  border-color:#f0a05a;
+  color:#21130d;
+  box-shadow:0 5px 16px #e8782c20;
+}
+.jj-button:hover,.jj-primary-action:hover,.jj-cage-enter:hover,.jj-cage-reload-button:hover{
+  filter:brightness(1.1);
+  box-shadow:0 7px 20px #e8782c35;
+}
+.jj-panel,.jj-feature-panel{
+  border-top-color:#765038;
+}
+.jj-panel h2,.jj-feature-panel h2,.jj-section-heading h2{
+  text-shadow:0 1px 14px #e8782c12;
+}
+.jj-panel-metric,.jj-session-stats .jj-feature-panel h2,
+#jj-vault-total,#jj-vault-play-total{
+  color:#b9d9a9;
+}
+.jj-vip-track span,.jj-vault-progress span{
+  background:linear-gradient(90deg,#557c58,#a7c98e);
+}
+.jj-wallet-display:focus-within,#jj-header .jj-wallet-display:focus-within{
+  outline:1px solid #78a878;
+  outline-offset:2px;
+}
+.jj-inline-status[role="status"]{color:#b9d9a9}
