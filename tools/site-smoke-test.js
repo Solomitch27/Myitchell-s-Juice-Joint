@@ -2,7 +2,7 @@
 const fs=require("node:fs");
 const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(p,"utf8");
-const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js");
+const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const css=read("css/style.css"),index=read("index.html");
 assert.ok(app.includes('type="submit">SAVE MY PROFILE'),"profile save form must exist");
@@ -23,6 +23,8 @@ assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet fi
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
 assert.ok(demo.includes("NATURAL RTP 96.47%")&&demo.includes("BUY 96.53%"),"Bio Hazard cabinet must show audited RTP values");
+assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy costs must count toward session wager and NET statistics");
+assert.ok(ix.includes("js/wallet.js?v=20261221-wallet2"),"wallet metrics must bypass stale caches");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
