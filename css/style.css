@@ -3009,6 +3009,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     grid-column:1/-1;grid-row:auto;min-height:50px;font-size:17px;
   }
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-spin{
+    position:static;left:auto;bottom:auto;width:auto;height:auto;
     grid-column:4;grid-row:2;min-height:38px;font-size:12px;
   }
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-spin{
