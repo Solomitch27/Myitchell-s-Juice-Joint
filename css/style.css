@@ -1239,3 +1239,51 @@ a {
 .jj-city-copy .jj-button{box-shadow:0 5px 18px #0003}
 .jj-brand:focus-visible{outline:2px solid #e5a451;outline-offset:5px;border-radius:5px}
 @media(max-width:650px){.jj-hero-actions{display:grid;grid-template-columns:1fr 1fr}.jj-hero-actions button{padding:10px 8px;font-size:10px}.jj-hero-meta{gap:9px;font-size:7px}}
+
+/* THE MIDNIGHT TAPE — WIN HISTORY + FAIRNESS LAB */
+.jj-audit-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:8px 0 20px;padding:22px;border:1px solid #59412f;border-radius:12px;background:radial-gradient(ellipse at 90% 0,#75452244,transparent 45%),linear-gradient(135deg,#251e25,#151319)}
+.jj-audit-kicker{color:#e4a65a;font-size:9px;font-weight:900;letter-spacing:2.4px}
+.jj-audit-head h2{margin:7px 0;color:#fff0df;font:700 clamp(24px,3vw,34px) Georgia,serif;letter-spacing:1px}
+.jj-audit-head p{margin:0;color:#a99da5;font-size:12px}
+.jj-audit-stat{min-width:125px;padding:12px 15px;border:1px solid #76532f;border-radius:8px;background:#171419;text-align:right}
+.jj-audit-stat small{display:block;color:#a99da5;font-size:8px;letter-spacing:1px}
+.jj-audit-stat strong{display:block;margin:4px 0;color:#efb66c;font:700 28px Georgia,serif}
+.jj-audit-table-wrap{overflow:auto;border:1px solid #3c333a;border-radius:9px;background:#19171c}
+.jj-audit-table{width:100%;border-collapse:collapse;min-width:570px}
+.jj-audit-table th{padding:13px;text-align:left;color:#c99a60;background:#211c22;font-size:9px;letter-spacing:1.4px}
+.jj-audit-table td{padding:13px;border-top:1px solid #332b32;color:#cfc5bd;font-size:11px}
+.jj-audit-table tr:hover td{background:#211c22}
+.jj-audit-table .jj-win-amount{color:#86d69b;font-weight:900;font-variant-numeric:tabular-nums}
+.jj-empty{padding:24px!important;text-align:center;color:#9e9299!important}
+.jj-audit-note{color:#92878f;font-size:10px;line-height:1.6}
+.jj-seed-card{margin:14px 0;padding:19px;border:1px solid #4c3a2d;border-radius:10px;background:linear-gradient(145deg,#211d23,#171419)}
+.jj-seed-card h3{margin-top:0;color:#f1e5d7;font:700 18px Georgia,serif}
+.jj-seed-card p{color:#b9adb2;font-size:12px;line-height:1.65}
+.jj-seed-label{margin-bottom:10px;color:#d7a45e;font-size:9px;font-weight:900;letter-spacing:1.5px}
+.jj-seed-card code{display:block;overflow-wrap:anywhere;padding:12px;border:1px solid #40343a;border-radius:6px;background:#100f12;color:#a9d8a9;font-size:10px;line-height:1.6}
+.jj-seed-meta{margin:10px 0 15px;color:#978b91;font-size:10px}
+.jj-seed-card details{margin-top:12px}
+.jj-seed-card summary{padding:10px 0;color:#e5b16e;font-size:11px;cursor:pointer}
+.jj-audit-section-title{margin:24px 0 12px;color:#f2e8dc;font:700 19px Georgia,serif}
+.jj-audit-warning{margin-top:20px;padding:13px;border:1px solid #77532d;border-radius:7px;background:#2a211a;color:#e4b778;font-size:10px;line-height:1.6;letter-spacing:.5px}
+@media(max-width:650px){.jj-audit-head{align-items:flex-start;flex-direction:column;padding:17px}.jj-audit-stat{width:100%;text-align:left}.jj-seed-card{padding:14px}}
+/* IMMERSIVE CABINET MOTION TOKENS — used by branded slot builds */
+:root{--jj-neon-amber:#ffbd68;--jj-reel-edge:#b17a3d;--jj-cabinet-black:#09090d;--jj-glass:#ffffff0b}
+.jj-slot-cabinet{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,#5b3b2b 0%,#21171c 38%,#09090d 100%);border:1px solid #98653a;border-radius:18px;box-shadow:0 0 0 1px #f1b25b22,0 20px 65px #000b,inset 0 0 45px #0008}
+.jj-slot-cabinet:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#fff1 0%,transparent 20%,transparent 75%,#ffcf7510 100%);z-index:3}
+.jj-slot-reel-window{display:grid;grid-template-columns:repeat(var(--reel-count,5),minmax(0,1fr));gap:5px;padding:9px;border:2px solid var(--jj-reel-edge);border-radius:10px;background:linear-gradient(180deg,#050507,#1c1718 50%,#050507);box-shadow:inset 0 0 25px #000,0 0 25px #e49a3d22}
+.jj-slot-reel{position:relative;display:grid;grid-template-rows:repeat(var(--visible-rows,3),1fr);gap:4px;min-width:0;overflow:hidden}
+.jj-slot-symbol{display:grid;place-items:center;min-height:72px;border:1px solid #c28a4b44;border-radius:5px;background:radial-gradient(ellipse,#3b302b,#171318 75%);box-shadow:inset 0 0 16px #0009;color:#f5e9d8;font-size:clamp(22px,4vw,48px);text-shadow:0 0 14px #f2ad5d55}
+.jj-slot-reel.is-spinning .jj-slot-symbol{animation:jj-reel-blur .12s linear infinite;filter:blur(1.5px)}
+.jj-slot-reel.is-stopping .jj-slot-symbol{animation:jj-reel-stop .32s cubic-bezier(.2,.8,.2,1) both}
+.jj-slot-symbol.is-winning{animation:jj-win-pulse .7s ease-in-out infinite alternate;border-color:#ffd27c;box-shadow:0 0 20px #ffba4c99,inset 0 0 20px #ffb84c33}
+.jj-slot-win-flash{animation:jj-cabinet-flash .45s ease-out}
+.jj-slot-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.jj-slot-spin-button{min-width:112px;min-height:54px;border:1px solid #ffcf7c;border-radius:50px;background:radial-gradient(circle at 35% 20%,#ffcb79,#c56b25 75%);color:#1b1110;font-weight:1000;letter-spacing:1px;box-shadow:0 5px 0 #693719,0 0 24px #f39b3c55}
+.jj-slot-spin-button:active{transform:translateY(3px);box-shadow:0 2px 0 #693719}
+.jj-slot-win-banner{padding:12px;border:1px solid #e9b96b;border-radius:8px;background:linear-gradient(90deg,#4a2d1b,#211719);color:#ffdc9c;text-align:center;font:700 20px Georgia,serif;letter-spacing:1px}
+@keyframes jj-reel-blur{0%{transform:translateY(-7px);opacity:.65}100%{transform:translateY(7px);opacity:1}}
+@keyframes jj-reel-stop{0%{transform:translateY(-18px)}65%{transform:translateY(5px)}100%{transform:translateY(0)}}
+@keyframes jj-win-pulse{from{filter:brightness(1);transform:scale(1)}to{filter:brightness(1.5);transform:scale(1.035)}}
+@keyframes jj-cabinet-flash{0%{filter:brightness(1)}30%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.jj-slot-reel.is-spinning .jj-slot-symbol,.jj-slot-reel.is-stopping .jj-slot-symbol,.jj-slot-symbol.is-winning,.jj-slot-win-flash{animation:none!important}}
