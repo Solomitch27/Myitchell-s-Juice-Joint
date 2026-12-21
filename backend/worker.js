@@ -46,8 +46,12 @@ export default {async fetch(req,env){
   }
   if(req.method==="GET"&&p==="/players"){
    const q=String(new URL(req.url).searchParams.get("q")||"").trim().slice(0,24);
-   if(q.length<2)return out({players:[]});
-   const r=await env.DB.prepare("SELECT id,display_name,vip_tier FROM players WHERE id<>? AND display_name IS NOT NULL AND lower(display_name) LIKE lower(?) ORDER BY last_seen DESC LIMIT 12").bind(u.id,"%"+q.replace(/[\\%_]/g,"\\  if(req.method==="GET"&&p==="/wallet"){")+"%").all();
+   const safeQ=q.replace(/[%_]/g,"");
+   if(safeQ.length<2)return out({players:[]});
+   const r=await env.DB.prepare("SELECT id,display_name,vip_tier FROM players WHERE id<>? AND display_name IS NOT NULL AND lower(display_name) LIKE lower(?) ORDER BY last_seen DESC LIMIT 12").bind(u.id,"%"+safeQ+"%").all();
+   return out({players:r.results});
+  }
+  if(req.method==="GET"&&p==="/wallet"){")+"%").all();
    return out({players:r.results});
   }
   if(req.method==="GET"&&p==="/wallet"){const a=await env.DB.prepare("SELECT credits FROM players WHERE id=?").bind(u.id).first(),t=await env.DB.prepare("SELECT kind,amount,note,created_at FROM ledger WHERE player_id=? ORDER BY id DESC LIMIT 30").bind(u.id).all();return out({credits:a.credits,transactions:t.results});}
