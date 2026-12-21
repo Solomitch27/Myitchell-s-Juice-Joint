@@ -24,7 +24,7 @@ assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setIte
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
 assert.ok(demo.includes("NATURAL RTP 96.47%")&&demo.includes("BUY 96.53%"),"Bio Hazard cabinet must show audited RTP values");
 assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy costs must count toward session wager and NET statistics");
-assert.ok(ix.includes("js/wallet.js?v=20261221-wallet2"),"wallet metrics must bypass stale caches");
+assert.ok(index.includes("js/wallet.js?v=20261221-wallet2"),"wallet metrics must bypass stale caches");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
