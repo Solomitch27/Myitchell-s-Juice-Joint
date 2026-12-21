@@ -1762,7 +1762,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 
 
 /* MATCH EACH CABINET TO ITS OWN LOBBY ART IDENTITY */
-.jj-multi-window[data-game="couch-lock"]:after{background-image:url("../assets/games/couch-lock.svg?v=art2")}
+.jj-multi-window[data-game="couch-lock"]:after{display:none;background-image:none}
 .jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solos-stash.svg?v=art2")}
 .jj-multi-window[data-game="snowball-blitz"]:after{background-image:url("../assets/games/snowball-blitz.svg?v=art2")}
 .jj-multi-window[data-game="midnight-blackjack"]:after{background-image:url("../assets/games/midnight-blackjack.svg?v=art2")}
@@ -2264,11 +2264,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   position:relative;
   isolation:isolate;
   background-color:#090b0a;
-  background-image:
-    linear-gradient(180deg,rgba(5,8,7,.30),rgba(5,8,7,.82) 32%,rgba(5,8,7,.91)),
-    url("../assets/games/couch-lock.svg");
-  background-size:cover;
-  background-position:center top;
+  background-image:radial-gradient(ellipse at 50% 12%,#19351f,#080b09 68%);
   border:3px solid #b89455;
   box-shadow:0 28px 100px #000e,0 0 0 5px #17131c,0 0 34px #70ed4b33,inset 0 0 50px #000c;
 }
@@ -2328,49 +2324,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-bonus-total b{margin-left:8px;color:#ffe0a0;font-size:15px}
 @keyframes jj-bonus-lock{0%{transform:scale(.75);filter:brightness(2)}100%{transform:scale(1);filter:brightness(1)}}
 @media(max-width:700px){.jj-bonus-stage{margin:8px 10px 14px;padding:10px}.jj-bonus-grid{gap:4px;margin:10px auto}.jj-bonus-cell{border-radius:5px}}
-
-
-/* CABINET / REEL COMFORT / CHIP LOGO CORRECTION */
-.jj-multi-window[data-game="couch-lock"]{
-  background-color:#090b0a;
-  background-image:linear-gradient(180deg,rgba(5,8,7,.10),rgba(5,8,7,.34) 28%,rgba(5,8,7,.82) 68%),url("../assets/games/couch-lock.svg");
-  background-repeat:no-repeat;
-  background-position:center top;
-  background-size:100% auto;
-}
-.jj-multi-window[data-game="couch-lock"] .jj-multi-head{
-  min-height:190px;
-  align-items:flex-end;
-  background:linear-gradient(90deg,rgba(5,9,7,.12),rgba(5,9,7,.28)),url("../assets/games/couch-lock.svg") center 13%/100% auto no-repeat;
-  border-bottom:2px solid #d7b16a;
-  padding:18px 22px;
-}
-.jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
-  padding:9px 13px;border:1px solid #b8955a;border-radius:8px;
-  background:rgba(5,10,7,.82);box-shadow:0 4px 16px #0009;
-}
-#jj-multi-cabinet .jj-multi-cell.spinning{
-  animation:none!important;
-  filter:none!important;
-  opacity:.72;
-  transform:translateY(-3px);
-  transition:opacity .16s ease,transform .16s ease;
-}
-#jj-multi-cabinet .jj-multi-cell.stop-pop{
-  animation:none!important;
-  opacity:1;
-  transform:translateY(0);
-  transition:opacity .16s ease,transform .16s ease;
-}
-#jj-multi-cabinet .jj-multi-reels.jj-tumble-drop .jj-multi-cell{
-  animation:none!important;
-}
-@media(max-width:700px){
- .jj-multi-window[data-game="couch-lock"]{background-size:auto 560px}
- .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
-   min-height:145px;background-size:auto 560px;background-position:center 10%;padding:12px;
- }
-}
 
 
 /* COUCH LOCK — visible cabinet chassis, not a background poster */
@@ -2847,7 +2800,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
   min-height:0;padding:0;
 }
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{display:none!important}
 #jj-multi-cabinet .jj-multi-window .jj-couch-cabinet-frame{
   position:absolute;z-index:30;inset:0;display:block;width:100%;height:100%;
   object-fit:fill;pointer-events:none;user-select:none;
