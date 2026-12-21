@@ -6,6 +6,8 @@ window.JJ_NAVIGATION=[
 {label:"VIP Club",icon:"★",target:"vip"},
 {label:"The Lounge",icon:"♧",target:"lounge"},
 {label:"Bonus Hunt",icon:"✦",target:"bonus-hunt"},
+{label:"Recent Wins",icon:"↗",target:"wins"},
+{label:"Fairness Lab",icon:"⌁",target:"fairness"},
 {label:"Pitboss 27",icon:"⚙",target:"pitboss"},
 {label:"Living City",icon:"⌂",target:"world"}
 ];
