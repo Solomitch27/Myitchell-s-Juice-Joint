@@ -12,9 +12,11 @@ assert.match(app,/type="submit">SAVE MY PROFILE/,"profile save must submit its f
 assert.doesNotMatch(app,/<b>JJ<\/b>/,"game chips must not have a generic JJ overlay");
 assert.match(games,/chip: "assets\/chips\/bio-hazard\.svg/,"Bio Hazard must use its dedicated chip art");
 assert.ok(fs.existsSync("assets/chips/bio-hazard.svg"),"Bio Hazard chip art must exist");
-assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"Bio Hazard symbol atlas must exist");
+assert.ok(fs.existsSync("assets/symbols/bio-hazard.svg"),"Bio Hazard local symbol artwork must exist");
 assert.match(demo,/assets\/symbols\/bio-hazard\.svg#/,"Bio Hazard high-value symbols must use the local illustrated SVG set");
 assert.match(demo,/jj-bio-symbol-letter/,"Bio Hazard low-pay marks must render as themed symbols");
+assert.match(demo,/jj-demo-buy/,"Bio Hazard must expose its 100× bonus purchase");
+assert.doesNotMatch(css,/bio-hazard-art-atlas\.webp/,"Bio Hazard must not use the mismatched 4×2 atlas for its 3×4 symbol map");
 assert.match(demo,/animateBoard\(result\.board/,"Bio Hazard paid spins must animate the final board");
 assert.match(demo,/Engine\.playFreeSpins/,"Bio Hazard 100× buy must use the calibrated bonus engine");
 assert.match(engine,/board:lastBoard/,"bonus engine must return its final board for presentation");
@@ -22,4 +24,6 @@ assert.match(multi,/jj-multi-reel-strip/,"multi-game slots must use real reel st
 assert.match(multi,/spin\(onComplete\)/,"multi-game auto spins must wait for a completed spin");
 assert.match(css,/@keyframes jj-column-spin/,"reel motion must use a single smooth column roll");
 assert.match(css,/prefers-reduced-motion:reduce/,"reduced-motion preferences must be respected");
+assert.doesNotMatch(games,/chip:\s*"assets\/games\//,"every lobby game must use a dedicated chip/logo asset");
+for(const chip of [...games.matchAll(/chip:\s*"([^"]+)"/g)].map(m=>m[1].split("?")[0]))assert.ok(fs.existsSync(chip),"missing dedicated lobby chip: "+chip);
 console.log("Site smoke checks passed: profile, game chips, Bio Hazard symbols/engine/bonus buy, and smooth reel motion.");
