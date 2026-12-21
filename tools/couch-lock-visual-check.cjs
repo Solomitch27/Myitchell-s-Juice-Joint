@@ -56,8 +56,18 @@ async function inspectDevice(browser, name, options) {
       });
       const modal = document.querySelector("#jj-multi-cabinet .jj-multi-window");
       const rect = modal.getBoundingClientRect();
+      const selectors = [".jj-multi-head",".jj-multi-wallet",".jj-multi-reel-wrap",".jj-multi-message","#jj-bonus-stage","#jj-multi-pay-panel",".jj-multi-controls",".jj-auto-row",".jj-multi-foot",".jj-multi-note"];
+      const sections = selectors.map(selector => {
+        const el = modal.querySelector(selector);
+        if (!el) return {selector, missing:true};
+        const r = el.getBoundingClientRect(), style = getComputedStyle(el);
+        return {selector, hidden:el.hidden, display:style.display, height:Number(r.height.toFixed(2)), top:Number((r.top-rect.top).toFixed(2)), scrollHeight:el.scrollHeight};
+      });
+      const root = document.querySelector("#jj-multi-cabinet");
       return {
         atlas: { width: atlas.naturalWidth, height: atlas.naturalHeight },
+        sections,
+        rootScroll:{height:root.scrollHeight,clientHeight:root.clientHeight},
         cellCount: measurements.length,
         cells: measurements,
         viewport: { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth },
@@ -75,7 +85,7 @@ async function inspectDevice(browser, name, options) {
 
   const before = await measure();
   const badCells = before.cells.filter(cell =>
-    Math.abs(cell.width - cell.height) > 1.5 ||
+    Math.abs(cell.width - cell.height) > 0.25 ||
     !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
     cell.backgroundSize !== "400% 200%"
   );
@@ -97,9 +107,9 @@ async function inspectDevice(browser, name, options) {
     return button && !button.disabled;
   }, undefined, { timeout: 30000 });
   const after = await measure();
-  const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 1.5 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
+  const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 0.25 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
   if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
-  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-after-spin.png", fullPage: true });
+  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-after-spin.png", fullPage: false });
   if (pageErrors.length) report.errors.push(name + ": browser exceptions: " + pageErrors.join(" | "));
   report.checks.push({ device: name, initial: before, afterSpin: after, browserExceptions: pageErrors });
   await context.close();
