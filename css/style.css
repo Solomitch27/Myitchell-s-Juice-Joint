@@ -1236,7 +1236,7 @@ a {
 .jj-hazard-frame{padding:clamp(9px,2vw,20px);border:2px solid #597b45;border-radius:14px;background:linear-gradient(145deg,#111a13,#050807);box-shadow:inset 0 0 35px #50dc4b18,0 0 28px #6aff3a12}
 .jj-hazard-top{color:#a8d48d;font-size:11px;font-weight:900;letter-spacing:1.5px;margin-bottom:12px}
 .jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1vw,9px)}
-.jj-reel-cell{position:relative;aspect-ratio:1/1;display:block;min-width:0;overflow:hidden;border:1px solid #3d5940;border-radius:8px;background-color:#020502;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh4");background-repeat:no-repeat;background-size:300% 400%;background-position:var(--sprite-x) var(--sprite-y);box-shadow:inset 0 0 18px #8bff6b12,0 0 10px #50d83a12;animation:jj-reel-in .22s both;animation-delay:calc(var(--i)*7ms)}
+.jj-reel-cell{position:relative;aspect-ratio:1/1;display:block;min-width:0;overflow:hidden;border:1px solid #3d5940;border-radius:8px;background-color:#020502;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-repeat:no-repeat;box-shadow:inset 0 0 18px #8bff6b12,0 0 10px #50d83a12;animation:none!important}
 .jj-reel-cell.wild{border-color:#d2c078;box-shadow:inset 0 0 22px #c8e36c33,0 0 14px #a6d25a44}
 .jj-reel-cell.scatter{border-color:#8ee34c;box-shadow:inset 0 0 24px #5cff4b44,0 0 14px #55eb4b55}
 .jj-reel-cell.multiplier{border-color:#b184e9;box-shadow:inset 0 0 24px #9e59ee55,0 0 15px #9d57e955}
@@ -1944,7 +1944,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 #jj-demo-cabinet .jj-toxin-portrait{width:clamp(76px,10vw,118px);height:clamp(92px,13vw,148px);background-position:50% 30%}
 #jj-demo-cabinet .jj-hazard-frame{position:relative;overflow:hidden}
 #jj-demo-cabinet .jj-hazard-frame:before{content:"";position:absolute;inset:5px;border:1px solid #a7d97955;border-radius:8px;pointer-events:none}
-#jj-demo-cabinet .jj-reel-cell{background-color:#071008;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh5");background-size:300% 400%;background-repeat:no-repeat}
+#jj-demo-cabinet .jj-reel-cell{background-color:#071008}
 #jj-demo-cabinet .jj-demo-controls button,#jj-demo-cabinet .jj-auto-row button{font-weight:900;letter-spacing:.4px}
 #jj-demo-cabinet #jj-demo-spin{background:linear-gradient(115deg,#c2e77a,#4b852e 48%,#24451f);border:1px solid #d7f4a4;color:#10190d;box-shadow:inset 0 1px #fff9,0 6px 18px #0009,0 0 22px #8be65b33}
 #jj-demo-cabinet #jj-demo-spin:disabled{filter:grayscale(.7);opacity:.55}
@@ -2038,20 +2038,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-cabinet .jj-cabinet-title{padding:12px 14px;text-shadow:0 2px 8px #000}
 @media(max-width:600px){#jj-demo-cabinet .jj-reel-cell{padding:1px}#jj-demo-cabinet .jj-cabinet-head{background-position:58% 32%}}
 
-/* BIO HAZARD RESTORE — use the existing 3×4 original artwork atlas, not generated SVG stand-ins. */
-#jj-demo-cabinet .jj-reel-cell{
-  position:relative;
-  display:grid;
-  place-items:center;
-  overflow:hidden;
-  padding:2px;
-  background-color:#071008!important;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=bh-original-restore")!important;
-  background-repeat:no-repeat!important;
-  background-size:300% 400%!important;
-  background-position:var(--sprite-x,0%) var(--sprite-y,0%)!important;
-}
-#jj-demo-cabinet .jj-reel-cell svg{display:none!important}
 #jj-demo-cabinet .jj-reel-cell .jj-multiplier-value{
   position:absolute;right:3px;bottom:3px;z-index:2;
   padding:2px 5px;border:1px solid #d8b8ff;border-radius:6px;
@@ -2517,7 +2503,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));align-items:stretch;gap:clamp(3px,.65vw,8px)}
 .jj-multi-reel-column{position:relative;min-width:0;aspect-ratio:1 / var(--rows,5);overflow:hidden;border-radius:7px}
 .jj-multi-reel-strip{display:flex;flex-direction:column;gap:clamp(3px,.65vw,8px);width:100%;height:200%;transform:translateY(0);will-change:transform}
-.jj-multi-reel-strip>.jj-multi-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto}
+.jj-multi-reel-strip>.jj-multi-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;animation:none!important}
 .jj-multi-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,760ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
 @keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
 .jj-multi-cell.spinning,.jj-multi-cell.stop-pop,.jj-multi-cell.hit{animation:none!important;filter:none!important;transform:none!important}
@@ -2529,7 +2515,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-column{min-width:0;aspect-ratio:1/5;overflow:hidden;border-radius:8px}
 #jj-demo-reels .jj-demo-reel-strip{display:flex;flex-direction:column;gap:5px;width:100%;height:200%;transform:translateY(0);will-change:transform}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{animation:jj-column-spin var(--spin-duration,680ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
-#jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;background-color:#050a08;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center;background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
+#jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;animation:none!important;background-color:#050a08;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center;background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
 #jj-demo-reels .jj-reel-cell .jj-multiplier-value{z-index:2}
 #jj-demo-reels .jj-reel-cell.hit{animation:none!important;filter:none!important;transform:none!important}
 .jj-cabinet-window{position:relative;isolation:isolate}
