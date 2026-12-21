@@ -1,18 +1,15 @@
-
 window.JJ_NAVIGATION = [
+  { label: "Home", icon: "⌂", target: "casino" },
   { label: "Casino", icon: "♠", target: "casino" },
   { label: "Sportsbook", icon: "◎", target: "sports" },
-  { label: "The Cage", icon: "▣", target: "cage" },
-  { label: "VIP Club", icon: "★", target: "vip" },
-  { label: "The Lounge", icon: "♧", target: "lounge" },
-  { label: "Bonus Hunt", icon: "✦", target: "bonus-hunt" },
-  { label: "Activity", icon: "◷", target: "pitboss" }
+  { label: "Live Casino", icon: "♦", target: "live-casino" },
+  { label: "Promotions", icon: "✧", target: "bonus-hunt" },
+  { label: "VIP", icon: "♛", target: "vip" },
+  { label: "Lounge", icon: "♧", target: "lounge" },
+  { label: "Bonuses", icon: "✦", target: "bonus-hunt" },
+  { label: "Pitboss 27", icon: "◷", target: "pitboss" }
 ];
 
 window.JJ_openSection = function(target) {
-  window.dispatchEvent(
-    new CustomEvent("jj:navigate", {
-      detail: { target }
-    })
-  );
+  window.dispatchEvent(new CustomEvent("jj:navigate", { detail: { target } }));
 };
