@@ -305,7 +305,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{
   #jj-top-nav .jj-top-link{padding-inline:7px}
   #jj-top-nav .jj-top-link small{font-size:8px}
   #jj-header .jj-wallet-display{min-width:122px}
-  #jj-featured-games{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))!important}
+  #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   .jj-compact-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .jj-compact-feature:last-child{grid-column:1/-1}
 }
@@ -411,4 +411,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+
+@media(min-width:1280px){
+  #jj-featured-games{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}
+  #jj-featured-games .jj-game-art{aspect-ratio:1/1!important}
+  #jj-featured-games .jj-game-info{padding:10px!important}
+  #jj-featured-games .jj-game-info h3{font-size:13px!important}
+  #jj-featured-games .jj-game-description{font-size:9px!important}
 }
