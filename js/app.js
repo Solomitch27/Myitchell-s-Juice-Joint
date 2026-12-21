@@ -9,7 +9,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino";
 function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
-function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();b.textContent=p&&p.username?"@"+p.username:"PROFILE";b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
+function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
 function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function hashLocalPin(pin,salt){const bytes=new TextEncoder().encode(pin),joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest('SHA-256',joined);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
 function profilePage(){
@@ -141,7 +141,7 @@ function navigate(target){
  current=target;renderNav();
  if(target==="casino"){
   const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><a class="jj-hero-cta" href="#jj-featured-games">Enter the Casino →</a></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>ORIGINALS • DEMO PLAYABLE</span><h1>FEATURED GAMES</h1></div><button type="button" class="jj-view-all" data-view-all>VIEW ALL →</button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures();
-  renderCasino();
+  renderCasino();applyFilters();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
  else if(target==="recent-hits")recentHitsPage();
@@ -173,6 +173,7 @@ function bind(){
   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
+ document.addEventListener("submit",e=>{if(e.target.id!=="jj-chat-compose")return;e.preventDefault();const input=e.target.querySelector("input"),feed=$("#jj-live-chat"),value=input?.value.trim();if(!value||!feed)return;const profile=profileData(),name=profile?.username||"YOU";const item=document.createElement("p");item.innerHTML="<b class=\\"jj-chat-user\\">"+escapeText(name)+" · LOCAL</b> "+escapeText(value);feed.appendChild(item);feed.scrollTop=feed.scrollHeight;input.value="";});
  document.addEventListener("click",e=>{const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("#jj-featured-games .jj-game-card").forEach(x=>x.hidden=false);$("#jj-global-search").value="";return;}});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino")refreshDashboardPanels();else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
