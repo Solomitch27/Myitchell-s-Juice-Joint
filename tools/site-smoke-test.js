@@ -41,7 +41,7 @@ assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-window-grid")&&
 assert.ok(app.includes("data-vault-preset")&&app.includes("jj-vault-play-total")&&app.includes("VAULT ACTIVITY"),"Vault must expose quick transfer presets, balance split and transfer activity");
 assert.ok(app.includes('wallet.getBalance():wallet.getVault()')&&app.includes("available*Number(percent)/100"),"Vault presets must calculate from the current available balance");
 assert.ok(css.includes(".jj-vault-split")&&css.includes(".jj-vault-presets")&&css.includes(".jj-vault-history"),"Vault improvements must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-cagecashier3")&&index.includes("css/style.css?v=20261221-compact3col1"),"cashier app and styles must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-cagecashier3")&&index.includes("css/style.css?v=20261221-compact3col2"),"cashier app and styles must bypass stale caches");
 assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track daily reload claims in local storage");
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
@@ -116,3 +116,5 @@ assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('pl
 assert.ok(app.includes('b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S"'),"profile control must retain a compact circular avatar initial");
 
 assert.ok(css.includes("#jj-sidebar,#jj-chat-panel{display:flex!important}")&&css.includes("#jj-mobile-nav{display:none!important}"),"mobile drawer visibility must override legacy hidden panels and bottom navigation");
+
+assert.ok(css.includes("@media(min-width:1024px)")&&css.includes("#jj-sidebar{display:flex!important;grid-column:1;grid-row:2}"),"desktop left rail must remain visible in the three-column frame");
