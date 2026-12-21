@@ -3106,7 +3106,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* Keep the complete 5-row Bio Hazard board in the first cabinet view. */
-#jj-demo-cabinet #jj-demo-reels{width:100%;max-width:720px;margin-inline:auto}
+#jj-demo-cabinet #jj-demo-reels{width:100%;max-width:690px;margin-inline:auto}
 @media(max-width:600px){
   #jj-demo-cabinet .jj-cabinet-window>*{flex-shrink:0}
   #jj-demo-cabinet .jj-hazard-frame{flex:0 0 auto}
