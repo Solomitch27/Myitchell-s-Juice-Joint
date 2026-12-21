@@ -1,0 +1,105 @@
+/* PITBOSS 27 CONTROL DECK
+   Host/mod and stream-event controls are browser-local preview tools.
+   Never use this client-side PIN gate as production authorization.
+*/
+(() => {
+ "use strict";
+ const KEY="jj_stream_events_v1",ROLE="jj_pitboss_role";
+ const $=s=>document.querySelector(s),read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}};
+ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
+ const user=()=>{try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null")?.username||"LOCAL PLAYER";}catch{return "LOCAL PLAYER";}};
+ const role=()=>{try{return sessionStorage.getItem(ROLE)||"";}catch{return "";}};
+ const events=()=>read(KEY,{code:null,rain:null,bounty:null,raffle:null,history:[]});
+ const save=e=>write(KEY,e);
+ const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ function badge(){const r=role();return r?{text:r==="host"?"HOST":"MOD",cls:r==="host"?"host":"mod"}:null;}
+ function markup(){
+  return '<section class="jj-feature-panel jj-pitboss-deck" id="jj-pitboss-deck"><div class="jj-section-heading"><div><span>RESTRICTED CONTROL DECK</span><h2>PITBOSS 27 · STREAM EVENTS</h2></div><span id="jj-deck-role" class="jj-deck-role">LOCKED</span></div><div id="jj-deck-gate"><p>Host access unlocks the full local control deck. Mod access unlocks Stream Events only.</p><div class="jj-deck-login"><label>HOST PIN<input id="jj-host-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Host PIN"></label><button type="button" id="jj-host-unlock">UNLOCK HOST</button></div><div class="jj-deck-login"><label>MOD PIN<input id="jj-mod-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Mod PIN"></label><button type="button" id="jj-mod-unlock">UNLOCK MOD</button></div><p id="jj-deck-status" role="status">Default Mod PIN: 27420. Host can rotate it after unlocking.</p></div><div id="jj-deck-workspace" hidden><nav class="jj-deck-tabs"><button type="button" data-deck-tab="events" class="active">STREAM EVENTS</button><button type="button" data-deck-tab="host" data-host-only hidden>HOST CONTROLS</button><button type="button" id="jj-deck-lock">LOCK DECK</button></nav><div id="jj-deck-events"><div class="jj-event-tools"><article><span>SECRET CODE DROP</span><h3>LAUNCH A PROMO CODE</h3><label>Credit amount<select id="jj-code-preset"><option value="1000">$1,000</option><option value="10000">$10,000</option><option value="25000">$25,000</option><option value="custom">Custom amount</option></select></label><label id="jj-code-custom-wrap" hidden>Custom credits<input id="jj-code-custom" type="number" min="1" max="1000000" value="5000"></label><label>Maximum claims<select id="jj-code-max"><option value="10">First 10 players</option><option value="25">First 25 players</option><option value="custom">Custom limit</option></select></label><label id="jj-code-max-wrap" hidden>Custom claim limit<input id="jj-code-max-custom" type="number" min="1" max="500" value="10"></label><label>Expires in minutes<input id="jj-code-expiry" type="number" min="1" max="1440" value="30"></label><label class="jj-deck-check"><input id="jj-code-reveal" type="checkbox"> Reveal code in the chat announcement</label><button type="button" id="jj-code-launch">LAUNCH CODE DROP</button><p id="jj-code-result" role="status"></p></article><article><span>COMMUNITY RAIN</span><h3>TRIGGER MAKE IT RAIN</h3><label>Credits per viewer<input id="jj-rain-amount" type="number" min="1" max="100000" value="1000"></label><p>60-second claim window. One claim per local player profile.</p><button type="button" id="jj-rain-launch">TRIGGER MAKE IT RAIN</button><p id="jj-rain-result" role="status"></p></article><article><span>STREAM BOUNTY</span><h3>POST A MULTIPLIER CHALLENGE</h3><label>Challenge title<input id="jj-bounty-title" maxlength="90" value="First to hit the target wins"></label><label>Game<input id="jj-bounty-game" maxlength="60" value="Bio Hazard 1000"></label><label>Target multiplier<input id="jj-bounty-mult" type="number" min="1" max="15000" value="250"></label><label>Virtual credit reward<input id="jj-bounty-reward" type="number" min="1" max="1000000" value="50000"></label><label>Winner Gamer Tag<input id="jj-bounty-winner" maxlength="20" placeholder="Enter verified winner tag to award"></label><button type="button" id="jj-bounty-post">POST BOUNTY</button><button type="button" id="jj-bounty-award" class="secondary">AWARD WINNER</button><p id="jj-bounty-result" role="status"></p></article><article><span>GOLDEN TICKET</span><h3>RAFFLE DRAW</h3><p class="jj-raffle-ticket-readout">Your local tickets: <strong id="jj-local-tickets">0</strong> · 1 ticket per $1,000 lifetime wagered.</p><label>Virtual credit prize<input id="jj-raffle-prize" type="number" min="1" max="1000000" value="25000"></label><label>Entry list (optional)<textarea id="jj-raffle-entries" rows="3" placeholder="GamerTag: tickets, one per line"></textarea></label><div class="jj-raffle-wheel" id="jj-raffle-wheel">GOLDEN TICKET</div><button type="button" id="jj-raffle-draw">PULL RAFFLE WINNER</button><p id="jj-raffle-result" role="status"></p></article></div></div><div id="jj-deck-host" hidden><article class="jj-host-settings"><span>HOST ONLY</span><h3>TRUSTED MOD ACCESS</h3><p>Set or rotate the browser-local Mod PIN. Default is 27420.</p><label>New Mod PIN<input id="jj-mod-pin-new" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="4–12 digits"></label><button type="button" id="jj-mod-pin-save">SAVE / ROTATE MOD PIN</button><p id="jj-mod-pin-status" role="status"></p><p class="jj-deck-warning">The current GitHub Pages app has no server-side host/mod identity or role enforcement. This PIN gate and event state are local to this browser and are not secure against source inspection or cross-device access.</p><p>Host-only RTP and economy override controls are not present in the current PitBoss build, so this deck does not invent or expose controls that are not implemented.</p></article></div></div></section>';
+ }
+ function mountDeck(){
+  const session=$(".jj-pitboss-session");if(!session||$("#jj-pitboss-deck"))return;
+  session.insertAdjacentHTML("afterend",markup());wireDeck();refreshTicketCount();
+ }
+ function unlock(which){
+  const host=which==="host",pin=$("#jj-"+which+"-pin")?.value||"";
+  let modPin="27420";try{modPin=localStorage.getItem("jj_mod_pin")||"27420";}catch{}
+  if((host&&pin!=="42027")||(!host&&pin!==modPin)){const s=$("#jj-deck-status");if(s)s.textContent="PIN not accepted.";return;}
+  try{sessionStorage.setItem(ROLE,which);}catch{}
+  $("#jj-deck-gate").hidden=true;$("#jj-deck-workspace").hidden=false;
+  $("#jj-deck-role").textContent=host?"[HOST]":"[MOD]";$("#jj-deck-role").dataset.role=which;
+  const hostTab=$("[data-host-only]");if(hostTab)hostTab.hidden=!host;
+  showTab("events");refreshTicketCount();renderChatEvents();
+  document.dispatchEvent(new CustomEvent("jj:roleChange",{detail:{role:which}}));
+ }
+ function lock(){try{sessionStorage.removeItem(ROLE);}catch{}if($("#jj-deck-gate"))$("#jj-deck-gate").hidden=false;if($("#jj-deck-workspace"))$("#jj-deck-workspace").hidden=true;if($("#jj-deck-role"))$("#jj-deck-role").textContent="LOCKED";document.dispatchEvent(new CustomEvent("jj:roleChange",{detail:{role:""}}));}
+ function showTab(tab){if(tab==="host"&&role()!=="host")return;$("#jj-deck-events").hidden=tab!=="events";$("#jj-deck-host").hidden=tab!=="host";document.querySelectorAll("[data-deck-tab]").forEach(b=>b.classList.toggle("active",b.dataset.deckTab===tab));}
+ function status(id,msg){const el=$("#"+id);if(el)el.textContent=msg;}
+ function currentEvent(){return events();}
+ function history(e,type,detail){e.history=[{type,detail,at:Date.now()},...(e.history||[])].slice(0,30);save(e);}
+ function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const h=document.createElement("strong"),p=document.createElement("p");h.textContent=title;p.textContent=body;box.append(h,p);if(button)box.append(button);feed.prepend(box);}
+ function renderChatEvents(){
+  const feed=$("#jj-live-chat");if(!feed)return;
+  document.querySelectorAll(".jj-stream-banner").forEach(n=>n.remove());
+  const e=events(),now=Date.now();
+  if(e.code&&e.code.expiresAt>now&&e.code.claims.length<e.code.maxClaims){const b=document.createElement("button");b.type="button";b.textContent="REDEEM CODE";b.addEventListener("click",()=>openRedeem(e.code.code));announcement("✦ SECRET CODE DROP",e.code.amount.toLocaleString()+" virtual credits · first "+e.code.maxClaims+" claims · use /claim CODE", "gold",b);}
+  if(e.rain&&e.rain.expiresAt>now){const b=document.createElement("button");b.type="button";b.textContent="+ CREDITS RAIN DROP · CLAIM";b.addEventListener("click",claimRain);announcement("☔ MAKE IT RAIN", "Claim "+money(e.rain.amount)+" before the 60-second window closes.","rain",b);}
+  if(e.bounty&&e.bounty.status==="active"){announcement("⚡ LIVE STREAM BOUNTY",e.bounty.title+" · "+e.bounty.game+" · "+e.bounty.multiplier+"× · "+money(e.bounty.reward)+" virtual credits · Winner: "+(e.bounty.winner||"not yet awarded"),"bounty");}
+ }
+ function openRedeem(code){const input=$("#jj-stream-redeem-code");if(input)input.value=code;else{const box=$("#jj-stream-redeem");if(box)box.hidden=false;}}
+ function identity(){return user().trim().toLowerCase();}
+ function claimCode(raw){
+  const code=String(raw||"").trim().toUpperCase(),e=events(),d=e.code,who=identity();
+  if(!d||d.code!==code||d.expiresAt<=Date.now()||d.claims.length>=d.maxClaims)return "That code is expired, unavailable, or fully claimed.";
+  if(d.claims.includes(who))return "This player profile already claimed this drop.";
+  d.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(d.amount);renderChatEvents();return "CODE CLAIMED · "+money(d.amount)+" virtual credits added to this browser.";
+ }
+ function claimRain(){
+  const e=events(),r=e.rain,who=identity();
+  if(!r||r.expiresAt<=Date.now())return status("jj-stream-claim-status","Rain window has closed.");
+  if(r.claims.includes(who))return status("jj-stream-claim-status","You already claimed this rain drop.");
+  r.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(r.amount);status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" virtual credits added.");renderChatEvents();
+ }
+ function refreshTicketCount(){const n=Number(localStorage.getItem("jj_raffle_ticket_total")||0);if($("#jj-local-tickets"))$("#jj-local-tickets").textContent=String(n);}
+ function wireDeck(){
+  $("#jj-host-unlock").onclick=()=>unlock("host");$("#jj-mod-unlock").onclick=()=>unlock("mod");$("#jj-deck-lock").onclick=lock;
+  document.querySelectorAll("[data-deck-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.deckTab));
+  $("#jj-code-preset").onchange=e=>$("#jj-code-custom-wrap").hidden=e.target.value!=="custom";
+  $("#jj-code-max").onchange=e=>$("#jj-code-max-wrap").hidden=e.target.value!=="custom";
+  $("#jj-code-launch").onclick=()=>{
+   if(!role())return;const preset=$("#jj-code-preset").value,amount=preset==="custom"?Number($("#jj-code-custom").value):Number(preset),maxSel=$("#jj-code-max").value,maxClaims=maxSel==="custom"?Number($("#jj-code-max-custom").value):Number(maxSel),mins=Number($("#jj-code-expiry").value);
+   if(!Number.isFinite(amount)||amount<=0||amount>1e6||!Number.isInteger(maxClaims)||maxClaims<1||maxClaims>500||!Number.isFinite(mins)||mins<1||mins>1440)return status("jj-code-result","Check amount, claim limit and expiry.");
+   const e=events(),code="JUICE-"+Math.random().toString(36).slice(2,7).toUpperCase();e.code={code,amount,maxClaims,expiresAt:Date.now()+mins*60000,claims:[]};save(e);history(e,"code",code+" · "+amount+" · "+maxClaims);status("jj-code-result","DROP LIVE · "+($("#jj-code-reveal").checked?code:"code hidden from announcement"));renderChatEvents();renderChatEvents();
+  };
+  $("#jj-rain-launch").onclick=()=>{const amount=Number($("#jj-rain-amount").value);if(!Number.isFinite(amount)||amount<=0||amount>1e5)return status("jj-rain-result","Enter a valid amount.");const e=events();e.rain={amount,expiresAt:Date.now()+60000,claims:[]};save(e);history(e,"rain",amount+" credits / 60 seconds");status("jj-rain-result","RAIN LIVE · 60-second claim window started.");renderChatEvents();};
+  $("#jj-bounty-post").onclick=()=>{const title=$("#jj-bounty-title").value.trim(),game=$("#jj-bounty-game").value.trim(),mult=Number($("#jj-bounty-mult").value),reward=Number($("#jj-bounty-reward").value);if(!title||!game||mult<1||mult>15000||reward<=0||reward>1e6)return status("jj-bounty-result","Check challenge details.");const e=events();e.bounty={title,game,multiplier:mult,reward,status:"active",winner:""};save(e);history(e,"bounty",title);status("jj-bounty-result","BOUNTY POSTED · awaiting a verified winner.");renderChatEvents();};
+  $("#jj-bounty-award").onclick=()=>{const e=events(),b=e.bounty,winner=$("#jj-bounty-winner").value.trim();if(!b||b.status!=="active"||!winner)return status("jj-bounty-result","Post an active bounty and enter the winning Gamer Tag.");b.winner=winner;b.status="claimed";b.awardedAt=Date.now();save(e);if(winner.toLowerCase()===identity())window.JJ_WALLET?.demoAdd?.(b.reward);history(e,"bounty-award",winner+" · "+b.reward);status("jj-bounty-result","WINNER RECORDED · "+winner+(winner.toLowerCase()===identity()?" · local demo credits added.":" · cross-player credit requires the shared server wallet."));renderChatEvents();};
+  $("#jj-raffle-draw").onclick=()=>{
+   const prize=Number($("#jj-raffle-prize").value);if(!Number.isFinite(prize)||prize<=0||prize>1e6)return status("jj-raffle-result","Enter a valid prize.");
+   const entries=[];const raw=$("#jj-raffle-entries").value.trim();if(raw)raw.split(/\n/).forEach(line=>{const m=line.match(/^\s*([^:]{2,24})\s*:\s*(\d+)\s*$/);if(m&&Number(m[2])>0)entries.push({name:m[1].trim(),tickets:Math.min(100000,Number(m[2]))});});
+   const own=Number(localStorage.getItem("jj_raffle_ticket_total")||0);if(!entries.length&&own>0)entries.push({name:user(),tickets:own});
+   const total=entries.reduce((n,x)=>n+x.tickets,0);if(!total)return status("jj-raffle-result","No ticket entries are available for this local draw.");
+   let pick=Math.floor(Math.random()*total),winner=entries.find(x=>(pick-=x.tickets)<0);$("#jj-raffle-wheel").classList.add("spinning");setTimeout(()=>{$("#jj-raffle-wheel")?.classList.remove("spinning");if($("#jj-raffle-wheel"))$("#jj-raffle-wheel").textContent=winner.name;status("jj-raffle-result","GOLDEN TICKET WINNER · "+winner.name+" · "+winner.tickets+" tickets.");const e=events();e.raffle={winner:winner.name,prize,at:Date.now()};save(e);history(e,"raffle",winner.name+" · "+prize);if(winner.name.toLowerCase()===identity())window.JJ_WALLET?.demoAdd?.(prize);announcement("🎟 GOLDEN TICKET WINNER",winner.name+" wins "+money(prize)+" virtual credits. "+(winner.name.toLowerCase()===identity()?"Local demo credits added.":"Cross-player award awaits connected account settlement."),"gold");},1300);
+   };
+  $("#jj-mod-pin-save").onclick=()=>{const pin=$("#jj-mod-pin-new").value.trim();if(!/^\d{4,12}$/.test(pin))return status("jj-mod-pin-status","Use 4–12 digits.");try{localStorage.setItem("jj_mod_pin",pin);}catch{return status("jj-mod-pin-status","Could not save PIN in this browser.");}$("#jj-mod-pin-new").value="";status("jj-mod-pin-status","Mod PIN rotated for this browser.");};
+  refreshTicketCount();
+ }
+ function mountChat(){
+  const feed=$("#jj-live-chat"),form=$("#jj-chat-compose");if(!feed||!form)return;
+  if(!$("#jj-stream-redeem")){const box=document.createElement("div");box.id="jj-stream-redeem";box.className="jj-stream-redeem";box.innerHTML='<label>REDEEM A STREAM CODE<input id="jj-stream-redeem-code" maxlength="32" placeholder="Enter promo code"></label><button type="button" id="jj-stream-redeem-button">REDEEM</button><button type="button" id="jj-stream-rain-claim" hidden>CLAIM RAIN</button><p id="jj-stream-claim-status" role="status"></p>';form.before(box);$("#jj-stream-redeem-button").onclick=()=>status("jj-stream-claim-status",claimCode($("#jj-stream-redeem-code").value));$("#jj-stream-rain-claim").onclick=claimRain;}
+  renderChatEvents();
+ }
+ document.addEventListener("submit",e=>{
+  if(e.target.id!=="jj-chat-compose")return;const input=e.target.querySelector("input"),value=input?.value.trim()||"",m=value.match(/^\/claim\s+([A-Z0-9-]{4,32})$/i);if(!m)return;
+  e.preventDefault();e.stopImmediatePropagation();status("jj-stream-claim-status",claimCode(m[1]));input.value="";
+ },true);
+ document.addEventListener("jj:walletUpdate",refreshTicketCount);
+ document.addEventListener("jj:roleChange",()=>{renderChatEvents();});
+ const observer=new MutationObserver(()=>{mountDeck();mountChat();if($(".jj-vip-rewards-head")&&!$("#jj-vip-rewards-open")){const b=document.createElement("button");b.type="button";b.id="jj-vip-rewards-open";b.className="jj-text-action";b.textContent="OPEN REWARDS WALLET →";$(".jj-vip-rewards-head").append(b);b.onclick=openRewardsModal;}}); 
+ function openRewardsModal(){
+  if($("#jj-vip-rewards-modal"))return;const modal=document.createElement("div");modal.id="jj-vip-rewards-modal";modal.className="jj-vip-modal";modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jj-vip-modal-title"><button type="button" class="jj-vip-modal-close" aria-label="Close">×</button><span>OBSIDIAN REWARDS WALLET</span><h2 id="jj-vip-modal-title">YOUR CLAIMS</h2><div class="jj-vip-modal-row"><b>INSTANT RAKEBACK</b><strong>$0.00</strong><small>3.5% of verified game house edge</small><button disabled>CLAIM RAKEBACK</button></div><div class="jj-vip-modal-row"><b>WEEKLY BOOST</b><strong>NOT YET AVAILABLE</strong><small>Saturday · 12:30 PM UTC</small><button disabled>CLAIM WEEKLY</button></div><div class="jj-vip-modal-row"><b>MONTHLY BONUS</b><strong>NOT YET AVAILABLE</strong><small>Around the 15th</small><button disabled>CLAIM MONTHLY</button></div><p>Claims remain locked until game wagers and settlements are verified by the connected server. No browser-estimated reward balances are displayed.</p></section>';document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".jj-vip-modal-close"))modal.remove();});
+ }
+ function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+ window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
+})();
