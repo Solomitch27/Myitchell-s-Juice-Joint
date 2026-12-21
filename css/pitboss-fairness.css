@@ -1,0 +1,15 @@
+/* PITBOSS SERVER FAIRNESS PANEL */
+.jj-fairness-panel{margin:0 0 18px;border:1px solid rgba(214,174,111,.35);background:linear-gradient(135deg,rgba(23,17,18,.94),rgba(9,8,11,.92))}
+.jj-fairness-state{font-size:.68rem;letter-spacing:.12em;color:#d9b77d;border:1px solid rgba(217,183,125,.32);padding:7px 10px;border-radius:3px}
+.jj-fairness-grid{display:grid;grid-template-columns:1.5fr 1fr .5fr;gap:12px;margin:18px 0}
+.jj-fairness-grid>div{min-width:0;padding:13px;background:rgba(0,0,0,.28);border:1px solid rgba(217,183,125,.16)}
+.jj-fairness-grid small,.jj-fairness-reveal small{display:block;color:#bca889;font-size:.64rem;letter-spacing:.12em;margin-bottom:8px}
+.jj-fairness-grid code,.jj-fairness-reveal code{display:block;color:#f1d7a6;overflow-wrap:anywhere;font-size:.78rem}
+.jj-fairness-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.jj-fairness-controls label{width:100%;font-size:.68rem;letter-spacing:.12em;color:#c9b89d}
+.jj-fairness-controls input{flex:1;min-width:180px;background:#100d10;color:#f7eee2;border:1px solid rgba(217,183,125,.3);padding:12px}
+.jj-fairness-controls button{background:#332518;color:#f5d9a7;border:1px solid rgba(217,183,125,.42);padding:12px 15px;cursor:pointer;font-size:.68rem;letter-spacing:.08em}
+.jj-fairness-controls button:disabled{opacity:.5;cursor:wait}
+.jj-fairness-reveal{margin-top:16px;padding:14px;background:rgba(9,20,13,.48);border:1px solid rgba(116,169,119,.3)}
+.jj-fairness-reveal p{color:#c7d8c4;font-size:.8rem}
+@media(max-width:680px){.jj-fairness-grid{grid-template-columns:1fr}.jj-fairness-controls button{flex:1}.jj-fairness-state{font-size:.58rem}}
