@@ -67,7 +67,12 @@ window.JJ_GAMES = [
     image: "assets/games/midnight-keno.webp",
     description: "Pick five numbers. Ten are drawn. Every prize is calculated from the published paytable.",
     featured: false
-  }
+  },
+  { id: "midnight-crash", name: "Midnight Crash", category: "Originals", type: "Multiplier Game", status: "coming-soon", image: "assets/games/midnight-crash.webp", description: "Ride the multiplier and cash out before the crash." },
+  { id: "midnight-mines", name: "Midnight Mines", category: "Originals", type: "Hazard Grid", status: "coming-soon", image: "assets/games/midnight-mines.webp", description: "Reveal safe tiles, build the multiplier, and cash out." },
+  { id: "midnight-plinko", name: "Midnight Plinko", category: "Originals", type: "Risk Board", status: "coming-soon", image: "assets/games/midnight-plinko.webp", description: "Drop a chip through a custom multiplier board." },
+  { id: "midnight-dice", name: "Midnight Dice", category: "Originals", type: "Over / Under", status: "coming-soon", image: "assets/games/midnight-dice.webp", description: "Set your target and test your luck." },
+  { id: "midnight-roulette", name: "Midnight Roulette", category: "Table Games", type: "European Roulette", status: "coming-soon", image: "assets/games/midnight-roulette.webp", description: "A classic single-zero roulette table." }
 ];
 
 window.JJ_GAME_CATEGORIES = [
