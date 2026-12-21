@@ -2869,74 +2869,34 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   }
 }
 
-
-/* COUCH LOCK LOBBY CHIP — remove the inner overlay ring obscuring the artwork */
-.jj-game-chip::before,
-.jj-game-chip::after {
-  content: none !important;
-  display: none !important;
-}
-.jj-game-chip img {
-  border: 0 !important;
-  border-radius: 50%;
-  object-fit: cover !important;
-}
-
-
-/* COUCH LOCK — put the cabinet frame in the foreground around the live game */
+/* COUCH LOCK — cabinet artwork is the cabinet surface, not a foreground overlay. */
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
   position:relative;
   isolation:isolate;
-  overflow:hidden;
-}
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:20!important;
-  display:block;
-  opacity:1!important;
-  pointer-events:none;
-  background-image:url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855568226x558647207150645000/couch-lock-cabinet.png");
-  background-size:100% 100%;
-  background-position:center;
+  background-color:#080d09;
+  background-image:linear-gradient(180deg,rgba(4,8,5,.08),rgba(4,8,5,.18)),var(--couch-lock-cabinet);
   background-repeat:no-repeat;
-  mix-blend-mode:normal;
-  filter:none;
-  mask-image:none;
+  background-position:center;
+  background-size:100% 100%;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
 }
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]>*{
-  position:relative;
-  z-index:1;
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{content:none!important;display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reel-wrap,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-foot{position:relative;z-index:1}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reel-wrap{
+  background:rgba(3,8,5,.94);border-color:#80b36b;
+  box-shadow:inset 0 0 28px #000,0 4px 14px #000a;
 }
-
-/* Couch Lock lobby chip: show the supplied art cleanly, without medallion rings */
-.jj-game-card[data-game="couch-lock"] .jj-game-chip{
-  width:74px;
-  height:74px;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%;
-  background:transparent!important;
-  box-shadow:none!important;
-  overflow:hidden;
-}
-.jj-game-card[data-game="couch-lock"] .jj-game-chip::before,
-.jj-game-card[data-game="couch-lock"] .jj-game-chip::after{
-  content:none!important;
-  display:none!important;
-}
-.jj-game-card[data-game="couch-lock"] .jj-game-chip img{
-  display:block;
-  width:100%;
-  height:100%;
-  padding:0!important;
-  border:0!important;
-  border-radius:50%;
-  object-fit:cover!important;
-  background:transparent!important;
-  filter:none!important;
-}
-@media(max-width:650px){
-  .jj-game-card[data-game="couch-lock"] .jj-game-chip{width:62px;height:62px}
-}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background:rgba(5,12,7,.9);border-radius:10px}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-auto-row,
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-foot{background-color:rgba(4,10,6,.9);border-radius:8px}
