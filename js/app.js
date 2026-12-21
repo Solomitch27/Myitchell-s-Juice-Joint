@@ -164,7 +164,7 @@ function bind(){
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino")refreshDashboardPanels();else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
-document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
+document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const count=document.querySelector(".jj-bonus-feature .jj-quick-count");if(count)count.textContent=read("jj_bonus_hunt").length;renderCasino();refreshDashboardPanels();}else if(current==="bonus-hunt")bonusPage();});
  $("#jj-vault-button")?.addEventListener("click",()=>navigate("vault"));
  $("#jj-profile-button")?.addEventListener("click",()=>navigate("profile"));
  profileButton();
