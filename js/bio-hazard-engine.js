@@ -27,7 +27,7 @@
       {weight:68,min:2,max:5},{weight:21.5,min:8,max:15},{weight:7.5,min:25,max:50},
       {weight:2.4,min:100,max:250},{weight:.6,min:500,max:1000}
     ],
-    baseScale:5.9055, bonusScale:23.7, bonusBuyScale:33.15,
+    baseScale:5.9055, bonusScale:23.49, bonusBuyScale:33.30,
     scatterAwards:{4:3,5:5,6:100}, freeSpins:15, retriggerSpins:5
   };
   const SYMBOLS = Object.entries(CONFIG.weights).map(([id,weight])=>({id,weight}))
