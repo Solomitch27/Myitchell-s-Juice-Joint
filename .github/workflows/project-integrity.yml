@@ -26,6 +26,16 @@ jobs:
           done < <(find js -type f -name '*.js' -print0)
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
+      - name: Validate all SVG artwork
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+          files = list(Path("assets").rglob("*.svg"))
+          for file in files:
+              ElementTree.parse(file)
+          print(f"Validated {len(files)} SVG assets.")
+          PY
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
