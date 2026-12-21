@@ -10,7 +10,7 @@
     const response = await fetch(base + "/api" + path, {
       method: options.method || "GET",
       credentials: "include",
-      headers: { "content-type": "application/json", ...(options.headers || {}) },
+      headers: { "content-type": "application/json", ...( (()=>{try{const t=JSON.parse(localStorage.getItem("jj_account_session")||"null")?.token;return t?{authorization:"Bearer "+t}:{ };}catch{return {};}})() ), ...(options.headers || {}) },
       body: options.body ? JSON.stringify(options.body) : undefined,
       cache: "no-store"
     });
@@ -21,8 +21,19 @@
   }
   window.JJ_API = Object.freeze({
     configured: !!base,
+    accountRegister: (gamerTag,pin) => request("/account/register",{method:"POST",body:{gamerTag,pin}}),
+    accountLogin: (gamerTag,pin) => request("/account/login",{method:"POST",body:{gamerTag,pin}}),
     session: () => request("/session"),
     wallet: () => request("/wallet"),
+    vaultTransfer: (direction,amount) => request("/vault/transfer",{method:"POST",body:{direction,amount}}),
+    events: () => request("/events"),
+    createCodeDrop: (amount,maxClaims,expiresMinutes) => request("/events/code",{method:"POST",body:{amount,maxClaims,expiresMinutes}}),
+    claimStreamCode: code => request("/events/code/claim",{method:"POST",body:{code}}),
+    createRainDrop: (amount,windowSeconds=60,maxClaims=1000) => request("/events/rain",{method:"POST",body:{amount,windowSeconds,maxClaims}}),
+    claimRainDrop: () => request("/events/rain/claim",{method:"POST",body:{}}),
+    createBounty: (title,gameId,targetMultiplier,reward,durationMinutes=1440) => request("/events/bounty",{method:"POST",body:{title,gameId,targetMultiplier,reward,durationMinutes}}),
+    awardBounty: (id,gamerTag) => request("/events/bounty/award",{method:"POST",body:{id,gamerTag}}),
+    drawRaffle: (raffleId,prize) => request("/events/raffle/draw",{method:"POST",body:{raffleId,prize}}),
     rewards: () => request("/rewards"),
     presence: () => request("/presence", { method: "POST", body: {} }),
     saveProfile: displayName => request("/profile", { method: "POST", body: { displayName } }),
