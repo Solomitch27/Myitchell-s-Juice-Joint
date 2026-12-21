@@ -36,7 +36,8 @@ window.JJ_GAMES = [
     type: "Scatter Pays",
     rows: 5,
     cols: 6,
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/games/bio-hazard.webp",
     description: "Tumbling symbols and stacked multipliers."
   },
