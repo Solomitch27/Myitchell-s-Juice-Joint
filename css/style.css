@@ -2748,3 +2748,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet,#jj-multi-cabinet button{touch-action:manipulation}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls button{min-height:40px}
 @media(max-width:700px){#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls button{min-height:42px}}
+
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-reel-strip{gap:clamp(3px,.55vw,7px)}
