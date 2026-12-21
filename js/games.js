@@ -11,8 +11,8 @@ window.JJ_GAMES = [
     cols: 7,
     status: "live",
     demo: true,
-    image: "assets/symbols/couch-lock-real-art.webp?v=1",
-    chip: "assets/symbols/couch-lock-real-art.webp?v=1",
+    image: "assets/games/couch-lock.svg?v=cabinet1",
+    chip: "assets/chips/couch-lock.svg?v=logo1",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
   },
