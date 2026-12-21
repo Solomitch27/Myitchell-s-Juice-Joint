@@ -4,7 +4,7 @@ const math = require("../js/couch-lock-engine.js");
 const config = {
   symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
   min:5,
-  pay:{leaf:3,bud:4,bong:5,papers:6,jar:8,grinder:10,crown:12,dog:15},
+  pay:{leaf:1.46,bud:1.94,bong:2.43,papers:2.92,jar:3.89,grinder:4.86,crown:5.83,dog:7.29},
   tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]]
 };
 const count=Math.max(1000,Number(process.argv[2])||100000);
