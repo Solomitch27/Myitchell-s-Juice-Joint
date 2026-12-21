@@ -1,0 +1,123 @@
+"use strict";
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
+fs.mkdirSync("artifacts", { recursive: true });
+const report = { site, checks: [], errors: [] };
+
+async function inspectDevice(browser, name, options) {
+  const context = await browser.newContext(options);
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto(site, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector('#jj-casino-lobby [data-launch="couch-lock"]', { timeout: 30000 });
+  await page.locator('#jj-casino-lobby [data-launch="couch-lock"]').first().click();
+  await page.waitForFunction(() => {
+    const root = document.querySelector("#jj-multi-cabinet");
+    return root && !root.hidden;
+  }, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("#jj-multi-cabinet .jj-multi-cell").length === 49, { timeout: 15000 });
+
+  async function measure() {
+    return page.evaluate(async () => {
+      const atlas = new Image();
+      atlas.src = new URL("assets/symbols/couch-lock-real-art.webp", location.href).href;
+      await atlas.decode();
+      const cells = [...document.querySelectorAll("#jj-multi-cabinet .jj-multi-cell")];
+      const measurements = cells.map(cell => {
+        const rect = cell.getBoundingClientRect();
+        const art = cell.querySelector(".jj-multi-symbol-art");
+        const style = art ? getComputedStyle(art) : null;
+        return {
+          width: Number(rect.width.toFixed(2)),
+          height: Number(rect.height.toFixed(2)),
+          backgroundImage: style?.backgroundImage || "",
+          backgroundSize: style?.backgroundSize || ""
+        };
+      });
+      const modal = document.querySelector("#jj-multi-cabinet .jj-multi-window");
+      const rect = modal.getBoundingClientRect();
+      return {
+        atlas: { width: atlas.naturalWidth, height: atlas.naturalHeight },
+        cellCount: measurements.length,
+        cells: measurements,
+        viewport: { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth },
+        modal: {
+          x: Number(rect.x.toFixed(2)),
+          y: Number(rect.y.toFixed(2)),
+          width: Number(rect.width.toFixed(2)),
+          height: Number(rect.height.toFixed(2)),
+          scrollHeight: modal.scrollHeight,
+          clientHeight: modal.clientHeight
+        }
+      };
+    });
+  }
+
+  const before = await measure();
+  const badCells = before.cells.filter(cell =>
+    Math.abs(cell.width - cell.height) > 1.5 ||
+    !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
+    cell.backgroundSize !== "400% 200%"
+  );
+  if (before.atlas.width !== 384 || before.atlas.height !== 192) {
+    report.errors.push(name + ": sprite atlas dimensions were " + before.atlas.width + "×" + before.atlas.height);
+  }
+  if (before.cellCount !== 49 || badCells.length) {
+    report.errors.push(name + ": " + badCells.length + " of " + before.cellCount + " reel cells failed square/art mapping checks");
+  }
+  if (before.viewport.documentWidth > before.viewport.width + 2) {
+    report.errors.push(name + ": page has horizontal overflow");
+  }
+  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-initial.png", fullPage: true });
+
+  await page.locator("#jj-multi-spin").click();
+  await page.waitForFunction(() => Number(document.querySelector("#jj-multi-spins")?.textContent || "0") >= 1, { timeout: 30000 });
+  await page.waitForFunction(() => {
+    const button = document.querySelector("#jj-multi-spin");
+    return button && !button.disabled;
+  }, { timeout: 30000 });
+  const after = await measure();
+  const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 1.5 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
+  if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
+  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-after-spin.png", fullPage: true });
+  if (pageErrors.length) report.errors.push(name + ": browser exceptions: " + pageErrors.join(" | "));
+  report.checks.push({ device: name, initial: before, afterSpin: after, browserExceptions: pageErrors });
+  await context.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    await inspectDevice(browser, "mobile", {
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 1,
+      isMobile: true,
+      hasTouch: true
+    });
+    await inspectDevice(browser, "desktop", {
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 1,
+      isMobile: false,
+      hasTouch: false
+    });
+  } finally {
+    await browser.close();
+  }
+  fs.writeFileSync("artifacts/couch-lock-visual-report.json", JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ site: report.site, checks: report.checks.map(x => ({
+    device: x.device,
+    cells: x.initial.cellCount,
+    atlas: x.initial.atlas,
+    maxCellRatioDelta: Math.max(...x.initial.cells.map(c => Math.abs(c.width-c.height))),
+    modalHeight: x.initial.modal.height,
+    modalScrollHeight: x.initial.modal.scrollHeight
+  })), errors: report.errors }, null, 2));
+  if (report.errors.length) process.exit(1);
+})().catch(error => {
+  report.errors.push(error.stack || error.message);
+  fs.writeFileSync("artifacts/couch-lock-visual-report.json", JSON.stringify(report, null, 2));
+  console.error(error);
+  process.exit(1);
+});
