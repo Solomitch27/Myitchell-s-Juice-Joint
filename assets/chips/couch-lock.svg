@@ -1,3 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220">
-<defs><radialGradient id="bg"><stop stop-color="#285437"/><stop offset=".7" stop-color="#0a1710"/><stop offset="1" stop-color="#050709"/></radialGradient><linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff0b9"/><stop offset=".25" stop-color="#dcae5f"/><stop offset=".55" stop-color="#53321c"/><stop offset=".8" stop-color="#f2ce83"/><stop offset="1" stop-color="#5a351e"/></linearGradient></defs>
-<circle cx="110" cy="110" r="106" fill="#08090c" stroke="url(#rim)" stroke-width="7"/><circle cx="110" cy="110" r="94" fill="url(#bg)" stroke="#e4c17b" stroke-width="3"/><circle cx="110" cy="110" r="83" fill="none" stroke="#fff0c3" stroke-opacity=".65" stroke-width="2" stroke-dasharray="4 8"/><circle cx="110" cy="101" r="65" fill="#57d978" opacity=".12"/><use href="../symbols/couch-lock.svg#dog" x="43" y="35" width="134" height="145"/><path d="M39 178H181" stroke="#d3a75c" stroke-width="3"/><text x="110" y="198" text-anchor="middle" fill="#fff0c4" font-family="Georgia" font-size="12" font-weight="bold" letter-spacing="2">COUCH LOCK</text></svg>
+<defs>
+ <radialGradient id="bg"><stop stop-color="#315b3b"/><stop offset=".72" stop-color="#102117"/><stop offset="1" stop-color="#050709"/></radialGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff0b9"/><stop offset=".25" stop-color="#dcae5f"/><stop offset=".55" stop-color="#53321c"/><stop offset=".8" stop-color="#f2ce83"/><stop offset="1" stop-color="#5a351e"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff4c4"/><stop offset=".25" stop-color="#f2c46d"/><stop offset=".55" stop-color="#a86b2d"/><stop offset=".8" stop-color="#f5d18a"/><stop offset="1" stop-color="#51301b"/></linearGradient>
+</defs>
+<circle cx="110" cy="110" r="106" fill="#08090c" stroke="url(#rim)" stroke-width="7"/>
+<circle cx="110" cy="110" r="94" fill="url(#bg)" stroke="#e4c17b" stroke-width="3"/>
+<circle cx="110" cy="110" r="83" fill="none" stroke="#fff0c3" stroke-opacity=".65" stroke-width="2" stroke-dasharray="4 8"/>
+<circle cx="110" cy="96" r="65" fill="#57d978" opacity=".12"/>
+<g transform="translate(54 35) scale(1.12)">
+<path d="M23 34Q5 15 12 58L27 68M77 34Q95 15 88 58L73 68" fill="#9b6844" stroke="#f0c28a" stroke-width="3"/>
+<path d="M22 35Q50 10 78 35L82 66Q72 91 50 91Q28 91 18 66Z" fill="#b77b50" stroke="#f5d4a5" stroke-width="3"/>
+<path d="M30 55q8-8 16 0m8 0q8-8 16 0" stroke="#18221d" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="50" cy="70" rx="16" ry="12" fill="#e5b98b"/><ellipse cx="50" cy="65" rx="7" ry="5" fill="#211719"/>
+<path d="m26 32 11-15 13 8 13-8 11 15" fill="url(#gold)" stroke="#ffe5a2" stroke-width="3"/>
+<circle cx="50" cy="22" r="5" fill="#a77be0" stroke="#f1d9ff" stroke-width="2"/>
+<path d="M29 88q21 13 42 0" stroke="#d5a34d" stroke-width="5" fill="none"/>
+</g>
+<path d="M39 178H181" stroke="#d3a75c" stroke-width="3"/>
+<text x="110" y="198" text-anchor="middle" fill="#fff0c4" font-family="Georgia" font-size="12" font-weight="bold" letter-spacing="2">COUCH LOCK</text>
+</svg>
