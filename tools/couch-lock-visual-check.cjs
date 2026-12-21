@@ -16,7 +16,7 @@ async function inspectDevice(browser, name, options) {
   await page.waitForFunction(() => {
     const root = document.querySelector("#jj-multi-cabinet");
     return root && !root.hidden;
-  }, { timeout: 15000 });
+  }, undefined, { timeout: 15000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-multi-cabinet .jj-multi-cell").length === 49, { timeout: 15000 });
 
   async function measure() {
@@ -77,7 +77,7 @@ async function inspectDevice(browser, name, options) {
   await page.waitForFunction(() => {
     const button = document.querySelector("#jj-multi-spin");
     return button && !button.disabled;
-  }, { timeout: 30000 });
+  }, undefined, { timeout: 30000 });
   const after = await measure();
   const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 1.5 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
   if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
