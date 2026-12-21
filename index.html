@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111014">
   <title>Myitchell's Juice Joint | Midnight Lounge</title>
-  <link rel="stylesheet" href="css/style.css?v=20261221-speakeasy1">
+  <link rel="stylesheet" href="css/style.css?v=20261221-compact3col1">
 </head>
 
 <body>
@@ -15,6 +15,8 @@
   <!-- HEADER / PROMPT 012 -->
   <header id="jj-header">
     <a class="jj-brand" href="./" aria-label="Myitchell's Juice Joint — The Midnight Lounge"><img src="logo-juice-joint.png" alt="Myitchell's Juice Joint"></a>
+    <button class="jj-drawer-toggle jj-sidebar-toggle" type="button" data-drawer="sidebar" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <label class="jj-header-search"><span aria-hidden="true">⌕</span><input id="jj-global-search" type="search" placeholder="Search games..." aria-label="Search games"></label>
     <nav id="jj-top-nav" aria-label="Main navigation"></nav>
 
     <div class="jj-header-actions">
@@ -23,9 +25,12 @@
         <strong id="jj-wallet-balance">$10,000.00</strong>
       </div>
 
-      <button id="jj-profile-button">
-        MY PROFILE
-      </button>
+      <button class="jj-header-wallet" type="button" data-section="cage">WALLET</button>
+      <button class="jj-header-icon" type="button" data-section="pitboss" aria-label="Leaderboard">🏆</button>
+      <button class="jj-header-icon" type="button" data-section="vip" aria-label="VIP Club">♛</button>
+      <button class="jj-header-icon" type="button" data-section="bonus-hunt" aria-label="Notifications">♢</button>
+      <button id="jj-profile-button" class="jj-avatar-button" aria-label="Open profile">S</button>
+      <button class="jj-drawer-toggle jj-chat-toggle" type="button" data-drawer="chat" aria-label="Open chat" aria-expanded="false">☷</button>
     </div>
   </header>
 
@@ -33,6 +38,7 @@
   <aside id="jj-sidebar">
     <div class="jj-sidebar-heading">THE JOINT</div>
     <nav data-jj-navigation></nav>
+    <article class="jj-drop-countdown"><span>✦ MAKE IT RAIN</span><strong>Next Drop</strong><b>01:24:17</b></article>
   </aside>
 
   <!-- MAIN CONTENT -->
@@ -72,17 +78,12 @@
   </main>
 
   <!-- CHAT PANEL -->
-  <aside id="jj-chat-panel">
-    <h2>THE LOUNGE</h2>
-    <p>PLAYER CHAT</p>
-    <div id="jj-live-chat">
-      <p>Welcome to The Midnight Lounge.</p>
-    </div>
-
-    <div id="jj-ai-chat">
-      <h3>JUICE JOINT AI</h3>
-      <p>Your AI lounge companion.</p>
-    </div>
+  <aside id="jj-chat-panel" aria-label="Lounge chat">
+    <div class="jj-chat-tabs"><button type="button" class="active" data-chat-tab="live">LIVE CHAT</button><button type="button" data-chat-tab="ai">AI CHAT</button></div>
+    <div id="jj-live-chat" class="jj-chat-feed"><p class="jj-chat-welcome"><b>THE LOUNGE</b><br>Welcome to The Midnight Lounge.</p><p><b class="jj-chat-user">MJJ VIP</b> Good to see you on the floor.</p><p><b class="jj-chat-bot">JUICE JOINT AI</b> Need help finding a game?</p></div>
+    <div id="jj-ai-chat" class="jj-chat-feed" hidden><p class="jj-chat-welcome"><b>JUICE JOINT AI</b><br>Your lounge companion preview.</p><p>AI chat is a preview until the connected service is enabled.</p></div>
+    <button class="jj-rain-promo" type="button" data-section="lounge"><b>AI MAKE IT RAIN!</b><strong>+250 CREDITS</strong><small>LIMITED • PREVIEW ONLY</small></button>
+    <form class="jj-chat-compose" id="jj-chat-compose"><input type="text" placeholder="Type a message..." aria-label="Type a message" disabled><button type="button" disabled>➤</button></form>
   </aside>
 
   <!-- FOOTER -->
