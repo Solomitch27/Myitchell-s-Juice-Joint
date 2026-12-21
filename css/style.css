@@ -2221,7 +2221,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet button{min-height:44px;touch-action:manipulation}
 #jj-multi-cabinet button:focus-visible{outline:3px solid #f5d28e;outline-offset:3px;position:relative;z-index:2}
 #jj-multi-cabinet button:disabled{opacity:.48;cursor:not-allowed}
-#jj-multi-cabinet [aria-live]{aria-atomic:true}
 @media(max-width:650px){
   .jj-multi-controls button{min-height:46px;padding:11px 13px}
   .jj-auto-row button{min-width:42px;min-height:44px;touch-action:manipulation}
