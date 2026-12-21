@@ -28,7 +28,6 @@ function profilePage(){
    localStorage.setItem("jj_local_profile",JSON.stringify(next));profileButton();status.textContent="Profile saved on this device.";button.textContent="PROFILE SAVED";button.disabled=false;
   }catch(err){status.textContent=err.message||"Could not save profile. Check browser storage and HTTPS.";button.textContent="SAVE MY PROFILE";button.disabled=false;}
  };
- $("#jj-profile-save").onclick=saveProfile;
  $("#jj-profile-form").onsubmit=e=>{e.preventDefault();saveProfile();};
 
 }
