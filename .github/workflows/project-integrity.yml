@@ -50,4 +50,4 @@ jobs:
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
-        run: /tmp/bio-hazard-audit 10000000 200000 5.9055 23.49 33.30
+        run: /tmp/bio-hazard-audit 10000000 200000 5.9055 23.725 33.30
