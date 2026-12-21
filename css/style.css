@@ -1372,3 +1372,22 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
     transition-duration: .01ms !important;
   }
 }
+
+
+/* ILLUSTRATED SYMBOL REELS — ORIGINAL SVG ART */
+.jj-multi-cell{padding:5px;overflow:hidden}
+.jj-multi-cell svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;filter:drop-shadow(0 5px 5px #0009)}
+.jj-multi-cell.hit svg{filter:drop-shadow(0 0 9px #f6d48a)}
+.jj-multi-cell.hit{outline:2px solid #f6d48a;outline-offset:-2px}
+.jj-multi-window{contain:layout paint style}
+.jj-multi-reels{contain:layout paint}
+@media(max-width:650px){
+  .jj-multi-cell{padding:2px;border-radius:5px}
+  .jj-multi-reels{gap:3px}
+  .jj-multi-reel-wrap{margin:8px;padding:7px}
+  #jj-multi-cabinet{backdrop-filter:none}
+  .jj-multi-window{max-height:100dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  .jj-multi-cell,.jj-multi-cell.hit{animation:none!important}
+}
