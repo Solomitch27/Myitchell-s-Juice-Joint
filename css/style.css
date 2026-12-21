@@ -3948,3 +3948,17 @@ body{
 
 #jj-footer{grid-column:1/-1}
 .jj-chat-compose button{cursor:pointer}.jj-chat-compose button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Final mobile drawer overrides: supersede legacy hidden sidebar/chat and bottom tabs. */
+@media(max-width:1023px){
+ #jj-sidebar,#jj-chat-panel{display:flex!important}
+ #jj-sidebar{transform:translateX(-105%)}
+ #jj-sidebar.jj-drawer-open{transform:translateX(0)}
+ #jj-chat-panel{transform:translateX(105%)}
+ #jj-chat-panel.jj-drawer-open{transform:translateX(0)}
+}
+@media(max-width:760px){
+ #jj-sidebar,#jj-chat-panel{display:flex!important}
+ #jj-mobile-nav{display:none!important}
+ #jj-app{padding-bottom:16px!important}
+}
