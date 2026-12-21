@@ -3086,7 +3086,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas6");
+  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas7");
   background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
