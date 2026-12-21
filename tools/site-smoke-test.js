@@ -111,3 +111,6 @@ assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.i
 
 assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&read("js/navigation.js").includes("Bonuses"),"sidebar must include the requested lounge destinations");
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
+
+assert.ok(app.includes("LOCAL</b>")&&html.includes('placeholder="Type a message..."')&&!html.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
+assert.ok(app.includes('b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S"'),"profile control must retain a compact circular avatar initial");
