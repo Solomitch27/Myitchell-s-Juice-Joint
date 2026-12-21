@@ -1,6 +1,6 @@
 # Bio Hazard 1000 — RTP Calibration Audit
 
-**Status:** calibrated engine module and reference simulation added; live cabinet integration is still pending the original artwork asset migration.
+**Status:** calibrated engine module and reproducible reference simulation are in the repository. The live cabinet is not yet switched over; original artwork migration and cabinet integration remain in progress.
 
 ## Reference simulation
 
@@ -8,34 +8,34 @@ Reproduction command:
 
 ```bash
 g++ -O3 -std=c++17 tools/bio-hazard-rtp-audit.cpp -o /tmp/bh-audit
-/tmp/bh-audit 5000000 100000
+/tmp/bh-audit 10000000 200000
 ```
 
-Reference run:
+The reference report below combines two independent seeded runs:
 
-- Natural game: **5,000,000 paid spins**, seed `20261220`
-- Bonus Buy: **100,000 purchased features**, seed `20261223`
-- Virtual credits only; no real-money functionality.
+- Natural game: **20,000,000 paid spins total** (10,000,000 per seed: `20261220` and `20261221`)
+- Bonus Buy: **400,000 purchased features total** (200,000 per seed: `20261223` and `20261224`)
+- The C++ reference simulator was checked against the JavaScript engine on a 100,000-spin / 10,000-feature seed-matched run.
 
-| Natural-game measure | Simulated result |
+| Natural-game measure | Combined simulated result |
 |---|---:|
-| Base tumble return | 59.9155% |
-| Scatter award return | 2.0854% |
-| Free-spin feature return | 34.4977% |
-| **Total natural RTP** | **96.4986%** |
-| Hit frequency | 29.6425% |
-| 4+ scatter trigger frequency | 0.47588% (about 1 in 210.1 paid spins) |
+| Base tumble return | 59.9611% |
+| Scatter award return | 2.0432% |
+| Free-spin feature return | 34.5077% |
+| **Total natural RTP** | **96.5120%** |
+| Hit frequency | 29.6631% |
+| 4+ scatter trigger frequency | 0.47719% (about 1 in 209.6 paid spins) |
 | Highest observed win | 15,000× cap |
 
-| 100× Bonus Buy measure | Simulated result |
+| 100× Bonus Buy measure | Combined simulated result |
 |---|---:|
-| **Bonus Buy RTP** | **96.5562%** |
-| Average return per feature | 96.556× bet |
-| Average free spins played, including retriggers | 17.795 |
-| Average retriggers per purchased feature | 0.559 |
+| **Bonus Buy RTP** | **96.5378%** |
+| Average return per feature | 96.538× bet |
+| Average free spins played, including retriggers | 17.768 |
+| Average retriggers per purchased feature | 0.554 |
 | Highest observed feature win | 15,000× cap |
 
-These are empirical Monte Carlo estimates, not a formal mathematical proof. The feature and multiplier tails are high variance; repeat runs with independent seeds should be retained as part of release QA.
+These are empirical Monte Carlo estimates, not a formal mathematical proof. Keep independent-seed reruns as part of release QA, especially because the multiplier distribution is intentionally high-volatility.
 
 ## Calibrated rules in the engine
 
@@ -43,7 +43,7 @@ These are empirical Monte Carlo estimates, not a formal mathematical proof. The 
 - 8 or more matching pay symbols anywhere on the board qualify; wins tumble and refill, up to 12 cascades.
 - 4+ Biohazard Scatters on a paid spin award 15 free spins and the scatter award: 4 = 3×, 5 = 5×, 6+ = 100× bet.
 - 3+ Scatters during free spins retrigger 5 additional spins.
-- Multiplier vials are collected on winning tumbles and summed for that tumble. Tier weights: 2–5× (68%), 8–15× (21.5%), 25–50× (7.5%), 100–250× (2.4%), 500–1000× (0.6%).
+- Multiplier vials are collected once when a winning tumble occurs, removed from the board, summed across the tumble chain, and applied to the chain's total win. Tier weights: 2–5× (68%), 8–15× (21.5%), 25–50× (7.5%), 100–250× (2.4%), 500–1000× (0.6%).
 - Maximum win is capped at 15,000× the base bet.
 
 ## Important RTP distinction
@@ -52,4 +52,4 @@ The 100× Bonus Buy uses a separately calibrated purchase-feature payout scale. 
 
 ## Integration status
 
-`js/bio-hazard-engine.js` contains the seedable game engine and simulation API. `tools/bio-hazard-rtp-audit.cpp` is the reproducible high-volume reference simulator. The current live cabinet has **not** been switched over yet; that integration is being held until the original Dr. Toxin and symbol artwork can be migrated intact. No new vector or emoji replacement art is being treated as approved.
+`js/bio-hazard-engine.js` contains the seedable game engine and simulation API. `tools/bio-hazard-rtp-audit.cpp` is the high-volume reference simulator. The current live cabinet has **not** been switched over yet; that integration is being held until the original Dr. Toxin and symbol artwork can be migrated intact. No new vector or emoji replacement art is being treated as approved.
