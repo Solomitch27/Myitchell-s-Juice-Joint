@@ -116,7 +116,7 @@
     const el=$("#jj-multi-reels");if(!el||!active){done();return;}
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduced){draw(finalBoard);done();return;}
-    const spinBoards=Array.from({length:3},()=>cells(active)),duration=turbo?560:920,stagger=turbo?42:72;
+    const spinBoards=Array.from({length:3},()=>cells(active)),duration=turbo?680:1450,stagger=turbo?28:92;
     el.style.setProperty("--cols",active.cols);el.style.setProperty("--rows",active.rows);
     el.innerHTML=Array.from({length:active.cols},(_,col)=>{
       const strip=Array.from({length:active.rows*4},(_,slot)=>{
@@ -162,7 +162,7 @@
     spin(()=>{
       if(!autoRunning)return;
       if(autoLeft===0){autoRunning=false;say("AUTO SPIN SEQUENCE COMPLETE.");return;}
-      autoTimer=setTimeout(autoNext,turbo?160:520);
+      autoTimer=setTimeout(autoNext,turbo?220:560);
     });
   }
   function open(id){
