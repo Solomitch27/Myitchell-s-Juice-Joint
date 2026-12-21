@@ -1587,3 +1587,12 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  .jj-multi-controls .jj-multi-spin{min-width:112px}
  .jj-multi-foot{gap:9px}
 }
+
+/* Use each original title illustration as its own ambient cabinet backdrop. */
+.jj-multi-window:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-position:center 15%;background-repeat:no-repeat;background-size:min(78%,680px) auto;opacity:.13;filter:saturate(1.4) blur(1px);mask-image:linear-gradient(#000,transparent 82%)}
+.jj-multi-window[data-game="couch-lock"]:after{background-image:url("../assets/games/couch-lock.svg")}
+.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solos-stash.svg")}
+.jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/games/christmas-heist.svg")}
+#jj-blackjack .jj-bj-table{position:relative;isolation:isolate;overflow:hidden}
+#jj-blackjack .jj-bj-table:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:url("../assets/games/midnight-blackjack.svg") center 8%/min(78%,620px) auto no-repeat;opacity:.12;filter:saturate(1.3);mask-image:linear-gradient(#000,transparent 70%)}
+#jj-blackjack .jj-bj-felt{box-shadow:inset 0 0 55px #020d08,inset 0 0 0 5px #e6c07b16,0 10px 30px #0009}
