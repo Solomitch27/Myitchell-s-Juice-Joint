@@ -2249,12 +2249,12 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-game-card[data-game="couch-lock"] .jj-game-chip img{object-fit:contain;background:#07100b;padding:2px}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background:linear-gradient(90deg,#07120de8,#101016c9),url("../assets/games/couch-lock.svg") center 35%/cover no-repeat;border-bottom:2px solid #d7b16a;min-height:150px}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{font-family:Georgia,serif;font-size:clamp(25px,4vw,42px);letter-spacing:3px;color:#f7e5b6;text-shadow:0 3px 14px #000}
-#jj-multi-cabinet .jj-multi-cell.spinning{animation:jj-reel-roll .12s linear infinite;filter:blur(1.2px) brightness(1.18)}
-#jj-multi-cabinet .jj-multi-cell.stop-pop{animation:jj-reel-stop .24s cubic-bezier(.2,.8,.2,1)}
-#jj-multi-cabinet .jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:jj-tumble-drop .32s cubic-bezier(.2,.8,.2,1)}
+#jj-multi-cabinet .jj-multi-cell.spinning{animation:none!important;filter:none!important}
+#jj-multi-cabinet .jj-multi-cell.stop-pop{animation:none!important}
+#jj-multi-cabinet .jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:jj-tumble-drop .38s ease-out}
 @keyframes jj-reel-roll{0%{transform:translateY(-18%);opacity:.72}50%{transform:translateY(12%);opacity:1}100%{transform:translateY(-18%);opacity:.72}}
 @keyframes jj-reel-stop{0%{transform:translateY(-20%) scale(.96);filter:brightness(1.7)}100%{transform:translateY(0) scale(1);filter:none}}
-@keyframes jj-tumble-drop{0%{transform:translateY(-12px);opacity:.55}100%{transform:translateY(0);opacity:1}}
+@keyframes jj-tumble-drop{0%{transform:translateY(-6px);opacity:.86}100%{transform:translateY(0);opacity:1}}
 #jj-profile-save:disabled{opacity:.7;cursor:wait}
 @media(prefers-reduced-motion:reduce){#jj-multi-cabinet .jj-multi-cell.spinning,#jj-multi-cabinet .jj-multi-cell.stop-pop,#jj-multi-cabinet .jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation-duration:.01ms;animation-iteration-count:1}}
 
@@ -2512,7 +2512,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-multi-reel-strip.jj-column-spinning{height:400%;animation:jj-column-spin var(--spin-duration,760ms) cubic-bezier(.14,.62,.22,1) var(--spin-delay,0ms) both}
 @keyframes jj-column-spin{0%{transform:translateY(0)}100%{transform:translateY(-75%)}}
 .jj-multi-cell.spinning,.jj-multi-cell.stop-pop,.jj-multi-cell.hit{animation:none!important;filter:none!important;transform:none!important}
-.jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:jj-tumble-drop .28s cubic-bezier(.2,.8,.2,1)!important}
+.jj-multi-reels.jj-tumble-drop .jj-multi-cell{animation:jj-tumble-drop .38s ease-out!important}
 .jj-game-chip{overflow:hidden}
 .jj-game-chip img{object-fit:contain!important;padding:2px;background:transparent}
 .jj-game-chip b{display:none!important}
