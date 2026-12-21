@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS stream_code_drops(
  amount REAL NOT NULL,
  max_claims INTEGER NOT NULL,
  claims INTEGER NOT NULL DEFAULT 0,
+ reveal_code INTEGER NOT NULL DEFAULT 0,
  expires_at INTEGER NOT NULL,
  active INTEGER NOT NULL DEFAULT 1,
  created_by TEXT NOT NULL REFERENCES players(id),
