@@ -48,7 +48,7 @@ assert.ok(multi.includes("jj-couch-mascot")&&css.includes("couch-lock-bulldog.sv
 
 const cabinetArtwork=read("assets/games/couch-lock.svg");
 const dogStart=cabinetArtwork.indexOf('<symbol id="dog" viewBox="0 0 220 240">');
-const dogEnd=cabinetArtwork.indexOf("</symbol>",dogStart)+10;
+const dogEnd=cabinetArtwork.indexOf("</symbol>",dogStart)+9;
 const originalDog=dogStart>=0&&dogEnd>dogStart?cabinetArtwork.slice(dogStart,dogEnd):"";
 assert.ok(originalDog,"original crowned dog must exist in the approved Couch Lock cabinet artwork");
 assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"cabinet mascot must reuse the original crowned dog artwork, not a redraw");
