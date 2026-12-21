@@ -7,7 +7,7 @@ const config = {
   pay:{leaf:1.46,bud:1.94,bong:2.43,papers:2.92,jar:3.89,grinder:4.86,crown:5.83,dog:7.29},
   tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]]
 };
-const count=Math.max(1000,Number(process.argv[2])||100000);
+const count=Math.max(1000,Number(process.argv[2])||1000000);
 let state=0x51c0ffee;
 function rng(){
   state^=state<<13;state^=state>>>17;state^=state<<5;
@@ -33,4 +33,7 @@ const report={
   maxObservedWinX:Number(maxWin.toFixed(2))
 };
 console.log(JSON.stringify(report,null,2));
-if(Math.abs(rtpPercent-96.5)>0.25){console.error("Couch Lock simulated RTP is outside the 96.5% ±0.25% audit band.");process.exit(1);}
+if(Math.abs(rtpPercent-96.5)>0.25){
+  console.error("Couch Lock simulated RTP is outside the 96.5% ±0.25% audit band.");
+  process.exit(1);
+}
