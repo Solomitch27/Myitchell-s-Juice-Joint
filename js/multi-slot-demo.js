@@ -127,7 +127,7 @@
   function startAuto(n){stopAuto();autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();}
   function autoNext(){if(autoLeft===0||!active)return;if(busy){autoTimer=setTimeout(autoNext,120);return;}const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}if(autoLeft!==Infinity)autoLeft--;spin();if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?180:850);else say("Auto spin sequence complete.");}
   function open(id){
-    active=CONFIG[id];if(!active)return;make();
+    active=CONFIG[id];if(!active)return;active.id=id;make();
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
