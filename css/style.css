@@ -1636,3 +1636,48 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  .jj-auto-row{gap:6px}
  .jj-auto-row button{flex:1 1 25%;min-height:46px;font-size:14px}
 }
+
+
+/* MOBILE CABINET CONTROLS — shared premium touch targets */
+#jj-demo-cabinet .jj-demo-controls,
+#jj-multi-cabinet .jj-multi-controls{
+  display:grid;grid-template-columns:64px minmax(78px,1fr) 64px;
+  gap:9px;align-items:stretch;
+}
+#jj-demo-cabinet .jj-demo-controls button,
+#jj-multi-cabinet .jj-multi-controls button,
+#jj-demo-cabinet .jj-auto-row button,
+#jj-multi-cabinet .jj-auto-row button{
+  min-height:58px;min-width:0;padding:10px 12px;
+  border-radius:10px;font-size:16px;font-weight:900;
+  touch-action:manipulation;
+}
+#jj-demo-cabinet .jj-bet-adjust,
+#jj-multi-cabinet .jj-bet-adjust{font-size:30px;line-height:1}
+#jj-demo-cabinet #jj-demo-spin,
+#jj-multi-cabinet #jj-multi-spin{grid-column:1/-1;min-height:66px;font-size:20px}
+#jj-demo-cabinet #jj-demo-ante,
+#jj-demo-cabinet #jj-demo-turbo,
+#jj-demo-cabinet #jj-demo-auto-stop,
+#jj-multi-cabinet #jj-multi-ante,
+#jj-multi-cabinet #jj-multi-turbo,
+#jj-multi-cabinet #jj-auto-stop{min-height:52px}
+#jj-demo-cabinet .jj-auto-row,
+#jj-multi-cabinet .jj-auto-row{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:7px;align-items:center;margin-top:10px
+}
+#jj-demo-cabinet .jj-auto-row span,
+#jj-multi-cabinet .jj-auto-row span{grid-column:1/-1;color:#c7b9a7;font-size:11px;letter-spacing:2px}
+#jj-demo-cabinet .jj-auto-row button,
+#jj-multi-cabinet .jj-auto-row button{min-height:46px;padding:7px 3px}
+#jj-demo-cabinet button:focus-visible,
+#jj-multi-cabinet button:focus-visible{outline:2px solid #ffad55;outline-offset:3px}
+@media(max-width:560px){
+  #jj-demo-cabinet .jj-demo-controls,
+  #jj-multi-cabinet .jj-multi-controls{grid-template-columns:58px minmax(0,1fr) 58px;gap:7px}
+  #jj-demo-cabinet .jj-auto-row,
+  #jj-multi-cabinet .jj-auto-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #jj-demo-cabinet .jj-demo-bet,
+  #jj-multi-cabinet .jj-multi-bet{font-size:12px}
+}
