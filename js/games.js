@@ -71,7 +71,8 @@ window.JJ_GAMES = [
     name: "Midnight Blackjack",
     category: "Table Games",
     type: "Blackjack",
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/games/midnight-blackjack.svg",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: false
