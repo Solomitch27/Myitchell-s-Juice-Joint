@@ -61,21 +61,21 @@ Bonus freeSpins(RNG& r,double bet,int count,double cap,double scale){
   while(left>0){left--;b.spins++;Tum t=tumble(r,bet,scale,max(0.0,cap-b.payout));if(t.hit){b.hitSpins++;sticky+=t.multiplierSum;}b.stickyMultiplier=sticky;b.payout+=min(t.base*max(1,sticky),max(0.0,cap-b.payout));if(t.scatters>=3){left+=5;b.retriggers++;}if(b.payout>=cap){b.payout=cap;break;}}
   return b;
 }
-struct Paid{double base=0,scatter=0,bonus=0;bool hit=false;int scatters=0;};
+struct Paid{double base=0,scatter=0,bonus=0;bool hit=false;int scatters=0,stickyMultiplier=0;};
 Paid paidSpin(RNG& r,double baseScale,double bonusScale){
   Paid p;Tum t=tumble(r,1,baseScale,15000);p.base=t.payout;p.scatters=t.scatters;p.hit=t.hit;
-  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,15000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.hit=true;}
+  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,15000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.stickyMultiplier=b.stickyMultiplier;p.hit=true;}
   return p;
 }
 void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
-  RNG r(seed);long double base=0,scatter=0,bonus=0;uint64_t hits=0,features=0;double maxwin=0;
-  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4)features++;maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
+  RNG r(seed);long double base=0,scatter=0,bonus=0,sticky=0;uint64_t hits=0,features=0;double maxwin=0;
+  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4){features++;sticky+=p.stickyMultiplier;}maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
   long double total=base+scatter+bonus;
-  cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" max="<<maxwin<<"\n";
+  cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" avgSticky="<<(features?double(sticky/features):0)<<" max="<<maxwin<<"\n";
 }
 void buys(uint64_t n,uint32_t seed,double buyScale){
-  RNG r(seed);long double ret=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;mx=max(mx,b.payout);}
-  cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" max="<<mx<<"\n";
+  RNG r(seed);long double ret=0,sticky=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
+  cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" avgSticky="<<double(sticky/n)<<" max="<<mx<<"\n";
 }
 int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.9055;double bonus=argc>4?stod(argv[4]):40.70;double buy=argc>5?stod(argv[5]):54.66;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy);buys(b,20261224,buy);}
