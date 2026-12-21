@@ -51,7 +51,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 6) report.errors.push(name + ": expected six featured games, found "+before.cards+".");
   if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
-  if (!mobile && before.cardColumns !== 6) report.errors.push(name + ": featured lobby should use six columns on wide desktop, found "+before.cardColumns+".");
+  if (!mobile && before.cardColumns !== 4) report.errors.push(name + ": featured lobby should use four spacious columns on wide desktop, found "+before.cardColumns+".");
   if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!mobile && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
@@ -62,8 +62,10 @@ async function inspect(browser, name, viewport, mobile) {
     if (!sidebarOpen) report.errors.push(name + ": navigation drawer did not open accessibly.");
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>!document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"));
-    await page.locator('[data-drawer="chat"]').click();
+    await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
     await page.waitForFunction(()=>document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
+    const chatOpen = await page.locator("#jj-chat-panel").evaluate(el=>getComputedStyle(el).visibility==="visible" && el.getAttribute("aria-hidden")==="false");
+    if (!chatOpen) report.errors.push(name + ": Lounge bottom tab did not open chat accessibly.");
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
   }
