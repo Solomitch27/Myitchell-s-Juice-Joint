@@ -2902,6 +2902,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-spin{
   left:71.5%;bottom:2%;width:18%;height:14%;
 }
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-max{
+  left:91.2%;bottom:2%;width:7.2%;height:14%;
+}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls #jj-multi-spin{
   background:transparent;border:0;color:transparent;font-size:0;box-shadow:none;
 }
@@ -2995,6 +2998,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     display:block!important;width:100%!important;min-width:0!important;max-width:none!important;
     height:auto!important;min-height:34px;font-size:16px;font-weight:900;
   }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-max{display:none!important}
+
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-down{grid-column:1;grid-row:1}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-bet{grid-column:2/4;grid-row:1}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-up{grid-column:4;grid-row:1}
