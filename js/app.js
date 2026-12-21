@@ -46,7 +46,7 @@ function card(g,index){
 }
 function renderCasino(){
  const featured=$("#jj-featured-games");
- if(featured){const order=["couch-lock","solos-stash","bio-hazard-1000","christmas-heist","snowball-blitz","midnight-blackjack"];featured.innerHTML=games.filter(g=>g.featured).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).slice(0,6).map((g,i)=>card(g,i)).join("");}
+ if(featured){const order=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","snowball-blitz","midnight-blackjack"];featured.innerHTML=games.filter(g=>g.featured).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).slice(0,6).map((g,i)=>card(g,i)).join("");}
 
 }
 function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${(i===0&&current==="casino")||(i>1&&target===current)?"active":""}" aria-current="${(i===0&&current==="casino")||(i>1&&target===current)?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
