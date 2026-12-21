@@ -1,0 +1,41 @@
+/* BACKGROUND / FOOTER CORRECTION — preserve approved lounge photos, never use the replica screenshot as artwork. */
+/* One page-wide lounge layer, with the moody room photo confined to the main content region. */
+html,body{min-height:100%;background-color:#080709!important}
+body{
+ background-image:
+  linear-gradient(180deg,rgba(5,4,6,.24),rgba(5,4,6,.46) 58%,rgba(5,4,6,.62)),
+  url("../Midnight%20Juice%20Joint%20Casino%20Lounge.png")!important;
+ background-position:center top!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-attachment:scroll!important;
+}
+#jj-app{background:linear-gradient(90deg,rgba(5,4,6,.48),rgba(7,6,8,.16) 18%,rgba(7,6,8,.16) 82%,rgba(5,4,6,.48))!important}
+#jj-main{
+ background-image:
+  linear-gradient(180deg,rgba(6,5,7,.26),rgba(7,6,8,.40) 55%,rgba(7,6,8,.56)),
+  url("../Moody%20Luxurious%20Speakeasy%20Lounge.png")!important;
+ background-position:center top!important;
+ background-size:cover!important;
+ background-repeat:no-repeat!important;
+ background-attachment:scroll!important;
+}
+/* Footer is a real end-cap, not a transparent window onto the content behind it. */
+#jj-footer{
+ position:relative!important;
+ z-index:2!important;
+ min-height:88px!important;
+ margin:0!important;
+ padding:22px 18px!important;
+ border-top:1px solid rgba(218,169,111,.30)!important;
+ background:linear-gradient(180deg,rgba(12,9,12,.98),rgba(7,6,8,.99))!important;
+ color:#b9aaa0!important;
+ box-shadow:0 -10px 30px rgba(0,0,0,.30)!important;
+ backdrop-filter:blur(14px)!important;
+}
+#jj-footer p{margin:4px 0!important;line-height:1.5!important}
+@media(max-width:760px){
+ body{background-attachment:scroll!important;background-position:center top!important;background-size:cover!important}
+ #jj-main{background-attachment:scroll!important;background-position:center top!important;background-size:cover!important}
+ #jj-footer{padding:18px 14px calc(94px + env(safe-area-inset-bottom))!important}
+}
