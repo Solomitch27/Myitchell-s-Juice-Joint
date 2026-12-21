@@ -55,11 +55,26 @@
     const w=window.JJ_WALLET;if(!w||w.getBalance()<bet*(ante?1.25:1)){stopAuto();say("Auto stopped: insufficient demo credits.");return;}
     spin();if(autoLeft!==Infinity)autoLeft--;if(autoLeft!==0)autoTimer=setTimeout(autoNext,turbo?120:650);else say("Auto spin sequence complete.");
   }
+  let previousBodyOverflow="";
   function open(){
-    makeCabinet();$("jj-demo-cabinet").hidden=false;document.body.classList.add("jj-game-open");
+    makeCabinet();
+    const root=$("jj-demo-cabinet");
+    if(!root)return;
+    previousBodyOverflow=document.body.style.overflow;
+    root.hidden=false;
+    root.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    document.body.classList.add("jj-game-open");
     renderBoard(Engine.makeBoard(Math.random));sync();say("Containment is stable. Good luck, operator.");
+    const closeButton=root.querySelector(".jj-cabinet-close");
+    if(closeButton)closeButton.focus({preventScroll:true});
   }
-  function close(){stopAuto();const root=$("jj-demo-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");}
+  function close(){
+    stopAuto();const root=$("jj-demo-cabinet");
+    if(root){root.hidden=true;root.setAttribute("aria-hidden","true");}
+    document.body.style.overflow=previousBodyOverflow;
+    document.body.classList.remove("jj-game-open");
+  }
   function spin(){
     if(busy)return;const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Insufficient demo credits. Reset your demo balance to continue.");return;}
