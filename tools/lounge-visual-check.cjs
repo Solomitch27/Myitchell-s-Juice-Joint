@@ -57,7 +57,7 @@ async function inspect(browser, name, viewport, mobile) {
   const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
-  if (before.gameImages.some(i=>new URL(i.src).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
+  if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
   if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
   if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
