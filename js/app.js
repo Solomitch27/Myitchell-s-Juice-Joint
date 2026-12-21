@@ -48,8 +48,18 @@ function renderCasino(){
  if(lobby)lobby.innerHTML='<div class="jj-lobby-tools"><input id="jj-game-search" type="search" placeholder="Search the gaming floor…" aria-label="Search games"><div class="jj-filter-row"><button class="active" data-filter="All">ALL</button><button data-filter="Slots">SLOTS</button><button data-filter="Table Games">TABLE GAMES</button><button data-filter="Favorites">FAVORITES</button></div></div><div class="jj-game-grid">'+games.map(card).join("")+'</div>';
 }
 function renderNav(){
- const nav=$("[data-jj-navigation]");if(!nav)return;
- const marks={casino:"C",sports:"S",cage:"T",vault:"V",vip:"VIP",lounge:"L","bonus-hunt":"BH",pitboss:"ACT"};nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
+ const nav=$("[data-jj-navigation]");
+ if(nav){
+  const marks={casino:"C",sports:"S",cage:"T",vault:"V",vip:"VIP",lounge:"L","bonus-hunt":"BH",pitboss:"ACT"};
+  nav.innerHTML=(window.JJ_NAVIGATION||[]).map(x=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark" aria-hidden="true">'+(marks[x.target]||"◆")+'</span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
+ }
+ renderMobileNav();
+}
+function renderMobileNav(){
+ let bar=$("#jj-mobile-nav");
+ if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
+ const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["vault","◈","VAULT"],["lounge","♧","LOUNGE"],["pitboss","◷","ACTIVITY"]];
+ bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" data-section="'+target+'" class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+label+'" aria-current="'+(current===target?"page":"false")+'"><span aria-hidden="true">'+mark+'</span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
