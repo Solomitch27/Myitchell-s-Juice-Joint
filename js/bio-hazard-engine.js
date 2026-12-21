@@ -66,13 +66,27 @@
       for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++)if(removed.has(x+","+y))board[y][x]=makeTile(rng);
       if(baseTotal*Math.max(1,multiplierSum)>=cap)break;
     }
-    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),cascades,hit,multiplierSum,board,initialBoard,allWins};
+    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),baseWin:baseTotal,cascades,hit,multiplierSum,board,initialBoard,allWins};
+  }
+  function settleFreeSpin(tumbleResult,stickyMultiplier=0,cap=Infinity){
+    const collected=tumbleResult.hit?Math.max(0,Number(tumbleResult.multiplierSum)||0):0;
+    const nextSticky=stickyMultiplier+collected;
+    const multiplier=Math.max(1,nextSticky);
+    const payout=Math.min(Math.max(0,Number(tumbleResult.baseWin)||0)*multiplier,Math.max(0,cap));
+    return {payout,stickyMultiplier:nextSticky,multiplier,collected};
   }
   function playFreeSpins(rng,bet,count,cap,scale=CONFIG.bonusScale){
-    let spins=count,payout=0,hitSpins=0,retriggers=0,cascades=0,spinsPlayed=0,lastBoard=null;
-    while(spins>0){spins--;spinsPlayed++;const r=tumble(rng,bet,scale,Math.max(0,cap-payout));lastBoard=r.board;payout+=r.total;cascades+=r.cascades;if(r.hit)hitSpins++;
-      if(countScatters(r.initialBoard)>=3){spins+=CONFIG.retriggerSpins;retriggers++;}if(payout>=cap){payout=cap;break;}}
-    return {payout,hitSpins,retriggers,cascades,spinsPlayed,board:lastBoard};
+    let spins=count,payout=0,hitSpins=0,retriggers=0,cascades=0,spinsPlayed=0,lastBoard=null,stickyMultiplier=0,multiplierCollected=0;
+    while(spins>0){
+      spins--;spinsPlayed++;
+      const r=tumble(rng,bet,scale,Math.max(0,cap-payout));
+      lastBoard=r.board;cascades+=r.cascades;if(r.hit)hitSpins++;
+      const settled=settleFreeSpin(r,stickyMultiplier,Math.max(0,cap-payout));
+      stickyMultiplier=settled.stickyMultiplier;multiplierCollected+=settled.collected;payout+=settled.payout;
+      if(countScatters(r.initialBoard)>=3){spins+=CONFIG.retriggerSpins;retriggers++;}
+      if(payout>=cap){payout=cap;break;}
+    }
+    return {payout,hitSpins,retriggers,cascades,spinsPlayed,stickyMultiplier,multiplierCollected,board:lastBoard};
   }
   function paidSpin(rng,bet=1,ante=false){
     const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,CONFIG.maxWin*bet),scatters=countScatters(base.initialBoard);
@@ -90,7 +104,7 @@
     for(let i=0;i<features;i++){const b=playFreeSpins(rng,bet,CONFIG.freeSpins,CONFIG.maxWin*bet,CONFIG.bonusBuyScale);returned+=b.payout;spins+=b.spinsPlayed;hits+=b.hitSpins;retriggers+=b.retriggers;maxWin=Math.max(maxWin,b.payout);}
     return {features,spins,hitSpins:hits,retriggers,wagered,returned,rtp:returned/wagered,averageReturnPerFeature:returned/features,maxWin};
   }
-  const API={CONFIG,mulberry32,makeBoard,evaluate,tumble,playFreeSpins,paidSpin,simulate,simulateBonusBuy};
+  const API={CONFIG,mulberry32,makeBoard,evaluate,tumble,settleFreeSpin,playFreeSpins,paidSpin,simulate,simulateBonusBuy};
   if(typeof module!=="undefined"&&module.exports)module.exports=API;
   if(typeof window!=="undefined")window.BioHazardEngine=API;
 })();
