@@ -2824,9 +2824,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 /* COUCH LOCK — keep the 7x7 live playfield free of the legacy 5-reel backdrop */
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]{
   background-image:
+    url("../assets/mascots/couch-lock-bulldog.svg?v=dog1"),
     radial-gradient(ellipse at 50% 18%,rgba(35,73,43,.32),transparent 46%),
     radial-gradient(ellipse at 4% 90%,rgba(24,53,31,.22),transparent 34%),
     linear-gradient(180deg,#0d160f 0%,#090d0b 52%,#0a0b0d 100%);
+  background-repeat:no-repeat;
+  background-size:230px auto,auto,auto,auto;
+  background-position:right 22px bottom 20px,center,center,center;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"]::after{
   background-image:none!important;opacity:0!important;
@@ -2837,10 +2841,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
   position:relative;min-height:78px;padding-left:92px;display:flex;flex-direction:column;justify-content:center;
 }
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{
-  content:"";position:absolute;left:0;top:50%;width:76px;height:76px;transform:translateY(-50%);
-  background:url("../assets/chips/couch-lock.svg?v=logo3") center/contain no-repeat;
-  filter:drop-shadow(0 0 9px #76d88766);
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{content:none}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{
+  display:block;position:absolute;left:0;top:50%;width:76px;height:76px;transform:translateY(-50%);
+  object-fit:contain;filter:drop-shadow(0 0 9px #76d88766);
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
   margin:1px 0 3px;color:#fff0c6;text-shadow:0 2px 0 #182016,0 0 15px #8fe79c55;
@@ -2851,9 +2855,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div{
     min-height:54px;padding-left:62px;
   }
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head>div::before{
-    width:52px;height:52px;
-  }
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-mascot{width:52px;height:52px}
   #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head h2{
     font-size:clamp(18px,5vw,23px);letter-spacing:1px;
   }
