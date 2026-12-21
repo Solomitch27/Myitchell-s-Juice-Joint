@@ -1072,3 +1072,34 @@ a {
     font-size: 11px;
   }
 }
+
+/* PROMPT 033 — ROUTES, WALLET AND LIVING CITY */
+[hidden]{display:none!important}
+#jj-wallet-mode{display:block;margin-top:3px;color:#a99da5;font-size:9px;letter-spacing:1px}
+.jj-lobby-tools{display:grid;gap:12px;margin-bottom:18px}
+.jj-game-search{width:100%;min-height:43px;padding:11px 14px;border:1px solid #554333;border-radius:7px;background:#211d23;color:#f4eee5}
+.jj-game-filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.jj-game-filters button{flex:0 0 auto;padding:9px 13px;border:1px solid #49382d;border-radius:20px;background:#211d23;color:#c9c0c8;font-size:11px;font-weight:700}
+.jj-game-filters button.active{background:#493020;border-color:#d58b36;color:#fff}
+.jj-favorite-button{position:absolute;z-index:5;top:10px;right:10px;width:34px;height:34px;border:1px solid #b58a4c;border-radius:50%;background:#120f19e0;color:#e8b36d;font-size:19px}
+.jj-favorite-button.active{color:#ffc65c}
+#jj-route-view{min-height:55vh;padding:8px 0 30px}
+.jj-route-card{padding:clamp(18px,4vw,34px);border:1px solid #59432f;border-radius:13px;background:radial-gradient(ellipse at top right,#30231f,#19161c 60%);box-shadow:0 15px 45px #0004}
+.jj-route-card h2{margin:8px 0 14px;color:#f4eee5;font:700 clamp(25px,4vw,38px) Georgia,serif}
+.jj-route-card p{color:#b9a99a;line-height:1.7}
+.jj-stat-grid,.jj-world-districts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.jj-stat-grid>div,.jj-world-districts>div,.jj-chat-placeholder{padding:17px;border:1px solid #49382d;border-radius:9px;background:#211d23}
+.jj-stat-grid strong{display:block;margin-top:8px;color:#e8b36d;font-size:25px}
+.jj-world-districts b{display:block;margin-bottom:7px;color:#e8b36d}
+.jj-world-districts small{color:#b9a99a}
+.jj-button{min-height:40px;padding:10px 15px;border:1px solid #a8753e;border-radius:6px;background:linear-gradient(110deg,#4a3020,#30231e);color:#f2c486;font-weight:800}
+.jj-route-card input{padding:10px;background:#151218;border:1px solid #554333;color:white}
+.jj-notice{padding:12px 14px;border-left:3px solid #c58a43;background:#211d23;color:#b9a99a!important;font-size:12px}
+.jj-vault-hero{margin:22px 0;padding:25px;border:1px solid #76532f;border-radius:10px;background:radial-gradient(circle at 50% 0,#493020,#1b171b 70%);text-align:center}
+.jj-vault-hero strong{display:block;margin-top:10px;color:#e8b36d;font-size:clamp(30px,6vw,48px)}
+.jj-table-wrap{overflow-x:auto}.jj-ledger{width:100%;border-collapse:collapse;font-size:12px}
+.jj-ledger th,.jj-ledger td{padding:11px 9px;border-bottom:1px solid #393039;text-align:left;white-space:nowrap}
+.jj-ledger th{color:#d58b36;font-size:10px}.jj-ledger td{color:#c9c0c8}
+#jj-toast{position:fixed;z-index:9999;right:18px;bottom:20px;max-width:90vw;padding:13px 17px;border:1px solid #a8753e;border-radius:8px;background:#211b20;color:#f2e8dc;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}
+#jj-toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:650px){.jj-stat-grid,.jj-world-districts{grid-template-columns:1fr}.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.jj-game-art,.jj-game-art img{height:145px;min-height:145px}}
