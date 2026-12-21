@@ -106,20 +106,21 @@
   }
   function animateReels(finalBoard,done){
     const el=$("#jj-multi-reels");if(!el||!active){done();return;}
-    const duration=turbo?520:1450,step=turbo?55:65,stagger=turbo?55:125,started=Date.now(),stopped=new Set();
-    draw(cells(active));el.querySelectorAll(".jj-multi-cell").forEach(cell=>cell.classList.add("spinning"));
-    const ticker=setInterval(()=>{
-      const elapsed=Date.now()-started;
-      el.querySelectorAll(".jj-multi-cell").forEach((cell,i)=>{
-        const col=i%active.cols,stopAt=duration+col*stagger;
-        if(elapsed<stopAt){cell.innerHTML=symbolMarkup(pick(active));}
-        else if(!stopped.has(col)){
-          stopped.add(col);
-          for(let row=0;row<active.rows;row++){const index=row*active.cols+col,target=el.children[index];if(target){target.innerHTML=symbolMarkup(finalBoard[index]);target.classList.remove("spinning");target.classList.add("stop-pop");}}
+    const delay=turbo?70:180,stagger=turbo?42:95;
+    draw(cells(active));
+    const cellsNow=[...el.querySelectorAll(".jj-multi-cell")];
+    cellsNow.forEach(cell=>cell.classList.add("spinning"));
+    for(let col=0;col<active.cols;col++){
+      setTimeout(()=>{
+        for(let row=0;row<active.rows;row++){
+          const index=row*active.cols+col,target=el.children[index];
+          if(target){target.innerHTML=symbolMarkup(finalBoard[index]);target.classList.remove("spinning");target.classList.add("stop-pop");}
         }
-      });
-      if(stopped.size===active.cols){clearInterval(ticker);setTimeout(()=>{el.querySelectorAll(".stop-pop").forEach(x=>x.classList.remove("stop-pop"));done();},turbo?40:120);}
-    },step);
+        if(col===active.cols-1){
+          setTimeout(()=>{el.querySelectorAll(".stop-pop").forEach(x=>x.classList.remove("stop-pop"));done();},delay+40);
+        }
+      },delay+col*stagger);
+    }
   }
   function say(t){const el=$("#jj-multi-message");if(el)el.textContent=t;}
   function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;}
