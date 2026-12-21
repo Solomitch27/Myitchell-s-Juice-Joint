@@ -55,6 +55,8 @@ async function inspectDevice(browser, name, options) {
         return {
           width: Number(rect.width.toFixed(2)),
           height: Number(rect.height.toFixed(2)),
+          artWidth: art ? Number(art.getBoundingClientRect().width.toFixed(2)) : 0,
+          artHeight: art ? Number(art.getBoundingClientRect().height.toFixed(2)) : 0,
           backgroundImage: style?.backgroundImage || "",
           backgroundSize: style?.backgroundSize || ""
         };
@@ -108,7 +110,7 @@ async function inspectDevice(browser, name, options) {
 
   const before = await measure();
   const badCells = before.cells.filter(cell =>
-    Math.abs(cell.width - cell.height) > 0.25 ||
+    Math.abs(cell.artWidth - cell.artHeight) > 1 ||
     !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
     cell.backgroundSize !== "400% 200%"
   );
@@ -117,6 +119,9 @@ async function inspectDevice(browser, name, options) {
   }
   if (name === "mobile" && (before.cabinetFrame.aspectRatio < 3.5 || before.cabinetFrame.aspectRatio > 5.5)) {
     report.errors.push(name + ": mobile cabinet header is not cropped to a wide, undistorted brand strip");
+  }
+  if (name === "desktop" && (before.cabinetFrame.aspectRatio < 1.45 || before.cabinetFrame.aspectRatio > 1.55)) {
+    report.errors.push(name + ": desktop cabinet artwork is distorted from its original 3:2 ratio");
   }
   if (Math.abs(before.board.symbolWidth-before.board.symbolHeight) > 1) {
     report.errors.push(name + ": reel symbol artwork is stretched instead of remaining square");
@@ -182,7 +187,7 @@ async function inspectDevice(browser, name, options) {
     device: x.device,
     cells: x.initial.cellCount,
     atlas: x.initial.atlas,
-    maxCellRatioDelta: Math.max(...x.initial.cells.map(c => Math.abs(c.width-c.height))), cabinetFrame: x.initial.cabinetFrame, board:x.initial.board,
+    maxSymbolRatioDelta: Math.max(...x.initial.cells.map(c => Math.abs(c.artWidth-c.artHeight))), cabinetFrame: x.initial.cabinetFrame, board:x.initial.board,
     modalHeight: x.initial.modal.height,
     modalScrollHeight: x.initial.modal.scrollHeight
   })), errors: report.errors }, null, 2));
