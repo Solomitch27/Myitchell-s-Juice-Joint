@@ -5,12 +5,30 @@ const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-
 fs.mkdirSync("artifacts", { recursive: true });
 const report = { site, checks: [], errors: [] };
 
+async function waitForDeployedBuild() {
+  const index = fs.readFileSync("index.html", "utf8");
+  const cssVersion = index.match(/css\\/style\\.css\\?v=([^"]+)/)?.[1];
+  const jsVersion = index.match(/js\\/multi-slot-demo\\.js\\?v=([^"]+)/)?.[1];
+  if (!cssVersion || !jsVersion) throw new Error("Could not read current CSS/JS cache versions from index.html");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    try {
+      const response = await fetch(site, { cache: "no-store" });
+      const html = await response.text();
+      if (response.ok && html.includes(cssVersion) && html.includes(jsVersion)) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 10000));
+  }
+  throw new Error("GitHub Pages did not publish the current Couch Lock asset versions within five minutes");
+}
+
 async function inspectDevice(browser, name, options) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
-  await page.goto(site, { waitUntil: "domcontentloaded", timeout: 60000 });
+  const liveUrl = new URL(site);
+  liveUrl.searchParams.set("visual-check", Date.now().toString());
+  await page.goto(liveUrl.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector('#jj-casino-lobby [data-launch="couch-lock"]', { timeout: 30000 });
   await page.locator('#jj-casino-lobby [data-launch="couch-lock"]').first().click();
   await page.waitForFunction(() => {
@@ -88,6 +106,7 @@ async function inspectDevice(browser, name, options) {
 }
 
 (async () => {
+  await waitForDeployedBuild();
   const browser = await chromium.launch({ headless: true });
   try {
     await inspectDevice(browser, "mobile", {
