@@ -36,6 +36,11 @@ assert.ok(css.includes(".jj-replay-row"),"big-win replay archive must have respo
 assert.ok(app.includes("total tracked demo wagers")&&!app.includes("tiers[tier].rate"),"VIP panel must not display an undefined reward rate");
 assert.ok(app.includes("function vipPage()")&&app.includes("function cagePage()")&&app.includes("data-launch=\"midnight-blackjack\""),"VIP Club and The Cage must use real local progression and playable Blackjack routing");
 assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-feature"),"VIP and Cage pages must have responsive premium styling");
+assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track five daily reload claims in local storage");
+assert.ok(wallet.includes("claims: 5-claims")&&wallet.includes("amount: 4000"),"Cage reload allowance must be five $4,000 credits per local day");
+assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
+assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"),"daily reload panel must have responsive styling");
+assert.ok(index.includes("20261221-cagereload1"),"Cage daily reload assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
