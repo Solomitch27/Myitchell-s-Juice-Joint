@@ -21,7 +21,9 @@ for(let i=0;i<count;i++){
   cascades+=result.cascades.length;
   if(result.totalWin>maxWin)maxWin=result.totalWin;
 }
+const rtpPercent=returned/count*100;
 const report={
+  targetRtpPercent:96.5,
   spins:count,
   theoreticalBet:count,
   simulatedReturn:returned,
@@ -30,4 +32,5 @@ const report={
   averageCascadesPerSpin:Number((cascades/count).toFixed(4)),
   maxObservedWinX:Number(maxWin.toFixed(2))
 };
-console.log(JSON.stringify(report,null,2));\nif(Math.abs(rtpPercent-96.5)>0.25){console.error("Couch Lock simulated RTP is outside the 96.5% ±0.25% audit band.");process.exit(1);}
+console.log(JSON.stringify(report,null,2));
+if(Math.abs(rtpPercent-96.5)>0.25){console.error("Couch Lock simulated RTP is outside the 96.5% ±0.25% audit band.");process.exit(1);}
