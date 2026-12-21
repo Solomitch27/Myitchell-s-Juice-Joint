@@ -67,7 +67,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "coming-soon",
     image: "assets/games/snowball-blitz.svg?v=art2",
-    chip: "assets/games/snowball-blitz.svg?v=art2",
+    chip: "assets/chips/snowball-blitz.svg?v=art1",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
   },
@@ -79,7 +79,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/games/midnight-blackjack.svg?v=art2",
-    chip: "assets/games/midnight-blackjack.svg?v=art2",
+    chip: "assets/chips/midnight-blackjack.svg?v=art1",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: false
   }
