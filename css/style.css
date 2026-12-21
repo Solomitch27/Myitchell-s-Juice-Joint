@@ -2863,5 +2863,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* COUCH LOCK — mobile uses the compact bulldog medallion, not the desktop portrait */
 @media(max-width:700px){
-  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background-image:none!important}
+  #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{
+    background-image:url("../assets/mascots/couch-lock-bulldog.svg?v=dog3")!important;
+    background-repeat:no-repeat;background-size:40px auto;background-position:right 68px center;
+  }
 }
