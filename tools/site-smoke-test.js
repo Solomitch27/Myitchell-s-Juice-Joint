@@ -41,7 +41,7 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock16"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock17"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock8"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(fs.existsSync("assets/mascots/couch-lock-bulldog.svg"),"Couch Lock crowned bulldog cabinet mascot must exist");
 assert.ok(multi.includes("jj-couch-mascot")&&css.includes("couch-lock-bulldog.svg"),"Couch Lock cabinet must visibly use the crowned bulldog identity");
