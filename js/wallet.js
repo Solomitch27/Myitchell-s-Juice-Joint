@@ -1,7 +1,7 @@
 
 window.JJ_WALLET = {
-  balance: 10000,
-  vault: 0,
+  balance: Number(localStorage.getItem("jj_demo_balance")) || 10000,
+  vault: Number(localStorage.getItem("jj_demo_vault")) || 0,
   transactions: [],
 
   format(amount) {
@@ -34,6 +34,12 @@ window.JJ_WALLET = {
   },
 
   notify() {
+    try {
+      localStorage.setItem("jj_demo_balance", String(this.balance));
+      localStorage.setItem("jj_demo_vault", String(this.vault));
+    } catch (error) {
+      console.warn("Wallet persistence unavailable", error);
+    }
     window.dispatchEvent(
       new CustomEvent("jj:walletUpdate", {
         detail: {
