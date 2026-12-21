@@ -41,17 +41,17 @@ window.JJ_WALLET = {
     const day = [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("jj_cage_daily_reloads") || "{}"); } catch (error) {}
-    const claims = saved.day === day && Number.isInteger(saved.claims) ? Math.max(0,Math.min(5,saved.claims)) : 0;
-    return { day, claims, remaining: 5-claims, amount: 4000, available: claims < 5 };
+    const claims = saved.day === day && Number.isInteger(saved.claims) ? Math.max(0,Math.min(4,saved.claims)) : 0;
+    return { day, claims, remaining: 4-claims, amount: 4000, available: this.balance === 0 && claims < 4 };
   },
 
   claimDailyReload() {
     const status = this.getDailyReloadStatus();
-    if (!status.available) return false;
+    if (this.balance !== 0 || !status.available) return false;
     const next = { day: status.day, claims: status.claims + 1 };
     try { localStorage.setItem("jj_cage_daily_reloads", JSON.stringify(next)); } catch (error) { return false; }
     this.balance += status.amount;
-    this.record("PROMO", status.amount, "The Cage daily reload (" + next.claims + "/5)");
+    this.record("PROMO", status.amount, "The Cage $0-balance reload (" + next.claims + "/4)");
     this.notify();
     return { ...this.getDailyReloadStatus(), credited: status.amount };
   },
