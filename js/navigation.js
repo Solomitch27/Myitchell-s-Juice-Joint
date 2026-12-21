@@ -1,5 +1,4 @@
 window.JJ_NAVIGATION = [
-  { label: "Home", icon: "⌂", target: "casino" },
   { label: "Casino", icon: "♠", target: "casino" },
   { label: "Sportsbook", icon: "◎", target: "sports" },
   { label: "Live Casino", icon: "♦", target: "live-casino" },
@@ -9,7 +8,6 @@ window.JJ_NAVIGATION = [
   { label: "VIP", icon: "♛", target: "vip" },
   { label: "Lounge Chat", icon: "♧", target: "lounge" },
   { label: "Recent Hits", icon: "✧", target: "recent-hits" },
-  { label: "Bonuses", icon: "✦", target: "bonus-hunt" },
   { label: "PitBoss 27", icon: "◷", target: "pitboss" }
 ];
 
