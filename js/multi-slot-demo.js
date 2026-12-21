@@ -227,9 +227,14 @@
           draw(event.board,event.hits);
           say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(shownTotal));
           setTimeout(()=>{
+            const reels=$("#jj-multi-reels");
+            reels?.classList.add("jj-tumble-drop");
             draw(event.nextBoard);
-            step++;
-            setTimeout(replay,turbo?110:260);
+            setTimeout(()=>{
+              reels?.classList.remove("jj-tumble-drop");
+              step++;
+              setTimeout(replay,turbo?110:260);
+            },turbo?180:300);
           },turbo?150:380);
         };
         replay();
