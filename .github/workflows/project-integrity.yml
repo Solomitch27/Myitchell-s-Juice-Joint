@@ -29,6 +29,8 @@ jobs:
           for file in js/*.js tools/*.js; do
             node --check "$file"
           done
+      - name: Run Couch Lock math regression tests
+        run: node --test tools/couch-lock-engine.test.js
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
       - name: Validate all SVG artwork
