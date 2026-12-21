@@ -61,7 +61,7 @@
   if(r.claims.includes(who))return status("jj-stream-claim-status","You already claimed this rain drop.");
   r.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(r.amount);status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" virtual credits added.");renderChatEvents();
  }
- function refreshTicketCount(){const n=Number(localStorage.getItem("jj_raffle_ticket_total")||0);if($("#jj-local-tickets"))$("#jj-local-tickets").textContent=String(n);}
+ function refreshTicketCount(){let raw=localStorage.getItem("jj_raffle_ticket_total");if(raw===null){const total=window.JJ_WALLET?.getTotalWagered?.()||0;raw=String(Math.floor(total/1000));try{localStorage.setItem("jj_raffle_ticket_total",raw);}catch{}}const n=Math.max(0,Number(raw)||0);if($("#jj-local-tickets"))$("#jj-local-tickets").textContent=String(n);}
  function wireDeck(){
   $("#jj-host-unlock").onclick=()=>unlock("host");$("#jj-mod-unlock").onclick=()=>unlock("mod");$("#jj-deck-lock").onclick=lock;
   document.querySelectorAll("[data-deck-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.deckTab));
