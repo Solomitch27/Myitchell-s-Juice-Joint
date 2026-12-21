@@ -41,7 +41,7 @@ assert.ok(css.includes(".jj-vip-ladder")&&css.includes(".jj-cage-window-grid")&&
 assert.ok(app.includes("data-vault-preset")&&app.includes("jj-vault-play-total")&&app.includes("VAULT ACTIVITY"),"Vault must expose quick transfer presets, balance split and transfer activity");
 assert.ok(app.includes('wallet.getBalance():wallet.getVault()')&&app.includes("available*Number(percent)/100"),"Vault presets must calculate from the current available balance");
 assert.ok(css.includes(".jj-vault-split")&&css.includes(".jj-vault-presets")&&css.includes(".jj-vault-history"),"Vault improvements must have responsive styling");
-assert.ok(index.includes("js/app.js?v=20261221-squaretiles1")&&index.includes("css/style.css?v=20261221-3colfinal1"),"cashier app and styles must bypass stale caches");
+assert.ok(index.includes("js/app.js?v=20261221-squaretiles1")&&index.includes("css/style.css?v=20261221-3colfinal2"),"cashier app and styles must bypass stale caches");
 assert.ok(wallet.includes("getDailyReloadStatus()")&&wallet.includes("claimDailyReload()")&&wallet.includes("jj_cage_daily_reloads"),"Cage must track daily reload claims in local storage");
 assert.ok(wallet.includes("remaining: 4-claims")&&wallet.includes("amount: 4000")&&wallet.includes("this.balance === 0")&&wallet.includes("this.balance !== 0"),"Cage reload allowance must be four $4,000 claims per local day and only at zero balance");
 assert.ok(app.includes("data-daily-reload")&&app.includes("CLAIM +$4,000")&&app.includes('current==="cage"'),"Cage must expose and refresh the functional daily reload claim");
@@ -74,7 +74,7 @@ assert.ok(css.includes(".jj-multi-reel-strip.jj-column-spinning{")&&css.includes
 assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-multi-cell{")&&css.includes("animation:jj-tumble-drop .38s ease-out!important"),"Couch Lock tumble cells must actually animate after each cascade");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-3colfinal1"),"responsive lounge styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-3colfinal2"),"responsive lounge styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-replay1"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
