@@ -54,7 +54,8 @@ These are empirical Monte Carlo estimates. They are close to the 96.50% natural-
 - 3+ Scatters during Free Spins retrigger 5 additional spins.
 - Multiplier vials range from 2× to 1000× and are collected only when a winning tumble sequence occurs. Their values add together and multiply the total base win for that sequence. Tier weights: 2–5× (68%), 8–15× (21.5%), 25–50× (7.5%), 100–250× (2.4%), 500–1000× (0.6%).
 - During Free Spins, multipliers collected on a winning spin add to a sticky total. That total applies to the current spin's win and remains active for subsequent winning Free Spins. A multiplier landing on a non-winning spin is not collected. The sticky total resets when the feature ends.
-- The Bonus Buy costs 100× the selected bet and starts the 15-spin Free Spins feature.
+- The Bonus Buy costs 100× the selected bet and starts the 15-spin Free Spins feature. Its cost is included in the shared session wager, round count, and NET metrics.
+- The cabinet’s **SAVE TO HUNT** control uses the same `jj_bonus_hunt` queue as the lobby game-card ✦ control and the Bonus Hunt page; changes synchronize in both directions.
 - Maximum win is capped at 15,000× the base bet.
 
 ## Calibration profiles
@@ -68,7 +69,7 @@ The engine deliberately keeps separate return scales for the base game, naturall
 ## Integration and QA
 
 - `js/bio-hazard-engine.js` contains the seedable game engine, sticky multiplier settlement, and simulation API.
-- `js/demo-slot.js` connects the engine to the wallet, cabinet, bet/ante/turbo controls, autoplay, Bonus Buy, and multiplier bank display.
+- `js/demo-slot.js` connects the engine to the shared wallet, cabinet, bet/ante/turbo controls, autoplay, Bonus Buy, sticky multiplier bank, and SAVE TO HUNT queue control. Bet and win events feed the lounge activity ledger; Bonus Buy cost counts toward session wager and NET.
 - `assets/symbols/bio-hazard-art-atlas.svg` is the 768×384, 4×2 sprite atlas built from the eight original Bio Hazard symbol paths (Hazard, Flask, DNA, Barrel, Mask, Injector, Orb and Bio Scatter); A/K/Q/J/10 remain metallic low-pay lettering. The supplied Dr. Toxin portrait remains unchanged.
 - `tools/bio-hazard-engine.test.js` covers 6×5 scatter-pay rules, sticky accumulation, non-winning multiplier rejection, caps, and feature resets.
 - `tools/bio-hazard-rtp-audit.cpp` is the high-volume reference simulator.
