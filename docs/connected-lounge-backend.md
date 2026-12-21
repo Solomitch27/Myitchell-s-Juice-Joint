@@ -17,3 +17,12 @@ The site is hosted on GitHub Pages, which cannot run private server code. These 
 
 ## Not yet production-complete
 The browser slot engines still need to call the server round endpoint and reproduce the exact game result from its HMAC output before PitBoss may label their outcomes provably fair. Hit publishing/replay verification, Make-It-Rain distribution, raffle wager eligibility, bounty settlement, idempotency keys, abuse limits, and account recovery still require trusted server workflows. Never trust a client-submitted wager or win. Do not migrate localStorage balances automatically. Virtual credits only; no cash value or cash prizes.
+
+## Community event additions (migration 002)
+Apply `backend/migrations/002-community-events.sql` after the base schema.
+- `POST /api/rain`: debit the host's virtual credits and distribute an equal share to a random group of registered players.
+- `GET /api/bonus-codes` and `POST /api/bonus/redeem`: list active drops and enforce one claim per player per code.
+- Admin-only `POST /api/admin/bonus-code`: create a code with a fixed amount, claim limit, and expiry.
+- Admin-only `POST /api/admin/raffle`: create a raffle event.
+
+Important: these are API endpoints, not yet connected to the browser UI. Raffle ticket accrual must be implemented from trusted settled wagers; do not accept wager amounts from the browser. Bounty settlement and verified hit publishing still require a trusted round-settlement endpoint. Before public use, add rate limits, idempotency keys, abuse review, and transactional concurrency tests.
