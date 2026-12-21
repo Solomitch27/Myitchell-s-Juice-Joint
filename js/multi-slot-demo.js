@@ -72,7 +72,7 @@
     spins=0;won=0;ante=false;turbo=false;stopAuto();draw(cells(active));sync();say(active.description);
     document.body.classList.add("jj-game-open");
   }
-  function close(){const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");}
+  function close(){stopAuto();const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");}
   function spin(){
     if(!active||busy)return;const w=window.JJ_WALLET;const wager=bet*(ante?1.25:1);
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
