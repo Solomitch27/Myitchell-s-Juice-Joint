@@ -18,7 +18,7 @@ assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injec
 assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
 assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
 assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
-assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use the original art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
