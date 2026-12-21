@@ -52,6 +52,7 @@
         <div class="jj-game-info">
           <h3>${game.name}</h3>
           <p>${game.type || game.category}</p>
+          <p class="jj-game-description">${game.description || ""}</p>
           <button
             class="jj-game-button"
             ${available ? "" : "disabled"}
@@ -69,7 +70,7 @@
     const lobby = $("#jj-casino-lobby");
 
     if (featured) {
-      featured.innerHTML = games.slice(0, 3)
+      featured.innerHTML = games.filter(game => game.featured)
         .map(gameCard).join("");
     }
 
