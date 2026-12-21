@@ -8,8 +8,8 @@
       title:"COUCH LOCK", subtitle:"7 × 7 CLUSTER PAY • GREENROOM SESSION",
       cols:7, rows:7, accent:"#7eae62", glow:"#1e422b",
       art:"assets/symbols/couch-lock.svg",
-      symbols:["leaf","jar","smoke","orange","crystal","moon","mushroom","crown"],
-      pay:{leaf:3,jar:4,smoke:5,orange:6,crystal:8,moon:10,mushroom:12,crown:15},
+      symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
+      pay:{leaf:3,bud:4,bong:5,papers:6,jar:8,grinder:10,crown:12,dog:15},
       min:5, cluster:true, description:"Cluster pays prototype — connect five or more matching symbols."
     },
     "solos-stash": {
