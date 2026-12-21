@@ -53,8 +53,8 @@ window.JJ_GAMES = [
     cols: 6,
     status: "live",
     demo: true,
-    image: "assets/games/bio-hazard.svg?v=art2",
-    chip: "assets/chips/bio-hazard.svg?v=art2",
+    image: "https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png",
+    chip: "https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
   },
