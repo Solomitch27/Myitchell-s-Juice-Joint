@@ -28,7 +28,7 @@
       {weight:68,min:2,max:5},{weight:21.5,min:8,max:15},{weight:7.5,min:25,max:50},
       {weight:2.4,min:100,max:250},{weight:.6,min:500,max:1000}
     ],
-    baseScale:6.565, bonusScale:44.02, bonusBuyScale:59.43,
+    baseScale:6.212, bonusScale:41.66, bonusBuyScale:57.0,
     scatterAwards:{4:3,5:5,6:100}, freeSpins:15, retriggerSpins:5
   };
   const SYMBOLS = Object.entries(CONFIG.weights).map(([id,weight])=>({id,weight}))
@@ -54,13 +54,20 @@
   }
   function countScatters(board){let n=0;for(const row of board)for(const t of row)if(t.id==="scatter")n++;return n;}
   function tumble(rng,bet,scale,cap){
-    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),total=0,cascades=0,hit=false,multiplierSum=0,allWins=[];
-    while(cascades<CONFIG.maxCascades){const r=evaluate(board,bet,scale);if(!r.wins.length||r.payout<=0)break;hit=true;cascades++;
-      const vialSum=board.flat().filter(t=>t.id==="multiplier").reduce((a,t)=>a+t.value,0);multiplierSum+=vialSum;total+=r.payout*Math.max(1,vialSum);allWins.push(...r.wins);
-      const removed=new Set(r.wins.map(([x,y])=>x+","+y));for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++)if(removed.has(x+","+y))board[y][x]=makeTile(rng);
-      if(total>=cap){total=cap;break;}
+    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),baseTotal=0,cascades=0,hit=false,multiplierSum=0,allWins=[];
+    while(cascades<CONFIG.maxCascades){
+      const result=evaluate(board,bet,scale);
+      if(!result.wins.length||result.payout<=0)break;
+      hit=true;cascades++;baseTotal+=result.payout;
+      const removed=new Set(result.wins.map(([x,y])=>x+","+y));
+      for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++){
+        if(board[y][x].id==="multiplier"){multiplierSum+=board[y][x].value;removed.add(x+","+y);}
+      }
+      allWins.push(...result.wins);
+      for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++)if(removed.has(x+","+y))board[y][x]=makeTile(rng);
+      if(baseTotal*Math.max(1,multiplierSum)>=cap)break;
     }
-    return {total:Math.min(total,cap),cascades,hit,multiplierSum,board,initialBoard,allWins};
+    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),cascades,hit,multiplierSum,board,initialBoard,allWins};
   }
   function playFreeSpins(rng,bet,count,cap,scale=CONFIG.bonusScale){
     let spins=count,payout=0,hitSpins=0,retriggers=0,cascades=0,spinsPlayed=0;
