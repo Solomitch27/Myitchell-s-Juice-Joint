@@ -1754,3 +1754,20 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-demo-window button,.jj-multi-window button{touch-action:manipulation}
 @media(max-width:650px){.jj-game-chip{width:54px;height:54px}.jj-game-art{min-height:150px}}
 @media(prefers-reduced-motion:reduce){.jj-game-card,.jj-game-art img{transition:none!important}.jj-game-card:hover{transform:none}}
+
+
+/* MATCH EACH CABINET TO ITS OWN LOBBY ART IDENTITY */
+.jj-multi-window[data-game="couch-lock"]:after{background-image:url("../assets/games/couch-lock.svg")}
+.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solos-stash.svg")}
+.jj-multi-window[data-game="snowball-blitz"]:after{background-image:url("../assets/games/snowball-blitz.svg")}
+.jj-multi-window[data-game="midnight-blackjack"]:after{background-image:url("../assets/games/midnight-blackjack.svg")}
+.jj-demo-window:after{background-image:url("../assets/games/bio-hazard.svg")}
+.jj-multi-window[data-game="bio-hazard-1000"]:after{background-image:url("../assets/games/bio-hazard.svg")}
+.jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/games/christmas-heist.svg")}
+.jj-multi-window:after{background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.2;mix-blend-mode:screen}
+.jj-game-card[data-game="couch-lock"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #74c97944}
+.jj-game-card[data-game="solos-stash"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #e0a45b44}
+.jj-game-card[data-game="christmas-heist"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #d95a6244}
+.jj-game-card[data-game="bio-hazard-1000"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 18px #a7f45b66}
+.jj-game-card[data-game="snowball-blitz"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #7ec9f044}
+.jj-game-card[data-game="midnight-blackjack"] .jj-game-chip{box-shadow:0 7px 18px #000d,0 0 0 2px #1a1418,0 0 16px #d9b87544}
