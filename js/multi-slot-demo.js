@@ -7,6 +7,9 @@
     "couch-lock": {
       title:"COUCH LOCK", subtitle:"7 × 7 CLUSTER PAY • GREENROOM SESSION",
       cols:7, rows:7, accent:"#7eae62", glow:"#1e422b",
+      cabinet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855568226x558647207150645000/couch-lock-cabinet.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk1MzYwMzMz*_ga_BFPVR2DEE2*czE3OTc4NTUwMTAkbzIxJGcxJHQxNzk3ODU1MzU5JGo2MCRsMCRoMA",
+      loungeArt:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855589995x571020624065236900/Couch%20Lock%20Neon%20Casino%20Lounge.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
+      symbolSheet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855551862x976498462760142300/couch-lock-symbol-sheet.png?_gl=1*1w8ja8d*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
       art:"assets/symbols/couch-lock-real-art.webp", spriteAtlas:true,
       symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
       pay:{leaf:1.46,bud:1.94,bong:2.43,papers:2.92,jar:3.89,grinder:4.86,crown:5.83,dog:7.29},
@@ -170,6 +173,17 @@
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
+    if(active.cabinet){
+      win.style.backgroundImage="linear-gradient(180deg,rgba(4,8,5,.28),rgba(4,8,5,.78) 35%,rgba(4,8,5,.96) 100%),url('"+active.cabinet+"')";
+      win.style.backgroundSize="cover";
+      win.style.backgroundPosition="center top";
+      win.style.backgroundRepeat="no-repeat";
+    }else{
+      win.style.removeProperty("background-image");
+      win.style.removeProperty("background-size");
+      win.style.removeProperty("background-position");
+      win.style.removeProperty("background-repeat");
+    }
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
     spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;
