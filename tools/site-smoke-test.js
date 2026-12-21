@@ -20,8 +20,8 @@ assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use t
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
-assert.ok(/\\.jj-multi-reel-strip\\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
-assert.ok(/\\.jj-multi-reel-strip\\.jj-column-spinning\\{height:400%/.test(css),"only animated reel strips may use four-screen height");
+assert.ok(/\.jj-multi-reel-strip\\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
+assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\\{height:400%/.test(css),"only animated reel strips may use four-screen height");
 assert.ok(index.includes("js/couch-lock-engine.js"),"Couch Lock math engine must load before the slot UI");
 assert.ok(multi.includes("COUCH_LOCK_MATH.createRound"),"Couch Lock must resolve a complete round before visual playback");
 assert.ok(multi.includes('classList.add("jj-tumble-drop")'),"Couch Lock cascades must animate falling symbols");
