@@ -88,7 +88,7 @@ async function inspectDevice(browser, name, options) {
   if (before.viewport.documentWidth > before.viewport.width + 2) {
     report.errors.push(name + ": page has horizontal overflow");
   }
-  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-initial.png", fullPage: true });
+  await page.screenshot({ path: "artifacts/couch-lock-" + name + "-initial.png", fullPage: false });
 
   await page.locator("#jj-multi-spin").click();
   await page.waitForFunction(() => Number(document.querySelector("#jj-multi-spins")?.textContent || "0") >= 1, undefined, { timeout: 30000 });
