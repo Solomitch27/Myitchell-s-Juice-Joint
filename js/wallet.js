@@ -36,9 +36,12 @@ window.JJ_WALLET = {
     return [...this.transactions];
   },
 
+  getTotalWagered() { const saved = readDemoAmount("jj_demo_total_wagered", -1); return saved >= 0 ? saved : this.transactions.filter(t => t.type === "BET" || t.type === "BONUS BUY").reduce((sum,t) => sum + Math.abs(Number(t.amount) || 0), 0); },
+
   getSessionStats() { return { bets: jjSessionStats.bets, wins: jjSessionStats.wins, net: jjSessionStats.wins - jjSessionStats.bets, count: jjSessionStats.count }; },
 
   record(type, amount, note) {
+    const wageredBefore = this.getTotalWagered();
     this.transactions.unshift({
       id: crypto.randomUUID(),
       type,
@@ -47,7 +50,7 @@ window.JJ_WALLET = {
       date: new Date().toISOString()
     });
     this.transactions = this.transactions.slice(0, 100);
-    if (type === "BET" || type === "BONUS BUY") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
+    if (type === "BET" || type === "BONUS BUY") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; try { localStorage.setItem("jj_demo_total_wagered", String(wageredBefore + Math.abs(Number(amount) || 0))); } catch (error) { console.warn("Lifetime demo wager total unavailable", error); } } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
     try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session stats unavailable", error); }
     try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
