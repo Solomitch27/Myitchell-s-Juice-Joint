@@ -26,7 +26,11 @@ assert.ok(demo.includes("NATURAL RTP 96.47%")&&demo.includes("BUY 96.53%"),"Bio 
 assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy costs must count toward session wager and NET statistics");
 assert.ok(wallet.includes("getTotalWagered")&&wallet.includes("jj_demo_total_wagered"),"VIP progression must use a persistent cumulative demo-wager total");
 assert.ok(app.includes("refreshDashboardPanels")&&app.includes("jj:walletUpdate"),"lower lounge panels must refresh after wallet and bonus queue events");
-assert.ok(index.includes("js/wallet.js?v=20261221-wallet2"),"wallet metrics must bypass stale caches");
+assert.ok(index.includes("js/wallet.js?v=20261221-pitboss27"),"PitBoss session metrics must bypass stale caches");
+assert.ok(wallet.includes("resetSession()")&&wallet.includes("startedAt"),"wallet must persist local session identity and reset controls");
+assert.ok(app.includes("SESSION CHECK")&&app.includes("RETURN / WAGER")&&app.includes("provably-fair server seeds"),"PitBoss must display transparent session metrics and clearly disclose unavailable fairness verification");
+assert.ok(app.includes("total tracked demo wagers")&&!app.includes("tiers[tier].rate"),"VIP panel must not display an undefined reward rate");
+assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
@@ -53,7 +57,7 @@ assert.ok(css.includes(".jj-multi-reel-strip.jj-column-spinning{")&&css.includes
 assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-multi-cell{")&&css.includes("animation:jj-tumble-drop .38s ease-out!important"),"Couch Lock tumble cells must actually animate after each cascade");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-lobby6"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-pitboss27"),"PitBoss styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock16"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
 assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
