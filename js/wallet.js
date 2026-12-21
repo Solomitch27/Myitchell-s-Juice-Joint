@@ -47,7 +47,7 @@ window.JJ_WALLET = {
       date: new Date().toISOString()
     });
     this.transactions = this.transactions.slice(0, 100);
-    if (type === "BET") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
+    if (type === "BET" || type === "BONUS BUY") { jjSessionStats.bets += Math.abs(Number(amount) || 0); jjSessionStats.count += 1; } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
     try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session stats unavailable", error); }
     try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
