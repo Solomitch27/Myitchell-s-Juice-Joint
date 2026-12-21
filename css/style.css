@@ -1316,3 +1316,7 @@ a {
 .jj-help-tag{display:inline-block;margin-bottom:9px;color:#e5a451;font-size:9px;font-weight:900;letter-spacing:2px}
 .jj-help-dialog>footer{padding:12px 20px;border-top:1px solid #49382e;color:#b28a5c;font-size:9px;font-weight:900;letter-spacing:1.2px;text-align:center}
 @media(max-width:520px){#jj-play-money-ribbon{bottom:8px;gap:7px;padding:7px 9px;font-size:9px}#jj-help-launch{right:10px;bottom:52px}.jj-help-dialog>header{padding:16px}.jj-help-content{padding:16px}.jj-help-tabs{padding:10px}}
+
+
+.jj-card-info{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;padding:5px 8px;border:1px solid #65503b;border-radius:20px;background:#1a171b;color:#d9b27a;font-size:9px;font-weight:800;letter-spacing:.5px}
+.jj-card-info:hover{border-color:#d58b36;background:#34251d;color:#ffe0ad}
