@@ -52,7 +52,8 @@ async function inspectDevice(browser,name,options){
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth}};
   });
   const expectedSprite="bio-hazard-art-atlas.webp";
-  const atlasPreview=before.atlas.preview;fs.writeFileSync("artifacts/bio-hazard-atlas.png",Buffer.from(atlasPreview.split(",")[1],"base64"));delete before.atlas.preview;\n  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%"));
+  const atlasPreview=before.atlas.preview;fs.writeFileSync("artifacts/bio-hazard-atlas.png",Buffer.from(atlasPreview.split(",")[1],"base64"));delete before.atlas.preview;
+  const bad=before.cells.filter(c=>!c.backgroundImage.includes(expectedSprite)||Math.abs(c.artWidth-c.artHeight)>1||!c.backgroundSize.includes("400%")||!c.backgroundSize.includes("200%"));
   if(before.atlas.width!==768||before.atlas.height!==384)report.errors.push(name+": Bio Hazard symbol atlas dimensions are "+before.atlas.width+"×"+before.atlas.height+", expected 768×384 (4×2)");
   if(before.cellCount!==30||bad.length)report.errors.push(name+": "+bad.length+" of "+before.cellCount+" cells failed original sprite-art mapping or square geometry");
   if(!before.cabinet.visible||!before.frame)report.errors.push(name+": Bio Hazard cabinet or hazard frame is missing");
