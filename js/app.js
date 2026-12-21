@@ -60,7 +60,7 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["lounge","♧","LOUNGE"],["pitboss","◷","ACTIVITY"]];
+ const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["vault","◈","VAULT"],["lounge","♧","LOUNGE"],["pitboss","◷","ACTIVITY"]];
  bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" data-section="'+target+'" class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+label+'" aria-current="'+(current===target?"page":"false")+'"><span aria-hidden="true">'+mark+'</span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
