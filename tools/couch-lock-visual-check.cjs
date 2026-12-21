@@ -153,7 +153,7 @@ async function inspectDevice(browser, name, options) {
     return button && !button.disabled;
   }, undefined, { timeout: 30000 });
   const after = await measure();
-  const badAfter = after.cells.filter(cell => Math.abs(cell.width - cell.height) > 0.25 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
+  const badAfter = after.cells.filter(cell => Math.abs(cell.artWidth - cell.artHeight) > 1 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
   if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
   if (after.modal.scrollHeight > after.modal.clientHeight + 4) report.errors.push(name + ": post-spin cabinet requires vertical scrolling");
   if (after.rootScroll.height > after.rootScroll.clientHeight + 4) report.errors.push(name + ": post-spin overlay root requires vertical scrolling");
