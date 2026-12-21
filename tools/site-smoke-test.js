@@ -41,11 +41,11 @@ assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-couchlock24"),"updated styles must bypass stale caches");
+assert.ok(index.includes("css/style.css?v=20261221-couchlock25"),"updated styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?v=20261221-couchlock11"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
 assert.ok(multi.includes("jj-couch-cabinet-frame")&&multi.includes("couch-lock-cabinet.png"),"Couch Lock must use the supplied cabinet PNG as a foreground frame");
-assert.ok(css.includes(".jj-couch-cabinet-frame")&&css.includes("pointer-events:none"),"Cabinet frame must overlay the game without blocking its controls");
+assert.ok(css.includes(".jj-couch-cabinet-art")&&css.includes("object-fit:cover"),"Couch Lock must use its supplied cabinet art responsively without stretching on mobile");
 
 const cabinetArtwork=read("assets/games/couch-lock.svg");
 const dogStart=cabinetArtwork.indexOf('<symbol id="dog" viewBox="0 0 220 240">');
