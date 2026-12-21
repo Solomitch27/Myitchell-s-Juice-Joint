@@ -2894,7 +2894,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   background:rgba(3,8,5,.94);border-color:#80b36b;
   box-shadow:inset 0 0 28px #000,0 4px 14px #000a;
 }
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background:rgba(5,12,7,.9);border-radius:10px}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-head{background-color:rgba(5,12,7,.9);border-radius:10px}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-wallet,
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-message,
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-controls,
