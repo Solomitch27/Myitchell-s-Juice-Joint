@@ -51,7 +51,7 @@ test("100x and 250x bonus buys use proportionate scaling and disclose the correc
   const breach = Engine.simulateBonusBuy({ features: 100, seed: 20261223, costMultiplier: 250 });
   assert.equal(standard.wagered, 10000);
   assert.equal(breach.wagered, 25000);
-  assert.equal(breach.scale, standard.scale * 2.85);
+  assert.equal(breach.scale, standard.scale * 2.8);
   assert.equal(breach.rtp, breach.returned / breach.wagered);
   assert.equal(Number.isFinite(breach.rtp), true);
 });

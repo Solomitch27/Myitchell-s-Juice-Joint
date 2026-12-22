@@ -99,7 +99,7 @@
     for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;maxWin=Math.max(maxWin,r.return);}
     return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn:base+scatter+bonus,rtp:(base+scatter+bonus)/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin};
   }
-  function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.85:1)}={}){
+  function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.8:1)}={}){
     const rng=mulberry32(seed);let wagered=features*costMultiplier*bet,returned=0,spins=0,hits=0,retriggers=0,maxWin=0,stickyMultiplierTotal=0;
     for(let i=0;i<features;i++){const b=playFreeSpins(rng,bet,CONFIG.freeSpins,CONFIG.maxWin*bet,scale);returned+=b.payout;spins+=b.spinsPlayed;hits+=b.hitSpins;retriggers+=b.retriggers;stickyMultiplierTotal+=b.stickyMultiplier||0;maxWin=Math.max(maxWin,b.payout);}
     return {features,spins,hitSpins:hits,retriggers,wagered,returned,rtp:returned/wagered,costMultiplier,scale,averageReturnPerFeature:returned/features,averageStickyMultiplier:stickyMultiplierTotal/features,maxWin};
