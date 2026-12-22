@@ -9,7 +9,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino",pendingVaultTransfer=null,featuredMode="house";
 function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
-function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
+function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();const initial=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+initial+'</span>';b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
 function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function hashLocalPin(pin,salt){const bytes=new TextEncoder().encode(pin),joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest('SHA-256',joined);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
 function profilePage(){
@@ -105,8 +105,8 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","♠","LOBBY"],["cage","▣","CAGE"],["lounge","♧","LOUNGE"],["recent-hits","✧","HITS"],["pitboss","◷","ACTIVITY"]];
- bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" '+(target==="lounge"?'data-drawer="chat"':'data-section="'+target+'"')+' class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+(target==="lounge"?"Open lounge chat":label)+'" aria-expanded="'+(target==="lounge"?"false":"")+'" aria-current="'+(current===target?"page":"false")+'"><span aria-hidden="true">'+mark+'</span><small>'+label+'</small></button>').join("");
+ const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"]];
+ bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" '+(target==="lounge"?'data-drawer="chat"':'data-section="'+target+'"')+' class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+(target==="lounge"?"Open lounge chat":label)+'" aria-expanded="'+(target==="lounge"?"false":"")+'" aria-current="'+(current===target?"page":"false")+'"><span class="jj-mobile-emblem emblem-'+mark+'" aria-hidden="true"></span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
@@ -200,7 +200,7 @@ function activityPage(){
  $("#jj-clear-history").onclick=()=>{wallet.transactions=[];try{localStorage.removeItem("jj_demo_transactions");}catch{}navigate("pitboss");};
 }
 function vipPage(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
  let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  const vipArt={SILVER:"silver",GOLD:"gold",PLATINUM:"platinum",OBSIDIAN:"obsidian"};
@@ -227,7 +227,7 @@ function cagePage(){
 function dashboardPanels(){
  const tx=wallet?.getTransactions?.()||[],stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
  const hunt=read("jj_bonus_hunt"),wagered=wallet?.getTotalWagered?.()||0;
- const tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
  let tier=tiers.findIndex(t=>wagered<t.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  const hits=tx.filter(t=>t.type==="WIN"&&Number(t.amount)>0).slice(0,3);
@@ -236,14 +236,20 @@ function dashboardPanels(){
 }
 function refreshDashboardPanels(){const panel=$("#jj-bottom-panels");if(!panel)return;const wrap=document.createElement("div");wrap.innerHTML=dashboardPanels();panel.replaceWith(wrap.firstElementChild);}
 function compactHomeFeatures(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:25000},{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
  let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
 }
 function setDrawer(name,open){
+ const mobile=window.matchMedia("(max-width:760px)").matches;
  const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
- if(!el)return;el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(window.innerWidth<=1023&&!open));if(button)button.setAttribute("aria-expanded",String(open));
+ if(!el)return;
+ if(open){const other=$(name==="sidebar"?"#jj-chat-panel":"#jj-sidebar");other?.classList.remove("jj-drawer-open");other?.setAttribute("aria-hidden",String(mobile));if(other)other.inert=mobile;}
+ el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(mobile&&!open));el.inert=mobile&&!open;if(button)button.setAttribute("aria-expanded",String(open));
+ let backdrop=$("#jj-drawer-backdrop");
+ if(!backdrop){backdrop=document.createElement("button");backdrop.type="button";backdrop.id="jj-drawer-backdrop";backdrop.setAttribute("aria-label","Close navigation panel");backdrop.hidden=true;backdrop.addEventListener("click",()=>{setDrawer("sidebar",false);setDrawer("chat",false);});document.body.appendChild(backdrop);}
+ const anyOpen=mobile&&!!document.querySelector("#jj-sidebar.jj-drawer-open,#jj-chat-panel.jj-drawer-open");backdrop.hidden=!anyOpen;
 }
 function navigate(target){
  setDrawer("sidebar",false);setDrawer("chat",false);
@@ -297,7 +303,7 @@ function bind(){
  });
  document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
  document.addEventListener("submit",async e=>{if(e.target.id!=="jj-chat-compose")return;e.preventDefault();const input=e.target.querySelector("input"),feed=$("#jj-live-chat"),value=input?.value.trim();if(!value||!feed)return;if(!window.JJ_API?.configured){const item=document.createElement("p"),badge=document.createElement("b");badge.className="jj-chat-user";const name=profileData()?.username||"YOU";badge.textContent=name+" · LOCAL";item.appendChild(badge);const role=window.JJ_CONTROL?.getBadge?.();if(role){const tag=document.createElement("span");tag.className="jj-role-badge "+role.cls;tag.textContent="["+role.text+"]";item.appendChild(tag);}item.appendChild(document.createTextNode(" "+value));feed.appendChild(item);feed.scrollTop=feed.scrollHeight;input.value="";const status=$("#jj-chat-status");if(status)status.textContent="Local preview only — connect the authenticated lounge server for shared chat.";return;}const send=e.target.querySelector("button");if(send)send.disabled=true;const status=$("#jj-chat-status");try{await window.JJ_API.sendChat(value);input.value="";if(status)status.textContent="Message sent to the lounge.";window.dispatchEvent(new CustomEvent("jj:chatRefresh"));}catch(err){if(status)status.textContent="Message not sent: "+(err.message||"connection error");}finally{if(send)send.disabled=false;}});
- document.addEventListener("click",e=>{if(e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));if($("#jj-global-search"))$("#jj-global-search").value="";if($("#jj-game-search"))$("#jj-game-search").value="";applyFilters();return;}});
+ document.addEventListener("click",e=>{if(e.target.id==="jj-drawer-backdrop"||e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));if($("#jj-global-search"))$("#jj-global-search").value="";if($("#jj-game-search"))$("#jj-game-search").value="";applyFilters();return;}});
  document.addEventListener("jj:communityRefresh",()=>{if(current==="lounge")window.JJ_COMMUNITY?.refresh?.();});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino"){refreshDashboardPanels();refreshServerHits();}else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
