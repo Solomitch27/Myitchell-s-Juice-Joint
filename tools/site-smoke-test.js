@@ -262,3 +262,8 @@ const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+const rainControl=read("js/control-panel.js");
+assert.equal((rainControl.match(/window\.setInterval\(tickRain,1000\)/g)||[]).length,1,"community rain must use exactly one one-second countdown interval");
+assert.ok(!rainControl.includes('window.setInterval(()=>{const r=events().rain'),"the duplicate community-rain DOM update interval must be removed");
+assert.ok(rainControl.includes("e.rain=null")&&rainControl.includes("save(e);")&&rainControl.includes("renderChatEvents();"),"the single rain countdown must still expire events and refresh the visible UI");
+console.log("Performance regression check passed: community rain uses one countdown timer and still expires correctly.");
