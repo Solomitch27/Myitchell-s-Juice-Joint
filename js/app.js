@@ -7,7 +7,7 @@ const games=window.JJ_GAMES||[],wallet=window.JJ_WALLET,$=s=>document.querySelec
 const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
-let current="casino";
+let current="casino",pendingVaultTransfer=null;
 function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
 function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
 function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -110,19 +110,30 @@ function vaultPage(){
  }
 }
 async function moveVault(dir){
- const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input?.value);
- if(!Number.isFinite(amount)||amount<=0)return;
- if(dir==="in"&&!window.confirm("TILT CHECK: Move "+money(amount)+" into the shared Hotbox Vault? These credits will be locked for 5 minutes before they can return to active play."))return;
+ const input=$(dir==="in"?"#jj-vault-in":"#jj-vault-out"),amount=Number(input?.value),cents=Math.round(amount*100);
+ if(!Number.isFinite(amount)||cents<=0)return;
+ if(dir==="in"&&!window.confirm("TILT CHECK: Move "+money(cents/100)+" into the shared Hotbox Vault? These credits will be locked for 5 minutes before they can return to active play."))return;
  if(dir==="out"){
   const unlock=wallet?.getVaultUnlockAt?.()||0;
   if(!window.JJ_API?.configured&&unlock>Date.now()){$("#jj-vault-status").textContent="HOTBOX LOCK ACTIVE · "+Math.ceil((unlock-Date.now())/1000)+" seconds remain.";return;}
-  if(!window.confirm("TILT CHECK: Return "+money(amount)+" to active play?"))return;
+  if(!window.confirm("TILT CHECK: Return "+money(cents/100)+" to active play?"))return;
  }
  if(window.JJ_API?.configured){
-  try{const result=await window.JJ_API.vaultTransfer(dir,amount);wallet.balance=Number(result.credits);wallet.vault=Number(result.vault);wallet.notify();vaultPage();$("#jj-vault-status").textContent=dir==="in"?"SHARED VAULT DEPOSIT COMPLETE · 5-minute server lock started.":"SHARED VAULT WITHDRAWAL COMPLETE.";updateWallet();return;}
-  catch(err){$("#jj-vault-status").textContent="SERVER VAULT TRANSFER FAILED · "+(err.message||"connection error");return;}
+  const signature=dir+"|"+cents;
+  if(!pendingVaultTransfer||pendingVaultTransfer.signature!==signature){
+   const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);
+   pendingVaultTransfer={signature,key:Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")};
+  }
+  const button=$(dir==="in"?"#jj-vault-deposit":"#jj-vault-withdraw");if(button)button.disabled=true;
+  try{
+   const result=await window.JJ_API.vaultTransfer(dir,cents/100,pendingVaultTransfer.key);
+   pendingVaultTransfer=null;wallet.balance=Number(result.credits);wallet.vault=Number(result.vault);wallet.notify();
+   vaultPage();$("#jj-vault-status").textContent=dir==="in"?"SHARED VAULT DEPOSIT COMPLETE · 5-minute server lock started.":"SHARED VAULT WITHDRAWAL COMPLETE.";
+   updateWallet();return;
+  }catch(err){$("#jj-vault-status").textContent="SERVER VAULT TRANSFER FAILED · "+(err.message||"connection error")+". Retry the same amount to safely check its result.";return;}
+  finally{if(button)button.disabled=false;}
  }
- const ok=dir==="in"?wallet?.transferToVault(amount):wallet?.withdrawFromVault(amount);
+ const ok=dir==="in"?wallet?.transferToVault(cents/100):wallet?.withdrawFromVault(cents/100);
  if(ok){vaultPage();$("#jj-vault-status").textContent=dir==="in"?"Local Vault locked for 5 minutes.":"Transfer complete.";}
  else{$("#jj-vault-status").textContent="Transfer unavailable. Check the amount and Vault lock timer.";}
  updateWallet();
