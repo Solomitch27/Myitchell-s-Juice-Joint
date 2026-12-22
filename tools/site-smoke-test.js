@@ -273,3 +273,6 @@ console.log("Approved lobby composition checks passed: six featured game cards, 
 const sixCardVisualQa=read("tools/lounge-visual-check.cjs");
 assert.ok(sixCardVisualQa.includes("expectedFeaturedCount")&&sixCardVisualQa.includes("before.cards !== expectedFeaturedCount")&&sixCardVisualQa.includes("viewport.width <= 1050 ? 2 : 6")&&sixCardVisualQa.includes("viewport.width <= 1050 ? 2 : 3"),"responsive Playwright visual QA must expect six featured desktop cards, two compact cards per row, and a three-column additional catalogue");
 console.log("Visual QA regression check passed: automated responsive checks match the six-card approved lobby layout.");
+const integrityWorkflow=read(".github/workflows/project-integrity.yml");
+assert.ok(integrityWorkflow.includes("tools/*.cjs")&&sixCardVisualQa.includes("expectedFeaturedCount"),"Project Integrity must syntax-check the updated CommonJS responsive visual-QA script");
+console.log("Build integrity check passed: CommonJS visual QA scripts are included in CI syntax validation.");
