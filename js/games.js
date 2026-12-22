@@ -42,7 +42,7 @@ window.JJ_GAMES = [
     demo: true,
     image: "assets/games/christmas-heist.svg?v=20261221-artmatch1",
     chip: "assets/chips/christmas-heist.svg?v=logo3",
-    description: "A cinematic North Pole vault job packed with loot, keys and wilds.",
+    description: "A cinematic North Pole vault job with loot symbols and a respin Hold & Win vault bonus.",
     featured: true
   },
   {

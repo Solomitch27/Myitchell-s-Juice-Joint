@@ -26,20 +26,22 @@ async function waitForBuild(){
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
+   const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-bj-deal").click();
    await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
-   const state=await page.evaluate(()=>({cards:document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length,dealDisabled:document.querySelector("#jj-bj-deal").disabled,hitDisabled:document.querySelector("#jj-bj-hit").disabled,balance:window.JJ_WALLET.getBalance()}));
-   if(state.cards!==2||state.balance>=10000)report.errors.push(id+": deal did not create two player cards and debit wager");
+   const state=await page.evaluate(()=>({cards:document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length,dealDisabled:document.querySelector("#jj-bj-deal").disabled,hitDisabled:document.querySelector("#jj-bj-hit").disabled,balance:window.JJ_WALLET.getBalance(),totalWagered:window.JJ_WALLET.getTotalWagered()}));
+   if(state.cards!==2||state.totalWagered<=beforeWagered)report.errors.push(id+": deal did not create two player cards and debit wager");
    await page.locator("#jj-blackjack [data-bj-close]").last().click();
    await page.waitForFunction(()=>document.querySelector("#jj-blackjack").hidden,undefined,{timeout:5000});
    report.checks.push({game:id,result:"deal completed",state});
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-demo-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
-   const state=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length,spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
-   if(state.spins!==1||state.cells!==30||state.balance>=10000)report.errors.push(id+": spin did not settle, board geometry is wrong, or wager was not debited");
+   const state=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length,spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered()}));
+   if(state.spins!==1||state.cells!==30||state.totalWagered<=beforeWagered)report.errors.push(id+": spin did not settle, board geometry is wrong, or wager ledger did not increase");
    await page.locator("#jj-demo-buy").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=2&&!document.querySelector("#jj-demo-buy")?.disabled,undefined,{timeout:20000});
    const standardBuy=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance()}));
@@ -55,12 +57,14 @@ async function waitForBuild(){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
+   const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-multi-spin").click();
-   const closeBlocked=await page.locator("#jj-multi-cabinet [data-multi-close]").isDisabled();
+   const closeSelector=id==="couch-lock"?".jj-couch-lobby":"[data-multi-close]";
+   const closeBlocked=await page.locator("#jj-multi-cabinet "+closeSelector).isDisabled();
    if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
-   const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
-   if(first.spins!==1||first.cells!==expected||first.balance>=10000)report.errors.push(id+": first spin did not settle, wager did not debit, or board geometry is wrong");
+   const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered()}));
+   if(first.spins!==1||first.cells!==expected||first.totalWagered<=beforeWagered)report.errors.push(id+": first spin did not settle, wager ledger did not increase, or board geometry is wrong");
    if(id==="solos-stash"){
     await page.locator("#jj-multi-paytable").click();
     const wildRule=await page.locator("#jj-multi-pay-panel").textContent();
@@ -84,13 +88,19 @@ async function waitForBuild(){
    if(!paytable)report.errors.push(id+": paytable did not open");
    const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null,rect=button?.getBoundingClientRect();return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,windowHidden:root?getComputedStyle(root.querySelector(".jj-multi-window")).display:null};});
    await page.screenshot({path:"artifacts/close-state-"+id+".png",fullPage:false});
-   const closeVisible=!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"&&(closeState.buttonRect?.width||0)>0&&(closeState.buttonRect?.height||0)>0&&closeState.windowHidden!=="none";
-   if(closeVisible){
-    try{await page.locator("#jj-multi-cabinet [data-multi-close]").click({timeout:5000});}
-    catch(error){report.errors.push(id+": visible close control click failed: "+error.message+" "+JSON.stringify(closeState));await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());}
-   }else if(!closeState.rootHidden){
-    report.errors.push(id+": close control is not visible: "+JSON.stringify(closeState));
-    await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());
+   if(id==="couch-lock"){
+    const lobby=page.locator("#jj-multi-cabinet .jj-couch-lobby");
+    if(!await lobby.isVisible())report.errors.push(id+": custom LOBBY control is not visible");
+    else await lobby.click();
+   }else{
+    const closeVisible=!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"&&(closeState.buttonRect?.width||0)>0&&(closeState.buttonRect?.height||0)>0&&closeState.windowHidden!=="none";
+    if(closeVisible){
+     try{await page.locator("#jj-multi-cabinet [data-multi-close]").click({timeout:5000});}
+     catch(error){report.errors.push(id+": visible close control click failed: "+error.message+" "+JSON.stringify(closeState));await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());}
+    }else if(!closeState.rootHidden){
+     report.errors.push(id+": close control is not visible: "+JSON.stringify(closeState));
+     await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());
+    }
    }
    await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
    report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable,closeState});

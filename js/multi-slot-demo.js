@@ -29,10 +29,11 @@
       art:"assets/symbols/christmas-heist.svg",
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
-      min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger the playable Hold & Win feature; expanding wilds are not active yet."
+      min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
     }
   };
   let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="";
+  const betByGame=Object.create(null);
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -102,7 +103,7 @@
     gameWindow.insertBefore(frame,gameWindow.firstChild);
     const screenMask=document.createElement("div");screenMask.className="jj-couch-screen-mask";screenMask.setAttribute("aria-hidden","true");
     const sideMarks=document.createElement("div");sideMarks.className="jj-couch-side-markings";sideMarks.setAttribute("aria-hidden","true");
-    sideMarks.innerHTML='<span>7 × 7<br>CLUSTERS</span><span>15,625<br>WAYS</span>';
+    sideMarks.innerHTML='<span>7 × 7<br>CLUSTERS</span><span>20<br>MAX TUMBLES</span>';
     gameWindow.appendChild(screenMask);gameWindow.appendChild(sideMarks);
     const quickTools=document.createElement("div");quickTools.className="jj-couch-quick-tools";
     quickTools.innerHTML='<button type="button" class="jj-couch-tool jj-couch-lobby" aria-label="Return to lounge">← LOBBY</button><button type="button" class="jj-couch-tool jj-couch-audio" aria-label="Toggle sound" title="Toggle sound">♫</button><button type="button" class="jj-couch-tool jj-couch-auto" aria-label="Show auto spin options" aria-expanded="false">AUTO</button>';
@@ -192,7 +193,7 @@
       });
     }catch(error){console.warn("Game audio unavailable",error);}
   }
-  function sync(){const w=window.JJ_WALLET;if(!w)return;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy);}
+  function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy);}
   let autoRunning=false;
   function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){
@@ -213,7 +214,7 @@
     });
   }
   function open(id){
-    active=CONFIG[id];if(!active)return;active.id=id;make();
+    active=CONFIG[id];if(!active)return;active.id=id;bet=betByGame[id]??1;make();
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
