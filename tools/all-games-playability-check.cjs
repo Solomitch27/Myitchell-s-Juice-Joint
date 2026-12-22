@@ -46,17 +46,21 @@ async function waitForBuild(){
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-bj-deal").click();
    await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
-   const state=await page.evaluate(()=>({cards:document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length,dealDisabled:document.querySelector("#jj-bj-deal").disabled,hitDisabled:document.querySelector("#jj-bj-hit").disabled,balance:window.JJ_WALLET.getBalance(),totalWagered:window.JJ_WALLET.getTotalWagered()}));
-   if(state.cards!==2||state.totalWagered<=beforeWagered)report.errors.push(id+": deal did not create two player cards and debit wager");
-   const actions={hit:false,stand:false,doubleDown:false};
+   const state=await page.evaluate(()=>({cards:document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length,dealDisabled:document.querySelector("#jj-bj-deal").disabled,hitDisabled:document.querySelector("#jj-bj-hit").disabled,splitControl:!!document.querySelector("#jj-bj-split"),insuranceControl:!!document.querySelector("#jj-bj-insurance"),balance:window.JJ_WALLET.getBalance(),totalWagered:window.JJ_WALLET.getTotalWagered()}));
+   if(state.cards!==2||state.totalWagered<=beforeWagered||!state.splitControl||!state.insuranceControl)report.errors.push(id+": deal, wager or Split/Insurance controls are missing");
+   const actions={hit:false,stand:false,doubleDown:false,split:false,insuranceOffered:false};
+   if(await page.locator("#jj-bj-insurance").isVisible()){actions.insuranceOffered=true;await page.locator("#jj-bj-decline").click();}
+   if(!await page.locator("#jj-bj-split").isDisabled()){await page.locator("#jj-bj-split").click();actions.split=true;}
    if(!await page.locator("#jj-bj-hit").isDisabled()){await page.locator("#jj-bj-hit").click();actions.hit=true;}
-   if(!await page.locator("#jj-bj-stand").isDisabled()){await page.locator("#jj-bj-stand").click();actions.stand=true;}
+   for(let hand=0;hand<4&&!await page.locator("#jj-bj-stand").isDisabled();hand++){await page.locator("#jj-bj-stand").click();actions.stand=true;}
    await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
    if(!await page.locator("#jj-bj-deal").isDisabled()){
     await page.locator("#jj-bj-deal").click();
-    await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
-    if(!await page.locator("#jj-bj-double").isDisabled()){await page.locator("#jj-bj-double").click();actions.doubleDown=true;}
-    else if(!await page.locator("#jj-bj-stand").isDisabled()){await page.locator("#jj-bj-stand").click();actions.stand=true;}
+    await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length>=2,undefined,{timeout:10000});
+    if(await page.locator("#jj-bj-insurance").isVisible()){actions.insuranceOffered=true;await page.locator("#jj-bj-decline").click();}
+    if(!await page.locator("#jj-bj-split").isDisabled()){await page.locator("#jj-bj-split").click();actions.split=true;}
+    else if(!await page.locator("#jj-bj-double").isDisabled()){await page.locator("#jj-bj-double").click();actions.doubleDown=true;}
+    for(let hand=0;hand<4&&!await page.locator("#jj-bj-stand").isDisabled();hand++){await page.locator("#jj-bj-stand").click();actions.stand=true;}
     await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
    }
    await page.locator("#jj-blackjack [data-bj-close]").last().click();
