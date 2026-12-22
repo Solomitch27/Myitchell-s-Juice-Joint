@@ -7,17 +7,6 @@
  --jj-atmo-panel-strong:rgba(10,8,11,.78);
  --jj-atmo-edge:rgba(222,174,119,.26);
 }
-/* Keep the two approved lounge photographs as the environmental layers. */
-body{
- background-color:#080709!important;
- background-image:
-  linear-gradient(180deg,rgba(5,4,6,.18),rgba(5,4,6,.36) 58%,rgba(5,4,6,.48)),
-  url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
- background-position:center top!important;
- background-size:cover!important;
- background-repeat:no-repeat!important;
- background-attachment:fixed!important;
-}
 /* Let the lounge photograph read through the non-game lobby surfaces. */
 .jj-lobby-tools,
 .jj-feature-panel,
