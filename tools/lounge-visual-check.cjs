@@ -4,6 +4,8 @@ const { chromium } = require("playwright");
 const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
 fs.mkdirSync("artifacts", { recursive: true });
 const report = { site, checks: [], errors: [] };
+const registrySource = fs.readFileSync("js/games.js", "utf8");
+const expectedFeaturedCount = Math.min((registrySource.match(/featured:\\s*true/g) || []).length, 6);
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
@@ -39,7 +41,7 @@ async function inspect(browser, name, viewport, mobile) {
   url.searchParams.set("lounge-visual-check", String(Date.now()));
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
-  await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  await page.waitForFunction(expected => document.querySelectorAll("#jj-featured-games .jj-game-card").length === expected, expectedFeaturedCount);
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
@@ -87,7 +89,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
-  if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (before.cards !== expectedFeaturedCount) report.errors.push(name + ": expected "+expectedFeaturedCount+" featured games, found "+before.cards+".");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
@@ -97,13 +99,10 @@ async function inspect(browser, name, viewport, mobile) {
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
-  const expectedColumns = viewport.width <= 1050 ? 2 : 3;
-  if (before.cardColumns !== expectedColumns) report.errors.push(name + ": featured grid should use "+expectedColumns+" columns, found "+before.cardColumns+".");
-  if (before.lobbyColumns !== expectedColumns) report.errors.push(name + ": full casino lobby should use "+expectedColumns+" columns, found "+before.lobbyColumns+".");
-  if ((phone && viewport.width >= 371 || tabletLandscape) && before.featuredCards.length === 3) {
-    const third=before.featuredCards[2],center=before.featuredGridRect.x+before.featuredGridRect.width/2;
-    if (third.gridColumn !== "1 / -1" || Math.abs(third.x+third.width/2-center)>2) report.errors.push(name + ": the third featured pick should be centered beneath the two-column row.");
-  }
+  const expectedFeaturedColumns = viewport.width <= 1050 ? 2 : 6;
+  const expectedLobbyColumns = viewport.width <= 1050 ? 2 : 3;
+  if (before.cardColumns !== expectedFeaturedColumns) report.errors.push(name + ": featured grid should use "+expectedFeaturedColumns+" columns, found "+before.cardColumns+".");
+  if (before.lobbyColumns !== expectedLobbyColumns) report.errors.push(name + ": additional game catalogue should use "+expectedLobbyColumns+" columns, found "+before.lobbyColumns+".");
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
   if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
   if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
