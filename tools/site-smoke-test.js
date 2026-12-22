@@ -238,3 +238,5 @@ assert.ok(loungeCommunity.includes("THE HOUSE REGULARS")&&loungeCommunity.includ
 assert.ok(loungeCommunity.includes("NOT LIVE CUSTOMERS")&&loungeCommunity.includes("data-open-floor-activity"),"simulated house activity must be clearly separated from real customer presence and offer a route to its chat tab.");
 assert.ok(loungeCommunityCss.includes(".jj-house-floor-card")&&loungeCommunityCss.includes("@media(max-width:760px)"),"house activity feature must have responsive destination styling.");
 console.log("Lounge destination checks passed: real community actions remain distinct from the 100-character simulated house floor.");
+
+assert.ok(app.includes('drawer.hasAttribute("data-open-floor-activity")')&&app.includes('document.querySelector("[data-chat-tab=ai]")?.click()'),"Lounge floor activity shortcut must open the chat drawer directly on its house activity tab.");
