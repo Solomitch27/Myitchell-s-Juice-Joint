@@ -4,12 +4,12 @@
   "use strict";
   const markBroken = (img) => {
     if (!(img instanceof HTMLImageElement)) return;
-    if (img.closest(".jj-game-art")) {
-      img.closest(".jj-game-art").classList.add("jj-art-missing");
-      return;
-    }
     if (img.closest(".jj-game-chip")) {
       img.closest(".jj-game-chip").classList.add("jj-chip-missing");
+      return;
+    }
+    if (img.closest(".jj-game-art")) {
+      img.closest(".jj-game-art").classList.add("jj-art-missing");
     }
   };
   const check = (root) => {
