@@ -192,3 +192,16 @@ assert.ok(rainRoute.includes("ROUND(credits*100)>=?")&&rainRoute.includes("eachC
 assert.ok(rainApi.includes("rain: (amount, recipients, idempotencyKey)")&&rainCommunity.includes("pendingRain={signature,key:")&&rainCommunity.includes("Retry the same amount"),"Rain UI must preserve its retry key after an uncertain network result");
 assert.ok(rainMigration.includes("CREATE TABLE IF NOT EXISTS rain_transfers")&&rainMigration.includes("claim_token TEXT NOT NULL UNIQUE")&&rainMigration.includes("json_valid(recipient_ids_json)")&&rainMigration.includes("recipient_count BETWEEN 1 AND 50"),"Rain migration must constrain unique claims and recorded recipients");
 console.log("Community Rain checks passed: atomic distribution, sender guard, recipient ledger, integer-cent allocation and safe retries.");
+
+const raffleWorker=read("backend/worker.js"),raffleApi=read("js/lounge-api.js"),raffleControl=read("js/control-panel.js"),raffleMigration=read("backend/migrations/010-auditable-raffle-draws.sql");
+const raffleAt=raffleWorker.indexOf('p==="/events/raffle/draw"'),raffleEnd=raffleWorker.indexOf('return out({error:"NOT_FOUND"},404);',raffleAt),raffleRoute=raffleWorker.slice(raffleAt,raffleEnd);
+const raffleGetAt=raffleWorker.indexOf('p==="/raffle"'),raffleGetEnd=raffleWorker.indexOf('if(req.method==="GET"&&p==="/bounties")',raffleGetAt),raffleGet=raffleWorker.slice(raffleGetAt,raffleGetEnd);
+assert.ok(raffleRoute.includes("await requireStream")&&raffleRoute.includes("closes_at<=?"),"raffle draw must be role-gated and only occur after close");
+assert.ok(raffleRoute.includes("crypto.getRandomValues")&&raffleRoute.includes("ceiling")&&raffleRoute.includes("ticketRoll"),"raffle selection must use server randomness with unbiased bounded sampling");
+assert.ok(raffleRoute.includes("env.DB.batch([")&&raffleRoute.includes("claim_token=?")&&raffleRoute.includes("raffle_draws"),"raffle close, prize and audit record must be one guarded D1 batch");
+assert.ok(raffleRoute.includes("wallet_operations")&&raffleRoute.includes("raffle_prize"),"raffle prize must be written to server wallet history");
+assert.ok(raffleRoute.includes("IDEMPOTENCY_KEY_REUSED")&&raffleRoute.includes("replayed:true"),"raffle draw retries must return the original winner without a second prize");
+assert.ok(raffleGet.includes("draw_ready")&&raffleGet.includes("my_tickets"),"raffle list must expose closed draw-ready status and per-raffle ticket counts");
+assert.ok(raffleApi.includes("drawRaffle: (raffleId,prize,idempotencyKey)")&&raffleControl.includes("__jjPendingRaffleDraw")&&raffleControl.includes("draw_ready"),"PitBoss raffle UI must retain retry key and select only a closed raffle");
+assert.ok(raffleMigration.includes("raffle_id INTEGER NOT NULL UNIQUE")&&raffleMigration.includes("ticket_roll INTEGER NOT NULL CHECK(ticket_roll >= 0 AND ticket_roll < total_tickets)")&&raffleMigration.includes("claim_token TEXT NOT NULL UNIQUE"),"raffle migration must enforce one draw and preserve ticket roll proof");
+console.log("Golden Ticket checks passed: closed-only draw, unbiased server selection, atomic prize, audit row and safe retry.");
