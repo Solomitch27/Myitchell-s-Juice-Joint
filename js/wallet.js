@@ -37,21 +37,27 @@ window.JJ_WALLET = {
   },
 
   getDailyReloadStatus() {
-    const date = new Date();
-    const day = [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+    const now = Date.now();
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem("jj_cage_daily_reloads") || "{}"); } catch (error) {}
-    const claims = saved.day === day && Number.isInteger(saved.claims) ? Math.max(0,Math.min(4,saved.claims)) : 0;
-    return { day, claims, remaining: 4-claims, amount: 4000, available: this.balance === 0 && claims < 4 };
+    const lastClaim = Number(saved.claimedAt) || (saved.day && Number(saved.claims) > 0 ? new Date(saved.day + "T00:00:00").getTime() : 0);
+    const availableAt = lastClaim > 0 ? lastClaim + 24 * 60 * 60 * 1000 : 0;
+    const available = this.balance === 0 && (!lastClaim || now >= availableAt);
+    const totalClaims = Math.max(0, Number(saved.totalClaims) || 0);
+    const claims = lastClaim && now < availableAt ? 1 : 0;
+    return { claims, remaining: available ? 1 : 0, amount: 4000, available, totalClaims, progress: totalClaims % 5, nextClaimAt: availableAt };
   },
 
   claimDailyReload() {
     const status = this.getDailyReloadStatus();
     if (this.balance !== 0 || !status.available) return false;
-    const next = { day: status.day, claims: status.claims + 1 };
+    const now = Date.now();
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("jj_cage_daily_reloads") || "{}"); } catch (error) {}
+    const next = { ...saved, claimedAt: now, totalClaims: Math.max(0, Number(saved.totalClaims) || 0) + 1 };
     try { localStorage.setItem("jj_cage_daily_reloads", JSON.stringify(next)); } catch (error) { return false; }
     this.balance += status.amount;
-    this.record("PROMO", status.amount, "The Cage $0-balance reload (" + next.claims + "/4)");
+    this.record("PROMO", status.amount, "The Cage 24-hour zero-balance reload");
     this.notify();
     return { ...this.getDailyReloadStatus(), credited: status.amount };
   },
@@ -60,7 +66,7 @@ window.JJ_WALLET = {
 
   getTabStatus() {
     let debt=0;try{debt=Math.max(0,Number(localStorage.getItem("jj_tab_debt")||0));}catch{}
-    return { debt, limit:5000, available:this.balance===0&&debt===0, garnishRate:0.30 };
+    return { debt, limit:2500, available:this.balance===0&&debt===0, garnishRate:0.30 };
   },
 
   claimTab() {
