@@ -43,6 +43,9 @@ async function inspect(browser, name, viewport, mobile) {
       resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,
       profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
+      featuredDisplay:getComputedStyle($("#jj-featured-games")).display,
+      featuredGrid:getComputedStyle($("#jj-featured-games")).gridTemplateColumns,
+      featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
@@ -89,7 +92,7 @@ async function inspect(browser, name, viewport, mobile) {
   const filtered = await page.locator("#jj-featured-games .jj-game-card:visible").count();
   if (filtered !== 1) report.errors.push(name + ": game search should leave one Couch Lock card, found "+filtered+".");
   await page.locator("#jj-game-search").fill("no-such-game");
-  const emptyMessage = await page.locator(".jj-no-games").isVisible();
+  const emptyMessage = await page.locator("#jj-featured-games .jj-no-games").isVisible();
   if (!emptyMessage) report.errors.push(name + ": no-results message did not appear.");
   if (pageErrors.length) report.errors.push(name + ": browser exceptions: "+pageErrors.join(" | "));
   report.checks.push({device:name,metrics:before,filteredCards:filtered,emptyMessage,browserExceptions:pageErrors});
