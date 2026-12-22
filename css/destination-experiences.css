@@ -37,3 +37,6 @@
 .jj-hit-refresh:disabled{opacity:.6;cursor:wait}
 @media(max-width:760px){.jj-vip-server-panel{grid-template-columns:1fr;padding:18px}.jj-vip-server-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.jj-vip-server-metrics{grid-template-columns:1fr}.jj-hit-board-tools{align-items:flex-start;flex-direction:column}}
+
+@media(min-width:761px){.jj-vip-ladder{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.jj-vip-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}

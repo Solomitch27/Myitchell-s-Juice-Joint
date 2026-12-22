@@ -234,7 +234,7 @@ assert.ok(app.includes("function sportsPage()")&&app.includes("SPORTS CATEGORIES
 assert.ok(app.includes("function liveCasinoPage()")&&app.includes("TABLE COLLECTION")&&app.includes("LIVE PROVIDER NOT CONNECTED"),"Live Casino must have a designed room directory with honest provider status.");
 assert.ok(app.includes("function promotionsPage()")&&app.includes("YOUR PERSONAL QUEUE")&&app.includes("PROMOTION ENGINE NOT ACTIVE"),"Promotions must combine the offer board and saved hunt queue without pretending rewards are active.");
 assert.ok(!app.includes('placeholder("LIVE CASINO"')&&!app.includes('placeholder("SPORTSBOOK"'),"Sportsbook and Live Casino must no longer render generic placeholder pages.");
-assert.ok(index.includes("destination-experiences.css?v=20261222-destinations1"),"destination experience styles must be cache-busted and loaded.");
+assert.ok(index.includes("destination-experiences.css?v=20261222-vip-hitboard2"),"destination experience styles must be cache-busted and loaded.");
 
 const loungeCommunity=read("js/lounge-community.js"),loungeCommunityCss=read("css/lounge-community.css");
 assert.ok(loungeCommunity.includes("THE HOUSE REGULARS")&&loungeCommunity.includes("100 fictional house characters"),"Lounge destination must explain the 100-character house simulation.");
