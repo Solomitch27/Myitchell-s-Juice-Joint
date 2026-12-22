@@ -81,3 +81,6 @@ Run against a separate non-production D1 database and a deployed staging Worker:
 ## Launch policy
 
 Until trusted game settlement and live D1 integration tests pass, keep the connected-wallet and stream tools in preview/disabled state and label local game activity as demo-only. All credits and awards are virtual with no cash value. No production deployment is implied by a successful repository CI run.
+
+
+The repository's browser workflow also opens every currently playable cabinet against the checked-out source, verifies the shared audio controls, and exercises the Blackjack deal/action flow. These are local-demo UI tests; they do not replace live D1 account, settlement, or concurrency tests.
