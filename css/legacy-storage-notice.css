@@ -1,0 +1,4 @@
+.jj-legacy-storage-notice{display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;padding:12px 15px;border:1px solid rgba(226,177,94,.62);border-left:3px solid #d7a456;border-radius:9px;background:linear-gradient(135deg,rgba(74,47,20,.42),rgba(20,17,15,.96));color:#f0dfbf;font-size:12px;line-height:1.5}
+.jj-legacy-storage-notice strong{flex:0 0 auto;color:#f2c47d;letter-spacing:1px;font-size:10px}
+.jj-legacy-storage-notice span{min-width:0}
+@media(max-width:560px){.jj-legacy-storage-notice{display:block}.jj-legacy-storage-notice strong{display:block;margin-bottom:4px}}
