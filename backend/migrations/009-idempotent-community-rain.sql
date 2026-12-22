@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS rain_transfers (
   requested_cents INTEGER NOT NULL CHECK(requested_cents > 0),
   amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
   each_cents INTEGER NOT NULL CHECK(each_cents > 0),
-  recipient_count INTEGER NOT NULL CHECK(recipient_count BETWEEN 2 AND 50),
+  recipient_count INTEGER NOT NULL CHECK(recipient_count BETWEEN 1 AND 50),
   recipient_ids_json TEXT NOT NULL CHECK(json_valid(recipient_ids_json)),
   request_hash TEXT NOT NULL CHECK(length(request_hash)=64),
   claim_token TEXT NOT NULL UNIQUE CHECK(length(claim_token)=32),
