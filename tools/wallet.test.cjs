@@ -21,6 +21,7 @@ function createWallet(initial = {}) {
   class CustomEvent { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } }
   const context = {
     window: {}, localStorage, sessionStorage, document, CustomEvent,
+    dispatchEvent: event => events.push(event),
     crypto: webcrypto, Date, Math, Number, String, JSON, Object, Array,
     console, setTimeout, clearTimeout
   };
