@@ -12,7 +12,7 @@ for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snow
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
   if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
-assert.ok(css.includes(".jj-game-chip{position:absolute")&&!/^\\.jj-game-chip\\s*\\{\\s*display\\s*:\\s*none\\s*!important\\s*;?\\s*\\}/m.test(css)&&!artCss.includes("#jj-casino-lobby .jj-game-chip"),"casino lobby chips must remain visible; do not globally suppress the custom chip artwork");
+assert.ok(css.includes(".jj-game-chip{position:absolute")&&!/^\.jj-game-chip\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/m.test(css)&&!artCss.includes("#jj-casino-lobby .jj-game-chip"),"casino lobby chips must remain visible; do not globally suppress the custom chip artwork");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
