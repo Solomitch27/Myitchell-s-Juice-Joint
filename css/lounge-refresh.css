@@ -82,8 +82,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .jj-drop-countdown b{color:#aee39c;font-size:18px;font-variant-numeric:tabular-nums}
 #jj-main{
  grid-column:2!important;grid-row:2!important;min-width:0!important;padding:20px clamp(16px,2vw,30px) 34px!important;
- overflow-x:clip;background:transparent!important
-}
+ overflow-x:clip}
 #jj-lounge-banner{
  position:relative;isolation:isolate;display:flex;align-items:center;min-height:265px!important;
  height:clamp(245px,21vw,320px)!important;max-height:320px!important;margin:0 0 22px!important;
