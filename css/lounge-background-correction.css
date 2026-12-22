@@ -1,7 +1,7 @@
 /* Shared environment backgrounds are centralized in lounge-final-lock.css; this file owns footer geometry and responsive spacing. */
 /* BACKGROUND / FOOTER CORRECTION — preserve approved lounge photos, never use the replica screenshot as artwork. */
 /* One page-wide lounge layer, with the moody room photo confined to the main content region. */
-html,body{min-height:100%;background-color:#080709!important}
+html,body{min-height:100%}
 /* Footer is a real end-cap, not a transparent window onto the content behind it. */
 #jj-footer{
  position:relative!important;
@@ -9,12 +9,7 @@ html,body{min-height:100%;background-color:#080709!important}
  min-height:88px!important;
  margin:0!important;
  padding:22px 18px!important;
- border-top:1px solid rgba(218,169,111,.30)!important;
- background:linear-gradient(180deg,rgba(12,9,12,.98),rgba(7,6,8,.99))!important;
- color:#b9aaa0!important;
- box-shadow:0 -10px 30px rgba(0,0,0,.30)!important;
- backdrop-filter:blur(14px)!important;
-}
+ box-shadow:0 -10px 30px rgba(0,0,0,.30)!important}
 #jj-footer p{margin:4px 0!important;line-height:1.5!important}
 @media(max-width:760px){
  #jj-footer{padding:18px 14px calc(94px + env(safe-area-inset-bottom))!important}
