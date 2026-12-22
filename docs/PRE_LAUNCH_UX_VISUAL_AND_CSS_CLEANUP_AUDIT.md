@@ -122,3 +122,7 @@ These sources inform general interaction patterns only. Juice Joint retains its 
 - Added an automated SQLite validation of the D1 base schema and migrations 002–010, and documented backend provisioning and the trusted-settlement release gate in `backend/README.md`.
 - Extended the browser playability workflow to exercise every currently playable cabinet and verify cabinet/header audio synchronization. The run against the latest source is pending; do not mark this check passed until its exact-head artifact is available.
 - The core wallet, game and community services are still not a production-connected shared game economy. The Worker API origin is blank and must be provisioned/configured; trusted server-side game settlement remains the largest launch blocker.
+
+- PitBoss no longer accepts hardcoded/local Host or Mod PINs. It remains locked until a signed-in account has a matching server-provisioned role; the browser cannot grant roles or submit a manual raffle ticket list.
+- Midnight Blackjack now includes up to four split hands, split-ace one-card stands, double after split, Ace-upcard insurance at 2:1, 3:2 natural blackjack, dealer stands on soft 17, and the requested 120ms card-slide motion. The full cabinet browser test is being extended to exercise those states.
+- Offline live-chat placeholders and the fake static Make It Rain countdown were removed. The local chat is explicitly marked as local-only; the rain timer is shown only for an actual server event.
