@@ -9,7 +9,4 @@ CREATE TABLE IF NOT EXISTS bonus_claims(
  player_id TEXT NOT NULL REFERENCES players(id),claimed_at INTEGER NOT NULL,
  UNIQUE(code_id,player_id)
 );
-CREATE TABLE IF NOT EXISTS raffle_draws(
- id INTEGER PRIMARY KEY AUTOINCREMENT,raffle_id INTEGER NOT NULL REFERENCES raffles(id),
- winner_player_id TEXT NOT NULL REFERENCES players(id),drawn_at INTEGER NOT NULL,drawn_by TEXT NOT NULL
-);
+-- raffle_draws is created with its complete auditable schema in migration 010.
