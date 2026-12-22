@@ -13,8 +13,7 @@
 }
 html{background:#080709!important;scroll-behavior:smooth}
 body{
- color:var(--jj-shell-text);
- background-color:#080709!important}
+ color:var(--jj-shell-text)}
 #jj-header{
  box-shadow:0 8px 28px rgba(0,0,0,.28)!important}
 #jj-header .jj-brand img{filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
