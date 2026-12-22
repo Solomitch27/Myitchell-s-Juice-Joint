@@ -77,7 +77,7 @@ assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch
 assert.ok(/css\/style\.css\?v=[^"]+/.test(index),"responsive lounge styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must remain in the six-game lobby registry");
-assert.ok(read("js/app.js").includes("slice(0,3)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured floor must rotate three picks while the full lobby retains all six games");
+assert.ok(app.includes('picks=sorted.filter(g=>g.featured).slice(0,6);')&&app.includes("const featuredIds=new Set(picks.map(g=>g.id));")&&games.includes('id: "midnight-blackjack"'),"featured floor must render six original games without duplicating them below");
 assert.ok(read("js/app.js").includes("VIP CLUB · LOCAL DEMO"),"homepage VIP shortcut must not imply browser-only wager progress is verified account status");
 assert.ok(read("js/app.js").includes("LOCAL DEMO PROGRESS · NOT ACCOUNT VIP")&&read("js/app.js").includes("jj-vip-verified-bets")&&read("js/app.js").includes("SETTLEMENT NOT CONNECTED"),"VIP must separate local demo progression from verified account rewards");
 assert.ok(read("js/app.js").includes("data-refresh-hit-feed")&&read("js/app.js").includes("refreshServerHits().finally"),"Recent Hits must expose a working server-feed refresh control");
@@ -86,8 +86,8 @@ assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app
 assert.ok(read("js/app.js").includes("jj-quick-count")&&read("js/app.js").includes("♛")&&!read("js/app.js").includes("jj-panel-bonus"),"Bonus Hunt must have one crown/count shortcut and no duplicate lower panel");
 assert.ok(read("js/app.js").includes("jj-cage-open-vault")&&!read("js/navigation.js").includes('target: "vault"'),"Vault must be accessed from inside The Cage rather than a separate main navigation location");
 assert.ok(css.includes("jj-vip-track")||read("css/style.css").includes("jj-vip-track"),"VIP progress track styles must exist");
-assert.ok(read("js/app.js").includes("THREE SPOTS · ROTATING FLOOR PICKS")&&read("js/app.js").includes("id=\"jj-casino-lobby\"")&&read("js/app.js").includes("jj-full-floor"),"home must show three rotating featured picks plus the complete six-game casino lobby");
-assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop featured lobby must use a balanced three-column grid");
+assert.ok(app.includes("FEATURED GAMES")&&app.includes("id=\"jj-casino-lobby\"")&&app.includes("jj-full-floor")&&app.includes("fullFloor.hidden=collection.length===0"),"home must show the approved six-card featured shelf and hide an empty duplicate catalogue");
+assert.ok(read("css/stake-inspired-lobby-lock.css").includes("grid-template-columns:repeat(6,minmax(0,1fr))!important"),"desktop featured lobby must use the approved six-column game row");
 assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
 assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("couch-lock-cabinet.png"),"Couch Lock must use the supplied cabinet art as the responsive game surround");
 assert.ok(css.includes(".jj-couch-cabinet-art")&&css.includes("object-fit:cover"),"Couch Lock must use its supplied cabinet art responsively without stretching on mobile");
