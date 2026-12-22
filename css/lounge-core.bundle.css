@@ -2912,8 +2912,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   background:transparent;border:0;color:transparent;font-size:0;box-shadow:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-ante,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-sound{display:none}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo{display:none}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-auto-stop{
   left:8.2%;bottom:1%;width:7%;height:4%;background:#172519d9;
   border:1px solid #729b4d;color:#e8f3c7;font-size:9px;
