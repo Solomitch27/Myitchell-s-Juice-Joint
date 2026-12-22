@@ -1305,6 +1305,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 #jj-multi-cabinet{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:clamp(8px,2vw,28px);background:rgba(4,3,6,.94);backdrop-filter:blur(12px);overflow:auto}
 .jj-multi-window{width:min(1180px,100%);max-height:96vh;overflow:auto;border:2px solid var(--game-accent,#bd8a4b);border-radius:18px;background:radial-gradient(ellipse at 50% 0,var(--game-glow,#39251c),#111015 62%);box-shadow:0 25px 90px #000c,inset 0 0 40px #fff08}
 .jj-multi-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid var(--game-accent,#bd8a4b)}
+/* Keep the close control available while a long paytable or bonus panel is scrolled. */
+#jj-multi-cabinet .jj-multi-head{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#17141a,#100e13);}
 .jj-multi-head small{color:#c8a77a;letter-spacing:2px;font-weight:800}.jj-multi-head h2{margin:5px 0;color:#fff4e5;font:900 clamp(24px,4vw,42px) Georgia,serif;letter-spacing:1px}.jj-multi-head p{margin:0;color:#c3a98d;font-size:11px;letter-spacing:2px}
 .jj-multi-close{border:1px solid #98714a;background:#241c20;color:#fff;padding:10px 14px;border-radius:8px}
 .jj-multi-wallet{display:flex;justify-content:space-between;padding:12px 20px;color:#bda98e;background:#0e0d11}.jj-multi-wallet strong{color:#f1bd73;font-size:20px}
