@@ -11,7 +11,7 @@ body{
  background-color:#080709!important;
  background-image:
   linear-gradient(180deg,rgba(5,4,6,.18),rgba(5,4,6,.36) 58%,rgba(5,4,6,.48)),
-  url("../Moody%20Luxurious%20Speakeasy%20Lounge.png")!important;
+  url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
  background-position:center top!important;
  background-size:cover!important;
  background-repeat:no-repeat!important;
@@ -22,7 +22,7 @@ body{
  background-color:transparent!important;
  background-image:
   linear-gradient(180deg,rgba(6,5,7,.24),rgba(7,6,8,.36) 48%,rgba(7,6,8,.48)),
-  url("../Moody%20Luxurious%20Speakeasy%20Lounge.png")!important;
+  url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
  background-position:center top!important;
  background-size:cover!important;
  background-repeat:no-repeat!important;
