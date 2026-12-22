@@ -53,7 +53,9 @@ async function inspect(browser, name, viewport, mobile) {
     };
   });
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
-  if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");\n  if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");\n  if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
+  if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
+  if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
   if (!before.bodyBackground.toLowerCase().includes("moody-luxurious-speakeasy-lounge.webp") || before.bodyBackground.toLowerCase().includes("midnight-juice-joint-casino-lounge")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
   if (before.mainBackground !== "none") report.errors.push(name + ": main content must reveal the shared page background without a second image layer.");
   const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
