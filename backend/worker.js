@@ -127,9 +127,29 @@ export default {async fetch(req,env){
    return out({transactions,source:"SERVER_LEDGER",gameSettlementActive:rounds.results.length>0});
   }
   if(req.method==="POST"&&p==="/vault/transfer"){
-   const b=await read(req),amount=amt(b.amount),direction=String(b.direction||""),now=Date.now();if(!amount||!["in","out"].includes(direction))return out({error:"INVALID_VAULT_TRANSFER"},400);
-   if(direction==="in"){const moved=await env.DB.prepare("UPDATE players SET credits=credits-?,vault=vault+?,vault_lock_until=? WHERE id=? AND credits>=? RETURNING credits,vault").bind(amount,amount,now+300000,u.id,amount).first();if(!moved)return out({error:"INSUFFICIENT_CREDITS"},409);await env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"VAULT_IN",-amount,"Hotbox Vault deposit",now).run();return out({ok:true,...moved,unlockAt:now+300000});}
-   const moved=await env.DB.prepare("UPDATE players SET credits=credits+?,vault=vault-? WHERE id=? AND vault>=? AND vault_lock_until<=? RETURNING credits,vault").bind(amount,amount,u.id,amount,now).first();if(!moved)return out({error:"VAULT_LOCKED_OR_INSUFFICIENT"},409);await env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"VAULT_OUT",amount,"Hotbox Vault withdrawal",now).run();return out({ok:true,...moved});
+   if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403);
+   const b=await read(req),amount=amt(b.amount),cents=Math.round(amount*100),direction=String(b.direction||""),requestId=String(b.idempotencyKey||""),now=Date.now();
+   if(!cents||!["in","out"].includes(direction)||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"INVALID_VAULT_TRANSFER"},400);
+   const key="vault:"+requestId,requestHash=await hash(u.id+"|"+direction+"|"+cents),claimToken=rand(16),unlockAt=direction==="in"?now+300000:0;
+   const condition=direction==="in"?"EXISTS(SELECT 1 FROM players WHERE id=? AND ROUND(credits*100)>=?)":"EXISTS(SELECT 1 FROM players WHERE id=? AND ROUND(vault*100)>=? AND vault_lock_until<=?)";
+   const binds=direction==="in"?[u.id,cents]:[u.id,cents,now];
+   const update=direction==="in"
+    ?env.DB.prepare("UPDATE players SET credits=credits-(?/100.0),vault=vault+(?/100.0),vault_lock_until=? WHERE id=? AND EXISTS(SELECT 1 FROM vault_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(cents,cents,unlockAt,u.id,key,requestHash,claimToken)
+    :env.DB.prepare("UPDATE players SET credits=credits+(?/100.0),vault=vault-(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM vault_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(cents,cents,u.id,key,requestHash,claimToken);
+   const opAmount=direction==="in"?-cents:cents,kind=direction==="in"?"VAULT_IN":"VAULT_OUT",note=direction==="in"?"Hotbox Vault deposit":"Hotbox Vault withdrawal";
+   const batch=await env.DB.batch([
+    env.DB.prepare("INSERT INTO vault_transfers(idempotency_key,player_id,direction,amount_cents,request_hash,status,created_at,claim_token) SELECT ?,?,?,?,?,'completed',?,? WHERE "+condition+" AND NOT EXISTS(SELECT 1 FROM vault_transfers WHERE idempotency_key=?)").bind(key,u.id,direction,cents,requestHash,now,claimToken,...binds,key),
+    update,
+    env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?/100.0,?,? WHERE EXISTS(SELECT 1 FROM vault_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(u.id,kind,opAmount,note,now,key,requestHash,claimToken),
+    env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'vault_transfer','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM vault_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(key+":wallet",u.id,opAmount,direction,requestHash,now,now,u.id,key,requestHash,claimToken)
+   ]);
+   if(!Number(batch[0]?.meta?.changes||0)){
+    const prior=await env.DB.prepare("SELECT request_hash FROM vault_transfers WHERE idempotency_key=? AND player_id=?").bind(key,u.id).first();
+    if(prior){if(prior.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);const current=await env.DB.prepare("SELECT credits,vault,vault_lock_until FROM players WHERE id=?").bind(u.id).first();return out({ok:true,replayed:true,...current,unlockAt:current?.vault_lock_until||0});}
+    return out({error:direction==="in"?"INSUFFICIENT_CREDITS":"VAULT_LOCKED_OR_INSUFFICIENT"},409);
+   }
+   const current=await env.DB.prepare("SELECT credits,vault,vault_lock_until FROM players WHERE id=?").bind(u.id).first();
+   return out({ok:true,replayed:false,...current,unlockAt:current?.vault_lock_until||0});
   }
   if(req.method==="POST"&&p==="/tip"){
    if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403);
