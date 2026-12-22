@@ -42,6 +42,7 @@ function profilePage(){
    localStorage.setItem("jj_local_profile",JSON.stringify({username:result.player.gamerTag,accountId:result.player.id,createdAt:new Date().toISOString()}));
    pin.value="";profileButton();status.textContent="SIGNED IN · "+result.player.gamerTag+" · shared account connected.";
    const w=await window.JJ_API.wallet();const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";
+   if(!$("#jj-server-history")&&summary){const panel=document.createElement("section");panel.className="jj-feature-panel jj-account-history";panel.innerHTML='<h3>SERVER ACCOUNT ACTIVITY</h3><p>Verified server wallet operations and settled rounds only. Local demo spins are not included.</p><div id="jj-server-history" class="jj-server-history" aria-live="polite">Loading server ledger…</div>';summary.after(panel);}
    await loadServerHistory();if(!$("#jj-account-logout")){const out=document.createElement("button");out.type="button";out.id="jj-account-logout";out.className="jj-text-action";out.textContent="SIGN OUT";form.querySelector(".jj-profile-actions").append(out);out.onclick=logout;}
   }catch(err){status.textContent="Account action failed: "+(err.message||"server unavailable");}
   finally{buttons.forEach(x=>x.disabled=false);}
