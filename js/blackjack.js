@@ -132,5 +132,7 @@ function settleHands(playerNatural=false){
  phase="ready";render(false);message(results.join(" · ")||"ROUND COMPLETE.");sync();
 }
 document.addEventListener("jj:launchGame",e=>{if(e.detail?.gameId==="midnight-blackjack")open();});
-window.JJ_BLACKJACK={open,close};
+const blackjackApi={open,close};
+if(location.hostname==="127.0.0.1"||location.hostname==="localhost")blackjackApi.__testRig=state=>{hands=(state.hands||[]).map(hand=>({...hand,cards:[...hand.cards]}));dealer=(state.dealer||[]).slice();activeHand=state.activeHand||0;phase=state.phase||"player";insuranceBet=state.insuranceBet||0;bet=state.bet||10;render(phase==="player"||phase==="insurance");sync();};
+window.JJ_BLACKJACK=blackjackApi;
 })();
