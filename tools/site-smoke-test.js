@@ -240,3 +240,10 @@ assert.ok(loungeCommunityCss.includes(".jj-house-floor-card")&&loungeCommunityCs
 console.log("Lounge destination checks passed: real community actions remain distinct from the 100-character simulated house floor.");
 
 assert.ok(app.includes('drawer.hasAttribute("data-open-floor-activity")')&&app.includes('document.querySelector("[data-chat-tab=ai]")?.click()'),"Lounge floor activity shortcut must open the chat drawer directly on its house activity tab.");
+
+const pitbossProof=read("js/pitboss.js"),pitbossApi=read("js/lounge-api.js"),pitbossApp=read("js/app.js");
+assert.ok(pitbossApi.includes('fairRound: () => request("/round",{method:"POST",body:{}})'),"PitBoss must expose the authenticated server HMAC test-vector endpoint");
+assert.ok(pitbossProof.includes("GENERATE TEST PROOF")&&pitbossProof.includes("SERVER HMAC TEST VECTOR · NOT A GAME ROUND")&&pitbossProof.includes("The server nonce advanced"),"PitBoss must show a server proof and clearly separate it from game settlement");
+assert.ok(pitbossProof.includes("actual === expected")&&pitbossProof.includes("VERIFIED: revealed seed matches the prior commitment"),"PitBoss seed rotation must verify the revealed seed against the previous commitment");
+assert.ok(pitbossApp.includes("separate server seed panel above can verify seed commitments")&&pitbossApp.includes("not generated or settled by that server proof"),"PitBoss must distinguish local demo session stats from server seed proof and settlement");
+console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
