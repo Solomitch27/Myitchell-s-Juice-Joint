@@ -267,7 +267,7 @@ assert.ok(sixFeaturedApp.includes('picks=[...recentGames,...sorted.filter(g=>!re
 assert.ok(sixFeaturedGames.includes("window.JJ_FEATURED_GAMES = window.JJ_GAMES.filter(game => game.featured);")&&(sixFeaturedGames.match(/featured: true/g)||[]).length===6,"the six approved original game titles must remain registered as featured games");
 assert.ok(sixFeaturedApp.includes("const featuredIds=new Set(picks.map(g=>g.id));")&&sixFeaturedApp.includes("const collection=sorted.filter(g=>!featuredIds.has(g.id));"),"the lower catalogue must contain only games not already displayed in the featured shelf");
 assert.ok(sixFeaturedApp.includes("fullFloor.hidden=collection.length===0")&&sixFeaturedApp.includes("viewAll.hidden=collection.length===0"),"hide the redundant full-catalogue section and View All action when no additional games remain");
-assert.ok(sixFeaturedApp.includes("THE JOINT'S ORIGINAL GAME COLLECTION")&&sixFeaturedApp.includes("<h1>FEATURED GAMES</h1>"),"featured shelf naming must match the approved casino-lounge composition");
+assert.ok(sixFeaturedApp.includes("THE JOINT’S ORIGINAL GAME COLLECTION")&&sixFeaturedApp.includes("<h1>FEATURED GAMES</h1>"),"featured shelf naming must match the approved casino-lounge composition");
 assert.ok(sixFeaturedIndex.includes("css/stake-inspired-lobby-lock.css?v=20261222-sixfeatured1")&&sixFeaturedIndex.includes("js/app.js?v=20261222-sixfeatured1"),"six-card home-lobby assets must bypass stale caches");
 console.log("Approved lobby composition checks passed: six featured game cards, no duplicate catalogue cards, and wallet/VIP/sportsbook shortcuts remain below.");
 const sixCardVisualQa=read("tools/lounge-visual-check.cjs");
