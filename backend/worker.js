@@ -179,8 +179,12 @@ export default {async fetch(req,env){
   if(req.method==="POST"&&p==="/chat"){const b=await read(req),m=String(b.message||"").replace(/[\u0000-\u001f]/g,"").trim();if(!m||m.length>240)return out({error:"BAD_MESSAGE"},400);const r=await env.DB.prepare("INSERT INTO chat(player_id,message,created_at) VALUES(?,?,?)").bind(u.id,m,Date.now()).run();return out({ok:true,id:r.meta.last_row_id},201);}
   if(req.method==="GET"&&p==="/chat"){const r=await env.DB.prepare("SELECT c.id,c.message,c.created_at,p.display_name,p.vip_tier,COALESCE(sr.role,'') AS stream_role FROM chat c JOIN players p ON p.id=c.player_id LEFT JOIN stream_roles sr ON sr.player_id=p.id ORDER BY c.id DESC LIMIT 60").all();return out({messages:r.results.reverse()});}
   if(req.method==="GET"&&p==="/hits"){const r=await env.DB.prepare("SELECT game_id,game_name,multiplier,win,created_at FROM hits ORDER BY id DESC LIMIT 50").all();return out({hits:r.results});}
-  if(req.method==="GET"&&p==="/raffle"){const r=await env.DB.prepare("SELECT id,title,description,closes_at FROM raffles WHERE active=1 AND closes_at>? ORDER BY closes_at").bind(Date.now()).all();const t=await env.DB.prepare("SELECT COALESCE(SUM(ticket_count),0) n FROM raffle_tickets WHERE player_id=?").bind(u.id).first();return out({raffles:r.results,myTickets:t.n});}
-  if(req.method==="GET"&&p==="/bounties"){const r=await env.DB.prepare("SELECT id,title,game_id,target_multiplier,reward,description,closes_at FROM bounties WHERE active=1 AND closes_at>? ORDER BY closes_at").bind(Date.now()).all();return out({bounties:r.results});}
+  if(req.method==="GET"&&p==="/raffle"){
+    const now=Date.now();
+    const r=await env.DB.prepare("SELECT r.id,r.title,r.description,r.closes_at,CASE WHEN r.closes_at<=? THEN 1 ELSE 0 END AS draw_ready,COALESCE((SELECT SUM(t.ticket_count) FROM raffle_tickets t WHERE t.raffle_id=r.id),0) AS total_tickets,COALESCE((SELECT SUM(t.ticket_count) FROM raffle_tickets t WHERE t.raffle_id=r.id AND t.player_id=?),0) AS my_tickets FROM raffles r WHERE r.active=1 ORDER BY r.closes_at,r.id").bind(now,u.id).all();
+    return out({raffles:r.results});
+   }
+   if(req.method==="GET"&&p==="/bounties"){const r=await env.DB.prepare("SELECT id,title,game_id,target_multiplier,reward,description,closes_at FROM bounties WHERE active=1 AND closes_at>? ORDER BY closes_at").bind(Date.now()).all();return out({bounties:r.results});}
   if(req.method==="POST"&&p==="/admin/bounty"){if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),title=String(b.title||"").slice(0,80),game=String(b.gameId||"").slice(0,60),mult=+b.targetMultiplier,reward=amt(b.reward),close=+b.closesAt;if(!title||!game||mult<1||mult>15000||!reward||close<=Date.now())return out({error:"BAD_BOUNTY"},400);const r=await env.DB.prepare("INSERT INTO bounties(title,game_id,target_multiplier,reward,description,closes_at,created_by) VALUES(?,?,?,?,?,?,?)").bind(title,game,mult,reward,String(b.description||"").slice(0,240),close,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);}
 
   if(req.method==="POST"&&p==="/rain"){
@@ -302,15 +306,39 @@ export default {async fetch(req,env){
    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(bo.reward,player.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(player.id,"STREAM_BOUNTY",bo.reward,bo.title,now)]);return out({ok:true,gamerTag:player.display_name,amount:bo.reward});
   }
   if(req.method==="POST"&&p==="/events/raffle/draw"){
-   await requireStream(env.DB,u.id);const b=await read(req),raffleId=Math.floor(+b.raffleId),prize=amt(b.prize);if(!raffleId||!prize)return out({error:"INVALID_RAFFLE_DRAW"},400);
-   const raffle=await env.DB.prepare("SELECT id,title FROM raffles WHERE id=? AND active=1 AND closes_at>?").bind(raffleId,Date.now()).first();if(!raffle)return out({error:"RAFFLE_UNAVAILABLE"},404);
-   const rows=await env.DB.prepare("SELECT t.player_id,SUM(t.ticket_count) tickets,p.display_name FROM raffle_tickets t JOIN players p ON p.id=t.player_id WHERE t.raffle_id=? GROUP BY t.player_id HAVING SUM(t.ticket_count)>0").bind(raffleId).all();
-   const total=rows.results.reduce((n,x)=>n+x.tickets,0);if(!total)return out({error:"NO_SERVER_RECORDED_TICKETS"},409);
-   const pick=crypto.getRandomValues(new Uint32Array(1))[0]%total;let cursor=pick;const winner=rows.results.find(x=>(cursor-=x.tickets)<0);
-   const closed=await env.DB.prepare("UPDATE raffles SET active=0 WHERE id=? AND active=1").bind(raffleId).run();if(!closed.meta.changes)return out({error:"RAFFLE_ALREADY_DRAWN"},409);
-   const now=Date.now();await env.DB.batch([env.DB.prepare("INSERT INTO raffle_draws(raffle_id,winner_player_id,drawn_at,drawn_by) VALUES(?,?,?,?)").bind(raffleId,winner.player_id,now,u.id),env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(prize,winner.player_id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(winner.player_id,"GOLDEN_TICKET",prize,raffle.title,now)]);
-   return out({ok:true,gamerTag:winner.display_name,tickets:winner.tickets,totalTickets:total,prize});
-  }
-  return out({error:"NOT_FOUND"},404);
+    await requireStream(env.DB,u.id);
+    const b=await read(req),raffleId=Math.floor(+b.raffleId),prize=amt(b.prize),prizeCents=Math.round(prize*100),requestId=String(b.idempotencyKey||"");
+    if(!raffleId||!prizeCents||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"INVALID_RAFFLE_DRAW"},400);
+    const key="raffle:"+requestId,requestHash=await hash(u.id+"|"+raffleId+"|"+prizeCents);
+    const prior=await env.DB.prepare("SELECT d.request_hash,d.winner_player_id,d.winner_ticket_count,d.total_tickets,d.prize_cents,p.display_name FROM raffle_draws d JOIN players p ON p.id=d.winner_player_id WHERE d.idempotency_key=? AND d.drawn_by=?").bind(key,u.id).first();
+    if(prior){
+     if(prior.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);
+     return out({ok:true,replayed:true,gamerTag:prior.display_name,tickets:prior.winner_ticket_count,totalTickets:prior.total_tickets,prize:prior.prize_cents/100});
+    }
+    const raffle=await env.DB.prepare("SELECT id,title FROM raffles WHERE id=? AND active=1 AND closes_at<=?").bind(raffleId,Date.now()).first();
+    if(!raffle)return out({error:"RAFFLE_NOT_CLOSED_OR_UNAVAILABLE"},409);
+    const rows=await env.DB.prepare("SELECT t.player_id,SUM(t.ticket_count) tickets,p.display_name FROM raffle_tickets t JOIN players p ON p.id=t.player_id WHERE t.raffle_id=? GROUP BY t.player_id HAVING SUM(t.ticket_count)>0").bind(raffleId).all();
+    const total=rows.results.reduce((n,x)=>n+Number(x.tickets||0),0);
+    if(!Number.isSafeInteger(total)||total<1||total>0xffffffff)return out({error:"INVALID_SERVER_TICKET_TOTAL"},409);
+    const ceiling=Math.floor(0x100000000/total)*total;let random;
+    do{random=crypto.getRandomValues(new Uint32Array(1))[0];}while(random>=ceiling);
+    const ticketRoll=random%total;let cursor=ticketRoll,winner=rows.results.find(x=>(cursor-=Number(x.tickets))<0);
+    if(!winner)return out({error:"DRAW_SELECTION_FAILED"},500);
+    const now=Date.now(),claimToken=rand(16);
+    const batch=await env.DB.batch([
+     env.DB.prepare("INSERT INTO raffle_draws(raffle_id,winner_player_id,drawn_at,drawn_by,idempotency_key,request_hash,prize_cents,winner_ticket_count,total_tickets,ticket_roll,claim_token) SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM raffles WHERE id=? AND active=1 AND closes_at<=?) AND NOT EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? OR idempotency_key=?)").bind(raffleId,winner.player_id,now,u.id,key,requestHash,prizeCents,Number(winner.tickets),total,ticketRoll,claimToken,raffleId,now,raffleId,key),
+     env.DB.prepare("UPDATE raffles SET active=0 WHERE id=? AND active=1 AND closes_at<=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(raffleId,now,raffleId,claimToken),
+     env.DB.prepare("UPDATE players SET credits=credits+(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(prizeCents,winner.player_id,raffleId,claimToken),
+     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,'GOLDEN_TICKET',?/100.0,?,? WHERE EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(winner.player_id,prizeCents,raffle.title,now,raffleId,claimToken),
+     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'raffle_prize','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind("raffle:"+raffleId+":winner",winner.player_id,prizeCents,String(raffleId),requestHash,now,now,winner.player_id,raffleId,claimToken)
+    ]);
+    if(!Number(batch[0]?.meta?.changes||0)){
+     const existing=await env.DB.prepare("SELECT d.request_hash,d.winner_player_id,d.winner_ticket_count,d.total_tickets,d.prize_cents,p.display_name FROM raffle_draws d JOIN players p ON p.id=d.winner_player_id WHERE d.raffle_id=?").bind(raffleId).first();
+     if(existing&&existing.request_hash===requestHash)return out({ok:true,replayed:true,gamerTag:existing.display_name,tickets:existing.winner_ticket_count,totalTickets:existing.total_tickets,prize:existing.prize_cents/100});
+     return out({error:existing?"RAFFLE_ALREADY_DRAWN":"RAFFLE_NOT_CLOSED_OR_UNAVAILABLE"},409);
+    }
+    return out({ok:true,replayed:false,gamerTag:winner.display_name,tickets:Number(winner.tickets),totalTickets:total,prize:prizeCents/100,ticketRoll});
+   }
+   return out({error:"NOT_FOUND"},404);
  }catch(e){return out({error:e.message||"SERVER_ERROR"},500);}
 }};
