@@ -89,7 +89,7 @@ async function inspect(browser, name, viewport, mobile) {
   const filtered = await page.locator("#jj-featured-games .jj-game-card:visible").count();
   if (filtered !== 1) report.errors.push(name + ": game search should leave one Couch Lock card, found "+filtered+".");
   await page.locator("#jj-game-search").fill("no-such-game");
-  const emptyMessage = await page.locator("#jj-no-games").isVisible();
+  const emptyMessage = await page.locator(".jj-no-games").isVisible();
   if (!emptyMessage) report.errors.push(name + ": no-results message did not appear.");
   if (pageErrors.length) report.errors.push(name + ": browser exceptions: "+pageErrors.join(" | "));
   report.checks.push({device:name,metrics:before,filteredCards:filtered,emptyMessage,browserExceptions:pageErrors});
