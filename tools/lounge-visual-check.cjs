@@ -11,12 +11,12 @@ async function waitForBuild() {
   const styleVersion = source.match(/css\/style\.css\?v=([^"]+)/)?.[1];
   const interactionVersion = source.match(/css\/lounge-interaction-fixes\.css\?v=([^"]+)/)?.[1];
   const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const response = await fetch(site, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion)) return;
+      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion)) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
@@ -33,6 +33,7 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  await page.waitForSelector("#jj-floor-roster .jj-floor-player", { timeout: 15000 });
   const before = await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
@@ -52,12 +53,18 @@ async function inspect(browser, name, viewport, mobile) {
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
+      chatComposer:{tag:$("#jj-chat-compose textarea")?.tagName,rows:$("#jj-chat-compose textarea")?.rows},
+      floorSimulation:{label:$("#jj-chat-tabs [data-chat-tab=ai]")?.textContent||$(".jj-chat-tabs [data-chat-tab=ai]")?.textContent,count:$("#jj-floor-roster-count")?.textContent||$(".jj-floor-roster-count")?.textContent,players:document.querySelectorAll("#jj-floor-roster .jj-floor-player").length},
+      navEmblems:[...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),height:+el.getBoundingClientRect().height.toFixed(1),background:getComputedStyle(el).backgroundImage})),
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
       bodyBackground:getComputedStyle(document.body).backgroundImage,
       mainBackground:getComputedStyle($("#jj-main")).backgroundImage,
       gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.getAttribute("src")||i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
+  if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
+  if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
+  if (mobile && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
