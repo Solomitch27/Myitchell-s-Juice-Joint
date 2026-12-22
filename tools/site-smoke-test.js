@@ -232,3 +232,9 @@ assert.ok(app.includes("function liveCasinoPage()")&&app.includes("TABLE COLLECT
 assert.ok(app.includes("function promotionsPage()")&&app.includes("YOUR PERSONAL QUEUE")&&app.includes("PROMOTION ENGINE NOT ACTIVE"),"Promotions must combine the offer board and saved hunt queue without pretending rewards are active.");
 assert.ok(!app.includes('placeholder("LIVE CASINO"')&&!app.includes('placeholder("SPORTSBOOK"'),"Sportsbook and Live Casino must no longer render generic placeholder pages.");
 assert.ok(index.includes("destination-experiences.css?v=20261222-destinations1"),"destination experience styles must be cache-busted and loaded.");
+
+const loungeCommunity=read("js/lounge-community.js"),loungeCommunityCss=read("css/lounge-community.css");
+assert.ok(loungeCommunity.includes("THE HOUSE REGULARS")&&loungeCommunity.includes("100 fictional house characters"),"Lounge destination must explain the 100-character house simulation.");
+assert.ok(loungeCommunity.includes("NOT LIVE CUSTOMERS")&&loungeCommunity.includes("data-open-floor-activity"),"simulated house activity must be clearly separated from real customer presence and offer a route to its chat tab.");
+assert.ok(loungeCommunityCss.includes(".jj-house-floor-card")&&loungeCommunityCss.includes("@media(max-width:760px)"),"house activity feature must have responsive destination styling.");
+console.log("Lounge destination checks passed: real community actions remain distinct from the 100-character simulated house floor.");
