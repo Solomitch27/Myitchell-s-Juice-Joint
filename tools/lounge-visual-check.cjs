@@ -14,12 +14,13 @@ async function waitForBuild() {
   const polishVersion = source.match(/css\/lounge-polish-pass\.css\?v=([^"]+)/)?.[1];
   const floorVersion = source.match(/js\/lounge-floor-simulation\.js\?v=([^"]+)/)?.[1];
   const responsiveVersion = source.match(/css\/lounge-responsive-chat-brand-pass\.css\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  const desktopVersion = source.match(/css\/lounge-desktop-polish\.css\?v=([^"]+)/)?.[1];
+  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion || !desktopVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const response = await fetch(site, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion)) return;
+      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion) && html.includes(desktopVersion)) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
@@ -76,6 +77,7 @@ async function inspect(browser, name, viewport, mobile) {
       floorSimulation:{label:$("#jj-chat-tabs [data-chat-tab=ai]")?.textContent||$(".jj-chat-tabs [data-chat-tab=ai]")?.textContent,count:$("#jj-floor-roster-count")?.textContent||$(".jj-floor-roster-count")?.textContent,players:document.querySelectorAll("#jj-floor-roster .jj-floor-player").length},
       navEmblems:[...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),height:+el.getBoundingClientRect().height.toFixed(1),background:getComputedStyle(el).backgroundImage})),
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
+      desktopTypography:{gameTitle:$("#jj-featured-games .jj-game-info h3")?getComputedStyle($("#jj-featured-games .jj-game-info h3")).fontSize:null,gameDescription:$("#jj-featured-games .jj-game-description")?getComputedStyle($("#jj-featured-games .jj-game-description")).fontSize:null,chatText:$("#jj-live-chat")?getComputedStyle($("#jj-live-chat")).fontSize:null},
       bodyBackground:getComputedStyle(document.body).backgroundImage,
       mainBackground:getComputedStyle($("#jj-main")).backgroundImage,
       gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.getAttribute("src")||i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
@@ -86,6 +88,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (!compact && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<12 || parseFloat(before.desktopTypography.chatText)<12)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
   if (!before.bodyBackground.toLowerCase().includes("moody-luxurious-speakeasy-lounge.webp") || before.bodyBackground.toLowerCase().includes("midnight-juice-joint-casino-lounge")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
