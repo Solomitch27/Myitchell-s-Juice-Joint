@@ -37,7 +37,7 @@
     claimRainDrop: () => request("/events/rain/claim",{method:"POST",body:{}}),
     createBounty: (title,gameId,targetMultiplier,reward,durationMinutes=1440) => request("/events/bounty",{method:"POST",body:{title,gameId,targetMultiplier,reward,durationMinutes}}),
     awardBounty: (id,gamerTag) => request("/events/bounty/award",{method:"POST",body:{id,gamerTag}}),
-    drawRaffle: (raffleId,prize) => request("/events/raffle/draw",{method:"POST",body:{raffleId,prize}}),
+    drawRaffle: (raffleId,prize,idempotencyKey) => request("/events/raffle/draw",{method:"POST",body:{raffleId,prize,idempotencyKey}}),
     rewards: () => request("/rewards"),
     presence: () => request("/presence", { method: "POST", body: {} }),
     saveProfile: displayName => request("/profile", { method: "POST", body: { displayName } }),
