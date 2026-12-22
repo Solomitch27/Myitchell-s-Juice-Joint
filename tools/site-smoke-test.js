@@ -206,3 +206,13 @@ assert.ok(raffleGet.includes("draw_ready")&&raffleGet.includes("my_tickets"),"ra
 assert.ok(raffleApi.includes("drawRaffle: (raffleId,prize,idempotencyKey)")&&raffleControl.includes("__jjPendingRaffleDraw")&&raffleControl.includes("draw_ready"),"PitBoss raffle UI must retain retry key and select only a closed raffle");
 assert.ok(raffleMigration.includes("raffle_id INTEGER NOT NULL UNIQUE")&&raffleMigration.includes("ticket_roll INTEGER NOT NULL CHECK(ticket_roll >= 0 AND ticket_roll < total_tickets)")&&raffleMigration.includes("claim_token TEXT NOT NULL UNIQUE"),"raffle migration must enforce one draw and preserve ticket roll proof");
 console.log("Golden Ticket checks passed: closed-only draw, unbiased server selection, atomic prize, audit row and safe retry.");
+
+const hitWorker=read("backend/worker.js"),hitApp=read("js/app.js"),hitCss=read("css/account-history.css");
+const hitAt=hitWorker.indexOf('p==="/hits"'),hitEnd=hitWorker.indexOf('if(req.method==="GET"&&p==="/raffle")',hitAt),hitRoute=hitWorker.slice(hitAt,hitEnd);
+assert.ok(hitRoute.includes("JOIN players p")&&hitRoute.includes("p.display_name AS gamer_tag"),"shared hit feed must show a public Gamer Tag with each server hit");
+assert.ok(hitRoute.includes("h.id")&&hitRoute.includes("h.game_name")&&hitRoute.includes("h.multiplier")&&hitRoute.includes("h.win")&&hitRoute.includes("ORDER BY h.id DESC LIMIT 50"),"shared hit feed must return newest compact hit metadata");
+assert.ok(!hitRoute.includes("replay_json"),"public hit feed must not expose unverified replay payloads");
+assert.ok(hitApp.includes("refreshServerHits")&&hitApp.includes("jj-live-hit-ticker")&&hitApp.includes("jj-server-hit-list"),"lounge dashboard and Recent Hits page must render the server hit feed");
+assert.ok(hitApp.includes("PRIVATE TO THIS DEVICE")&&hitApp.includes("SHARED LOUNGE FEED")&&hitApp.includes("data-replay-id"),"local demo wins and replay controls must remain clearly separated from shared hits");
+assert.ok(hitApp.includes("document.visibilityState==="+"visible")&&hitCss.includes(".jj-live-hit-ticker")&&hitCss.includes(".jj-replay-row"),"hit ticker must refresh while visible and replay rows must be responsive");
+console.log("Recent Hits and replay UI checks passed: sanitized shared feed, local/server separation, refresh and responsive replay archive.");
