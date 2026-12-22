@@ -34,7 +34,13 @@ async function waitForBuild(){
  for(const id of liveGames){
   const startErrors=errors.length;
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-jj-sound-toggle]')!==null,undefined,{timeout:10000});
+  const cabinetSelector=id==="midnight-blackjack"?"#jj-blackjack":id==="bio-hazard-1000"?"#jj-demo-cabinet":"#jj-multi-cabinet";
+  await page.waitForFunction(selector=>{const root=document.querySelector(selector);return root&&!root.hidden&&root.querySelector("[data-jj-sound-toggle]");},cabinetSelector,{timeout:10000});
+  const cabinetSound=page.locator(cabinetSelector+" [data-jj-sound-toggle]").first();
+  await cabinetSound.click();
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="true")report.errors.push(id+": cabinet sound toggle did not mute the shared audio manager.");
+  await headerSound.click();
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="false")report.errors.push(id+": header and cabinet sound controls are not synchronized.");
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
