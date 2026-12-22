@@ -188,10 +188,16 @@ export default {async fetch(req,env){
   if(req.method==="POST"&&p==="/events/code/claim"){
    const b=await read(req),code=String(b.code||"").trim().toUpperCase(),now=Date.now();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
    const d=await env.DB.prepare("SELECT id,amount FROM stream_code_drops WHERE code=? AND active=1 AND expires_at>? AND claims<max_claims").bind(code,now).first();if(!d)return out({error:"CODE_UNAVAILABLE"},404);
-   try{const claim=await env.DB.prepare("INSERT INTO stream_code_claims(drop_id,player_id,claimed_at) VALUES(?,?,?)").bind(d.id,u.id,now).run();if(!claim.meta.changes)return out({error:"ALREADY_CLAIMED"},409);
-    const dec=await env.DB.prepare("UPDATE stream_code_drops SET claims=claims+1 WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims").bind(d.id,now).run();
-    if(!dec.meta.changes){await env.DB.prepare("DELETE FROM stream_code_claims WHERE drop_id=? AND player_id=?").bind(d.id,u.id).run();return out({error:"CODE_EXHAUSTED"},409);}
-    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(d.amount,u.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"STREAM_CODE",d.amount,"Stream code "+code,now)]);
+   const key="stream-code:"+d.id+":"+u.id,requestHash=await hash("stream-code|"+d.id+"|"+u.id+"|"+d.amount);
+   try{
+    const results=await env.DB.batch([
+     env.DB.prepare("INSERT INTO stream_code_claims(drop_id,player_id,claimed_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=?)").bind(d.id,u.id,now,d.id,now,d.id,u.id),
+     env.DB.prepare("UPDATE stream_code_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.id,d.id,u.id,now),
+     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.amount,u.id,d.id,u.id,now),
+     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_CODE",d.amount,"Stream code "+code,now,d.id,u.id,now),
+     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(d.amount*100),requestHash,String(d.id),now,now,d.id,u.id,now)
+    ]);
+    if(!results[0].meta.changes)return out({error:"ALREADY_CLAIMED_OR_CODE_EXHAUSTED"},409);
     return out({ok:true,amount:d.amount});
    }catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"ALREADY_CLAIMED"},409);throw e;}
   }
@@ -203,9 +209,16 @@ export default {async fetch(req,env){
   }
   if(req.method==="POST"&&p==="/events/rain/claim"){
    const now=Date.now(),drop=await env.DB.prepare("SELECT id,amount FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(now).first();if(!drop)return out({error:"RAIN_CLOSED"},404);
-   try{const ins=await env.DB.prepare("INSERT INTO stream_rain_claims(drop_id,player_id,claimed_at) VALUES(?,?,?)").bind(drop.id,u.id,now).run();if(!ins.meta.changes)return out({error:"ALREADY_CLAIMED"},409);
-    const upd=await env.DB.prepare("UPDATE stream_rain_drops SET claims=claims+1 WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims").bind(drop.id,now).run();if(!upd.meta.changes){await env.DB.prepare("DELETE FROM stream_rain_claims WHERE drop_id=? AND player_id=?").bind(drop.id,u.id).run();return out({error:"RAIN_CLOSED"},409);}
-    await env.DB.batch([env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(drop.amount,u.id),env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"STREAM_RAIN",drop.amount,"Make It Rain claim",now)]);
+   const key="stream-rain:"+drop.id+":"+u.id,requestHash=await hash("stream-rain|"+drop.id+"|"+u.id+"|"+drop.amount);
+   try{
+    const results=await env.DB.batch([
+     env.DB.prepare("INSERT INTO stream_rain_claims(drop_id,player_id,claimed_at) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=?)").bind(drop.id,u.id,now,drop.id,now,drop.id,u.id),
+     env.DB.prepare("UPDATE stream_rain_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.id,drop.id,u.id,now),
+     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.amount,u.id,drop.id,u.id,now),
+     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_RAIN",drop.amount,"Make It Rain claim",now,drop.id,u.id,now),
+     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(drop.amount*100),requestHash,String(drop.id),now,now,drop.id,u.id,now)
+    ]);
+    if(!results[0].meta.changes)return out({error:"ALREADY_CLAIMED_OR_RAIN_CLOSED"},409);
     return out({ok:true,amount:drop.amount});
    }catch(e){if(String(e.message).includes("UNIQUE"))return out({error:"ALREADY_CLAIMED"},409);throw e;}
   }
