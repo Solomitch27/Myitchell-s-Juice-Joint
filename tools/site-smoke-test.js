@@ -120,7 +120,7 @@ assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.i
 assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.js").includes("Pitboss 27")&&read("js/navigation.js").includes("Promotions")&&!read("js/navigation.js").includes('target: "vault"'),"sidebar must keep one route per destination and route Vault access through The Cage");
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
 
-assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('placeholder="Type a message..."')&&!index.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
+assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('placeholder="Write a message..."')&&index.includes('<textarea rows="2"')&&!index.includes('aria-label="Write a message" disabled'),"chat composer must accept clearly local-only preview messages");
 assert.ok(app.includes('class="jj-profile-initial"')&&app.includes('class="jj-profile-crest"'),"profile control must retain its uploaded crest and account initial");
 
 assert.ok(css.includes("#jj-sidebar{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-chat-panel{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-sidebar.jj-drawer-open{transform:translateX(0)!important}")&&css.includes("#jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}"),"mobile drawers must slide in from the sides");
