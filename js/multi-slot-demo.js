@@ -95,7 +95,7 @@
     root.querySelector("[data-multi-close]").onclick=close;
     $("#jj-multi-down").onclick=()=>{const i=BETS.indexOf(bet);bet=BETS[Math.max(0,(i<0?0:i)-1)];sync();};
     $("#jj-multi-up").onclick=()=>{const i=BETS.indexOf(bet);bet=BETS[Math.min(BETS.length-1,(i<0?0:i)+1)];sync();};
-    $("#jj-multi-max").onclick=()=>{const affordable=BETS.filter(v=>v*(ante?1.25:1)<=balance).pop();bet=affordable||BETS[0];sync();};
+    $("#jj-multi-max").onclick=()=>{const available=window.JJ_WALLET?.getBalance?.()??0;const affordable=BETS.filter(v=>v*(ante?1.25:1)<=available).pop();if(!affordable){say("NOT ENOUGH DEMO CREDITS FOR THE MINIMUM BET.");return;}bet=affordable;sync();};
     $("#jj-multi-ante").onclick=e=>{ante=!ante;e.currentTarget.textContent=ante?"ANTE +25%":"ANTE OFF";e.currentTarget.setAttribute("aria-pressed",String(ante));sync();};
     $("#jj-multi-turbo").onclick=e=>{turbo=!turbo;e.currentTarget.textContent=turbo?"TURBO FAST":"TURBO OFF";e.currentTarget.setAttribute("aria-pressed",String(turbo));};
     $("#jj-multi-sound").onclick=()=>{soundEnabled=!soundEnabled;const icon=root.querySelector(".jj-couch-audio");if(icon){icon.textContent=soundEnabled?"♫":"♪";icon.setAttribute("aria-pressed",String(soundEnabled));}$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));if(soundEnabled)playSound("toggle");};

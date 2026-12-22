@@ -1,0 +1,66 @@
+"use strict";
+const fs=require("node:fs");
+const {chromium}=require("playwright");
+const site=process.env.SITE_URL||"https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
+fs.mkdirSync("artifacts",{recursive:true});
+const report={site,checks:[],errors:[]};
+const liveGames=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","midnight-blackjack"];
+async function waitForBuild(){
+ const html=fs.readFileSync("index.html","utf8");
+ const versions=["js/games.js","js/wallet.js","js/multi-slot-demo.js","js/demo-slot.js","js/blackjack.js"].map(p=>html.match(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\?v=([^\"]+)"))?.[1]);
+ if(versions.some(v=>!v))throw new Error("Missing game runtime cache version");
+ for(let i=0;i<36;i++){try{const r=await fetch(site,{cache:"no-store"}),s=await r.text();if(r.ok&&versions.every(v=>s.includes(v)))return;}catch{}await new Promise(r=>setTimeout(r,5000));}
+ throw new Error("Deployed game runtime did not become available");
+}
+(async()=>{
+ await waitForBuild();
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1440,height:1000}});
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console: "+m.text());});
+ await page.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
+ await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK,undefined,{timeout:30000});
+ await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
+ await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
+ for(const id of liveGames){
+  const startErrors=errors.length;
+  await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
+  if(id==="midnight-blackjack"){
+   await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
+   await page.locator("#jj-bj-deal").click();
+   await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
+   const state=await page.evaluate(()=>({cards:document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length,dealDisabled:document.querySelector("#jj-bj-deal").disabled,hitDisabled:document.querySelector("#jj-bj-hit").disabled,balance:window.JJ_WALLET.getBalance()}));
+   if(state.cards!==2||state.balance>=10000)report.errors.push(id+": deal did not create two player cards and debit wager");
+   await page.locator("#jj-blackjack [data-bj-close]").last().click();
+   await page.waitForFunction(()=>document.querySelector("#jj-blackjack").hidden,undefined,{timeout:5000});
+   report.checks.push({game:id,result:"deal completed",state});
+  }else{
+   await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
+   const expected=id==="couch-lock"?49: id==="christmas-heist"?15:20;
+   await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
+   await page.locator("#jj-multi-spin").click();
+   await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
+   const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
+   if(first.spins!==1||first.cells!==expected)report.errors.push(id+": first spin did not settle or board geometry is wrong");
+   if(id==="solos-stash"){
+    await page.locator("#jj-multi-max").click();
+    if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
+   }
+   await page.locator("#jj-multi-paytable").click();
+   const paytable=await page.locator("#jj-multi-pay-panel").isVisible();
+   if(!paytable)report.errors.push(id+": paytable did not open");
+   await page.locator("#jj-multi-cabinet [data-multi-close]").click();
+   await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
+   report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable});
+  }
+  if(errors.length>startErrors)report.errors.push(id+": browser errors: "+errors.slice(startErrors).join(" | "));
+  await page.screenshot({path:"artifacts/game-audit-after-"+id+".png",fullPage:false});
+ }
+ const snowball=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"]').getAttribute("data-game");
+ const snowStatus=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"] .jj-game-status').textContent();
+ if(!/COMING SOON/i.test(snowStatus||""))report.errors.push("Snowball Blitz status is not clearly marked Coming Soon");
+ report.snowball={cardFound:!!snowball,status:snowStatus};
+ report.browserErrors=errors;
+ await browser.close();
+ fs.writeFileSync("artifacts/all-games-playability-report.json",JSON.stringify(report,null,2));
+ if(report.errors.length){console.error(report.errors.join("\n"));process.exitCode=1;}else console.log(JSON.stringify(report,null,2));
+})().catch(e=>{report.errors.push(e.stack||e.message);fs.writeFileSync("artifacts/all-games-playability-report.json",JSON.stringify(report,null,2));console.error(e);process.exit(1);});

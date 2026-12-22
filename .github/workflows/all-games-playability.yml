@@ -1,0 +1,33 @@
+name: All playable games launch and spin QA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: all-games-playability
+  cancel-in-progress: true
+jobs:
+  playable-games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Launch and play every live game
+        run: node tools/all-games-playability-check.cjs
+        env:
+          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: all-games-playability-${{ github.sha }}
+          path: artifacts/
+          retention-days: 7
