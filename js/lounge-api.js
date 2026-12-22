@@ -45,6 +45,7 @@
     tip: (to, amount, idempotencyKey) => request("/tip", { method: "POST", body: { to, amount, idempotencyKey } }),
     rain: (amount, recipients, idempotencyKey) => request("/rain", { method: "POST", body: { amount, recipients, idempotencyKey } }),
     chat: () => request("/chat"),
+    chatPresence: () => request("/presence"),
     sendChat: message => request("/chat", { method: "POST", body: { message } }),
     hits: () => request("/hits"),
     raffles: () => request("/raffle"),
