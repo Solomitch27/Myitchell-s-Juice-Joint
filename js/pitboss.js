@@ -10,7 +10,7 @@
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2,"0")).join("");
  };
  function panelMarkup() {
-  return '<section class="jj-feature-panel jj-fairness-panel" id="jj-server-fairness"><div class="jj-section-heading"><div><span>CONNECTED SERVER SESSION</span><h2>PROVABLY-FAIR SEED CHECK</h2></div><span class="jj-fairness-state" id="jj-fairness-state">CHECKING CONNECTION…</span></div><p class="jj-muted" id="jj-fairness-note">Loading authenticated server session.</p><div class="jj-fairness-grid"><div><small>SERVER SEED HASH</small><code id="jj-server-hash">—</code></div><div><small>CLIENT SEED</small><code id="jj-client-seed">—</code></div><div><small>NEXT NONCE</small><strong id="jj-server-nonce">—</strong></div></div><div class="jj-fairness-controls"><label for="jj-client-seed-input">YOUR CLIENT SEED</label><input id="jj-client-seed-input" maxlength="128" autocomplete="off" placeholder="Enter a client seed"><button type="button" id="jj-save-client-seed">SAVE CLIENT SEED</button><button type="button" id="jj-rotate-server-seed">ROTATE SERVER SEED</button></div><div class="jj-fairness-reveal" id="jj-fairness-reveal" hidden><small>PREVIOUS SERVER SEED REVEALED AFTER ROTATION</small><code id="jj-revealed-seed"></code><p id="jj-reveal-verification" role="status"></p></div></section>';
+  return '<section class="jj-feature-panel jj-fairness-panel" id="jj-server-fairness"><div class="jj-section-heading"><div><span>CONNECTED SERVER SESSION</span><h2>PROVABLY-FAIR SEED CHECK</h2></div><span class="jj-fairness-state" id="jj-fairness-state">CHECKING CONNECTION…</span></div><p class="jj-muted" id="jj-fairness-note">Loading authenticated server session.</p><div class="jj-fairness-grid"><div><small>SERVER SEED HASH</small><code id="jj-server-hash">—</code></div><div><small>CLIENT SEED</small><code id="jj-client-seed">—</code></div><div><small>NEXT NONCE</small><strong id="jj-server-nonce">—</strong></div></div><div class="jj-fairness-controls"><label for="jj-client-seed-input">YOUR CLIENT SEED</label><input id="jj-client-seed-input" maxlength="128" autocomplete="off" placeholder="Enter a client seed"><button type="button" id="jj-save-client-seed">SAVE CLIENT SEED</button><button type="button" id="jj-test-fair-proof">GENERATE TEST PROOF</button><button type="button" id="jj-rotate-server-seed">ROTATE SERVER SEED</button></div><div class="jj-fairness-reveal" id="jj-fairness-proof" hidden><small>SERVER HMAC TEST VECTOR · NOT A GAME ROUND</small><code id="jj-fairness-proof-digest"></code><p id="jj-fairness-proof-note" role="status"></p></div><div class="jj-fairness-reveal" id="jj-fairness-reveal" hidden><small>PREVIOUS SERVER SEED REVEALED AFTER ROTATION</small><code id="jj-revealed-seed"></code><p id="jj-reveal-verification" role="status"></p></div></section>';
  }
  async function load() {
   const panel = $("#jj-server-fairness");
@@ -36,11 +36,17 @@
  }
  async function action(kind) {
   const state = $("#jj-fairness-state"), note = $("#jj-fairness-note");
-  const save = $("#jj-save-client-seed"), rotate = $("#jj-rotate-server-seed");
+  const save = $("#jj-save-client-seed"), proof = $("#jj-test-fair-proof"), rotate = $("#jj-rotate-server-seed");
   if (!window.JJ_API?.configured) { state.textContent = "BACKEND NOT CONFIGURED"; note.textContent = "Configure the Cloudflare Worker URL and Access login first."; return; }
-  save.disabled = true; rotate.disabled = true;
+  save.disabled = true; proof.disabled = true; rotate.disabled = true;
   try {
-   if (kind === "save") {
+   if (kind === "proof") {
+    const result = await window.JJ_API.fairRound();
+    $("#jj-fairness-proof").hidden = false;
+    $("#jj-fairness-proof-digest").textContent = result.result || "No digest returned.";
+    $("#jj-fairness-proof-note").textContent = "Server HMAC generated for client seed + nonce " + result.nonce + ". The server nonce advanced; this proof is not connected to a playable game outcome or payout.";
+    note.textContent = "Standalone server proof generated. Game settlement remains separate.";
+   } else if (kind === "save") {
     const seed = $("#jj-client-seed-input").value.trim();
     if (!seed || seed.length > 128) throw new Error("Client seed must contain 1–128 characters.");
     await window.JJ_API.setClientSeed(seed);
@@ -60,13 +66,14 @@
   } catch (error) {
    state.textContent = "ACTION FAILED";
    note.textContent = error.message || "Server action failed.";
-  } finally { save.disabled = false; rotate.disabled = false; }
+  } finally { save.disabled = false; proof.disabled = false; rotate.disabled = false; }
  }
  function mount() {
   const session = $(".jj-pitboss-session");
   if (!session || $("#jj-server-fairness")) return;
   session.insertAdjacentHTML("beforebegin", panelMarkup());
   $("#jj-save-client-seed").addEventListener("click", () => action("save"));
+  $("#jj-test-fair-proof").addEventListener("click", () => action("proof"));
   $("#jj-rotate-server-seed").addEventListener("click", () => action("rotate"));
   load();
  }
