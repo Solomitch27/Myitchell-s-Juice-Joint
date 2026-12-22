@@ -39,7 +39,13 @@ async function inspect(browser, name, viewport, mobile) {
   await page.waitForFunction(() => document.querySelectorAll("#jj-casino-lobby .jj-game-card").length === 6);
   // The first-visit acknowledgment intentionally blocks the lounge until accepted.
   const ageAccept = page.locator("[data-jj-age-accept]");
-  if (await ageAccept.count()) await ageAccept.click();
+  if (await ageAccept.count()) {
+    await ageAccept.focus();
+    await page.keyboard.press("Tab");
+    const focusTrapped = await page.evaluate(() => document.activeElement?.matches("[data-jj-age-accept]"));
+    if (!focusTrapped) report.errors.push(name + ": 21+ acknowledgment did not contain keyboard focus.");
+    await ageAccept.click();
+  }
   await page.waitForSelector(".jj-age-gate", { state: "detached" });
   const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname));
   if (stylesheets.length !== 2 || !stylesheets.some(path => path.endsWith("/css/lounge-core.bundle.css")) || !stylesheets.some(path => path.endsWith("/css/lounge-feature.bundle.css"))) report.errors.push(name + ": expected the two ordered lounge CSS bundles to load.");
