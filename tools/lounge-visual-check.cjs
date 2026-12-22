@@ -95,7 +95,7 @@ async function inspect(browser, name, viewport, mobile) {
     };
   });
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
-  if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
+  if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "HOUSE SIMULATION") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
