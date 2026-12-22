@@ -136,6 +136,7 @@ assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="
 assert.ok(coreBundle.includes("#jj-multi-sound{top:75%}")&&!coreBundle.includes("#jj-multi-sound{display:none}"),"Couch Lock must keep its cabinet sound toggle visible");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("LOCAL DEMO WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"wallet, VIP and sportsbook shortcuts must render after featured games");
+assert.ok(app.includes('name:"BRONZE",next:5000,rate:"0.25%"')&&app.includes('name:"SILVER",next:15000,rate:"0.50%"')&&app.includes('name:"GOLD",next:30000,rate:"1.00%"')&&app.includes('name:"PLATINUM",next:50000,rate:"2.00%"')&&app.includes('name:"OBSIDIAN",next:Infinity,rate:"3.00%"'),"VIP progression must use the five approved wager thresholds and rakeback tiers");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("LOCAL DEMO WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
 assert.ok(app.includes("data-chat-tab")&&app.includes("jj-global-search")&&app.includes("function setDrawer"),"chat tabs, global search and mobile drawers must be wired");
 
