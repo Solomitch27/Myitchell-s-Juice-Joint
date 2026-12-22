@@ -80,14 +80,22 @@ function renderCasino(){
  let picks;
  if(featuredMode==="recent"){
   const recentGames=recent.map(id=>sorted.find(g=>g.id===id)).filter(Boolean);
-  picks=[...recentGames,...sorted.filter(g=>!recent.includes(g.id)&&g.featured)].slice(0,3);
+  picks=[...recentGames,...sorted.filter(g=>!recent.includes(g.id)&&g.featured)].slice(0,6);
  }else if(featuredMode==="newest"){
-  picks=[...sorted].reverse().slice(0,3);
+  picks=[...sorted].reverse().slice(0,6);
  }else{
-  picks=sorted.filter(g=>g.featured).slice(0,3);
+  picks=sorted.filter(g=>g.featured).slice(0,6);
  }
  if(featured)featured.innerHTML=picks.map((g,i)=>card(g,i)).join("");
- if(lobby)lobby.innerHTML=sorted.map((g,i)=>card(g,i+6)).join("");
+ const featuredIds=new Set(picks.map(g=>g.id));
+  const collection=sorted.filter(g=>!featuredIds.has(g.id));
+  if(lobby)lobby.innerHTML=collection.map((g,i)=>card(g,i+6)).join("");
+  const fullFloor=lobby?.closest(".jj-full-floor");
+  if(fullFloor)fullFloor.hidden=collection.length===0;
+  const viewAll=$("[data-view-all]");
+  if(viewAll)viewAll.hidden=collection.length===0;
+  const floorCount=$(".jj-floor-count");
+  if(floorCount)floorCount.textContent=collection.length+" MORE GAMES";
  document.querySelectorAll("[data-featured-mode]").forEach(b=>{
   const active=b.dataset.featuredMode===featuredMode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
  });
@@ -294,7 +302,7 @@ function navigate(target){
  setDrawer("sidebar",false);setDrawer("chat",false);
  current=target;renderNav();
  if(target==="casino"){
-  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THREE SPOTS · ROTATING FLOOR PICKS</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div class="jj-featured-modes" role="group" aria-label="Featured game selection"><button type="button" data-featured-mode="house" class="active" aria-pressed="true">HOUSE PICKS</button><button type="button" data-featured-mode="recent" aria-pressed="false">RECENTLY PLAYED</button><button type="button" data-featured-mode="newest" aria-pressed="false">NEWEST</button></div><div id="jj-featured-games" class="jj-featured-grid"></div></section><section class="jj-content-section jj-full-floor"><div class="jj-floor-heading"><div><span>THE COMPLETE COLLECTION</span><h2>EXPLORE THE CASINO</h2></div><span class="jj-floor-count">'+games.length+' GAMES</span></div><div id="jj-casino-lobby" class="jj-game-grid" aria-live="polite"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
+  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THE JOINT'S ORIGINAL GAME COLLECTION</span><h1>FEATURED GAMES</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div class="jj-featured-modes" role="group" aria-label="Featured game selection"><button type="button" data-featured-mode="house" class="active" aria-pressed="true">HOUSE PICKS</button><button type="button" data-featured-mode="recent" aria-pressed="false">RECENTLY PLAYED</button><button type="button" data-featured-mode="newest" aria-pressed="false">NEWEST</button></div><div id="jj-featured-games" class="jj-featured-grid"></div></section><section class="jj-content-section jj-full-floor"><div class="jj-floor-heading"><div><span>THE COMPLETE COLLECTION</span><h2>EXPLORE THE CASINO</h2></div><span class="jj-floor-count">'+games.length+' GAMES</span></div><div id="jj-casino-lobby" class="jj-game-grid" aria-live="polite"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
   renderCasino();applyFilters();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")promotionsPage();
