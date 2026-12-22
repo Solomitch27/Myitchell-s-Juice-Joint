@@ -262,3 +262,7 @@ const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+const observerScopeControl=read("js/control-panel.js"),observerScopeApp=read("js/app.js");
+assert.ok(observerScopeControl.includes("observer.observe(main,{childList:true})")&&!observerScopeControl.includes("observer.observe(main,{childList:true,subtree:true})"),"PitBoss and VIP enhancement observer must watch page-level changes only, not the full main subtree");
+assert.ok(observerScopeApp.includes('main.innerHTML=')&&observerScopeControl.includes("observer.observe(main,{childList:true})")&&observerScopeControl.includes("mountDeck();"),"page replacement must still trigger the PitBoss/VIP enhancement mount");
+console.log("Performance regression check passed: control-panel observer is scoped to top-level page replacement.");
