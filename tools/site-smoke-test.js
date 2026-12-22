@@ -129,9 +129,11 @@ console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard at
 
 assert.ok(index.includes("myitchell-s-juice-joint-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"optimized lounge logo, welcome artwork and casino hero CTA must remain wired");
 const shellCss=read("css/lounge-reference-correction.css");
+const coreBundle=read("css/lounge-core.bundle.css");
 assert.ok(shellCss.includes("moody-luxurious-speakeasy-lounge.webp")&&shellCss.includes("welcome-to-the-juice-joint.webp")&&!shellCss.includes("midnight-juice-joint-casino-lounge"),"optimized speakeasy photo is the page environment; replica screenshot is reference-only");
 assert.ok(shellCss.includes("#jj-footer")&&shellCss.includes("#jj-main{background:transparent"),"footer and main must preserve one continuous lounge environment");
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
+assert.ok(coreBundle.includes("#jj-multi-sound{top:75%}")&&!coreBundle.includes("#jj-multi-sound{display:none}"),"Couch Lock must keep its cabinet sound toggle visible");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("LOCAL DEMO WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"wallet, VIP and sportsbook shortcuts must render after featured games");
 assert.ok(app.includes("function compactHomeFeatures()")&&app.includes("LOCAL DEMO WALLET")&&app.includes("VIP CLUB")&&app.includes("SPORTSBOOK"),"compact homepage feature cards must render after featured games");
