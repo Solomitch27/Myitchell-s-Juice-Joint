@@ -81,7 +81,7 @@ async function inspectDevice(browser,name,options){
   await page.waitForFunction(()=>document.querySelector("#jj-demo-spins")?.textContent==="1"&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
   await page.screenshot({path:"artifacts/bio-hazard-"+name+"-spin.png",fullPage:true});
   await page.locator("#jj-demo-buy").click();
-  await page.waitForFunction(()=>document.querySelector("#jj-demo-message")?.textContent.includes("100× BONUS COMPLETE"),undefined,{timeout:20000});
+  await page.waitForFunction(()=>document.querySelector("#jj-demo-message")?.textContent.includes("BONUS BUY 100× COMPLETE"),undefined,{timeout:20000});
   const bonus=await page.evaluate(()=>({message:document.querySelector("#jj-demo-message")?.textContent||"",multiplier:document.querySelector("#jj-bonus-multiplier")?.textContent||"",spins:document.querySelector("#jj-demo-spins")?.textContent||"",activity:window.JJ_WALLET.getSessionStats()}));
   if(!bonus.message.includes("STICKY MULTIPLIER"))report.errors.push(name+": Bonus Buy result does not report its sticky multiplier");
   if(!/^\d+×$/.test(bonus.multiplier))report.errors.push(name+": sticky multiplier bank did not update after Bonus Buy");
