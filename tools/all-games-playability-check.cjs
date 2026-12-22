@@ -52,6 +52,8 @@ async function waitForBuild(){
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
    await page.locator("#jj-multi-spin").click();
+   const closeBlocked=await page.locator("#jj-multi-cabinet [data-multi-close]").isDisabled();
+   if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
    const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
    if(first.spins!==1||first.cells!==expected||first.balance>=10000)report.errors.push(id+": first spin did not settle, wager did not debit, or board geometry is wrong");
