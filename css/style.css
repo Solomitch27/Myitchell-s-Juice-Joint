@@ -3778,7 +3778,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 html{scroll-behavior:smooth;background:#0d0a0e}
 body{
   min-height:100vh;
-  background:linear-gradient(rgba(13,10,14,.78),rgba(13,10,14,.88)),url('bg-lounge.png') center/cover fixed no-repeat;
+  background:linear-gradient(rgba(13,10,14,.78),rgba(13,10,14,.88)),url('../assets/optimized/moody-luxurious-speakeasy-lounge.webp') center/cover fixed no-repeat;
   background-color:#0d0a0e;
 }
 #jj-app{min-height:100vh;grid-template-columns:clamp(164px,17vw,205px) minmax(0,1fr) clamp(230px,23vw,280px);grid-template-rows:68px 1fr}
@@ -3801,7 +3801,7 @@ body{
   position:relative;display:flex;align-items:flex-end;justify-content:center;
   height:230px;min-height:180px;margin:0 0 20px;padding:18px;
   overflow:hidden;border:1px solid rgba(245,158,11,.35);border-radius:16px;
-  background:linear-gradient(to top,rgba(13,10,14,.9) 5%,rgba(13,10,14,.15) 60%),url('hero-lounge.png') center/cover no-repeat;
+  background:linear-gradient(to top,rgba(13,10,14,.9) 5%,rgba(13,10,14,.15) 60%),url('../assets/optimized/welcome-to-the-juice-joint.webp') center/cover no-repeat;
   box-shadow:0 12px 32px rgba(0,0,0,.32),inset 0 1px rgba(255,220,170,.12)
 }
 .jj-hero-cta{
