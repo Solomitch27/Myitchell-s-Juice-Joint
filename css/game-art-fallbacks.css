@@ -37,3 +37,12 @@
 .jj-floor-count{color:#bca28a;font-size:10px;font-weight:800;letter-spacing:1px}
 @media(max-width:1100px){#jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 @media(max-width:420px){#jj-casino-lobby.jj-game-grid{grid-template-columns:1fr!important}}
+
+/* PROMPT 025 — three featured games with selectable floor rotations */
+.jj-featured-modes{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.jj-featured-modes button{min-height:34px;padding:7px 12px;border:1px solid rgba(205,158,103,.28);border-radius:7px;background:#17131a;color:#c8b39b;font-size:9px;font-weight:800;letter-spacing:.7px}
+.jj-featured-modes button.active{border-color:#d49a5c;background:linear-gradient(120deg,rgba(132,73,39,.48),rgba(48,31,39,.9));color:#ffe0b4;box-shadow:0 0 15px rgba(211,145,77,.12)}
+#jj-featured-games.jj-featured-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+#jj-featured-games .jj-game-card{min-width:0}
+@media(max-width:700px){#jj-featured-games.jj-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+@media(max-width:420px){#jj-featured-games.jj-featured-grid{grid-template-columns:1fr!important}}
