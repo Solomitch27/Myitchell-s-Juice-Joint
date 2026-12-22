@@ -40,8 +40,16 @@ Run this only against a newly created staging database first. Do not re-run the 
 
 4. Deploy the exact `backend/worker.js` revision from the reviewed branch. Bind the D1 database as `DB`.
 5. Configure Cloudflare Access variables only where required by the legacy Access-authenticated endpoints: `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, and `ADMIN_EMAILS`. Keep secrets in Cloudflare, not Git.
-6. Configure the Access application and an HTTPS API origin whose cookie behavior has been verified for the published site.
-7. Set the public Worker origin in `js/lounge-config.js`. This is a public URL, not a secret.
+6. Configure the Access application and an HTTPS API origin whose cookie behavior has been verified for the published site. Set Worker environment secrets (never commit these values):
+
+   ```bash
+   npx wrangler secret put ACCESS_TEAM_DOMAIN
+   npx wrangler secret put ACCESS_AUD
+   npx wrangler secret put ADMIN_EMAILS
+   ```
+
+   `ADMIN_EMAILS` should contain only the authorized admin identities expected by the Worker.
+7. Set the public Worker origin in `js/lounge-config.js`. This is a public URL, not a secret. The current CORS allowlist is `https://solomitch27.github.io`; if the site moves to a custom domain, update and test the Worker allowlist before switching the frontend.
 8. Create the official host and moderator Gamer Tag accounts. Provision their roles in D1 using the exact account IDs; never use a browser PIN as authorization.
 
 ## Before enabling shared-wallet play
