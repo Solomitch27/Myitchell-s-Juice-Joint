@@ -45,6 +45,8 @@ async function inspect(browser, name, viewport, mobile) {
   const ageAccept = page.locator("[data-jj-age-accept]");
   if (await ageAccept.count()) await ageAccept.click();
   await page.waitForSelector(".jj-age-gate", { state: "detached" });
+  const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname));
+  if (stylesheets.length !== 2 || !stylesheets.some(path => path.endsWith("/css/lounge-core.bundle.css")) || !stylesheets.some(path => path.endsWith("/css/lounge-feature.bundle.css"))) report.errors.push(name + ": expected the two ordered lounge CSS bundles to load.");
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
