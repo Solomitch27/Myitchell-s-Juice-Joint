@@ -11,20 +11,24 @@
   html body #jj-main #jj-casino-lobby{gap:16px!important}
   html body #jj-main .jj-game-card{border-radius:12px!important;overflow:hidden!important}
   html body #jj-main .jj-game-info{padding:12px 13px 13px!important;gap:7px!important}
-  html body #jj-main .jj-game-info h3{
+  html body #jj-main #jj-featured-games .jj-game-info h3,
+  html body #jj-main #jj-casino-lobby .jj-game-info h3{
     font-size:clamp(15px,1.05vw,17px)!important;line-height:1.25!important;
     letter-spacing:.2px!important;margin:0 0 2px!important
   }
-  html body #jj-main .jj-game-type{
+  html body #jj-main #jj-featured-games .jj-game-type,
+  html body #jj-main #jj-casino-lobby .jj-game-type{
     display:inline-flex!important;align-items:center!important;min-height:22px!important;
     padding:4px 8px!important;font-size:10px!important;line-height:1.35!important;
     letter-spacing:.65px!important;border-radius:5px!important
   }
-  html body #jj-main .jj-game-description{
+  html body #jj-main #jj-featured-games .jj-game-description,
+  html body #jj-main #jj-casino-lobby .jj-game-description{
     font-size:12.5px!important;line-height:1.55!important;
     color:#d4c8bf!important;margin:7px 0 11px!important;min-height:38px
   }
-  html body #jj-main .jj-game-button{
+  html body #jj-main #jj-featured-games .jj-game-button,
+  html body #jj-main #jj-casino-lobby .jj-game-button{
     min-height:36px!important;font-size:11px!important;letter-spacing:.65px!important
   }
   html body #jj-main .jj-content-section .jj-section-heading{margin-bottom:13px!important}
