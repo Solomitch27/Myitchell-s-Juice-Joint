@@ -1,37 +1,32 @@
-/* DESKTOP POLISH — clearer hierarchy, comfortable reading, same illustrated lounge identity. */
+/* DESKTOP READABILITY PASS 2 — high-specificity targets for dynamically rendered cards. */
 @media (min-width:1024px){
-  html body #jj-main{padding-top:18px!important;padding-bottom:46px!important}
-  html body #jj-main .jj-content-section{margin-top:24px!important}
-  html body #jj-main .jj-content-section>h2,
-  html body #jj-main .jj-section-heading h2{
+  html body #jj-app #jj-main{padding-top:18px!important;padding-bottom:46px!important}
+  html body #jj-app #jj-main .jj-content-section{margin-top:24px!important}
+  html body #jj-app #jj-main .jj-content-section>h2,
+  html body #jj-app #jj-main .jj-section-heading h2{
     font-size:clamp(20px,1.45vw,24px)!important;line-height:1.2!important;
     letter-spacing:1.25px!important;margin-bottom:12px!important
   }
-  html body #jj-main #jj-featured-games,
-  html body #jj-main #jj-casino-lobby{gap:16px!important}
-  html body #jj-main .jj-game-card{border-radius:12px!important;overflow:hidden!important}
-  html body #jj-main .jj-game-info{padding:12px 13px 13px!important;gap:7px!important}
-  html body #jj-main #jj-featured-games .jj-game-info h3,
-  html body #jj-main #jj-casino-lobby .jj-game-info h3{
+  html body #jj-app #jj-main #jj-featured-games,
+  html body #jj-app #jj-main #jj-casino-lobby{gap:16px!important}
+  html body #jj-app #jj-main .jj-game-card{border-radius:12px!important;overflow:hidden!important}
+  html body #jj-app #jj-main .jj-game-card .jj-game-info{padding:12px 13px 13px!important;gap:7px!important}
+  html body #jj-app #jj-main .jj-game-card .jj-game-info h3{
     font-size:clamp(15px,1.05vw,17px)!important;line-height:1.25!important;
-    letter-spacing:.2px!important;margin:0 0 2px!important
+    letter-spacing:.2px!important;margin:0 0 4px!important
   }
-  html body #jj-main #jj-featured-games .jj-game-type,
-  html body #jj-main #jj-casino-lobby .jj-game-type{
+  html body #jj-app #jj-main .jj-game-card .jj-game-info .jj-game-type{
     display:inline-flex!important;align-items:center!important;min-height:22px!important;
     padding:4px 8px!important;font-size:10px!important;line-height:1.35!important;
     letter-spacing:.65px!important;border-radius:5px!important
   }
-  html body #jj-main #jj-featured-games .jj-game-description,
-  html body #jj-main #jj-casino-lobby .jj-game-description{
-    font-size:12.5px!important;line-height:1.55!important;
-    color:#d4c8bf!important;margin:7px 0 11px!important;min-height:38px
+  html body #jj-app #jj-main .jj-game-card .jj-game-info p.jj-game-description{
+    font-size:13px!important;line-height:1.55!important;
+    color:#e0d5cd!important;margin:8px 0 12px!important;min-height:40px!important
   }
-  html body #jj-main #jj-featured-games .jj-game-button,
-  html body #jj-main #jj-casino-lobby .jj-game-button{
-    min-height:36px!important;font-size:11px!important;letter-spacing:.65px!important
+  html body #jj-app #jj-main .jj-game-card .jj-card-actions .jj-game-button{
+    min-height:38px!important;font-size:11px!important;letter-spacing:.65px!important
   }
-  html body #jj-main .jj-content-section .jj-section-heading{margin-bottom:13px!important}
   html body #jj-sidebar .jj-sidebar-heading{font-size:11px!important;letter-spacing:1.8px!important}
   html body #jj-sidebar .jj-nav-item{
     min-height:46px!important;padding:8px 12px!important;
@@ -41,15 +36,17 @@
   html body #jj-chat-panel .jj-chat-tabs button{
     min-height:38px!important;font-size:10px!important;letter-spacing:.55px!important
   }
-  html body #jj-chat-panel .jj-chat-feed{
+  html body #jj-chat-panel #jj-live-chat,
+  html body #jj-chat-panel #jj-ai-chat{
     font-size:13px!important;line-height:1.6!important;color:#e6dcd4!important
   }
-  html body #jj-chat-panel .jj-chat-feed p{
+  html body #jj-chat-panel #jj-live-chat p,
+  html body #jj-chat-panel #jj-ai-chat p{
     padding:11px 12px!important;margin:0 0 9px!important;
-    color:#e0d5cd!important;line-height:1.55!important
+    color:#e6dcd4!important;font-size:13px!important;line-height:1.55!important
   }
   html body #jj-chat-panel .jj-chat-compose textarea{
-    min-height:42px!important;font-size:12px!important;line-height:1.45!important
+    min-height:44px!important;font-size:13px!important;line-height:1.45!important
   }
   html body #jj-header .jj-header-search input{font-size:13px!important}
   html body #jj-header .jj-wallet-display strong{font-size:14px!important}
@@ -57,7 +54,7 @@
   html body #jj-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 @media (min-width:1500px){
-  html body #jj-main{padding-left:24px!important;padding-right:24px!important}
-  html body #jj-main #jj-featured-games,
-  html body #jj-main #jj-casino-lobby{gap:18px!important}
+  html body #jj-app #jj-main{padding-left:24px!important;padding-right:24px!important}
+  html body #jj-app #jj-main #jj-featured-games,
+  html body #jj-app #jj-main #jj-casino-lobby{gap:18px!important}
 }
