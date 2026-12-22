@@ -42,39 +42,31 @@
  function announcement(title,body,kind,button){const feed=$("#jj-live-chat");if(!feed)return;const box=document.createElement("article");box.className="jj-stream-banner "+kind;const tag=document.createElement("small"),h=document.createElement("strong"),p=document.createElement("p");tag.className="jj-stream-local-tag";tag.textContent=window.JJ_API?.configured?"SERVER EVENT":"LOCAL PREVIEW · THIS BROWSER";h.textContent=title;p.textContent=body;box.append(tag,h,p);if(button)box.append(button);feed.prepend(box);}
  function renderChatEvents(){
   const feed=$("#jj-live-chat");if(!feed)return;
-  document.querySelectorAll(".jj-stream-banner").forEach(n=>n.remove());
-  const e=events(),now=Date.now();
-  if(e.code&&e.code.expiresAt>now&&e.code.claims.length<e.code.maxClaims){const b=document.createElement("button");b.type="button";b.textContent="REDEEM CODE";b.addEventListener("click",()=>openRedeem());announcement("✦ SECRET CODE DROP",e.code.amount.toLocaleString()+" virtual credits · first "+e.code.maxClaims+" claims · "+(e.code.reveal?"CODE "+e.code.code:"use /claim CODE"), "gold",b);}
-  if(e.rain&&e.rain.expiresAt>now){const b=document.createElement("button");b.type="button";b.textContent="+ CREDITS RAIN DROP · CLAIM";b.addEventListener("click",claimRain);announcement("☔ MAKE IT RAIN", "Claim "+money(e.rain.amount)+" before the window closes.","rain",b);const p=$(".jj-stream-banner.rain p");if(p){const timer=document.createElement("strong");timer.id="jj-rain-countdown";timer.className="jj-rain-countdown";p.append(" · ",timer);}}
-  const side=$("#jj-sidebar");if(side){let timer=$("#jj-rain-sidebar-timer");if(e.rain&&e.rain.expiresAt>now){if(!timer){timer=document.createElement("div");timer.id="jj-rain-sidebar-timer";timer.className="jj-rain-sidebar-timer";side.prepend(timer);}timer.hidden=false;timer.textContent="COMMUNITY RAIN · "+Math.max(0,Math.ceil((e.rain.expiresAt-now)/1000))+"s";}else if(timer)timer.hidden=true;}
-  if(e.bounty&&e.bounty.status==="active"){announcement("⚡ LIVE STREAM BOUNTY",e.bounty.title+" · "+e.bounty.game+" · "+e.bounty.multiplier+"× · "+money(e.bounty.reward)+" virtual credits · Winner: "+(e.bounty.winner||"not yet awarded"),"bounty");}
+  feed.querySelectorAll(".jj-stream-banner:not(.jj-server-stream-banner)").forEach(n=>n.remove());
+  const localClaim=$("#jj-stream-rain-claim");if(localClaim)localClaim.hidden=true;
  }
  async function refreshServerEvents(){
-  if(!window.JJ_API?.configured||!identity())return;
   const feed=$("#jj-live-chat");if(!feed)return;
+  if(!window.JJ_API?.configured||!identity()){window.__jjServerRainExpiry=0;feed.querySelectorAll(".jj-server-stream-banner").forEach(n=>n.remove());tickRain();return;}
   try{
    const data=await window.JJ_API.events();feed.querySelectorAll(".jj-server-stream-banner").forEach(n=>n.remove());
+   window.__jjServerRainExpiry=Number(data.rain?.expires_at)||0;
    (data.codes||[]).forEach(d=>{const box=document.createElement("article");box.className="jj-stream-banner gold jj-server-stream-banner";const h=document.createElement("strong"),p=document.createElement("p"),b=document.createElement("button");h.textContent="✦ SECRET STREAM CODE DROP";p.textContent=money(d.amount)+" virtual credits · "+Math.max(0,d.max_claims-d.claims)+" claims remaining"+(d.revealed_code?" · CODE "+d.revealed_code:"");b.type="button";b.textContent="REDEEM CODE";b.onclick=()=>openRedeem();box.append(h,p,b);feed.prepend(box);});
-   if(data.rain){const box=document.createElement("article");box.className="jj-stream-banner rain jj-server-stream-banner";const h=document.createElement("strong"),p=document.createElement("p"),b=document.createElement("button");h.textContent="☔ MAKE IT RAIN";p.textContent=money(data.rain.amount)+" virtual credits · "+Math.max(0,Math.ceil((data.rain.expires_at-Date.now())/1000))+" seconds remaining";b.type="button";b.textContent="+ CREDITS RAIN DROP · CLAIM";b.onclick=claimRain;box.append(h,p,b);feed.prepend(box);}
+   if(data.rain){const box=document.createElement("article");box.className="jj-stream-banner rain jj-server-stream-banner";const h=document.createElement("strong"),p=document.createElement("p"),timer=document.createElement("b"),b=document.createElement("button");h.textContent="☔ MAKE IT RAIN";p.textContent=money(data.rain.amount)+" virtual credits · ";timer.id="jj-rain-countdown";p.append(timer);b.type="button";b.textContent="+ CREDITS RAIN DROP · CLAIM";b.onclick=claimRain;box.append(h,p,b);feed.prepend(box);}
    (data.bounties||[]).forEach(x=>{const box=document.createElement("article");box.className="jj-stream-banner bounty jj-server-stream-banner";const h=document.createElement("strong"),p=document.createElement("p");h.textContent="⚡ LIVE STREAM BOUNTY";p.textContent=x.title+" · "+x.game_id+" · "+x.target_multiplier+"× · "+money(x.reward)+" virtual credits";box.append(h,p);feed.prepend(box);});
-  }catch(e){}
+  }catch(e){window.__jjServerRainExpiry=0;}
+  tickRain();
  }
  function openRedeem(){const input=$("#jj-stream-redeem-code");if(input)input.focus();}
  function identity(){return user().trim().toLowerCase();}
  async function claimCode(raw){
-  const code=String(raw||"").trim().toUpperCase();
-  if(window.JJ_API?.configured){try{const r=await window.JJ_API.claimStreamCode(code);return "CODE CLAIMED · "+money(r.amount)+" shared credits added to your account.";}catch(e){return "CODE NOT CLAIMED · "+(e.message||"server unavailable");}}
-  const e=events(),d=e.code,who=identity();
-  if(!d||d.code!==code||d.expiresAt<=Date.now()||d.claims.length>=d.maxClaims)return "That code is expired, unavailable, or fully claimed.";
-  if(d.claims.includes(who))return "This player profile already claimed this drop.";
-  d.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(d.amount);renderChatEvents();return "LOCAL PREVIEW · "+money(d.amount)+" credits added to this browser.";
+  if(!window.JJ_API?.configured)return "SERVER REQUIRED · Stream-code claims are disabled until the connected account service is configured.";
+  const code=String(raw||"").trim().toUpperCase();if(!/^[A-Z0-9-]{4,32}$/.test(code))return "Enter a valid stream code.";
+  try{const r=await window.JJ_API.claimStreamCode(code);return "CODE CLAIMED · "+money(r.amount)+" shared virtual credits added to your account.";}catch(e){return "CODE NOT CLAIMED · "+(e.message||"server unavailable");}
  }
  async function claimRain(){
-  if(window.JJ_API?.configured){try{const r=await window.JJ_API.claimRainDrop();status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" shared credits added to your account.");return;}catch(e){status("jj-stream-claim-status","RAIN NOT CLAIMED · "+(e.message||"server unavailable"));return;}}
-  const e=events(),r=e.rain,who=identity();
-  if(!r||r.expiresAt<=Date.now())return status("jj-stream-claim-status","Rain window has closed.");
-  if(r.claims.includes(who))return status("jj-stream-claim-status","You already claimed this rain drop.");
-  r.claims.push(who);save(e);window.JJ_WALLET?.demoAdd?.(r.amount);status("jj-stream-claim-status","LOCAL PREVIEW · "+money(r.amount)+" credits added to this browser.");renderChatEvents();
+  if(!window.JJ_API?.configured)return status("jj-stream-claim-status","SERVER REQUIRED · Community Rain claims are disabled until the connected account service is configured.");
+  try{const r=await window.JJ_API.claimRainDrop();status("jj-stream-claim-status","RAIN CLAIMED · "+money(r.amount)+" shared virtual credits added to your account.");}catch(e){status("jj-stream-claim-status","RAIN NOT CLAIMED · "+(e.message||"server unavailable"));}
  }
  function refreshTicketCount(){
   const target=$("#jj-local-tickets");if(!target)return;
@@ -106,7 +98,11 @@
  }
  function mountChat(){
   const feed=$("#jj-live-chat"),form=$("#jj-chat-compose");if(!feed||!form)return;
-  if(!$("#jj-stream-redeem")){const box=document.createElement("div");box.id="jj-stream-redeem";box.className="jj-stream-redeem";box.innerHTML='<label>REDEEM A STREAM CODE<input id="jj-stream-redeem-code" maxlength="32" placeholder="Enter promo code"></label><button type="button" id="jj-stream-redeem-button">REDEEM</button><button type="button" id="jj-stream-rain-claim" hidden>CLAIM RAIN</button><p id="jj-stream-claim-status" role="status"></p>';form.before(box);$("#jj-stream-redeem-button").onclick=()=>claimCode($("#jj-stream-redeem-code").value).then(message=>status("jj-stream-claim-status",message));$("#jj-stream-rain-claim").onclick=claimRain;}
+  if(!$("#jj-stream-redeem")){const box=document.createElement("div");box.id="jj-stream-redeem";box.className="jj-stream-redeem";box.innerHTML='<label>SERVER STREAM CODE<input id="jj-stream-redeem-code" maxlength="32" placeholder="Server connection required"></label><button type="button" id="jj-stream-redeem-button">REDEEM</button><button type="button" id="jj-stream-rain-claim" hidden>CLAIM RAIN</button><p id="jj-stream-claim-status" role="status"></p>';form.before(box);$("#jj-stream-redeem-button").onclick=()=>claimCode($("#jj-stream-redeem-code").value).then(message=>status("jj-stream-claim-status",message));$("#jj-stream-rain-claim").onclick=claimRain;}
+  const connected=!!window.JJ_API?.configured,input=$("#jj-stream-redeem-code"),button=$("#jj-stream-redeem-button");
+  if(input){input.disabled=!connected;input.placeholder=connected?"Enter promo code":"Server connection required";}
+  if(button)button.disabled=!connected;
+  if(!connected)status("jj-stream-claim-status","SERVER REQUIRED · Stream-code and Rain claims are unavailable until the protected account service is connected.");
   renderChatEvents();refreshServerEvents();if(!window.__jjServerEventTimer)window.__jjServerEventTimer=window.setInterval(refreshServerEvents,6000);
  }
  document.addEventListener("submit",e=>{
@@ -121,7 +117,11 @@
   if($("#jj-vip-rewards-modal"))return;const modal=document.createElement("div");modal.id="jj-vip-rewards-modal";modal.className="jj-vip-modal";modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jj-vip-modal-title"><button type="button" class="jj-vip-modal-close" aria-label="Close">×</button><span>OBSIDIAN REWARDS WALLET</span><h2 id="jj-vip-modal-title">YOUR CLAIMS</h2><div class="jj-vip-modal-row"><b>INSTANT RAKEBACK</b><strong>$0.00</strong><small>3.5% of verified game house edge</small><button disabled>CLAIM RAKEBACK</button></div><div class="jj-vip-modal-row"><b>WEEKLY BOOST</b><strong>NOT YET AVAILABLE</strong><small>Saturday · 12:30 PM UTC</small><button disabled>CLAIM WEEKLY</button></div><div class="jj-vip-modal-row"><b>MONTHLY BONUS</b><strong>NOT YET AVAILABLE</strong><small>Around the 15th</small><button disabled>CLAIM MONTHLY</button></div><p>Claims remain locked until game wagers and settlements are verified by the connected server. No browser-estimated reward balances are displayed.</p></section>';document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".jj-vip-modal-close"))modal.remove();});
  }
  window.setInterval(()=>{const r=events().rain,left=r?Math.max(0,Math.ceil((r.expiresAt-Date.now())/1000)):0;const p=$("#jj-rain-countdown");if(p)p.textContent=left+"s remaining";const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;side.textContent=left?"COMMUNITY RAIN · "+left+"s":"";}if(!left&&r&&r.expiresAt<=Date.now()){const e=events();e.rain=null;save(e);renderChatEvents();}},1000);
- function tickRain(){const e=events(),left=e.rain?Math.max(0,Math.ceil((e.rain.expiresAt-Date.now())/1000)):0;const label=left?left+"s":"CLOSED";const cd=$("#jj-rain-countdown");if(cd)cd.textContent=label;const side=$("#jj-rain-sidebar-timer");if(side&&e.rain)side.textContent=left?"COMMUNITY RAIN · "+left+"s":"COMMUNITY RAIN · CLOSED";if(e.rain&&left===0)renderChatEvents();}
+ function tickRain(){
+  const expiry=Number(window.__jjServerRainExpiry)||0,left=expiry?Math.max(0,Math.ceil((expiry*1000-Date.now())/1000)):0;
+  const cd=$("#jj-rain-countdown");if(cd)cd.textContent=left?left+"s remaining":"";
+  const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;if(left)side.textContent="LIVE SERVER DROP · "+left+"s";}
+ }
  function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(tickRain,1000);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
