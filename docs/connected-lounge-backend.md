@@ -16,7 +16,7 @@ The site is hosted on GitHub Pages, which cannot run private server code. These 
 - Community: GET /api/hits; GET /api/raffle; GET /api/bounties; admin POST /api/admin/bounty.
 
 ## Not yet production-complete
-The browser slot engines still need to call the server round endpoint and reproduce the exact game result from its HMAC output before PitBoss may label their outcomes provably fair. Hit publishing/replay verification, Make-It-Rain distribution, raffle wager eligibility, bounty settlement, idempotency keys, abuse limits, and account recovery still require trusted server workflows. Never trust a client-submitted wager or win. Do not migrate localStorage balances automatically. Virtual credits only; no cash value or cash prizes.
+The browser slot engines still need to call the server round endpoint and reproduce the exact game result from its HMAC output before PitBoss may label their outcomes provably fair. Hit publishing/replay verification, raffle wager eligibility, bounty settlement, broader abuse limits, and account recovery still require trusted server workflows. Never trust a client-submitted wager or win. Do not migrate localStorage balances automatically. Virtual credits only; no cash value or cash prizes.
 
 ## Community event additions (migration 002)
 Apply `backend/migrations/002-community-events.sql` after the base schema.
@@ -185,3 +185,12 @@ Apply `backend/migrations/008-idempotent-vault-transfers.sql` after migrations 0
 The Vault UI keeps the same idempotency key when retrying an unchanged transfer after a connection error. A completed retry returns the existing result without moving credits again; a key reused for a different direction or amount is rejected. Local preview Vault behavior remains separate when the backend is not configured.
 
 This requires migration 008 and the updated Worker/API scripts. It has not been live-tested against D1; verify concurrent duplicate deposits/withdrawals, insufficient balances, lock timing, and altered-payload key reuse against a disposable database before public use.
+
+
+### Atomic community Make It Rain (migration 009)
+
+Apply `backend/migrations/009-idempotent-community-rain.sql` after migrations 002–008 and deploy the matching Worker and API bridge. The shared-account `POST /api/rain` route now requires a Gamer Tag account session and uses one D1 batch to claim a unique transfer, debit the sender only for the amount actually distributed, credit the selected active players, and write a signed integer-cent wallet-history operation for the sender and every recipient. The split is rounded down to whole cents; any remainder stays with the sender. A transfer with no eligible active recipients is rejected before any balance change.
+
+The browser generates an idempotency key and keeps it when retrying the same amount and recipient count after an uncertain network response. The server returns the original distribution on a same-payload retry and rejects reuse of that key with changed details. Recipient IDs are recorded with the transfer for auditability. The route does not trust a browser-supplied recipient list or balance. This feature remains virtual credits only.
+
+Migration 009 and the updated Worker/API files must be deployed together. Automated source-level smoke checks cover account auth, the atomic batch, balance guard, per-player wallet entries, integer-cent allocation and retry behavior. Live concurrency and D1 integration testing remain outstanding.
