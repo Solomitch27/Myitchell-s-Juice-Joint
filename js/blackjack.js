@@ -73,12 +73,12 @@ function splitHand(){
  if(phase!=="player"||!hand||hand.cards.length!==2||hand.cards[0].f!==hand.cards[1].f||hands.length>=4||!w||w.getBalance()<hand.bet)return;
  const [first,second]=hand.cards,aces=first.f==="A";
  if(!debit(hand.bet,"Blackjack split wager"))return;
- hands.splice(activeHand,1,
-  {cards:[first,draw()],bet:hand.bet,done:aces,split:true,splitAces:aces,naturalEligible:false},
-  {cards:[second,draw()],bet:hand.bet,done:aces,split:true,splitAces:aces,naturalEligible:false}
- );
- message(aces?"SPLIT ACES · ONE CARD EACH, HANDS STAND.":"HAND SPLIT · PLAY THE FIRST HAND.");
- if(aces)advanceHand();else{render(true);sync();}
+ const firstHand={cards:[first,draw()],bet:hand.bet,done:aces,split:true,splitAces:aces,naturalEligible:false};
+ const secondHand={cards:[second,draw()],bet:hand.bet,done:aces,split:true,splitAces:aces,naturalEligible:false};
+ if(!aces){firstHand.done=score(firstHand.cards)===21;secondHand.done=score(secondHand.cards)===21;}
+ hands.splice(activeHand,1,firstHand,secondHand);
+ message(aces?"SPLIT ACES · ONE CARD EACH, HANDS STAND.":"HAND SPLIT · PLAY EACH HAND.");
+ if(firstHand.done)advanceHand();else{render(true);sync();}
 }
 function hit(){
  const hand=hands[activeHand];if(phase!=="player"||!hand||hand.done)return;
