@@ -48,13 +48,16 @@ async function sendTip(){
  catch(e){status("Tip not sent: "+(e.message||"connection error")+". Retry the same tip to safely check its result.");}
  finally{button.disabled=false;}
 }
+let pendingRain=null;
 async function sendRain(){
  const amount=Number($("#jj-rain-amount").value),recipients=Number($("#jj-rain-count").value),button=$("#jj-send-rain");
  if(!Number.isFinite(amount)||amount<=0){status("Enter a valid total rain amount.");return;}
- if(!confirm("Share up to "+money(amount)+" among "+recipients+" active players? The server will only charge credits actually distributed."))return;
+ const cents=Math.round(amount*100),signature=cents+"|"+recipients;
+ if(!confirm("Share up to "+money(cents/100)+" among "+recipients+" active players? Only credits distributed will be charged."))return;
+ if(!pendingRain||pendingRain.signature!==signature){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);pendingRain={signature,key:Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")};}
  button.disabled=true;
- try{const r=await window.JJ_API.rain(amount,recipients);status("Rain shared: "+money(r.total)+" distributed to "+r.recipients+" active players ("+money(r.each)+" each).");$("#jj-rain-amount").value="";window.dispatchEvent(new CustomEvent("jj:communityRefresh"));}
- catch(e){status("Rain not sent: "+(e.message||"connection error"));}
+ try{const r=await window.JJ_API.rain(cents/100,recipients,pendingRain.key);status("Rain shared: "+money(r.total)+" distributed to "+r.recipients+" players ("+money(r.each)+" each)."+(r.retained? " "+money(r.retained)+" stayed in your balance.":"")+(r.replayed?" Confirmed original transfer.":""));pendingRain=null;$("#jj-rain-amount").value="";window.dispatchEvent(new CustomEvent("jj:communityRefresh"));}
+ catch(e){status("Rain not confirmed: "+(e.message||"connection error")+". Retry the same amount to safely check the original transfer.");}
  finally{button.disabled=false;}
 }
 window.JJ_COMMUNITY={render,refresh:connect};
