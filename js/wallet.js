@@ -45,7 +45,7 @@ window.JJ_WALLET = {
     const available = this.balance === 0 && (!lastClaim || now >= availableAt);
     const totalClaims = Math.max(0, Number(saved.totalClaims) || 0);
     const claims = lastClaim && now < availableAt ? 1 : 0;
-    return { claims, remaining: available ? 1 : 0, amount: 4000, available, totalClaims, progress: totalClaims % 5, nextClaimAt: availableAt };
+    return { claims, remaining: available ? 1 : 0, amount: 4000, available, totalClaims, progress: totalClaims ? ((totalClaims - 1) % 5) + 1 : 0, nextClaimAt: availableAt };
   },
 
   claimDailyReload() {
