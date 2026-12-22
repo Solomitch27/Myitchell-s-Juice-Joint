@@ -43,7 +43,10 @@ async function waitForBuild(){
    const close=page.locator("#jj-demo-cabinet .jj-cabinet-close");
    if(await close.isVisible())await close.click();else await page.evaluate(()=>window.JJ_DEMO_SLOT?.close());
    await page.waitForFunction(()=>document.querySelector("#jj-demo-cabinet").hidden,undefined,{timeout:5000});
-   report.checks.push({game:id,result:"6×5 Bio Hazard spin settled and cabinet closed",state});
+   await page.locator("#jj-demo-buy").click();
+   await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=2&&!document.querySelector("#jj-demo-buy")?.disabled,undefined,{timeout:20000});
+   const buyState=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance()}));
+   report.checks.push({game:id,result:"6×5 spin and 100× bonus buy settled; cabinet closed",state,buyState});
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
@@ -53,12 +56,20 @@ async function waitForBuild(){
    const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
    if(first.spins!==1||first.cells!==expected||first.balance>=10000)report.errors.push(id+": first spin did not settle, wager did not debit, or board geometry is wrong");
    if(id==="solos-stash"){
-    await page.locator("#jj-multi-max").click();
-    if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
-    const wild=await page.evaluate(()=>({wildInRules:document.querySelector("#jj-multi-pay-panel")?.textContent.includes("EXPANDING WILD")||false}));
     await page.locator("#jj-multi-paytable").click();
     const wildRule=await page.locator("#jj-multi-pay-panel").textContent();
     if(!wildRule.includes("expands to fill its entire reel"))report.errors.push(id+": expanding wild rule is missing from paytable");
+    await page.locator("#jj-multi-paytable").click();
+    let wildObserved=String(await page.locator("#jj-multi-message").textContent()).includes("EXPANDING WILD");
+    for(let n=0;n<12&&!wildObserved;n++){
+     const before=Number(await page.locator("#jj-multi-spins").textContent());
+     await page.locator("#jj-multi-spin").click();
+     await page.waitForFunction(v=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>v&&!document.querySelector("#jj-multi-spin")?.disabled,before,{timeout:12000});
+     wildObserved=String(await page.locator("#jj-multi-message").textContent()).includes("EXPANDING WILD");
+    }
+    if(!wildObserved)report.errors.push(id+": expanding wild did not activate in 13 sample spins");
+    await page.locator("#jj-multi-max").click();
+    if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
    }else{
     await page.locator("#jj-multi-paytable").click();
    }
