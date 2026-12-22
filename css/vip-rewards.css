@@ -25,3 +25,20 @@
 .jj-vip-integrity-note{margin:18px 0 5px;padding:15px 17px;border:1px solid #66502e;border-radius:10px;background:#1b1714;color:#c5b69f;font-size:12px;line-height:1.7}
 @media(max-width:850px){.jj-vip-reward-grid{grid-template-columns:1fr 1fr}.jj-vip-reward-card:last-child{grid-column:1/-1}}
 @media(max-width:600px){.jj-vip-rewards-head{align-items:flex-start;flex-direction:column}.jj-vip-reward-grid,.jj-vip-reward-details{grid-template-columns:1fr}.jj-vip-reward-card:last-child{grid-column:auto}.jj-vip-reward-card{min-height:0;padding:18px}.jj-vip-schedule{margin-top:4px}}
+
+
+/* FOUR-TIER CUSTOM VIP CRESTS */
+.jj-vip-identity{display:flex;align-items:center;gap:18px}
+.jj-vip-emblem{display:block;flex:0 0 auto;background-image:url("../assets/optimized/four-tier-cannabis-vip-badges.webp");background-repeat:no-repeat;background-size:200% 200%;filter:drop-shadow(0 5px 9px #000b)}
+.jj-vip-emblem.vip-emblem-obsidian{background-position:0 0}
+.jj-vip-emblem.vip-emblem-platinum{background-position:100% 0}
+.jj-vip-emblem.vip-emblem-gold{background-position:0 100%}
+.jj-vip-emblem.vip-emblem-silver{background-position:100% 100%}
+.jj-vip-hero-emblem{width:150px;height:100px}
+.jj-vip-tier{position:relative;align-items:center;text-align:center;overflow:hidden}
+.jj-vip-tier .jj-vip-tier-state{align-self:stretch;text-align:center}
+.jj-vip-tier .jj-vip-emblem{width:100px;height:68px;margin:2px auto}
+.jj-vip-tier .jj-vip-emblem-bronze{display:grid;place-items:center;background:none;color:#c28d52;font:48px Georgia,serif;filter:drop-shadow(0 3px 5px #000)}
+.jj-vip-tier strong{font-size:15px}
+.jj-vip-tier.current .jj-vip-emblem{filter:drop-shadow(0 0 10px #d9a65377)}
+@media(max-width:600px){.jj-vip-identity{gap:12px}.jj-vip-hero-emblem{width:112px;height:76px}.jj-vip-tier .jj-vip-emblem{width:84px;height:57px}}
