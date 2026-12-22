@@ -36,6 +36,7 @@
     muted = !!value;
     try { localStorage.setItem(MUTE_KEY, String(muted)); } catch {}
     syncMute();
+    document.dispatchEvent(new CustomEvent("jj:audioMuteChanged", { detail: { muted } }));
   };
   window.JJ_AUDIO = Object.freeze({
     get muted() { return muted; }, setMuted,
