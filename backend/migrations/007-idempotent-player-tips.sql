@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS tip_transfers (
   request_hash TEXT NOT NULL CHECK(length(request_hash)=64),
   status TEXT NOT NULL CHECK(status='completed'),
   created_at INTEGER NOT NULL,
+  claim_token TEXT NOT NULL UNIQUE CHECK(length(claim_token)=32),
   CHECK(sender_id <> recipient_id)
 );
 CREATE INDEX IF NOT EXISTS tip_transfers_sender_time ON tip_transfers(sender_id,created_at DESC);
