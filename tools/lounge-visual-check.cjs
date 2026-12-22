@@ -30,7 +30,7 @@ async function inspect(browser, name, viewport, mobile) {
   url.searchParams.set("lounge-visual-check", String(Date.now()));
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
-  await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 6);
+  await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
   const before = await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
@@ -39,7 +39,7 @@ async function inspect(browser, name, viewport, mobile) {
     return {
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
-      cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,\n      resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,\n      profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
@@ -51,8 +51,8 @@ async function inspect(browser, name, viewport, mobile) {
     };
   });
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
-  if (before.cards !== 6) report.errors.push(name + ": expected six featured games, found "+before.cards+".");
-  if (!before.bodyBackground.includes("Moody%20Luxurious%20Speakeasy%20Lounge.png") || before.bodyBackground.includes("Midnight%20Juice%20Joint%20Casino%20Lounge.png")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
+  if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");\n  if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");\n  if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
+  if (!before.bodyBackground.toLowerCase().includes("moody-luxurious-speakeasy-lounge.webp") || before.bodyBackground.toLowerCase().includes("midnight-juice-joint-casino-lounge")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
   if (before.mainBackground !== "none") report.errors.push(name + ": main content must reveal the shared page background without a second image layer.");
   const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
