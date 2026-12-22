@@ -18,16 +18,18 @@
   #jj-mobile-nav{z-index:1001!important}
 }
 .jj-mobile-emblem{
-  display:block!important;flex:0 0 31px;width:31px;height:31px;
-  background-position:center;background-repeat:no-repeat;background-size:contain;
+  display:block!important;flex:0 0 46px;width:46px;height:60px;
+  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
+  background-repeat:no-repeat;background-size:217.2px 72.4px;
   filter:drop-shadow(0 2px 4px #000b);
 }
-.jj-mobile-emblem.emblem-lobby{background-image:url("../assets/icons/lounge-lobby.svg")}
-.jj-mobile-emblem.emblem-cage{background-image:url("../assets/icons/lounge-cage.svg")}
-.jj-mobile-emblem.emblem-lounge{background-image:url("../assets/icons/lounge-lounge.svg")}
-.jj-mobile-emblem.emblem-hits{background-image:url("../assets/icons/lounge-hits.svg")}
-.jj-mobile-emblem.emblem-activity{background-image:url("../assets/icons/lounge-activity.svg")}
-#jj-mobile-nav .jj-mobile-tab{gap:2px!important}
+.jj-mobile-emblem.emblem-lobby{background-position:-1px -22.2px}
+.jj-mobile-emblem.emblem-cage{background-position:-38.3px -23.4px}
+.jj-mobile-emblem.emblem-lounge{background-position:-73.5px -21.4px}
+.jj-mobile-emblem.emblem-hits{background-position:-110.6px -22.4px}
+.jj-mobile-emblem.emblem-activity{background-position:-146.7px -25.5px}
+#jj-mobile-nav .jj-mobile-tab{gap:0!important;min-height:64px!important;padding:2px 0!important}
+#jj-mobile-nav .jj-mobile-tab small{display:none!important}
 #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{font-size:0!important;line-height:0!important}
 #jj-profile-button.jj-avatar-button{
   position:relative!important;display:grid!important;place-items:center!important;
@@ -36,13 +38,13 @@
 }
 #jj-profile-button .jj-profile-crest{
   position:absolute;inset:-5px;z-index:-1;display:block;
-  background:url("../assets/icons/profile-medallion.svg") center/contain no-repeat;
+  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-245px -1.62px;
   filter:drop-shadow(0 2px 5px #000c);
 }
 #jj-profile-button .jj-profile-initial{
   display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
   border:1px solid #d8a75d;background:radial-gradient(circle at 35% 25%,#583a62,#130d1b 72%);
-  color:#ffe4b0;font:800 12px/1 Georgia,serif;text-shadow:0 1px 3px #000;
+  color:#ffe4b0;font:800 12px/1 Georgia,serif;text-shadow:0 1px 3px #000;display:none!important;
 }
 .jj-vip-hero{
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,1fr)!important;
@@ -77,7 +79,7 @@
   .jj-vip-identity{gap:12px!important}
   .jj-vip-hero-emblem{width:104px!important;height:72px!important}
   .jj-vip-ladder{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
-  #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{width:27px;height:27px;flex-basis:27px}
+  #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{width:46px;height:60px;flex-basis:46px}
 }
 
 @media(max-width:1199px){
