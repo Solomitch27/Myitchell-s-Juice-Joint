@@ -20,14 +20,14 @@
 .jj-mobile-emblem{
   display:block!important;flex:0 0 46px;width:46px;height:60px;
   background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
-  background-repeat:no-repeat;background-size:217.2px 72.4px;
+  background-repeat:no-repeat;background-size:271.5px 90.5px;
   filter:drop-shadow(0 2px 4px #000b);
 }
-.jj-mobile-emblem.emblem-lobby{background-position:-1px -22.2px}
-.jj-mobile-emblem.emblem-cage{background-position:-38.3px -23.4px}
-.jj-mobile-emblem.emblem-lounge{background-position:-73.5px -21.4px}
-.jj-mobile-emblem.emblem-hits{background-position:-110.6px -22.4px}
-.jj-mobile-emblem.emblem-activity{background-position:-146.7px -25.5px}
+.jj-mobile-emblem.emblem-lobby{background-position:-1.25px -27.75px}
+.jj-mobile-emblem.emblem-cage{background-position:-47.875px -29.25px}
+.jj-mobile-emblem.emblem-lounge{background-position:-91.875px -26.75px}
+.jj-mobile-emblem.emblem-hits{background-position:-138.25px -28px}
+.jj-mobile-emblem.emblem-activity{background-position:-183.375px -31.875px}
 #jj-mobile-nav .jj-mobile-tab{gap:0!important;min-height:64px!important;padding:2px 0!important}
 #jj-mobile-nav .jj-mobile-tab small{display:none!important}
 #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{font-size:0!important;line-height:0!important}
