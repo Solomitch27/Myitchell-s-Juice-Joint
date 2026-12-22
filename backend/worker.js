@@ -114,6 +114,18 @@ export default {async fetch(req,env){
    return out({active:false,rakebackRate:policy?.rakeback_rate??0.035,weeklyEnabled:!!policy?.weekly_enabled,monthlyEnabled:!!policy?.monthly_enabled,verifiedBets:pending?.verified_bets||0,claimed:totals?.claimed||0,claimable:0,reason:"VERIFIED_SETTLEMENTS_NOT_CONNECTED"});
   }
   if(req.method==="GET"&&p==="/wallet"){const a=await env.DB.prepare("SELECT credits,vault,vault_lock_until,display_name,vip_tier FROM players WHERE id=?").bind(u.id).first(),t=await env.DB.prepare("SELECT kind,amount,note,created_at FROM ledger WHERE player_id=? ORDER BY id DESC LIMIT 30").bind(u.id).all();return out({credits:a.credits,vault:a.vault||0,vaultLockUntil:a.vault_lock_until||0,gamerTag:a.display_name,vipTier:a.vip_tier,transactions:t.results});}
+  if(req.method==="GET"&&p==="/wallet/history"){
+   if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403);
+   const [ops,rounds]=await Promise.all([
+    env.DB.prepare("SELECT operation_type,status,amount_cents,balance_after_cents,reference_id,failure_code,created_at,completed_at FROM wallet_operations WHERE player_id=? ORDER BY created_at DESC LIMIT 40").bind(u.id).all(),
+    env.DB.prepare("SELECT game_id,wager_cents,payout_cents,nonce,settled_at,outcome_version FROM game_round_settlements WHERE player_id=? ORDER BY settled_at DESC LIMIT 40").bind(u.id).all()
+   ]);
+   const transactions=[
+    ...ops.results.map(x=>({kind:"WALLET",type:x.operation_type,status:x.status,amountCents:x.amount_cents,balanceAfterCents:x.balance_after_cents,referenceId:x.reference_id||"",failureCode:x.failure_code||"",createdAt:x.completed_at||x.created_at})),
+    ...rounds.results.map(x=>({kind:"GAME ROUND",type:x.game_id,status:"settled",amountCents:x.payout_cents-x.wager_cents,wagerCents:x.wager_cents,payoutCents:x.payout_cents,nonce:x.nonce,version:x.outcome_version,createdAt:x.settled_at}))
+   ].sort((a,b)=>b.createdAt-a.createdAt).slice(0,60);
+   return out({transactions,source:"SERVER_LEDGER",gameSettlementActive:rounds.results.length>0});
+  }
   if(req.method==="POST"&&p==="/vault/transfer"){
    const b=await read(req),amount=amt(b.amount),direction=String(b.direction||""),now=Date.now();if(!amount||!["in","out"].includes(direction))return out({error:"INVALID_VAULT_TRANSFER"},400);
    if(direction==="in"){const moved=await env.DB.prepare("UPDATE players SET credits=credits-?,vault=vault+?,vault_lock_until=? WHERE id=? AND credits>=? RETURNING credits,vault").bind(amount,amount,now+300000,u.id,amount).first();if(!moved)return out({error:"INSUFFICIENT_CREDITS"},409);await env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"VAULT_IN",-amount,"Hotbox Vault deposit",now).run();return out({ok:true,...moved,unlockAt:now+300000});}
