@@ -97,7 +97,7 @@ function renderNav(){
  const nav=$("[data-jj-navigation]");
  if(nav){
   const marks={casino:"⌂",sports:"◎","live-casino":"♦",cage:"T",vault:"V",vip:"♛",lounge:"♧","bonus-hunt":"✦",pitboss:"27"};
-  nav.innerHTML=(window.JJ_NAVIGATION||[]).map((x,i)=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark jj-nav-art nav-art-'+(i+1)+'" aria-hidden="true"></span><span class="jj-nav-label">'+x.label+'</span><i aria-hidden="true"></i></button>').join("");
+  nav.innerHTML=(window.JJ_NAVIGATION||[]).map((x,i)=>'<button class="jj-nav-item '+(x.target===current?"active":"")+'" data-section="'+x.target+'"><span class="jj-nav-mark jj-nav-art nav-art-'+(i+1)+'" aria-hidden="true">'+escapeText(x.icon||"✦")+'</span><span class="jj-nav-label">'+escapeText(x.label)+'</span><i aria-hidden="true"></i></button>').join("");
  }
  renderTopNav();
  renderMobileNav();
