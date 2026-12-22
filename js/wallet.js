@@ -1,4 +1,6 @@
 
+const legacyStorageDetected = (() => { try { return localStorage.getItem("nyx1000_v2") !== null || localStorage.getItem("nyx_saved_bonuses_v1") !== null; } catch { return false; } })();
+
 const readDemoAmount = (key, fallback) => {
   try {
     const raw = localStorage.getItem(key);
@@ -13,6 +15,7 @@ const readDemoAmount = (key, fallback) => {
 const jjSessionStats = (() => { const empty = { id: crypto.randomUUID().slice(0,8).toUpperCase(), startedAt: new Date().toISOString(), bets: 0, wins: 0, count: 0 }; try { const saved = JSON.parse(sessionStorage.getItem('jj_demo_session_stats') || 'null'); if (saved && Number.isFinite(saved.bets) && Number.isFinite(saved.wins) && Number.isFinite(saved.count)) return { ...empty, ...saved }; } catch (error) {} return empty; })();
 
 window.JJ_WALLET = {
+  legacyStorageDetected,
   balance: readDemoAmount("jj_demo_balance", 10000),
   vault: readDemoAmount("jj_demo_vault", 0),
   transactions: (() => { try { return JSON.parse(localStorage.getItem("jj_demo_transactions") || "[]").slice(0,100); } catch { return []; } })(),
