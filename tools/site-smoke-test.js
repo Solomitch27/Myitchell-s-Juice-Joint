@@ -4,6 +4,7 @@ const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
+const experience=read("js/lounge-experience.js");
 const css=read("css/style.css"),artCss=read("css/game-art-fallbacks.css"),index=read("index.html");
 const bioCover=read("assets/games/bio-hazard.svg"),couchCover=read("assets/games/couch-lock.svg"),soloCover=read("assets/games/solos-stash.svg"),christmasCover=read("assets/games/christmas-heist.svg");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
@@ -33,6 +34,8 @@ assert.ok(wallet.includes('type === "BET" || type === "BONUS BUY"'),"Bonus Buy c
 assert.ok(wallet.includes("getTotalWagered")&&wallet.includes("jj_demo_total_wagered"),"VIP progression must use a persistent cumulative demo-wager total");
 assert.ok(app.includes("refreshDashboardPanels")&&app.includes("jj:walletUpdate"),"lower lounge panels must refresh after wallet and bonus queue events");
 assert.ok(index.includes("js/wallet.js?")&&index.includes("js/app.js?"),"wallet and app scripts must be cache-busted");
+assert.ok(index.includes("js/lounge-experience.js?")&&index.includes("css/lounge-feature.bundle.css?")&&index.includes("Hosted by Solomitc27 • Virtual credits only • No cash value • 21+ Entertainment Only"),"shared lounge audio, age acknowledgment and host disclaimer must be included");
+assert.ok(experience.includes("jj_21plus_ack_v1")&&experience.includes("This acknowledgment is not identity or age verification")&&experience.includes("jj_audio_muted_v1")&&experience.includes("window.JJ_AUDIO"),"adult acknowledgment must be honest and audio preference must persist independently");
 assert.ok(wallet.includes("resetSession()")&&wallet.includes("startedAt"),"wallet must persist local session identity and reset controls");
 assert.ok(app.includes("SESSION CHECK")&&app.includes("RETURN / WAGER")&&app.includes("not certified RTP")&&app.includes("not generated or settled by that server proof"),"PitBoss must display transparent local session metrics and clearly separate seed proofs from game settlement");
 assert.ok(wallet.includes("recordReplay(replay)")&&wallet.includes("jj_demo_big_win_replays"),"wallet must retain capped local big-win replay snapshots");
