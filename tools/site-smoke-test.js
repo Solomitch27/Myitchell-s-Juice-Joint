@@ -198,7 +198,8 @@ const raffleAt=raffleWorker.indexOf('p==="/events/raffle/draw"'),raffleEnd=raffl
 const raffleGetAt=raffleWorker.indexOf('p==="/raffle"'),raffleGetEnd=raffleWorker.indexOf('if(req.method==="GET"&&p==="/bounties")',raffleGetAt),raffleGet=raffleWorker.slice(raffleGetAt,raffleGetEnd);
 assert.ok(raffleRoute.includes("await requireStream")&&raffleRoute.includes("closes_at<=?"),"raffle draw must be role-gated and only occur after close");
 assert.ok(raffleRoute.includes("crypto.getRandomValues")&&raffleRoute.includes("ceiling")&&raffleRoute.includes("ticketRoll"),"raffle selection must use server randomness with unbiased bounded sampling");
-assert.ok(raffleRoute.includes("env.DB.batch([")&&raffleRoute.includes("claim_token=?")&&raffleRoute.includes("raffle_draws"),"raffle close, prize and audit record must be one guarded D1 batch");
+assert.ok(raffleRoute.includes("env.DB.batch([")&&raffleRoute.includes("claim_token=?")&&raffleRoute.includes("raffle_draws")&&raffleRoute.includes("RAFFLE_DRAW_TRANSACTION_FAILED"),"raffle close, prize and audit record must be one guarded D1 batch with duplicate-race recovery");
+assert.ok(raffleRoute.includes("prizeCents>100000000")&&raffleRoute.includes("Number.isSafeInteger(prizeCents)"),"raffle prize must be bounded and represented as safe integer cents");
 assert.ok(raffleRoute.includes("wallet_operations")&&raffleRoute.includes("raffle_prize"),"raffle prize must be written to server wallet history");
 assert.ok(raffleRoute.includes("IDEMPOTENCY_KEY_REUSED")&&raffleRoute.includes("replayed:true"),"raffle draw retries must return the original winner without a second prize");
 assert.ok(raffleGet.includes("draw_ready")&&raffleGet.includes("my_tickets"),"raffle list must expose closed draw-ready status and per-raffle ticket counts");
