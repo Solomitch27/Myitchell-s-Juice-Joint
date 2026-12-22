@@ -110,7 +110,8 @@ function renderMobileNav(){
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
- main.innerHTML='<div class="jj-page-top"><div><span>'+kicker+'</span><h1>'+title+'</h1></div><button class="jj-back-casino" data-section="casino">← GAMING FLOOR</button></div>'+body;
+ const legacyNotice=wallet?.legacyStorageDetected?'<aside class="jj-legacy-storage-notice" role="status"><strong>LEGACY SAVE DETECTED</strong><span>Your existing wallet or Bonus Hunt data is preserved and has not been imported into this local demo. The displayed demo balance is separate; a verified migration is still required.</span></aside>':"";
+ main.innerHTML='<div class="jj-page-top"><div><span>'+kicker+'</span><h1>'+title+'</h1></div><button class="jj-back-casino" data-section="casino">← GAMING FLOOR</button></div>'+legacyNotice+body;
 }
 function vaultPage(){
  const balance=wallet?.getBalance?.()||0,vault=wallet?.getVault?.()||0;
