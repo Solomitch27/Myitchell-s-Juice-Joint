@@ -176,3 +176,12 @@ Apply `backend/migrations/007-idempotent-player-tips.sql` after migrations 002â€
 The browser retains the same request key when retrying an unchanged tip after a network error. A successful retry returns the original transfer without moving credits again; reusing a key with different sender/recipient/amount details is rejected. Sender and recipient activity histories each receive their own signed entry. Tips are virtual credits only.
 
 This implementation requires migration 007 and the updated Worker. It has not been live-tested against a deployed D1 database; verify insufficient funds, same-key retries, altered-payload key reuse, and concurrent duplicate requests against a disposable D1 database before public use.
+
+
+### Atomic Hotbox Vault transfers (migration 008)
+
+Apply `backend/migrations/008-idempotent-vault-transfers.sql` after migrations 002â€“007 and deploy the matching Worker. Authenticated server Vault deposits and withdrawals now use one D1 batch: a unique transfer record is conditionally claimed, active Play and Vault balances move together, the legacy activity row is added, and a signed integer-cent `vault_transfer` operation is written to the wallet history. Deposits start the five-minute lock; withdrawals are rejected until it expires and while the Vault balance is insufficient.
+
+The Vault UI keeps the same idempotency key when retrying an unchanged transfer after a connection error. A completed retry returns the existing result without moving credits again; a key reused for a different direction or amount is rejected. Local preview Vault behavior remains separate when the backend is not configured.
+
+This requires migration 008 and the updated Worker/API scripts. It has not been live-tested against D1; verify concurrent duplicate deposits/withdrawals, insufficient balances, lock timing, and altered-payload key reuse against a disposable database before public use.
