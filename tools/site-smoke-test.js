@@ -149,3 +149,15 @@ assert.ok(accountApi.includes('walletHistory: () => request("/wallet/history")')
 assert.ok(accountApp.includes("SERVER ACCOUNT ACTIVITY")&&accountApp.includes("loadServerHistory")&&accountApp.includes("Local demo spins are not included"),"profile must label server history separately from local demo spins");
 assert.ok(accountCss.includes(".jj-server-history-row")&&accountIndex.includes("css/account-history.css"),"server activity ledger must load its responsive styling");
 console.log("Server account history checks passed: account auth, per-player scoping, API bridge, honest demo separation, and responsive UI.");
+
+const streamWorker=read("backend/worker.js");
+for(const route of ['p==="/events/code/claim"','p==="/events/rain/claim"']){
+ const at=streamWorker.indexOf(route);
+ assert.ok(at>=0,"missing stream credit claim route "+route);
+ const end=streamWorker.indexOf('  if(req.method===',at+20),body=streamWorker.slice(at,end>0?end:at+5000);
+ assert.ok(body.includes("env.DB.batch([")&&body.includes("wallet_operations")&&body.includes("'bonus_credit','completed'"),"stream credit claims must atomically record a completed wallet operation");
+ assert.ok(body.includes("NOT EXISTS(SELECT 1 FROM stream_")&&body.includes("claimed_at=?"),"stream credit claims must guard duplicate claims with a unique claim marker");
+}
+assert.ok(streamWorker.includes('const key="stream-code:"+d.id+":"+u.id')&&streamWorker.includes('const key="stream-rain:"+drop.id+":"+u.id'),"stream credit operations must use deterministic per-player event idempotency keys");
+assert.ok(streamWorker.includes('Math.round(d.amount*100)')&&streamWorker.includes('Math.round(drop.amount*100)'),"stream credit operations must record integer cents");
+console.log("Stream credit ledger checks passed: batched claims, per-player idempotency, and integer-cent accounting.");
