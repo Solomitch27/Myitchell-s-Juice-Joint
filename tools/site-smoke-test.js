@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
-const css=read("css/style.css"),index=read("index.html");
+const css=read("css/style.css"),artCss=read("css/game-art-fallbacks.css"),index=read("index.html");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
@@ -12,6 +12,7 @@ for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snow
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
   if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
+assert.ok(css.includes(".jj-game-chip{position:absolute")&&!css.includes(".jj-game-chip{display:none!important}")&&!artCss.includes("#jj-casino-lobby .jj-game-chip"),"casino lobby chips must remain visible; do not globally suppress the custom chip artwork");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
