@@ -150,3 +150,11 @@
  #jj-chat-panel .jj-chat-compose textarea{min-height:58px!important}
  #jj-mobile-nav .jj-mobile-emblem{width:42px!important;height:42px!important;flex-basis:42px!important}
 }
+
+/* The approved vision stylesheet keeps three featured columns through 1200px.
+   Override that legacy rule on landscape tablets so the feature row matches the two-column full lobby. */
+@media (min-width:901px) and (max-width:1050px){
+ html body #jj-app #jj-main #jj-featured-games{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
