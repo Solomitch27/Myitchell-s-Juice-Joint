@@ -13,6 +13,8 @@ Both suppressions have been removed. The existing chip art is now allowed to ren
 
 The chip SVGs are currently 200×200 round logo medallions. They are branded, but materially simpler than the detailed illustrated game-symbol art. The next art pass should deepen each chip with its own game-specific illustrated emblem, matching the established Bio Hazard art quality bar. Do not replace game artwork with emoji or generic stock icons.
 
+The first cover-art repair is also included in this branch: the Bio Hazard, Solo's Stash, and Christmas Heist cabinet previews now give their internal symbol uses explicit dimensions; Couch Lock's preview now embeds its symbol definitions locally instead of relying on external SVG `<use>` references that were not appearing inside the card's `<img>`. This fills the previously empty black reel wells with the existing original symbols. Snowball Blitz and Blackjack already show their inline cabinet motifs.
+
 ## 2. Existing flagship artwork and game implementation
 
 | Game | Existing repository art | Current implementation status | Missing / mismatch against the supplied cabinet spec |
