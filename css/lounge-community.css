@@ -101,7 +101,7 @@
  text-overflow:ellipsis;
  white-space:nowrap;
 }
-.jj-home-floor-player-game{display:none}
+.jj-home-floor-player-game{display:block;grid-column:2;overflow:hidden;color:#d3b97f;font-size:8px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 .jj-home-floor-events-wrap{
  min-width:0;
  padding:12px;
