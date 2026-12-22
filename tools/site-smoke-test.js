@@ -262,3 +262,8 @@ const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+const artFallbackApp=read("js/app.js"),artFallbackCss=read("css/style.css"),artFallbackIndex=read("index.html");
+assert.ok(artFallbackApp.includes("jj-art-missing")&&artFallbackApp.includes("&#39;jj-chip-missing&#39;"),"game cover and chip images must handle failures directly in their card markup");
+assert.ok(!artFallbackIndex.includes("js/game-art.js")&&!fs.existsSync("js/game-art.js"),"the whole-document game-art observer must not be shipped");
+assert.ok(artFallbackCss.includes(".jj-game-chip.jj-chip-missing{display:none!important}"),"a failed chip image must hide only its own chip without obscuring the original game artwork");
+console.log("Performance regression check passed: game artwork fallbacks are handled directly without a document-wide mutation observer.");
