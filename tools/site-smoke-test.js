@@ -6,9 +6,11 @@ const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const experience=read("js/lounge-experience.js");
 const blackjack=read("js/blackjack.js");
+const controlPanel=read("js/control-panel.js");
 const css=read("css/style.css"),artCss=read("css/game-art-fallbacks.css"),index=read("index.html");
 const bioCover=read("assets/games/bio-hazard.svg"),couchCover=read("assets/games/couch-lock.svg"),soloCover=read("assets/games/solos-stash.svg"),christmasCover=read("assets/games/christmas-heist.svg");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
+assert.ok(controlPanel.includes("SERVER NOT CONFIGURED")&&controlPanel.includes("streamAccess()")&&!controlPanel.includes("42027")&&!controlPanel.includes("27420")&&!controlPanel.includes("jj-mod-pin-save"),"PitBoss privileged access must be server-role-only with no embedded browser PIN fallback");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
   assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
