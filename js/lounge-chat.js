@@ -69,7 +69,14 @@
  function start(){
   if(!$("#jj-chat-compose"))return;
   const status=statusNode();
-  if(!window.JJ_API?.configured){status.textContent="LOCAL PREVIEW · shared messaging activates when the protected server is configured.";return;}
+  if(!window.JJ_API?.configured){
+   status.textContent="LIVE CHAT OFFLINE · local preview messages stay in this browser and are not shared with viewers.";
+   status.dataset.state="offline";
+   const feed=$("#jj-live-chat");
+   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Shared lounge chat is not connected yet. Messages you enter below are local previews only.";feed.replaceChildren(note);}
+   const input=$("#jj-chat-compose textarea");if(input)input.placeholder="Local preview message — not shared";
+   return;
+  }
   const feed=$("#jj-live-chat");
   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Connecting to the shared lounge floor…";feed.replaceChildren(note);}
   refresh();refreshPresence();window.setInterval(refresh,6000);window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence();},30000);
