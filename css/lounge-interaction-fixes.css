@@ -87,3 +87,38 @@
  #jj-header .jj-header-actions{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;}
 }
 @media(max-width:390px){#jj-header #jj-profile-button{flex-basis:30px!important;width:30px!important;min-width:30px!important;height:30px!important}}
+
+
+/* Responsive shell corrections verified against the live 390px and 1440px captures. */
+@media (min-width:1051px){
+  #jj-app{
+    grid-template-columns:200px minmax(0,1fr) 260px!important;
+    grid-template-rows:86px minmax(0,1fr) auto!important;
+  }
+  #jj-chat-panel{
+    display:flex!important;
+    grid-column:3!important;
+    grid-row:2!important;
+    align-self:start!important;
+    position:sticky!important;
+    top:86px!important;
+    width:260px!important;
+    height:calc(100vh - 86px)!important;
+    min-height:0!important;
+    margin:0!important;
+    transform:none!important;
+  }
+}
+@media (max-width:760px){
+  #jj-featured-games{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:9px!important;
+  }
+  #jj-featured-games>.jj-game-card{
+    grid-column:auto!important;
+    width:auto!important;
+    min-width:0!important;
+  }
+}
