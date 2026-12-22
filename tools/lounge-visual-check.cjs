@@ -40,6 +40,7 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  await page.waitForFunction(() => document.querySelectorAll("#jj-casino-lobby .jj-game-card").length === 6);
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
