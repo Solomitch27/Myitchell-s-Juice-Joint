@@ -66,12 +66,12 @@ window.JJ_WALLET = {
 
   getTabStatus() {
     let debt=0;try{debt=Math.max(0,Number(localStorage.getItem("jj_tab_debt")||0));}catch{}
-    return { debt, limit:2500, available:this.balance===0&&debt===0, garnishRate:0.30 };
+    return { debt, limit:2500, available:this.balance===0&&this.vault===0&&debt===0, garnishRate:0.30 };
   },
 
   claimTab() {
     const status=this.getTabStatus();
-    if(this.balance!==0||status.debt>0)return false;
+    if(this.balance!==0||this.vault!==0||status.debt>0)return false;
     const amount=status.limit;
     try{localStorage.setItem("jj_tab_debt",String(amount));}catch{return false;}
     this.balance+=amount;this.record("TAB ADVANCE",amount,"Zero-balance emergency play-credit tab");this.notify();
