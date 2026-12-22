@@ -105,7 +105,7 @@
 @media(prefers-reduced-motion:reduce){#jj-featured-games .jj-game-art>img{transition:none!important}}
 
 /* RESTORE THE LOUNGE PHOTOGRAPHY AS THE SHARED ENVIRONMENT */
-html,body{min-height:100%;background-color:#080709!important}
+html,body{min-height:100%}
 #jj-compact-feature-row .jj-compact-feature{background-color:rgba(17,13,16,.86)!important;background-image:linear-gradient(135deg,rgba(18,14,17,.82),rgba(8,7,9,.88))!important}
 #jj-compact-feature-row .jj-compact-wallet{background-image:linear-gradient(110deg,rgba(10,30,20,.88),rgba(12,18,15,.76))!important}
 #jj-lounge-banner{background-image:linear-gradient(90deg,rgba(5,4,6,.10),rgba(5,4,6,.03)),url("../assets/optimized/welcome-to-the-juice-joint.webp")!important;background-size:cover!important;background-position:center 48%!important}
@@ -114,12 +114,6 @@ html,body{min-height:100%;background-color:#080709!important}
 #jj-featured-games .jj-game-art>img{object-fit:contain!important;object-position:center!important;background:rgba(5,4,6,.3)!important}
 @media(max-width:760px){
  #jj-lounge-banner{background-position:center!important}
-}
-
-/* FINAL PHOTO LAYERS: BOTH ORIGINAL LOUNGE PHOTOS LIVE BEHIND THE UI */
-body{
- background-image:linear-gradient(180deg,rgba(5,4,6,.38),rgba(5,4,6,.68) 58%,rgba(5,4,6,.78)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
- background-position:center top!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important;
 }
 .jj-compact-feature-row .jj-compact-feature,
 .jj-compact-feature-row .jj-compact-feature:nth-child(2),
