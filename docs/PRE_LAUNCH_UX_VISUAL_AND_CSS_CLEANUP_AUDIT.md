@@ -111,3 +111,14 @@ For Juice Joint, preserve the custom Midnight Lounge/speakeasy atmosphere, illus
 - Stake.us experience and navigation overview (third-party): https://next.io/sweepstakes-casinos-us/stake-us/
 
 These sources inform general interaction patterns only. Juice Joint retains its own brand, mechanics, artwork and virtual-credit positioning.
+
+
+## Latest draft implementation pass
+
+- The Cage now enforces one $4,000 zero-balance reload per rolling 24-hour period, displays a five-claim progression counter, and caps the zero-balance Tab at $2,500 with 30% of future wins garnished toward repayment.
+- Added automated wallet regression coverage for the 24-hour boundary, persisted five-claim progress, the Tab cap, and win garnishment.
+- Header and game-cabinet sound controls now share the same persisted mute state. Bio Hazard, the multi-slot cabinets, and Midnight Blackjack expose the shared control; spin/cascade/win effects route through the shared procedural audio manager.
+- The 21+ acknowledgment now moves keyboard focus into the gate and keeps Tab focus within the confirmation until accepted. It remains an acknowledgment, not identity verification.
+- Added an automated SQLite validation of the D1 base schema and migrations 002–010, and documented backend provisioning and the trusted-settlement release gate in `backend/README.md`.
+- Extended the browser playability workflow to exercise every currently playable cabinet and verify cabinet/header audio synchronization. The run against the latest source is pending; do not mark this check passed until its exact-head artifact is available.
+- The core wallet, game and community services are still not a production-connected shared game economy. The Worker API origin is blank and must be provisioned/configured; trusted server-side game settlement remains the largest launch blocker.
