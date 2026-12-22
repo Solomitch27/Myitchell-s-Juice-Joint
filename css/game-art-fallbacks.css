@@ -32,7 +32,6 @@
 #jj-casino-lobby .jj-game-button:disabled{opacity:.55;cursor:not-allowed}
 #jj-casino-lobby .jj-icon-action{min-width:34px;min-height:34px;border:1px solid rgba(205,158,103,.25);border-radius:7px;background:#1c171e;color:#e9c18b}
 #jj-casino-lobby .jj-icon-action.queued{border-color:#8dbe78;color:#b7e39b;background:rgba(46,92,47,.25)}
-#jj-casino-lobby .jj-game-chip,#jj-casino-lobby .jj-art-caption{display:none!important}
 #jj-casino-lobby .jj-no-games{grid-column:1/-1}
 .jj-floor-count{color:#bca28a;font-size:10px;font-weight:800;letter-spacing:1px}
 @media(max-width:1100px){#jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
