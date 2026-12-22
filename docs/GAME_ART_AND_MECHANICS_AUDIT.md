@@ -22,7 +22,7 @@ The chip SVGs are currently 200×200 round logo medallions. They are branded, bu
 | Santa's Vault / Christmas Heist | `assets/games/christmas-heist.svg`, `assets/chips/christmas-heist.svg`, `assets/symbols/christmas-heist.svg`, source cabinet/symbol PNG and optimized cabinet art | Playable 5×3 prototype with a Gift-triggered Hold & Win | Current board is 5×3, not the requested 5×4 or 6×5. Current trigger is 4+ Gifts, not 3+ Vault Scatters. The coin/safe/key collection set, expanding multiplier wilds, and two-scatter suspense sequence are not implemented. Add Vault Coin, Collector Safe, Multiplier Key, and Vault Scatter art. |
 | Solo's Stash | `assets/games/solos-stash.svg`, `assets/chips/solos-stash.svg`, `assets/symbols/solos-stash.svg` | Playable 5×4 prototype with expanding full-reel Wilds | Current engine does not implement the VS duel multiplier or sticky expanded Wilds throughout Free Spins. Add dedicated Scatter and VS/Duel art. |
 | Snowball Blitz | `assets/games/snowball-blitz.svg`, `assets/chips/snowball-blitz.svg`, `assets/optimized/neon-winter-slot-symbol-showcase-1-.webp`, `assets/optimized/snowball-blitz-enchanted-ice-slot-frame-1-.webp`, `assets/optimized/snowball-blitz-frostbound-fortune.webp` | Lobby entry is marked coming soon; no dedicated slot engine/config is registered in the multi-slot engine | The existing 4×4 winter symbol showcase is not yet exposed as a dedicated symbol atlas under `assets/symbols/`. Build its 6×5 scatter-pay engine, multiplier-bomb tumble sequence, Frostfall bonus, and mystery blocks. The current registry metadata incorrectly describes a 5×5 / 5×3 game. |
-| Midnight Blackjack | `assets/games/midnight-blackjack.svg`, `assets/chips/midnight-blackjack.svg` | Standalone playable blackjack demo exists | Verify Split, double-down eligibility, dealer soft-17 behavior, and 120ms card-slide timing against the table spec; do not assume the art badge is a substitute for a full table felt/card treatment. |
+| Midnight Blackjack | `assets/games/midnight-blackjack.svg`, `assets/chips/midnight-blackjack.svg` | Standalone playable blackjack demo exists | Current main-branch prototype explicitly has no Split or Insurance option. Add Split, verify double-down eligibility and dealer soft-17 behavior, and implement the requested 120ms card-slide timing. Do not assume the art badge is a substitute for a full table felt/card treatment. |
 
 ### Asset quality notes
 
@@ -72,11 +72,18 @@ Treat these as original productions requiring their own symbol atlas, feature sy
   - https://www.hacksawgaming.com/games/wanted-dead-or-a-wild
 - **Le Bandit**: 6×5 cluster pays, cascades, Golden Squares activated by a Rainbow, coin values, clover modifiers, and Pot of Gold collectors. This is a useful reference for a collection sequence, but its actual feature is not the same as a conventional three-respin Hold & Win.
   - https://www.hacksawgaming.com/games/le-bandit
+- **Bloodthirst**: Hacksaw describes it as a 5×4, 10-payline game. Its distinctive feature is stacked monster symbols expanding into Monster Reels / a Monster Takeover, not a Blood Moon multiplier-orb system. Use the monster-reel presentation as inspiration for Vamp's Vault; the Blood Moon orbs and Hold & Win vault are our own hybrid mechanics.
+  - https://www.hacksawgaming.com/news/february-news-round-up
+  - https://stake.us/casino/games/hacksaw-bloodthirst
 - **Chaos Crew 2 / Hand of Anubis**: Chaos Crew 2 is a 5×5, 19-payline title with multiplier characters and a three-life bonus; Hand of Anubis is a 5×6 cluster game with Soul Orbs and a refilling-spin bonus. These are references for Mimic Mayhem's payline/cluster hybrid and character-driven wild behavior, not templates to copy.
   - https://www.hacksawgaming.com/games/chaos-crew-2
   - https://www.hacksawgaming.com/games/hacked-hand-of-anubis
 - **Reactoonz**: 7×7 clusters of 5+, tumbling alien symbols, and a charge meter that triggers special grid-wide features. This supports Wisp Keeper's cluster-plus-meter structure.
   - https://www.playngo.com/games/reactoonz
+- **Santa Paws vs. Sweet Bonanza 1000**: Santa Paws is a separate Games Global / Microgaming-era 5-reel, 20-payline title, not a Pragmatic Play 6×5 scatter-pay game. For Snowball Blitz's 6×5 scatter/tumble structure, Sweet Bonanza 1000 and Pragmatic's Santa-themed 6×5 tumble games are the more relevant mechanical references. Keep Santa Paws as a visual/theme inspiration only.
+  - https://www.slotsonline.com/online-slots/reviews/santa-paws-1186.htm
+  - https://www.pragmaticplay.com/en/games/santas-great-gifts/
+  - https://www.pragmaticplay.com/en/games/santas-xmas-rush/
 - **Stake Mines and Plinko**: Mines uses a 5×5 tile field with a chosen mine count, safe picks increasing the multiplier, and cashout at the player's choice. Plinko uses a peg pyramid, configurable rows and risk levels, and edge pockets with larger multipliers. The current Midnight Plinko prototype's fixed 8 rows is a starting point, not the full adjustable Stake-style control set.
   - https://stake.com/casino/games/mines
   - https://stake.com/casino/games/stake-plinko
