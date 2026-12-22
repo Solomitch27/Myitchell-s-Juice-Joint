@@ -62,6 +62,13 @@ test("Cage reload is one $4,000 claim per rolling 24 hours and preserves stored 
   } finally { Date.now = originalNow; }
 });
 
+test("zero-balance Tab requires both Play Balance and Vault to be empty", () => {
+  const { wallet } = createWallet({ jj_demo_balance: "0", jj_demo_vault: "1" });
+  assert.equal(wallet.getTabStatus().available, false);
+  assert.equal(wallet.claimTab(), false);
+  wallet.vault = 0;
+  assert.equal(wallet.getTabStatus().available, true);
+});
 test("zero-balance Tab is capped at $2,500 and garnishes 30% of wins", () => {
   const { wallet, localStorage } = createWallet({ jj_demo_balance: "0" });
   assert.equal(wallet.getTabStatus().limit, 2500);
