@@ -68,7 +68,7 @@ assert.ok(multi.includes("window.confirm("),"Couch Lock autoplay must require co
 assert.ok(multi.includes('$("#jj-multi-turbo").textContent="TURBO OFF"'),"game switches must reset the turbo control state");
 assert.ok(couch.includes("findClusters")&&couch.includes("nextBoard"),"Couch Lock engine must return cluster and tumble events");
 assert.ok(multi.includes("win.dataset.game=id"),"cabinet must set game-specific styling identity");
-assert.ok(multi.includes("Hold & Win feature; expanding wilds are not active yet"),"Christmas Heist description must match its implemented feature");
+assert.ok(multi.includes("Four or more Gift symbols trigger Hold & Win")&&multi.includes("each new gift resets the respin counter"),"Christmas Heist description must match its implemented Hold & Win feature");
 assert.ok(css.includes("@keyframes jj-column-spin"),"reels must use column motion");
 assert.ok(css.includes(".jj-multi-reel-strip.jj-column-spinning{")&&css.includes("height:400%"),"Couch Lock animated strips must retain their four-screen spin height");
 assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-multi-cell{")&&css.includes("animation:jj-tumble-drop .38s ease-out!important"),"Couch Lock tumble cells must actually animate after each cascade");
