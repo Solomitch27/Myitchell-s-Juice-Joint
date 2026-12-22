@@ -4155,3 +4155,20 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
  #jj-featured-games{gap:7px!important}
 }
 @media(prefers-reduced-motion:reduce){#jj-featured-games .jj-game-card,#jj-featured-games .jj-game-art>img{transition:none!important}}
+
+
+/* CUSTOM MIDNIGHT LOUNGE NAVIGATION EMBLEMS */
+#jj-sidebar .jj-nav-item{display:flex;align-items:center;gap:11px;min-height:58px;padding:8px 11px}
+#jj-sidebar .jj-nav-mark.jj-nav-art{flex:0 0 42px;width:42px;height:42px;border:0;border-radius:0;background-color:transparent;background-image:url("../assets/optimized/luxury-casino-icon-grid.webp");background-repeat:no-repeat;background-size:300% 300%;box-shadow:none;filter:drop-shadow(0 3px 5px #0009);font-size:0}
+#jj-sidebar .jj-nav-item:hover .jj-nav-art,#jj-sidebar .jj-nav-item.active .jj-nav-art{filter:drop-shadow(0 0 7px #dca04d99) brightness(1.12)}
+#jj-sidebar .jj-nav-item.active .jj-nav-mark.jj-nav-art{border:0;background-color:transparent;color:transparent}
+#jj-sidebar .jj-nav-item:nth-child(1) .jj-nav-art{background-position:0 0}
+#jj-sidebar .jj-nav-item:nth-child(2) .jj-nav-art{background-position:50% 0}
+#jj-sidebar .jj-nav-item:nth-child(3) .jj-nav-art{background-position:100% 0}
+#jj-sidebar .jj-nav-item:nth-child(4) .jj-nav-art{background-position:0 50%}
+#jj-sidebar .jj-nav-item:nth-child(5) .jj-nav-art{background-position:50% 50%}
+#jj-sidebar .jj-nav-item:nth-child(6) .jj-nav-art{background-position:100% 50%}
+#jj-sidebar .jj-nav-item:nth-child(7) .jj-nav-art{background-position:0 100%}
+#jj-sidebar .jj-nav-item:nth-child(8) .jj-nav-art{background-position:50% 100%}
+#jj-sidebar .jj-nav-item:nth-child(9) .jj-nav-art{background-position:100% 100%}
+@media(max-width:650px){#jj-sidebar .jj-nav-item{min-height:54px}#jj-sidebar .jj-nav-mark.jj-nav-art{width:38px;height:38px;flex-basis:38px}}
