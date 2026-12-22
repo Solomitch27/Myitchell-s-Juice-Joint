@@ -28,7 +28,7 @@
     session: () => request("/session"),
     wallet: () => request("/wallet"),
     walletHistory: () => request("/wallet/history"),
-    vaultTransfer: (direction,amount) => request("/vault/transfer",{method:"POST",body:{direction,amount}}),
+    vaultTransfer: (direction,amount,idempotencyKey) => request("/vault/transfer",{method:"POST",body:{direction,amount,idempotencyKey}}),
     events: () => request("/events"),
     streamAccess: () => request("/stream/access"),
     createCodeDrop: (amount,maxClaims,expiresMinutes,revealCode=false) => request("/events/code",{method:"POST",body:{amount,maxClaims,expiresMinutes,revealCode}}),
