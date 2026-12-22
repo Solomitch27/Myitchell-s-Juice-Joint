@@ -6,3 +6,24 @@
 #jj-live-chat .jj-chat-vip{color:#e5c17d}
 #jj-chat-compose button:disabled{opacity:.55;cursor:wait}
 #jj-chat-compose input:disabled{opacity:.7}
+
+/* LIVE FLOOR PRESENCE + VIP CHAT IDENTITIES */
+.jj-chat-presence{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:11px 13px;background:linear-gradient(105deg,rgba(35,28,24,.96),rgba(13,14,15,.97));border-bottom:1px solid rgba(207,168,101,.2);color:#d7c6a7}
+.jj-presence-led{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#9caa78;box-shadow:0 0 9px rgba(156,170,120,.65)}
+.jj-chat-presence[data-state="offline"] .jj-presence-led{background:#9b6658;box-shadow:none}
+.jj-chat-presence>strong{font-size:.61rem;letter-spacing:.13em;color:#d6b77e}
+.jj-presence-count{margin-left:auto;font-size:.63rem;letter-spacing:.08em;color:#a7c99c;font-variant-numeric:tabular-nums}
+.jj-presence-people{display:flex;gap:5px;flex-basis:100%;overflow:auto;scrollbar-width:thin;padding-top:2px}
+.jj-presence-player{flex:0 0 auto;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;border:1px solid rgba(190,169,134,.18);border-radius:999px;background:rgba(255,255,255,.035);color:#c9c0b2;font-size:.59rem;letter-spacing:.035em}
+.jj-presence-player.obsidian{border-color:rgba(184,151,224,.4);color:#d3b4f2}
+.jj-presence-player.platinum{border-color:rgba(191,206,218,.38);color:#d8e0e5}
+.jj-presence-player.gold{border-color:rgba(214,174,91,.4);color:#e5c17d}
+.jj-presence-player.silver{border-color:rgba(170,181,190,.3);color:#c4cbd0}
+.jj-presence-empty{color:#8c8275;font-size:.62rem;font-style:italic}
+#jj-live-chat .jj-chat-tier{display:inline-block;vertical-align:1px;margin-left:5px;padding:2px 5px;border:1px solid currentColor;border-radius:3px;font-size:.48rem;line-height:1.15;letter-spacing:.1em}
+#jj-live-chat .jj-chat-tier.obsidian{color:#c9a6ed}
+#jj-live-chat .jj-chat-tier.platinum{color:#d1dce4}
+#jj-live-chat .jj-chat-tier.gold{color:#e3bc71}
+#jj-live-chat .jj-chat-tier.silver{color:#b9c3cc}
+#jj-live-chat .jj-role-badge{margin-left:5px}
+@media(max-width:520px){.jj-chat-presence{padding:9px 10px}.jj-presence-player{max-width:104px}.jj-chat-presence>strong{font-size:.56rem}}
