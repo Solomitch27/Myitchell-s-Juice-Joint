@@ -74,9 +74,11 @@ function card(g,index){
   return '<article class="jj-game-card" data-game="'+g.id+'" tabindex="0" role="button" aria-label="Launch '+g.name+'" '+(g.status==="live"?'data-launch="'+g.id+'"':'')+'><div class="jj-game-art" data-game-title="'+g.name+'"><img src="'+g.image+'" alt="'+g.name+' artwork" width="720" height="450" loading="'+artLoading+'" fetchpriority="'+artPriority+'" decoding="async" onerror="this.closest(\'.jj-game-art\').classList.add(\'jj-art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip" aria-label="'+g.name+' game chip"><img src="'+(g.chip||g.image)+'" alt="'+g.name+' chip" width="200" height="200" loading="eager" fetchpriority="low" decoding="async"></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
 }
 function renderCasino(){
- const featured=$("#jj-featured-games");
- if(featured){const order=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","snowball-blitz","midnight-blackjack"];featured.innerHTML=games.filter(g=>g.featured).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)).slice(0,6).map((g,i)=>card(g,i)).join("");}
-
+ const order=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","snowball-blitz","midnight-blackjack"];
+ const sorted=[...games].sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});
+ const featured=$("#jj-featured-games"),lobby=$("#jj-casino-lobby");
+ if(featured)featured.innerHTML=sorted.filter(g=>g.featured).slice(0,6).map((g,i)=>card(g,i)).join("");
+ if(lobby)lobby.innerHTML=sorted.map((g,i)=>card(g,i+6)).join("");
 }
 function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${(i===0&&current==="casino")||(i>1&&target===current)?"active":""}" aria-current="${(i===0&&current==="casino")||(i>1&&target===current)?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
 function renderNav(){
@@ -235,7 +237,7 @@ function navigate(target){
  setDrawer("sidebar",false);setDrawer("chat",false);
  current=target;renderNav();
  if(target==="casino"){
-  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THE HOUSE PICKS · ORIGINAL GAMES</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div id="jj-featured-games"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
+  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THE HOUSE PICKS · ORIGINAL GAMES</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div id="jj-featured-games"></div></section><section class="jj-content-section jj-full-floor"><div class="jj-floor-heading"><div><span>THE COMPLETE COLLECTION</span><h2>EXPLORE THE CASINO</h2></div><span class="jj-floor-count">'+games.length+' GAMES</span></div><div id="jj-casino-lobby" class="jj-game-grid" aria-live="polite"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
   renderCasino();applyFilters();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")bonusPage();
@@ -294,20 +296,25 @@ document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const
 }
 function applyFilters(){
  const query=(($("#jj-global-search")?.value||$("#jj-game-search")?.value)||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
- const cards=[...document.querySelectorAll("#jj-featured-games .jj-game-card")];
+ const cards=[...document.querySelectorAll("#jj-featured-games .jj-game-card, #jj-casino-lobby .jj-game-card")];
  cards.forEach(c=>{
   const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
-  let visible=filter==="All"||g.category===filter;
+  let visible=filter==="All"||g.category===filter||(filter==="Originals"&&g.category==="Slots");
   if(filter==="Favorites")visible=read("jj_favorite_games").includes(g.id);
   if(filter==="Recently Played")visible=read("jj_recent_games").includes(g.id);
-  if(query&&!([g.name,g.type,g.description].join(" ").toLowerCase().includes(query)))visible=false;
+  if(filter==="Live Casino")visible=g.status==="live";
+  if(query&&!([g.name,g.type,g.description,g.category].join(" ").toLowerCase().includes(query)))visible=false;
   c.hidden=!visible;
  });
- const grid=$("#jj-featured-games");let empty=$("#jj-no-games");
- if(!cards.some(c=>!c.hidden)&&grid){
-  if(!empty){empty=document.createElement("p");empty.id="jj-no-games";empty.className="jj-empty-state";empty.setAttribute("role","status");grid.appendChild(empty);}
-  empty.textContent="No games match that search. Try another title or switch the category.";
- }else empty?.remove();
+ ["#jj-featured-games","#jj-casino-lobby"].forEach((selector,index)=>{
+  const grid=$(selector);if(!grid)return;
+  const visible=[...grid.querySelectorAll(".jj-game-card")].some(c=>!c.hidden);
+  let empty=grid.querySelector(".jj-no-games");
+  if(!visible){
+   if(!empty){empty=document.createElement("p");empty.className="jj-no-games jj-empty-state";empty.setAttribute("role","status");grid.appendChild(empty);}
+   empty.textContent="No games match that search. Try another title or switch the category.";
+  }else empty?.remove();
+ });
 }
 function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
