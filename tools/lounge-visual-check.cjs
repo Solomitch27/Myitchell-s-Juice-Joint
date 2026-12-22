@@ -47,6 +47,11 @@ async function inspect(browser, name, viewport, mobile) {
     await ageAccept.click();
   }
   await page.waitForSelector(".jj-age-gate", { state: "detached" });
+  await page.waitForSelector("#jj-stream-redeem-code");
+  const streamCodeDisabled = await page.locator("#jj-stream-redeem-code").isDisabled();
+  const streamClaimStatus = await page.locator("#jj-stream-claim-status").textContent();
+  if (!streamCodeDisabled || !streamClaimStatus.includes("SERVER REQUIRED")) report.errors.push(name + ": offline stream-code claims must be visibly disabled until the server is configured.");
+  if (!await page.locator("#jj-rain-sidebar-timer").isHidden()) report.errors.push(name + ": no server Rain event should be shown while the API is unconfigured.");
   const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname));
   if (stylesheets.length !== 2 || !stylesheets.some(path => path.endsWith("/css/lounge-core.bundle.css")) || !stylesheets.some(path => path.endsWith("/css/lounge-feature.bundle.css"))) report.errors.push(name + ": expected the two ordered lounge CSS bundles to load.");
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
