@@ -251,3 +251,9 @@ assert.ok(pitbossProof.includes("GENERATE TEST PROOF")&&pitbossProof.includes("S
 assert.ok(pitbossProof.includes("actual === expected")&&pitbossProof.includes("VERIFIED: revealed seed matches the prior commitment"),"PitBoss seed rotation must verify the revealed seed against the previous commitment");
 assert.ok(pitbossApp.includes("separate server seed panel above can verify seed commitments")&&pitbossApp.includes("not generated or settled by that server proof"),"PitBoss must distinguish local demo session stats from server seed proof and settlement");
 console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
+
+assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
+const layoutLock=read("css/stake-inspired-lobby-lock.css");
+assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
+assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
+assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
