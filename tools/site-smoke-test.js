@@ -172,3 +172,13 @@ assert.ok(tipRoute.includes("claimToken=rand(16)")&&tipRoute.includes("claim_tok
 assert.ok(tipApi.includes("tip: (to, amount, idempotencyKey)")&&tipCommunity.includes("pendingTip={signature,key:"),"frontend must retain a retry key for the same intended transfer");
 assert.ok(tipMigration.includes("CREATE TABLE IF NOT EXISTS tip_transfers")&&tipMigration.includes("CHECK(sender_id <> recipient_id)")&&tipMigration.includes("amount_cents INTEGER NOT NULL CHECK(amount_cents > 0)"),"tip transfer table must enforce unique keys, positive cents and no self-tips");
 console.log("Player tip settlement checks passed: atomic paired balances, account auth, retry idempotency and paired wallet history.");
+
+const vaultWorker=read("backend/worker.js"),vaultApi=read("js/lounge-api.js"),vaultApp=read("js/app.js"),vaultMigration=read("backend/migrations/008-idempotent-vault-transfers.sql");
+const vaultAt=vaultWorker.indexOf('p==="/vault/transfer"'),vaultEnd=vaultWorker.indexOf('if(req.method===',vaultAt+35),vaultRoute=vaultWorker.slice(vaultAt,vaultEnd);
+assert.ok(vaultRoute.includes("if(!u.account)")&&vaultRoute.includes("env.DB.batch(["),"server Vault transfers must require account auth and execute as one D1 batch");
+assert.ok(vaultRoute.includes("vault_transfers")&&vaultRoute.includes("claim_token=?")&&vaultRoute.includes("wallet_operations"),"Vault transfer must be uniquely claimed and recorded in wallet history");
+assert.ok(vaultRoute.includes("vault_lock_until<=?")&&vaultRoute.includes("ROUND(credits*100)>=?")&&vaultRoute.includes("ROUND(vault*100)>=?"),"Vault transfer must check active funds and the five-minute withdrawal lock");
+assert.ok(vaultRoute.includes("IDEMPOTENCY_KEY_REUSED")&&vaultRoute.includes("replayed:true"),"Vault retries must return the prior result without moving credits twice");
+assert.ok(vaultApi.includes("vaultTransfer: (direction,amount,idempotencyKey)")&&vaultApp.includes("pendingVaultTransfer={signature,key:"),"Vault UI must retain a retry key for an unchanged transfer");
+assert.ok(vaultMigration.includes("CREATE TABLE IF NOT EXISTS vault_transfers")&&vaultMigration.includes("claim_token TEXT NOT NULL UNIQUE")&&vaultMigration.includes("amount_cents INTEGER NOT NULL CHECK(amount_cents > 0)"),"Vault migration must enforce unique requests and positive integer cents");
+console.log("Vault transfer ledger checks passed: atomic play/vault movement, lock validation, retry safety and history.");
