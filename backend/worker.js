@@ -176,8 +176,26 @@ export default {async fetch(req,env){
    const [sender,recipient]=await Promise.all([env.DB.prepare("SELECT ROUND(credits*100) AS cents FROM players WHERE id=?").bind(u.id).first(),env.DB.prepare("SELECT ROUND(credits*100) AS cents FROM players WHERE id=?").bind(to).first()]);
    return out({ok:true,replayed:false,amount:cents/100,senderBalanceCents:sender?.cents??null,recipientBalanceCents:recipient?.cents??null});
   }
-  if(req.method==="POST"&&p==="/chat"){const b=await read(req),m=String(b.message||"").replace(/[\u0000-\u001f]/g,"").trim();if(!m||m.length>240)return out({error:"BAD_MESSAGE"},400);const r=await env.DB.prepare("INSERT INTO chat(player_id,message,created_at) VALUES(?,?,?)").bind(u.id,m,Date.now()).run();return out({ok:true,id:r.meta.last_row_id},201);}
-  if(req.method==="GET"&&p==="/chat"){const r=await env.DB.prepare("SELECT c.id,c.message,c.created_at,p.display_name,p.vip_tier,COALESCE(sr.role,'') AS stream_role FROM chat c JOIN players p ON p.id=c.player_id LEFT JOIN stream_roles sr ON sr.player_id=p.id ORDER BY c.id DESC LIMIT 60").all();return out({messages:r.results.reverse()});}
+  if(req.method==="POST"&&p==="/chat"){
+   const b=await read(req),m=String(b.message||"").replace(/[\u0000-\u001f]/g,"").trim();
+   if(!m||m.length>240)return out({error:"BAD_MESSAGE"},400);
+   const now=Date.now(),recent=await env.DB.prepare("SELECT COUNT(*) AS n,MAX(created_at) AS latest FROM chat WHERE player_id=? AND created_at>?").bind(u.id,now-30000).first();
+   if(Number(recent?.latest||0)>now-1500||Number(recent?.n||0)>=8)return out({error:"CHAT_SLOW_MODE",retryAfterMs:Math.max(1500,Number(recent?.latest||0)+1500-now)},429);
+   const r=await env.DB.prepare("INSERT INTO chat(player_id,message,created_at) VALUES(?,?,?)").bind(u.id,m,now).run();
+   return out({ok:true,id:r.meta.last_row_id},201);
+  }
+  if(req.method==="GET"&&p==="/chat"){
+   const r=await env.DB.prepare("SELECT c.id,c.message,c.created_at,p.display_name,p.vip_tier,COALESCE(sr.role,'') AS stream_role FROM chat c JOIN players p ON p.id=c.player_id LEFT JOIN stream_roles sr ON sr.player_id=p.id ORDER BY c.id DESC LIMIT 60").all();
+   return out({messages:r.results.reverse()});
+  }
+  if(req.method==="GET"&&p==="/presence"){
+   const cutoff=Date.now()-300000;
+   const [count,players]=await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS online FROM players WHERE last_seen>? AND display_name IS NOT NULL").bind(cutoff).first(),
+    env.DB.prepare("SELECT display_name,vip_tier FROM players WHERE last_seen>? AND display_name IS NOT NULL ORDER BY last_seen DESC LIMIT 8").bind(cutoff).all()
+   ]);
+   return out({online:Number(count?.online||0),players:players.results,windowMs:300000});
+  }
   if(req.method==="GET"&&p==="/hits"){const r=await env.DB.prepare("SELECT h.id,h.game_id,h.game_name,h.multiplier,h.win,h.created_at,p.display_name AS gamer_tag FROM hits h JOIN players p ON p.id=h.player_id ORDER BY h.id DESC LIMIT 50").all();return out({hits:r.results,source:"SERVER_RECORDED_HITS",replaySnapshotsAvailable:false});}
   if(req.method==="GET"&&p==="/raffle"){
     const now=Date.now();
