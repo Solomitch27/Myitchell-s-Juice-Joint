@@ -70,7 +70,7 @@ async function inspectDevice(browser,name,options){
   const queuedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
   if(queuedCard!=="true")report.errors.push(name+": SAVE TO HUNT did not update the lobby card");
   await page.evaluate(()=>document.querySelector('[data-section="bonus-hunt"]')?.click());
-  await page.waitForFunction(()=>document.querySelector("#jj-main .jj-hunt-list")?.textContent.toUpperCase().includes("BIO HAZARD 1000"),undefined,{timeout:5000});
+  await page.waitForFunction(()=>document.querySelector("#jj-main .jj-hunt-summary-list")?.textContent.toUpperCase().includes("BIO HAZARD 1000"),undefined,{timeout:5000});
   await page.evaluate(()=>document.querySelector('[data-section="casino"]')?.click());
   await page.waitForFunction(()=>document.querySelector('#jj-casino-lobby [data-queue="bio-hazard-1000"]')?.getAttribute("aria-pressed")==="true",undefined,{timeout:5000});
   await huntButton.click();
