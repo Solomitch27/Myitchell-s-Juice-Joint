@@ -188,6 +188,11 @@ export default {async fetch(req,env){
    const b=await read(req),amount=amt(b.amount),cents=Math.round(amount*100),limit=Math.min(50,Math.max(2,Math.floor(+b.recipients||10))),requestId=String(b.idempotencyKey||"");
    if(!cents||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"BAD_RAIN_REQUEST"},400);
    const key="rain:"+requestId,requestHash=await hash(u.id+"|"+cents+"|"+limit),claimToken=rand(16),now=Date.now();
+   const prior=await env.DB.prepare("SELECT request_hash,requested_cents,each_cents,recipient_count,recipient_ids_json,amount_cents FROM rain_transfers WHERE idempotency_key=? AND sender_id=?").bind(key,u.id).first();
+   if(prior){
+    if(prior.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);
+    return out({ok:true,replayed:true,recipients:prior.recipient_count,each:prior.each_cents/100,total:prior.amount_cents/100,retained:(prior.requested_cents-prior.amount_cents)/100,recipientIds:JSON.parse(prior.recipient_ids_json)});
+   }
    const people=await env.DB.prepare("SELECT id,display_name FROM players WHERE id<>? AND last_seen>? ORDER BY RANDOM() LIMIT ?").bind(u.id,now-5*60*1000,limit).all();
    if(!people.results.length)return out({error:"NO_PLAYERS_TO_RAIN_ON"},409);
    const eachCents=Math.floor(cents/people.results.length),totalCents=eachCents*people.results.length;
