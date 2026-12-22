@@ -46,6 +46,7 @@ async function inspect(browser, name, viewport, mobile) {
       featuredDisplay:getComputedStyle($("#jj-featured-games")).display,
       featuredGrid:getComputedStyle($("#jj-featured-games")).gridTemplateColumns,
       featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
+      lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(Boolean).length,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
@@ -66,6 +67,8 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
   if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
+  if (mobile && before.lobbyColumns !== 2) report.errors.push(name + ": full casino lobby should use two columns on mobile, found "+before.lobbyColumns+".");
+  if (!mobile && before.lobbyColumns !== 3) report.errors.push(name + ": full casino lobby should use three columns on desktop, found "+before.lobbyColumns+".");
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
   if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!mobile && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
