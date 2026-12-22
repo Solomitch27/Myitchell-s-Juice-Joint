@@ -242,7 +242,7 @@ function compactHomeFeatures(){
  return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
 }
 function setDrawer(name,open){
- const mobile=window.matchMedia("(max-width:760px)").matches;
+ const mobile=window.matchMedia("(max-width:900px)").matches;
  const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
  if(!el)return;
  if(open){const other=$(name==="sidebar"?"#jj-chat-panel":"#jj-sidebar");other?.classList.remove("jj-drawer-open");other?.setAttribute("aria-hidden",String(mobile));if(other)other.inert=mobile;}

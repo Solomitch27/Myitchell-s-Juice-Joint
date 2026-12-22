@@ -114,6 +114,11 @@
  #jj-header .jj-sidebar-toggle{order:-1!important}
  #jj-header .jj-chat-toggle{display:inline-flex!important}
  #jj-mobile-nav{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1001!important}
+ /* Tablet drawers need the same visible/focusable state as phone drawers. */
+ #jj-sidebar,#jj-chat-panel{visibility:hidden!important;pointer-events:none!important}
+ #jj-sidebar.jj-drawer-open,#jj-chat-panel.jj-drawer-open{visibility:visible!important;pointer-events:auto!important;z-index:1200!important}
+ #jj-drawer-backdrop{position:fixed!important;inset:72px 0 0!important;z-index:1190!important;display:block!important;width:100%!important;height:auto!important;border:0!important;border-radius:0!important;padding:0!important;background:rgba(4,3,7,.76)!important;backdrop-filter:blur(2px);pointer-events:auto!important}
+ #jj-drawer-backdrop[hidden]{display:none!important}
 }
 /* Tablet landscape: retain all three rails, but give the floor a viable minimum width. */
 @media (min-width:901px) and (max-width:1050px){
