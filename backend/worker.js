@@ -184,17 +184,36 @@ export default {async fetch(req,env){
   if(req.method==="POST"&&p==="/admin/bounty"){if(!u.admin)return out({error:"ADMIN_ONLY"},403);const b=await read(req),title=String(b.title||"").slice(0,80),game=String(b.gameId||"").slice(0,60),mult=+b.targetMultiplier,reward=amt(b.reward),close=+b.closesAt;if(!title||!game||mult<1||mult>15000||!reward||close<=Date.now())return out({error:"BAD_BOUNTY"},400);const r=await env.DB.prepare("INSERT INTO bounties(title,game_id,target_multiplier,reward,description,closes_at,created_by) VALUES(?,?,?,?,?,?,?)").bind(title,game,mult,reward,String(b.description||"").slice(0,240),close,u.id).run();return out({ok:true,id:r.meta.last_row_id},201);}
 
   if(req.method==="POST"&&p==="/rain"){
-   const b=await read(req),n=amt(b.amount),limit=Math.min(50,Math.max(2,Math.floor(+b.recipients||10)));
-   if(!n)return out({error:"BAD_RAIN_AMOUNT"},400);
-   const debit=await env.DB.prepare("UPDATE players SET credits=credits-? WHERE id=? AND credits>=? RETURNING id").bind(n,u.id,n).first();
-   if(!debit)return out({error:"INSUFFICIENT_CREDITS"},409);
-   const people=await env.DB.prepare("SELECT id FROM players WHERE id<>? AND last_seen>? ORDER BY RANDOM() LIMIT ?").bind(u.id,Date.now()-5*60*1000,limit).all();
-   if(!people.results.length){await env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n,u.id).run();return out({error:"NO_PLAYERS_TO_RAIN_ON"},409);}
-   const each=Math.floor(n*100/people.results.length)/100,total=each*people.results.length,ops=[];
-   for(const person of people.results){ops.push(env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(each,person.id));ops.push(env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(person.id,"RAIN_RECEIVED",each,"Community rain",Date.now()));}
-   ops.push(env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) VALUES(?,?,?,?,?)").bind(u.id,"RAIN_SENT",-total,"Community rain",Date.now()));
-   await env.DB.batch(ops);if(total<n)await env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=?").bind(n-total,u.id).run();
-   return out({ok:true,recipients:people.results.length,each,total});
+   if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403);
+   const b=await read(req),amount=amt(b.amount),cents=Math.round(amount*100),limit=Math.min(50,Math.max(2,Math.floor(+b.recipients||10))),requestId=String(b.idempotencyKey||"");
+   if(!cents||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"BAD_RAIN_REQUEST"},400);
+   const key="rain:"+requestId,requestHash=await hash(u.id+"|"+cents+"|"+limit),claimToken=rand(16),now=Date.now();
+   const people=await env.DB.prepare("SELECT id,display_name FROM players WHERE id<>? AND last_seen>? ORDER BY RANDOM() LIMIT ?").bind(u.id,now-5*60*1000,limit).all();
+   if(!people.results.length)return out({error:"NO_PLAYERS_TO_RAIN_ON"},409);
+   const eachCents=Math.floor(cents/people.results.length),totalCents=eachCents*people.results.length;
+   if(eachCents<1)return out({error:"RAIN_AMOUNT_TOO_SMALL"},400);
+   const recipientIds=people.results.map(x=>x.id),recipientNames=people.results.map(x=>x.display_name||"Player");
+   const batch=[
+    env.DB.prepare("INSERT INTO rain_transfers(idempotency_key,sender_id,amount_cents,each_cents,recipient_count,recipient_ids_json,request_hash,claim_token,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND ROUND(credits*100)>=?) AND NOT EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=?)").bind(key,u.id,totalCents,eachCents,people.results.length,JSON.stringify(recipientIds),requestHash,claimToken,now,u.id,totalCents,key),
+    env.DB.prepare("UPDATE players SET credits=credits-(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(totalCents,u.id,key,requestHash,claimToken),
+    env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,'RAIN_SENT',?/100.0,'Community rain',? WHERE EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(u.id,-totalCents,now,key,requestHash,claimToken),
+    env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'rain_sent','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(key+":sender",u.id,-totalCents,key,requestHash,now,now,u.id,key,requestHash,claimToken)
+   ];
+   for(const person of people.results){
+    batch.push(env.DB.prepare("UPDATE players SET credits=credits+(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(eachCents,person.id,key,requestHash,claimToken));
+    batch.push(env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,'RAIN_RECEIVED',?/100.0,'Community rain',? WHERE EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(person.id,eachCents,now,key,requestHash,claimToken));
+    batch.push(env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'rain_received','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(key+":recipient:"+person.id,person.id,eachCents,key,requestHash,now,now,person.id,key,requestHash,claimToken));
+   }
+   const result=await env.DB.batch(batch);
+   if(!Number(result[0]?.meta?.changes||0)){
+    const prior=await env.DB.prepare("SELECT request_hash,each_cents,recipient_count,recipient_ids_json,amount_cents FROM rain_transfers WHERE idempotency_key=? AND sender_id=?").bind(key,u.id).first();
+    if(prior){
+     if(prior.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);
+     return out({ok:true,replayed:true,recipients:prior.recipient_count,each:prior.each_cents/100,total:prior.amount_cents/100,retained:0,recipientIds:JSON.parse(prior.recipient_ids_json)});
+    }
+    return out({error:"INSUFFICIENT_CREDITS"},409);
+   }
+   return out({ok:true,replayed:false,recipients:people.results.length,each:eachCents/100,total:totalCents/100,retained:(cents-totalCents)/100,recipientNames});
   }
   if(req.method==="GET"&&p==="/bonus-codes"){const r=await env.DB.prepare("SELECT id,label,amount,remaining,expires_at FROM bonus_codes WHERE active=1 AND expires_at>? AND remaining>0 ORDER BY id DESC LIMIT 20").bind(Date.now()).all();return out({codes:r.results});}
   if(req.method==="POST"&&p==="/bonus/redeem"){
