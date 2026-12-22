@@ -18,12 +18,23 @@ async function waitForBuild(){
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console: "+m.text());});
  await page.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
- await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK,undefined,{timeout:30000});
+ const ageAccept=page.locator("[data-jj-age-accept]");
+ if(await ageAccept.count())await ageAccept.click();
+ await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK&&window.JJ_AUDIO,undefined,{timeout:30000});
+ const headerSound=page.locator(".jj-header-actions [data-jj-sound-toggle]");
+ if(await headerSound.count()!==1)report.errors.push("Global header sound toggle is missing.");
+ else {
+  await headerSound.click();
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="true")report.errors.push("Header sound toggle did not persist mute state.");
+  await headerSound.click();
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="false")report.errors.push("Header sound toggle did not restore sound.");
+ }
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
  for(const id of liveGames){
   const startErrors=errors.length;
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
+  await page.waitForFunction(()=>document.querySelector('[data-jj-sound-toggle]')!==null,undefined,{timeout:10000});
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
