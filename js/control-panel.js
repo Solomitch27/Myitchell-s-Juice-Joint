@@ -124,7 +124,11 @@
  }
  window.setInterval(()=>{const r=events().rain,left=r?Math.max(0,Math.ceil((r.expiresAt-Date.now())/1000)):0;const p=$("#jj-rain-countdown");if(p)p.textContent=left+"s remaining";const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;side.textContent=left?"COMMUNITY RAIN · "+left+"s":"";}if(!left&&r&&r.expiresAt<=Date.now()){const e=events();e.rain=null;save(e);renderChatEvents();}},1000);
  function tickRain(){const e=events(),left=e.rain?Math.max(0,Math.ceil((e.rain.expiresAt-Date.now())/1000)):0;const label=left?left+"s":"CLOSED";const cd=$("#jj-rain-countdown");if(cd)cd.textContent=label;const side=$("#jj-rain-sidebar-timer");if(side&&e.rain)side.textContent=left?"COMMUNITY RAIN · "+left+"s":"COMMUNITY RAIN · CLOSED";if(e.rain&&left===0)renderChatEvents();}
- function start(){try{if(!localStorage.getItem("jj_mod_pin"))localStorage.setItem("jj_mod_pin","27420");}catch{}const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(tickRain,1000);}
+ function start(){try{if(!localStorage.getItem("jj_mod_pin"))localStorage.setItem("jj_mod_pin","27420");}catch{}const main=$("#jj-main");if(main){
+   // Navigation replaces #jj-main direct children; nested UI changes do not need remount hooks.
+   observer.observe(main,{childList:true});
+   mountDeck();
+  }mountChat();tickRain();window.setInterval(tickRain,1000);}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
 })();
