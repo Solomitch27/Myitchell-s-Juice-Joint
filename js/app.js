@@ -224,10 +224,10 @@ function activityPage(){
  $("#jj-clear-history").onclick=()=>{wallet.transactions=[];try{localStorage.removeItem("jj_demo_transactions");}catch{}navigate("pitboss");};
 }
 function vipPage(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
  let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
- const vipArt={SILVER:"silver",GOLD:"gold",PLATINUM:"platinum",OBSIDIAN:"obsidian"};
+ const vipArt={BRONZE:"bronze",SILVER:"silver",GOLD:"gold",PLATINUM:"platinum",OBSIDIAN:"obsidian"};
  const ladder=tiers.map((x,i)=>'<article class="jj-vip-tier '+(i===tier?"current":"")+' has-emblem vip-'+vipArt[x.name]+'"><span class="jj-vip-tier-state">'+(i===tier?"LOCAL DEMO TRACK":i<tier?"LOCAL DEMO MILESTONE":"NEXT DEMO MILESTONE")+'</span><span class="jj-vip-emblem vip-emblem-'+vipArt[x.name]+'" role="img" aria-label="'+x.name+' illustrative VIP emblem"></span><strong>'+x.name+'</strong><small>'+(i===0?"0":money(tiers[i-1].next))+' – '+(Number.isFinite(x.next)?money(x.next):"TOP TIER")+'</small></article>').join("");
  page("VIP CLUB","LOYALTY • MEMBERSHIP & REWARDS",
  '<section class="jj-vip-hero"><div class="jj-vip-identity"><span class="jj-vip-emblem jj-vip-hero-emblem vip-emblem-'+vipArt[tiers[tier].name]+'" role="img" aria-label="'+tiers[tier].name+' illustrative demo emblem"></span><div><span class="jj-panel-kicker">LOCAL DEMO PROGRESS · NOT ACCOUNT VIP</span><h2>'+tiers[tier].name+'</h2><p>'+money(wagered)+' cumulative demo wagers tracked on this browser. This progress is not a verified membership rank.</p></div></div><div class="jj-vip-progress"><div><span>LOCAL PROGRESS TO '+(Number.isFinite(goal)?tiers[tier+1]?.name||"NEXT TIER":"TOP TIER")+'</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small>'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' MORE LOCAL DEMO WAGERED':"TOP DEMO MILESTONE REACHED")+'</small></div></section>'+
@@ -266,7 +266,7 @@ function cagePage(){
 function dashboardPanels(){
  const tx=wallet?.getTransactions?.()||[],stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
  const hunt=read("jj_bonus_hunt"),wagered=wallet?.getTotalWagered?.()||0;
- const tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
  let tier=tiers.findIndex(t=>wagered<t.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  const hits=tx.filter(t=>t.type==="WIN"&&Number(t.amount)>0).slice(0,3);
@@ -275,7 +275,7 @@ function dashboardPanels(){
 }
 function refreshDashboardPanels(){const panel=$("#jj-bottom-panels");if(!panel)return;const wrap=document.createElement("div");wrap.innerHTML=dashboardPanels();panel.replaceWith(wrap.firstElementChild);}
 function compactHomeFeatures(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
+ const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
  let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
  return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>LOCAL DEMO WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · LOCAL DEMO '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
