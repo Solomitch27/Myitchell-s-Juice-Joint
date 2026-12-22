@@ -47,7 +47,7 @@ async function inspect(browser, name, viewport, mobile) {
     await ageAccept.click();
   }
   await page.waitForSelector(".jj-age-gate", { state: "detached" });
-  await page.waitForSelector("#jj-stream-redeem-code");
+  await page.waitForSelector("#jj-stream-redeem-code", { state: "attached" });
   const streamCodeDisabled = await page.locator("#jj-stream-redeem-code").isDisabled();
   const streamClaimStatus = await page.locator("#jj-stream-claim-status").textContent();
   if (!streamCodeDisabled || !streamClaimStatus.includes("SERVER REQUIRED")) report.errors.push(name + ": offline stream-code claims must be visibly disabled until the server is configured.");
