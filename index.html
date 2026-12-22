@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/game-art-fallbacks.css?v=20261222-prompt025">
   <link rel="stylesheet" href="css/lounge-visual-corrections.css?v=20261222-visualaudit1">
   <link rel="stylesheet" href="css/lounge-interaction-fixes.css?v=20261222-interaction4">
+  <link rel="stylesheet" href="css/lounge-polish-pass.css?v=20261222-housepolish1">
 </head>
 
 <body>
@@ -98,11 +99,11 @@
 
   <!-- CHAT PANEL -->
   <aside id="jj-chat-panel" aria-label="Lounge chat">
-    <div class="jj-chat-tabs"><button type="button" class="active" data-chat-tab="live">LIVE CHAT</button><button type="button" data-chat-tab="ai">AI CHAT</button></div>
+    <div class="jj-chat-tabs"><button type="button" class="active" data-chat-tab="live">LIVE CHAT</button><button type="button" data-chat-tab="ai">FLOOR ACTIVITY</button></div>
     <div id="jj-live-chat" class="jj-chat-feed"><p class="jj-chat-welcome"><b>THE LOUNGE</b><br>Welcome to The Midnight Lounge.</p><p><b class="jj-chat-user">MJJ VIP</b> Good to see you on the floor.</p><p><b class="jj-chat-bot">JUICE JOINT AI</b> Need help finding a game?</p></div>
-    <div id="jj-ai-chat" class="jj-chat-feed" hidden><p class="jj-chat-welcome"><b>JUICE JOINT AI</b><br>Your lounge companion preview.</p><p>AI chat is a preview until the connected service is enabled.</p></div>
+    <div id="jj-ai-chat" class="jj-chat-feed jj-floor-activity" hidden aria-live="polite"><p class="jj-chat-welcome"><b>HOUSE FLOOR SIMULATION</b><br>100 simulated regulars keep the demo casino floor moving. These are house characters, not live customer accounts.</p><div class="jj-floor-roster" id="jj-floor-roster"></div><div class="jj-floor-events" id="jj-floor-events"></div></div>
     <button class="jj-rain-promo" type="button" data-section="lounge"><b>COMMUNITY RAIN</b><strong>JOIN THE DROP</strong><small>SERVER-CONNECTED WHEN ENABLED</small></button>
-    <form class="jj-chat-compose" id="jj-chat-compose"><input type="text" placeholder="Type a message..." aria-label="Type a message" maxlength="240"><button type="submit" aria-label="Send message">➤</button></form>
+    <form class="jj-chat-compose" id="jj-chat-compose"><textarea rows="2" placeholder="Write a message..." aria-label="Write a message" maxlength="240"></textarea><button type="submit" aria-label="Send message">➤</button></form>
   </aside>
 
   <!-- FOOTER -->
@@ -124,7 +125,8 @@
 <script src="js/lounge-api.js?v=20261222-raffle1"></script>
 <script src="js/app.js?v=20261222-visualaudit1"></script>
 <script src="js/pitboss.js?v=20261221-pitboss1"></script>
-<script src="js/lounge-chat.js?v=20261222-floorpresence1"></script>
+<script src="js/lounge-chat.js?v=20261222-floorpresence2"></script>
+<script src="js/lounge-floor-simulation.js?v=20261222-floor1001"></script>
 <script src="js/control-panel.js?v=20261222-raffle1"></script>
 <script src="js/lounge-community.js?v=20261221-tips1"></script>
 <script src="js/bio-hazard-engine.js?v=20261221-biohazard6"></script>
