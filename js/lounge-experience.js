@@ -58,7 +58,14 @@
     gate.setAttribute("aria-modal","true"); gate.setAttribute("aria-labelledby","jj-age-title");
     gate.innerHTML = '<div class="jj-age-card"><span class="jj-age-kicker">THE MIDNIGHT LOUNGE</span><h2 id="jj-age-title">Welcome to the Joint</h2><p>This is an entertainment experience for adults 21 and older. All credits are virtual and have no cash value.</p><button type="button" data-jj-age-accept>I am 21 or older — Enter</button><small>This acknowledgment is not identity or age verification.</small></div>';
     document.body.appendChild(gate);
-    gate.querySelector("[data-jj-age-accept]").addEventListener("click", () => {
+    const accept = gate.querySelector("[data-jj-age-accept]");
+    accept.focus();
+    gate.addEventListener("keydown", event => {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      accept.focus();
+    });
+    accept.addEventListener("click", () => {
       try { localStorage.setItem(ACK_KEY,"true"); } catch {}
       gate.remove(); window.JJ_AUDIO.click();
     });
