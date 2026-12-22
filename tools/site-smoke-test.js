@@ -259,6 +259,14 @@ assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes
 assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important")&&block1Css.includes("nth-child(3)"),"featured and full game grids must use two columns on compact screens with a centered third feature");
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
 const layoutLock=read("css/stake-inspired-lobby-lock.css");
-assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
+assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("grid-template-columns:repeat(6,minmax(0,1fr))!important"),"featured floor must show six original game cards across the desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+const sixFeaturedApp=read("js/app.js"),sixFeaturedGames=read("js/games.js"),sixFeaturedIndex=read("index.html");
+assert.ok(sixFeaturedApp.includes('picks=[...recentGames,...sorted.filter(g=>!recent.includes(g.id)&&g.featured)].slice(0,6);')&&sixFeaturedApp.includes('picks=[...sorted].reverse().slice(0,6);')&&sixFeaturedApp.includes('picks=sorted.filter(g=>g.featured).slice(0,6);'),"House Picks, Recently Played and Newest must each fill the six-card featured shelf");
+assert.ok(sixFeaturedGames.includes("window.JJ_FEATURED_GAMES = window.JJ_GAMES.filter(game => game.featured);")&&(sixFeaturedGames.match(/featured: true/g)||[]).length===6,"the six approved original game titles must remain registered as featured games");
+assert.ok(sixFeaturedApp.includes("const featuredIds=new Set(picks.map(g=>g.id));")&&sixFeaturedApp.includes("const collection=sorted.filter(g=>!featuredIds.has(g.id));"),"the lower catalogue must contain only games not already displayed in the featured shelf");
+assert.ok(sixFeaturedApp.includes("fullFloor.hidden=collection.length===0")&&sixFeaturedApp.includes("viewAll.hidden=collection.length===0"),"hide the redundant full-catalogue section and View All action when no additional games remain");
+assert.ok(sixFeaturedApp.includes("THE JOINT'S ORIGINAL GAME COLLECTION")&&sixFeaturedApp.includes("<h1>FEATURED GAMES</h1>"),"featured shelf naming must match the approved casino-lounge composition");
+assert.ok(sixFeaturedIndex.includes("css/stake-inspired-lobby-lock.css?v=20261222-sixfeatured1")&&sixFeaturedIndex.includes("js/app.js?v=20261222-sixfeatured1"),"six-card home-lobby assets must bypass stale caches");
+console.log("Approved lobby composition checks passed: six featured game cards, no duplicate catalogue cards, and wallet/VIP/sportsbook shortcuts remain below.");
