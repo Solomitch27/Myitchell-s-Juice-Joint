@@ -56,3 +56,33 @@ body{
   #jj-header .jj-brand img{width:112px!important;height:48px!important}
   body{background-attachment:scroll!important}
 }
+
+/* Approved three-column shell: 200px rail / flexible floor / 260px chat. */
+@media(min-width:1051px){
+  #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:86px minmax(0,1fr)!important}
+  #jj-header{grid-column:1/4!important;grid-row:1!important;height:86px!important;min-height:86px!important}
+  #jj-sidebar{grid-column:1!important;grid-row:2!important}
+  #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
+  #jj-chat-panel{display:block!important;grid-column:3!important;grid-row:2!important;min-width:0!important}
+  #jj-lounge-banner{height:210px!important;min-height:190px!important;max-height:210px!important}
+}
+@media(min-width:761px) and (max-width:1050px){
+  #jj-app{display:grid!important;grid-template-columns:168px minmax(0,1fr) 220px!important;grid-template-rows:76px minmax(0,1fr)!important}
+  #jj-header{grid-column:1/4!important;grid-row:1!important;height:76px!important;min-height:76px!important}
+  #jj-sidebar{display:flex!important;grid-column:1!important;grid-row:2!important;position:relative!important;top:auto!important;bottom:auto!important;width:auto!important;max-height:none!important;transform:none!important;box-shadow:none!important}
+  #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
+  #jj-chat-panel{display:block!important;grid-column:3!important;grid-row:2!important;position:relative!important;top:auto!important;bottom:auto!important;width:auto!important;max-height:none!important;transform:none!important;box-shadow:none!important}
+  #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+  #jj-app{display:block!important}
+  #jj-header{height:60px!important;min-height:60px!important}
+  #jj-sidebar,#jj-chat-panel{position:fixed!important;top:60px!important}
+  #jj-sidebar{left:0!important;transform:translateX(-105%)!important}
+  #jj-sidebar.jj-drawer-open{transform:translateX(0)!important}
+  #jj-chat-panel{right:0!important;transform:translateX(105%)!important}
+  #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}
+  #jj-main{padding-bottom:94px!important}
+  #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
