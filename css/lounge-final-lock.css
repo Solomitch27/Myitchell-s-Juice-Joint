@@ -12,7 +12,7 @@ html,body{
 body{
   background-image:
     linear-gradient(180deg,rgba(5,4,6,.18) 0%,rgba(5,4,6,.30) 48%,rgba(5,4,6,.48) 100%),
-    url("../Moody%20Luxurious%20Speakeasy%20Lounge.png")!important;
+    url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
   background-position:center top!important;
   background-size:cover!important;
   background-repeat:no-repeat!important;
@@ -40,7 +40,7 @@ body{
 #jj-lounge-banner{
   background-image:
     linear-gradient(90deg,rgba(5,4,6,.10),rgba(5,4,6,.015) 70%),
-    url("../Welcome%20to%20the%20Juice%20Joint.png")!important;
+    url("../assets/optimized/welcome-to-the-juice-joint.webp")!important;
   background-position:center 48%!important;
   background-size:cover!important;
   background-repeat:no-repeat!important;
