@@ -76,7 +76,7 @@ The browser wallet now includes:
 - Hotbox Vault deposits with a five-minute Tilt Check lock; moving credits back to play requires the cooldown to expire and a confirmation.
 - A zero-balance emergency Tab with a $2,500 local demo limit. It only opens at exactly $0.00 with no outstanding Tab. Thirty percent of future game wins is withheld until the Tab is repaid.
 - Golden Ticket entries accrue locally at one ticket per $1,000 of lifetime demo wagers.
-- PitBoss 27 has a Host PIN gate (42027), a separate Mod PIN (default 27420) stored in localStorage and rotatable by Host, and Stream Events controls for code drops, rain, bounties and raffle draws. Host/Mod badges can appear beside the current local profile in chat.
+- PitBoss 27's privileged controls require a signed-in Gamer Tag with a server-provisioned Host or Mod role. Browser PIN fallbacks have been removed; when the API is not configured, the deck remains locked. Stream Events controls cover code drops, rain, bounties and raffle draws.
 - Lounge chat has a local-preview redeem box and supports `/claim CODE`.
 
 These controls are **not shared-account features**. GitHub Pages stores the demo wallet and event claims in the viewer's browser. A Host/Mod PIN embedded in client JavaScript is not secure authorization, and localStorage cannot prevent duplicate claims across devices. Bounty results are not independently verified; raffle entry lists are local/manual; cross-player awards cannot be credited. The Host-only RTP dial and economy override tools are not part of the current PitBoss build.
@@ -124,7 +124,7 @@ INSERT OR REPLACE INTO stream_roles(player_id, role, created_at)
 SELECT id, 'mod', CAST(unixepoch('subsec') * 1000 AS INTEGER)
 FROM players WHERE lower(display_name) = lower('YOUR_MOD_GAMERTAG');
 ```
-Remove access with `DELETE FROM stream_roles WHERE player_id='...';`. The Worker checks this server-side role table for event creation and awards. The existing 42027 / 27420 browser gate is only a visual convenience and is not authorization; do not rely on a PIN embedded in GitHub Pages to secure Host controls. The Host/Mod badges in connected chat come from the server role table.
+Remove access with `DELETE FROM stream_roles WHERE player_id='...';`. The Worker checks this server-side role table for event creation and awards. The browser no longer accepts local PINs; the Host/Mod badges in connected chat come from the server role table.
 
 ### Deployment checklist
 1. Apply migration 005 to the same D1 database used by the Worker.
@@ -138,7 +138,7 @@ All balances and awards are virtual credits with no cash value. No feature shoul
 
 
 ### PitBoss 27 server role gate
-When `js/lounge-config.js` points to the Worker, the Host and Mod unlock buttons call `GET /api/stream/access` and only open the matching deck for the role returned by D1 `stream_roles`. A missing role or failed API check leaves the deck locked. The old browser PINs remain only as an offline preview when the API is not configured; they do not authorize connected event creation, awards, or raffle draws. Rotate or revoke connected roles by updating/deleting the account's `stream_roles` row in D1. The browser-local Mod PIN setting is disabled while connected.
+The Host and Mod unlock buttons call `GET /api/stream/access` and only open the matching deck for the role returned by D1 `stream_roles`. A missing role, failed API check, or unconfigured API leaves the deck locked. Browser-side PIN fallback and local Mod PIN storage have been removed. Rotate or revoke connected roles by updating/deleting the account's `stream_roles` row in D1.
 
 
 ### Account PIN change and session revocation
