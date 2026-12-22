@@ -1,0 +1,147 @@
+/* JUICE JOINT — responsive chat, tablet and brand polish pass.
+   Additive overrides only: preserves game engines, approved art and existing navigation behavior. */
+:root{
+ --jj-forest:#173b2b;--jj-forest-deep:#0d241b;--jj-forest-line:rgba(116,174,119,.38);
+ --jj-forest-glow:rgba(79,151,98,.13);--jj-gold:#e5b978;--jj-cream:#f5eadc;
+}
+/* Shared section identity: the welcome banner is the reference for headings. */
+#jj-main .jj-content-section>h2,
+#jj-main .jj-section-heading h2,
+#jj-main .jj-page-top h1,
+#jj-main .jj-panel h2,
+#jj-main .jj-feature-panel h2,
+#jj-main .jj-activity-panel h2,
+#jj-main .jj-cage-window h2,
+#jj-main .jj-cage-counter h2,
+#jj-main .jj-vault-hero h2{
+ color:var(--jj-cream)!important;
+ font-family:Georgia,"Times New Roman",serif!important;
+ font-weight:700!important;letter-spacing:.045em!important;
+ text-shadow:0 2px 16px rgba(219,165,99,.17);
+}
+#jj-main .jj-content-section>h2::first-letter,
+#jj-main .jj-section-heading h2::first-letter{color:var(--jj-gold)}
+#jj-main .jj-panel,#jj-main .jj-feature-panel,#jj-main .jj-activity-panel,
+#jj-main .jj-cage-counter,#jj-main .jj-cage-window,#jj-main .jj-vault-hero,
+#jj-main .jj-lobby-tools,#jj-main .jj-compact-feature{
+ border-color:var(--jj-forest-line)!important;
+ background-image:linear-gradient(145deg,rgba(25,65,45,.34),rgba(18,22,20,.12) 65%)!important;
+ box-shadow:inset 0 1px rgba(210,240,211,.035),0 10px 28px rgba(0,0,0,.2)!important;
+}
+#jj-main .jj-panel p,#jj-main .jj-feature-panel p{color:#c8c4b8}
+#jj-main .jj-page-top{border-bottom-color:var(--jj-forest-line)!important}
+#jj-main .jj-page-top>div>span{color:#a9d0a5!important}
+/* Lounge signature mark: use a consistent emblem beside each Lounge identity. */
+.jj-lounge-emblem,.jj-chat-lounge-emblem,.jj-community-emblem{
+ display:inline-block!important;vertical-align:middle!important;flex:0 0 auto!important;
+ width:30px!important;height:30px!important;object-fit:contain!important;
+ margin:0 8px 0 0!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.65));
+}
+.jj-lounge-identity,.jj-chat-lounge-identity,.jj-community-identity{
+ display:inline-flex!important;align-items:center!important;gap:6px!important;
+}
+/* Chat is always a vertical flex layout whenever it is in the document flow. */
+#jj-chat-panel{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ min-width:0!important;min-height:0!important;overflow:hidden!important;
+}
+#jj-chat-panel .jj-chat-tabs,#jj-chat-panel #jj-chat-presence,
+#jj-chat-panel .jj-rain-promo,#jj-chat-panel #jj-chat-status,
+#jj-chat-panel .jj-chat-compose{flex:0 0 auto!important;min-width:0!important}
+#jj-chat-panel .jj-chat-feed{
+ display:flex;flex-direction:column;flex:1 1 0!important;
+ min-height:150px!important;max-height:none!important;height:auto!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;
+}
+#jj-chat-panel .jj-chat-feed p{
+ display:block!important;max-width:100%!important;min-width:0!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+ margin:0 0 8px!important;padding:10px 11px!important;line-height:1.5!important;
+}
+#jj-chat-panel .jj-chat-compose{
+ display:flex!important;align-items:flex-end!important;gap:8px!important;
+ padding-top:11px!important;margin-top:8px!important;
+ border-top:1px solid var(--jj-forest-line)!important;
+}
+#jj-chat-panel .jj-chat-compose textarea{
+ display:block!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;
+ min-height:62px!important;max-height:132px!important;resize:vertical!important;
+ padding:10px 12px!important;border:1px solid rgba(124,177,127,.38)!important;
+ border-radius:10px!important;background:#0c1711!important;color:#f5eee7!important;
+ font:12px/1.45 Inter,system-ui,sans-serif!important;white-space:pre-wrap!important;
+}
+#jj-chat-panel .jj-chat-compose textarea:focus{
+ outline:2px solid rgba(133,190,133,.5)!important;outline-offset:1px!important;
+}
+#jj-chat-panel .jj-chat-compose button{
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ border-color:#8cbd87!important;background:linear-gradient(145deg,#326342,#173b2b)!important;
+ color:#f3f0df!important;
+}
+#jj-chat-panel .jj-chat-status{flex:0 0 auto!important;margin:5px 0!important;font-size:9px!important}
+#jj-chat-panel .jj-chat-presence{flex:0 0 auto!important;max-width:100%!important;overflow:hidden!important}
+#jj-chat-panel .jj-floor-activity[hidden]{display:none!important}
+#jj-chat-panel .jj-floor-activity:not([hidden]){display:block!important}
+#jj-chat-panel .jj-floor-roster{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+#jj-chat-panel .jj-floor-player{min-width:0!important;overflow:hidden!important}
+#jj-chat-panel .jj-floor-player-game{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#jj-chat-panel .jj-floor-events{min-width:0!important}
+#jj-chat-panel .jj-floor-event{overflow-wrap:anywhere!important}
+/* Tablet portrait: do not squeeze three independent rails into a narrow viewport.
+   Keep navigation and chat reachable as drawers; reserve the width for the casino floor. */
+@media (min-width:761px) and (max-width:900px){
+ #jj-app{display:block!important;min-height:100vh!important}
+ #jj-header{position:sticky!important;top:0!important;z-index:1100!important;height:72px!important;min-height:72px!important;padding:0 14px!important}
+ #jj-header .jj-brand{flex:0 1 170px!important;max-width:170px!important}
+ #jj-header .jj-brand img{width:100%!important;height:48px!important}
+ #jj-header .jj-header-search{min-width:100px!important;flex:1 1 140px!important}
+ #jj-sidebar,#jj-chat-panel{
+  position:fixed!important;top:72px!important;bottom:0!important;z-index:1200!important;
+  display:flex!important;flex-direction:column!important;height:calc(100dvh - 72px)!important;
+  max-height:none!important;min-height:0!important;overflow:hidden!important;
+  transform:translateX(-110%)!important;transition:transform .22s ease!important;
+  box-shadow:0 15px 40px rgba(0,0,0,.55)!important;
+ }
+ #jj-sidebar{left:0!important;width:min(300px,82vw)!important}
+ #jj-sidebar.jj-drawer-open{transform:translateX(0)!important}
+ #jj-chat-panel{right:0!important;width:min(370px,88vw)!important;transform:translateX(110%)!important}
+ #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}
+ #jj-main{width:100%!important;max-width:100%!important;padding:18px 20px 110px!important}
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #jj-header .jj-drawer-toggle{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+ #jj-header .jj-sidebar-toggle{order:-1!important}
+ #jj-header .jj-chat-toggle{display:inline-flex!important}
+ #jj-mobile-nav{display:grid!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1001!important}
+}
+/* Tablet landscape: retain all three rails, but give the floor a viable minimum width. */
+@media (min-width:901px) and (max-width:1050px){
+ #jj-app{grid-template-columns:150px minmax(360px,1fr) 205px!important;grid-template-rows:76px minmax(0,1fr) auto!important}
+ #jj-header{grid-column:1/4!important;grid-row:1!important}
+ #jj-sidebar{grid-column:1!important;grid-row:2!important}
+ #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
+ #jj-chat-panel{
+  display:flex!important;flex-direction:column!important;grid-column:3!important;grid-row:2!important;
+  position:relative!important;top:auto!important;width:auto!important;height:calc(100vh - 76px)!important;
+  min-height:0!important;max-height:none!important;transform:none!important;
+ }
+ #jj-featured-games,#jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #jj-chat-panel .jj-chat-compose textarea{min-height:54px!important}
+}
+/* All emblem tiles must show their full art; never crop via fixed-height overflow. */
+#jj-mobile-nav .jj-mobile-tab{min-width:0!important;overflow:visible!important}
+#jj-mobile-nav .jj-mobile-emblem{
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ background-size:271.5px 90.5px!important;overflow:visible!important;
+}
+#jj-sidebar nav button.jj-nav-item .jj-nav-art{
+ flex:0 0 42px!important;width:42px!important;height:42px!important;
+ background-size:300% 300%!important;overflow:visible!important;
+}
+@media(max-width:760px){
+ #jj-chat-panel{display:flex!important;flex-direction:column!important;width:min(390px,94vw)!important;height:calc(100dvh - 60px)!important;min-height:0!important;max-height:none!important}
+ #jj-chat-panel .jj-chat-feed{min-height:0!important}
+ #jj-chat-panel .jj-chat-compose textarea{min-height:58px!important}
+ #jj-mobile-nav .jj-mobile-emblem{width:42px!important;height:42px!important;flex-basis:42px!important}
+}
