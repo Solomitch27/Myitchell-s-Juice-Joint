@@ -2,13 +2,13 @@
    UX inspiration: modern high-density casino lobbies (including Stake's Neo layout).
    This is an original MJJ composition: speakeasy imagery, forest green, antique gold,
    cream typography and original game art. Never replace game art with placeholders.
-   Desktop: three featured picks + complete collection in three columns.
+   Desktop: all six featured game titles in one row, followed only by any additional catalogue entries.
    Mobile/tablet: two columns, preserving the fixed five-emblem navigation.
 */
 #jj-featured-games{
  display:grid!important;
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:14px!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:12px!important;
  align-items:stretch;
 }
 #jj-featured-games .jj-game-card{min-width:0!important}
@@ -19,6 +19,8 @@
  align-items:stretch;
 }
 #jj-casino-lobby .jj-game-card{min-width:0!important}
+.jj-full-floor[hidden],
+.jj-featured-floor .jj-view-all[hidden]{display:none!important}
 .jj-game-card{min-width:0}
 .jj-game-info{min-width:0}
 .jj-game-info h3{overflow-wrap:anywhere}
