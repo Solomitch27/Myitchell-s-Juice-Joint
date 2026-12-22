@@ -10,7 +10,7 @@ const controlPanel=read("js/control-panel.js");
 const css=read("css/style.css"),artCss=read("css/game-art-fallbacks.css"),index=read("index.html");
 const bioCover=read("assets/games/bio-hazard.svg"),couchCover=read("assets/games/couch-lock.svg"),soloCover=read("assets/games/solos-stash.svg"),christmasCover=read("assets/games/christmas-heist.svg");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
-assert.ok(controlPanel.includes("SERVER NOT CONFIGURED")&&controlPanel.includes("streamAccess()")&&!controlPanel.includes("42027")&&!controlPanel.includes("27420")&&!controlPanel.includes("jj-mod-pin-save"),"PitBoss privileged access must be server-role-only with no embedded browser PIN fallback");
+assert.ok(controlPanel.includes("SERVER NOT CONFIGURED")&&controlPanel.includes("streamAccess()")&&!controlPanel.includes("42027")&&!controlPanel.includes("27420")&&!controlPanel.includes("jj-mod-pin-save")&&controlPanel.includes("SERVER-VERIFIED TICKETS")&&!controlPanel.includes("jj-raffle-entries"),"PitBoss must require server roles and server-verified raffle tickets; no browser PINs or manual ticket lists");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
   assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
