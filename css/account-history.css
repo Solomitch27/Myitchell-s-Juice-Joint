@@ -1,0 +1,14 @@
+/* SERVER ACCOUNT HISTORY — compact ledger rows */
+.jj-account-history{margin-top:18px}
+.jj-account-history>h3{margin:0 0 8px;color:#d8b875;letter-spacing:.12em;font-size:.88rem}
+.jj-account-history>p{color:rgba(238,231,218,.68);font-size:.82rem;line-height:1.5;margin:0 0 14px}
+.jj-server-history{color:rgba(238,231,218,.72);font-size:.86rem}
+.jj-server-history-list{display:grid;gap:0}
+.jj-server-history-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid rgba(211,176,111,.14)}
+.jj-server-history-row>div{min-width:0;display:grid;gap:4px}
+.jj-server-history-row strong{color:#eee5d4;font-size:.84rem;letter-spacing:.035em}
+.jj-server-history-row small{color:rgba(238,231,218,.58);font-size:.73rem;line-height:1.45;overflow-wrap:anywhere}
+.jj-server-history-row>b{flex:none;font-variant-numeric:tabular-nums;font-size:.9rem}
+.jj-server-history-row .positive{color:#9acb9b}
+.jj-server-history-row .negative{color:#df8d83}
+@media(max-width:520px){.jj-server-history-row{gap:10px}.jj-server-history-row small{font-size:.69rem}}
