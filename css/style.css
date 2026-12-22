@@ -1217,7 +1217,6 @@ a {
 
 /* MIDNIGHT LOUNGE — APPROVED PREMIUM VISUAL DIRECTION */
 :root{--jj-gold:#d6ad70;--jj-copper:#a9663d;--jj-panel:#19151b;--jj-border:#49382e}
-body{}
 #jj-app{grid-template-columns:220px minmax(0,1fr) 300px;max-width:1920px;margin:0 auto}
 #jj-header{backdrop-filter:blur(16px);border-bottom:1px solid #5a4030;box-shadow:0 8px 28px #0005}
 .jj-brand-name{font-family:Georgia,serif;font-size:clamp(16px,1.5vw,22px);letter-spacing:2.4px;text-shadow:0 2px 16px #d58b3633}
@@ -1315,7 +1314,6 @@ body{}
 /* MOBILE PERFORMANCE PASS — DECEMBER 2026
    Keep the premium look while avoiding expensive per-cell and backdrop effects. */
 @media (max-width: 800px) {
-  body {}
   #jj-header { backdrop-filter: none}
   .jj-cabinet-backdrop,
   #jj-multi-cabinet { backdrop-filter: none; }
@@ -3394,7 +3392,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media (max-width: 1050px) {
   #jj-header {
     border-bottom: 1px solid #8e5e37}
-  #jj-main {}
   #jj-chat-panel {
     border-color: #a16a37}
   #jj-footer {
@@ -3955,8 +3952,6 @@ body{
 
 /* MIDNIGHT LOUNGE REBUILD — content-led lobby, rich speakeasy identity */
 :root{--jj-orange:#f0782e;--jj-gold:#d9ad6b;--jj-green:#294b39;--jj-green-bright:#a9d29b}
-body{}
-#jj-app{}
 #jj-header{border-bottom:1px solid #765034!important;box-shadow:0 8px 24px #0005}
 #jj-header .jj-brand img{max-height:48px!important}
 #jj-header .jj-wallet-display{background:linear-gradient(145deg,#203b2d,#14241c)!important;border:1px solid #64865d!important;box-shadow:inset 0 1px #ffffff18,0 0 18px #7ab16a16}
@@ -3964,7 +3959,6 @@ body{}
 #jj-header .jj-wallet-display strong{color:#b7e0a3!important}
 #jj-sidebar{border-right:1px solid #4b392d!important}
 #jj-chat-panel{border-left:1px solid #4b392d!important}
-#jj-main{}
 #jj-lounge-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;padding:clamp(20px,3vw,42px);height:clamp(220px,22vw,310px)!important;min-height:220px!important;max-height:310px!important;border:1px solid #92643a!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(14,11,13,.83) 44%,rgba(12,10,13,.18) 100%),url('../assets/lounge/midnight-lounge-hero.svg') center/cover no-repeat,radial-gradient(ellipse at 75% 30%,#614027,#151116 70%)!important;box-shadow:0 18px 42px #0008,inset 0 1px #fff2;margin:0 0 20px!important}
 #jj-lounge-banner:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#100d12a8,transparent 55%);pointer-events:none}
 .jj-hero-copy{position:relative;z-index:1;max-width:650px}
@@ -4106,7 +4100,6 @@ body{}
  --jj-house-gold:#d2ad70;
  --jj-house-cream:#f2e7d5;
 }
-#jj-app{}
 #jj-header{
  border-bottom-color:#496047!important}
 #jj-sidebar{
