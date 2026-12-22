@@ -35,7 +35,7 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
-  await page.waitForSelector("#jj-floor-roster .jj-floor-player", { timeout: 15000 });
+  // Floor Activity is intentionally a separate tab; activate it before asserting its hidden roster.\n  await page.locator(".jj-chat-tabs [data-chat-tab=ai]").click();\n  await page.waitForSelector("#jj-floor-roster .jj-floor-player", { state: "visible", timeout: 15000 });\n  await page.locator(".jj-chat-tabs [data-chat-tab=live]").click();
   const before = await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
