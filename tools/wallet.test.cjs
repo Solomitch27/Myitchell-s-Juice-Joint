@@ -30,6 +30,14 @@ function createWallet(initial = {}) {
   return { wallet: context.JJ_WALLET, localStorage, events, context };
 }
 
+test("legacy wallet and Bonus Hunt saves are detected but left byte-for-byte untouched", () => {
+  const walletSave = JSON.stringify({ balance: 12345.67, vault: 800 });
+  const huntSave = JSON.stringify([{ gameId: "bio-hazard-1000", bonus: { spins: 8 } }]);
+  const { wallet, localStorage } = createWallet({ nyx1000_v2: walletSave, nyx_saved_bonuses_v1: huntSave });
+  assert.equal(wallet.legacyStorageDetected, true);
+  assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
+  assert.equal(localStorage.getItem("nyx_saved_bonuses_v1"), huntSave);
+});
 test("Cage reload is one $4,000 claim per rolling 24 hours and preserves stored fields", () => {
   const originalNow = Date.now;
   let now = 2_000_000_000_000;
