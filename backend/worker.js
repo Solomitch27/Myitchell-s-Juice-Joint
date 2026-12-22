@@ -186,16 +186,16 @@ export default {async fetch(req,env){
    return out({ok:true,id:r.meta.last_row_id,code,amount,maxClaims:max},201);
   }
   if(req.method==="POST"&&p==="/events/code/claim"){
-   const b=await read(req),code=String(b.code||"").trim().toUpperCase(),now=Date.now();if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
+   const b=await read(req),code=String(b.code||"").trim().toUpperCase(),now=Date.now(),claimAt=now*1000+Math.floor(Math.random()*1000);if(!/^[A-Z0-9-]{4,32}$/.test(code))return out({error:"INVALID_CODE"},400);
    const d=await env.DB.prepare("SELECT id,amount FROM stream_code_drops WHERE code=? AND active=1 AND expires_at>? AND claims<max_claims").bind(code,now).first();if(!d)return out({error:"CODE_UNAVAILABLE"},404);
    const key="stream-code:"+d.id+":"+u.id,requestHash=await hash("stream-code|"+d.id+"|"+u.id+"|"+d.amount);
    try{
     const results=await env.DB.batch([
-     env.DB.prepare("INSERT INTO stream_code_claims(drop_id,player_id,claimed_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=?)").bind(d.id,u.id,now,d.id,now,d.id,u.id),
-     env.DB.prepare("UPDATE stream_code_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.id,d.id,u.id,now),
-     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.amount,u.id,d.id,u.id,now),
-     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_CODE",d.amount,"Stream code "+code,now,d.id,u.id,now),
-     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(d.amount*100),requestHash,String(d.id),now,now,d.id,u.id,now)
+     env.DB.prepare("INSERT INTO stream_code_claims(drop_id,player_id,claimed_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=?)").bind(d.id,u.id,claimAt,d.id,now,d.id,u.id),
+     env.DB.prepare("UPDATE stream_code_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.id,d.id,u.id,claimAt),
+     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(d.amount,u.id,d.id,u.id,claimAt),
+     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_CODE",d.amount,"Stream code "+code,now,d.id,u.id,claimAt),
+     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_code_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(d.amount*100),requestHash,String(d.id),now,now,d.id,u.id,claimAt)
     ]);
     if(!results[0].meta.changes)return out({error:"ALREADY_CLAIMED_OR_CODE_EXHAUSTED"},409);
     return out({ok:true,amount:d.amount});
@@ -208,15 +208,15 @@ export default {async fetch(req,env){
    return out({ok:true,id:r.meta.last_row_id,amount,expiresAt:expiry},201);
   }
   if(req.method==="POST"&&p==="/events/rain/claim"){
-   const now=Date.now(),drop=await env.DB.prepare("SELECT id,amount FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(now).first();if(!drop)return out({error:"RAIN_CLOSED"},404);
+   const now=Date.now(),claimAt=now*1000+Math.floor(Math.random()*1000),drop=await env.DB.prepare("SELECT id,amount FROM stream_rain_drops WHERE active=1 AND expires_at>? AND claims<max_claims ORDER BY id DESC LIMIT 1").bind(now).first();if(!drop)return out({error:"RAIN_CLOSED"},404);
    const key="stream-rain:"+drop.id+":"+u.id,requestHash=await hash("stream-rain|"+drop.id+"|"+u.id+"|"+drop.amount);
    try{
     const results=await env.DB.batch([
-     env.DB.prepare("INSERT INTO stream_rain_claims(drop_id,player_id,claimed_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=?)").bind(drop.id,u.id,now,drop.id,now,drop.id,u.id),
-     env.DB.prepare("UPDATE stream_rain_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.id,drop.id,u.id,now),
-     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.amount,u.id,drop.id,u.id,now),
-     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_RAIN",drop.amount,"Make It Rain claim",now,drop.id,u.id,now),
-     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(drop.amount*100),requestHash,String(drop.id),now,now,drop.id,u.id,now)
+     env.DB.prepare("INSERT INTO stream_rain_claims(drop_id,player_id,claimed_at) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_drops WHERE id=? AND active=1 AND expires_at>? AND claims<max_claims) AND NOT EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=?)").bind(drop.id,u.id,claimAt,drop.id,now,drop.id,u.id),
+     env.DB.prepare("UPDATE stream_rain_drops SET claims=claims+1 WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.id,drop.id,u.id,claimAt),
+     env.DB.prepare("UPDATE players SET credits=credits+? WHERE id=? AND EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(drop.amount,u.id,drop.id,u.id,claimAt),
+     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(u.id,"STREAM_RAIN",drop.amount,"Make It Rain claim",now,drop.id,u.id,claimAt),
+     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,request_hash,reference_id,created_at,completed_at) SELECT ?,?,'bonus_credit','completed',?,?,?, ?,? WHERE EXISTS(SELECT 1 FROM stream_rain_claims WHERE drop_id=? AND player_id=? AND claimed_at=?)").bind(key,u.id,Math.round(drop.amount*100),requestHash,String(drop.id),now,now,drop.id,u.id,claimAt)
     ]);
     if(!results[0].meta.changes)return out({error:"ALREADY_CLAIMED_OR_RAIN_CLOSED"},409);
     return out({ok:true,amount:drop.amount});
