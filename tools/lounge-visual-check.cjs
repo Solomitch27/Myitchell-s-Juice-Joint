@@ -8,19 +8,20 @@ const report = { site, checks: [], errors: [] };
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
   const cssVersion = source.match(/css\/lounge-refresh\.css\?v=([^"]+)/)?.[1];
-  const styleVersion = source.match(/css\/style\.css\?v=([^"]+)/)?.[1];
+  const styleVersion = source.match(/css\/lounge-core\.bundle\.css\?v=([^"]+)/)?.[1];
+  const featureVersion = source.match(/css\/lounge-feature\.bundle\.css\?v=([^"]+)/)?.[1];
   const interactionVersion = source.match(/css\/lounge-interaction-fixes\.css\?v=([^"]+)/)?.[1];
   const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
   const polishVersion = source.match(/css\/lounge-polish-pass\.css\?v=([^"]+)/)?.[1];
   const floorVersion = source.match(/js\/lounge-floor-simulation\.js\?v=([^"]+)/)?.[1];
   const responsiveVersion = source.match(/css\/lounge-responsive-chat-brand-pass\.css\?v=([^"]+)/)?.[1];
   const desktopVersion = source.match(/css\/lounge-desktop-polish\.css\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion || !desktopVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  if (!cssVersion || !styleVersion || !featureVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion || !desktopVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const response = await fetch(site, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion) && html.includes(desktopVersion)) return;
+      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(featureVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion) && html.includes(desktopVersion)) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
