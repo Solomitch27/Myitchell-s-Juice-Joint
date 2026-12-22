@@ -270,3 +270,6 @@ assert.ok(sixFeaturedApp.includes("fullFloor.hidden=collection.length===0")&&six
 assert.ok(sixFeaturedApp.includes("THE JOINT'S ORIGINAL GAME COLLECTION")&&sixFeaturedApp.includes("<h1>FEATURED GAMES</h1>"),"featured shelf naming must match the approved casino-lounge composition");
 assert.ok(sixFeaturedIndex.includes("css/stake-inspired-lobby-lock.css?v=20261222-sixfeatured1")&&sixFeaturedIndex.includes("js/app.js?v=20261222-sixfeatured1"),"six-card home-lobby assets must bypass stale caches");
 console.log("Approved lobby composition checks passed: six featured game cards, no duplicate catalogue cards, and wallet/VIP/sportsbook shortcuts remain below.");
+const sixCardVisualQa=read("tools/lounge-visual-check.cjs");
+assert.ok(sixCardVisualQa.includes("expectedFeaturedCount")&&sixCardVisualQa.includes("before.cards !== expectedFeaturedCount")&&sixCardVisualQa.includes("viewport.width <= 1050 ? 2 : 6")&&sixCardVisualQa.includes("viewport.width <= 1050 ? 2 : 3"),"responsive Playwright visual QA must expect six featured desktop cards, two compact cards per row, and a three-column additional catalogue");
+console.log("Visual QA regression check passed: automated responsive checks match the six-card approved lobby layout.");
