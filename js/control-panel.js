@@ -118,7 +118,20 @@
  document.addEventListener("jj:chatRendered",renderChatEvents);
  document.addEventListener("jj:walletUpdate",refreshTicketCount);
  document.addEventListener("jj:roleChange",()=>{renderChatEvents();const b=badge(),name=user().toLowerCase();document.querySelectorAll("#jj-live-chat .jj-chat-user").forEach(n=>{n.querySelectorAll(".jj-role-badge").forEach(x=>x.remove());const own=(()=>{const value=String(n.childNodes[0]?.nodeValue||"").trim().toLowerCase();return value===name||value===name+" · local";})();if(b&&own){const tag=document.createElement("span");tag.className="jj-role-badge "+b.cls;tag.textContent="["+b.text+"]";n.appendChild(tag);}});});
- const observer=new MutationObserver(()=>{mountDeck();mountChat();if($(".jj-vip-rewards-head")&&!$("#jj-vip-rewards-open")){const b=document.createElement("button");b.type="button";b.id="jj-vip-rewards-open";b.className="jj-text-action";b.textContent="OPEN REWARDS WALLET →";$(".jj-vip-rewards-head").append(b);b.onclick=openRewardsModal;}}); 
+ const observer=new MutationObserver(()=>{
+  mountDeck();
+  // The chat panel is outside #jj-main and is mounted once in start().
+  // Do not rebuild chat banners every time the main view changes.
+  if($(".jj-vip-rewards-head")&&!$("#jj-vip-rewards-open")){
+   const b=document.createElement("button");
+   b.type="button";
+   b.id="jj-vip-rewards-open";
+   b.className="jj-text-action";
+   b.textContent="OPEN REWARDS WALLET →";
+   $(".jj-vip-rewards-head").append(b);
+   b.onclick=openRewardsModal;
+  }
+}); 
  function openRewardsModal(){
   if($("#jj-vip-rewards-modal"))return;const modal=document.createElement("div");modal.id="jj-vip-rewards-modal";modal.className="jj-vip-modal";modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jj-vip-modal-title"><button type="button" class="jj-vip-modal-close" aria-label="Close">×</button><span>OBSIDIAN REWARDS WALLET</span><h2 id="jj-vip-modal-title">YOUR CLAIMS</h2><div class="jj-vip-modal-row"><b>INSTANT RAKEBACK</b><strong>$0.00</strong><small>3.5% of verified game house edge</small><button disabled>CLAIM RAKEBACK</button></div><div class="jj-vip-modal-row"><b>WEEKLY BOOST</b><strong>NOT YET AVAILABLE</strong><small>Saturday · 12:30 PM UTC</small><button disabled>CLAIM WEEKLY</button></div><div class="jj-vip-modal-row"><b>MONTHLY BONUS</b><strong>NOT YET AVAILABLE</strong><small>Around the 15th</small><button disabled>CLAIM MONTHLY</button></div><p>Claims remain locked until game wagers and settlements are verified by the connected server. No browser-estimated reward balances are displayed.</p></section>';document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".jj-vip-modal-close"))modal.remove();});
  }
