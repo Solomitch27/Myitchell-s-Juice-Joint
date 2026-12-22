@@ -161,3 +161,9 @@ The next implementation must run the exact game math in a trusted server environ
 The authenticated Gamer Tag profile now requests `GET /api/wallet/history`. The Worker returns up to 60 newest records from `wallet_operations` and `game_round_settlements`, scoped to the signed-in player. Wallet deltas and game net results are returned in integer cents; the profile formats them for display. This read-only endpoint does not accept a player ID from the browser and requires an account bearer session.
 
 The profile labels this as **server account activity** and explicitly excludes browser-local demo spins. Until trusted settlement is implemented, the round section remains empty; existing local demo transactions are not copied into this history. The endpoint requires migration 006 and the matching updated Worker. It has not been live-tested against a deployed Cloudflare D1 database.
+
+
+### Stream reward credits now enter the wallet operation ledger
+The code-drop and Make It Rain claim handlers now use D1 batches to create the unique claim, increment the event claim count, credit the player's server balance, add the legacy activity row, and write a completed `bonus_credit` record to `wallet_operations` as one atomic batch. Each event/player pair uses a deterministic idempotency key, and the operation stores the amount in integer cents plus a SHA-256 request hash. The authenticated wallet history endpoint therefore includes these server-issued stream credits.
+
+This change applies to stream code and Rain claims only. It does not yet make tips, Vault transfers, bounties, raffle prizes, or slot wagers/payouts part of a fully idempotent transaction service. The claim routes require migration 006. D1 batch behavior and concurrent duplicate-claim handling still need integration tests against a disposable Cloudflare D1 database before production use.
