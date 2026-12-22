@@ -33,19 +33,35 @@ async function waitForBuild(){
    await page.locator("#jj-blackjack [data-bj-close]").last().click();
    await page.waitForFunction(()=>document.querySelector("#jj-blackjack").hidden,undefined,{timeout:5000});
    report.checks.push({game:id,result:"deal completed",state});
+  }else if(id==="bio-hazard-1000"){
+   await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
+   await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   await page.locator("#jj-demo-spin").click();
+   await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
+   const state=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length,spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
+   if(state.spins!==1||state.cells!==30||state.balance>=10000)report.errors.push(id+": spin did not settle, board geometry is wrong, or wager was not debited");
+   const close=page.locator("#jj-demo-cabinet .jj-cabinet-close");
+   if(await close.isVisible())await close.click();else await page.evaluate(()=>window.JJ_DEMO_SLOT?.close());
+   await page.waitForFunction(()=>document.querySelector("#jj-demo-cabinet").hidden,undefined,{timeout:5000});
+   report.checks.push({game:id,result:"6×5 Bio Hazard spin settled and cabinet closed",state});
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
-   const expected=id==="couch-lock"?49: id==="christmas-heist"?15:20;
+   const expected=id==="couch-lock"?49:15;
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
    await page.locator("#jj-multi-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
    const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length}));
-   if(first.spins!==1||first.cells!==expected)report.errors.push(id+": first spin did not settle or board geometry is wrong");
+   if(first.spins!==1||first.cells!==expected||first.balance>=10000)report.errors.push(id+": first spin did not settle, wager did not debit, or board geometry is wrong");
    if(id==="solos-stash"){
     await page.locator("#jj-multi-max").click();
     if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
+    const wild=await page.evaluate(()=>({wildInRules:document.querySelector("#jj-multi-pay-panel")?.textContent.includes("EXPANDING WILD")||false}));
+    await page.locator("#jj-multi-paytable").click();
+    const wildRule=await page.locator("#jj-multi-pay-panel").textContent();
+    if(!wildRule.includes("expands to fill its entire reel"))report.errors.push(id+": expanding wild rule is missing from paytable");
+   }else{
+    await page.locator("#jj-multi-paytable").click();
    }
-   await page.locator("#jj-multi-paytable").click();
    const paytable=await page.locator("#jj-multi-pay-panel").isVisible();
    if(!paytable)report.errors.push(id+": paytable did not open");
    const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null;return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:button?(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})():null};});
@@ -57,6 +73,7 @@ async function waitForBuild(){
    }
    await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
    report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable,closeState});
+
   }
   if(errors.length>startErrors)report.errors.push(id+": browser errors: "+errors.slice(startErrors).join(" | "));
   await page.screenshot({path:"artifacts/game-audit-after-"+id+".png",fullPage:false});
