@@ -66,15 +66,15 @@ async function inspectDevice(browser,name,options){
   const huntButton=page.locator("#jj-save-hunt");
   await huntButton.click();
   await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVED TO HUNT")&&JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
-  const queuedCard=await page.locator('#jj-featured-games [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
+  const queuedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
   if(queuedCard!=="true")report.errors.push(name+": SAVE TO HUNT did not update the lobby card");
   await page.evaluate(()=>document.querySelector('[data-section="bonus-hunt"]')?.click());
   await page.waitForFunction(()=>document.querySelector("#jj-main .jj-hunt-list")?.textContent.toUpperCase().includes("BIO HAZARD 1000"),undefined,{timeout:5000});
   await page.evaluate(()=>document.querySelector('[data-section="casino"]')?.click());
-  await page.waitForFunction(()=>document.querySelector('#jj-featured-games [data-queue="bio-hazard-1000"]')?.getAttribute("aria-pressed")==="true",undefined,{timeout:5000});
+  await page.waitForFunction(()=>document.querySelector('#jj-casino-lobby [data-queue="bio-hazard-1000"]')?.getAttribute("aria-pressed")==="true",undefined,{timeout:5000});
   await huntButton.click();
   await page.waitForFunction(()=>document.querySelector("#jj-save-hunt")?.textContent.includes("SAVE TO HUNT")&&!JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]").includes("bio-hazard-1000"),undefined,{timeout:5000});
-  const removedCard=await page.locator('#jj-featured-games [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
+  const removedCard=await page.locator('#jj-casino-lobby [data-queue="bio-hazard-1000"]').first().getAttribute("aria-pressed");
   if(removedCard!=="false")report.errors.push(name+": removing Bio Hazard from Bonus Hunt did not update the lobby card");
   await page.locator("#jj-demo-spin").click();
   await page.waitForFunction(()=>document.querySelector("#jj-demo-spins")?.textContent==="1"&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
