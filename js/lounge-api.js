@@ -26,6 +26,7 @@
     accountLogout: () => request("/account/logout",{method:"POST",body:{}}),
     changePin: (currentPin,newPin) => request("/account/pin/change",{method:"POST",body:{currentPin,newPin}}),
     session: () => request("/session"),
+    fairRound: () => request("/round",{method:"POST",body:{}}),
     wallet: () => request("/wallet"),
     walletHistory: () => request("/wallet/history"),
     vaultTransfer: (direction,amount,idempotencyKey) => request("/vault/transfer",{method:"POST",body:{direction,amount,idempotencyKey}}),
