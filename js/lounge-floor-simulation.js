@@ -17,13 +17,15 @@
   state:["settling in","playing demo rounds","browsing the floor","back at the tables"][i%4]
  }));
  function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+ let rosterOffset=0;
  function renderRoster(){
   if(!roster)return;
   roster.replaceChildren();
   const title=node("div","jj-floor-roster-title","HOUSE REGULARS");
   const count=node("span","jj-floor-roster-count","100 CHARACTERS");
   title.append(count);roster.append(title);
-  players.slice(0,12).forEach((p,i)=>{
+  const visible=Array.from({length:12},(_,i)=>players[(rosterOffset+i)%players.length]);
+  visible.forEach((p,i)=>{
    const chip=node("div","jj-floor-player");
    const avatar=node("span","jj-floor-avatar",""+p.name.slice(0,1));
    const info=node("span","jj-floor-player-info");
@@ -51,8 +53,9 @@
  function tick(){
   const p=players[Math.floor(Math.random()*players.length)];
   p.game=games[Math.floor(Math.random()*games.length)];
-  p.state=["playing demo rounds","browsing the floor","back at the tables"][Math.floor(Math.random()*3)];
+  p.state=["playing demo rounds","browsing the floor","back at the tables","watching a feature round","switching games","taking a lounge break"][Math.floor(Math.random()*6)];
   addEvent(p);
+  if(Math.random()<0.45){rosterOffset=(rosterOffset+3+Math.floor(Math.random()*7))%players.length;renderRoster();}
  }
  renderRoster();
  for(let i=0;i<7;i++)addEvent(players[(i*13+4)%players.length]);
