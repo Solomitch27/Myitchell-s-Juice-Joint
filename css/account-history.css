@@ -12,3 +12,22 @@
 .jj-server-history-row .positive{color:#9acb9b}
 .jj-server-history-row .negative{color:#df8d83}
 @media(max-width:520px){.jj-server-history-row{gap:10px}.jj-server-history-row small{font-size:.69rem}}
+
+/* RECENT HITS + BIG WIN REPLAY BOARD */
+.jj-hit-board{overflow:hidden}
+.jj-hit-feed-state{margin:0 0 12px;color:rgba(226,198,143,.72);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.jj-recent-hit-list{display:grid;gap:0}
+.jj-recent-hit-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid rgba(211,176,111,.13)}
+.jj-recent-hit-row>div{display:grid;gap:4px;min-width:0}
+.jj-recent-hit-row strong{color:#f0e7d5;font-size:.82rem;letter-spacing:.025em;overflow-wrap:anywhere}
+.jj-recent-hit-row small{color:rgba(238,231,218,.52);font-size:.7rem}
+.jj-recent-hit-row>b{color:#a8d7a5;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.9rem}
+.jj-live-hit-ticker{display:flex;gap:22px;overflow:auto;white-space:nowrap;padding:9px 12px;margin:10px 0 12px;border:1px solid rgba(211,176,111,.2);border-radius:8px;background:linear-gradient(90deg,rgba(195,145,69,.1),rgba(8,12,13,.6));scrollbar-width:thin}
+.jj-live-hit-ticker span{flex:0 0 auto;color:rgba(239,226,202,.7);font-size:.69rem;letter-spacing:.035em}
+.jj-live-hit-ticker b{color:#d9b878}
+.jj-live-hit-ticker strong{color:#a8d7a5}
+.jj-replay-row{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center}
+.jj-replay-row>div{min-width:0}
+.jj-replay-row>div span{display:block;color:rgba(238,231,218,.55);font-size:.7rem;margin-top:4px}
+.jj-replay-row button{border:1px solid rgba(211,176,111,.36);background:rgba(211,176,111,.08);color:#e4c58c;border-radius:6px;padding:9px 11px;font:inherit;font-size:.68rem;letter-spacing:.08em}
+@media(max-width:620px){.jj-replay-row{grid-template-columns:minmax(0,1fr) auto;gap:9px}.jj-replay-row>div{grid-column:1}.jj-replay-row>b{grid-column:2;grid-row:1}.jj-replay-row>strong{grid-column:1}.jj-replay-row>button{grid-column:2;grid-row:2/4}.jj-recent-hit-row{gap:8px}.jj-recent-hit-row small{font-size:.65rem}}
