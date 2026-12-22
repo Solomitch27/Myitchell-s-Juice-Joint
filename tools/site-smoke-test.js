@@ -160,7 +160,7 @@ assert.ok(accountWorker.includes('p==="/wallet/history"')&&accountWorker.include
 assert.ok(accountWorker.includes("FROM wallet_operations WHERE player_id=?")&&accountWorker.includes("FROM game_round_settlements WHERE player_id=?"),"history must be scoped to the authenticated player's server ledger and settled rounds");
 assert.ok(accountApi.includes('walletHistory: () => request("/wallet/history")'),"frontend API must expose authenticated server wallet history");
 assert.ok(accountApp.includes("SERVER ACCOUNT ACTIVITY")&&accountApp.includes("loadServerHistory")&&accountApp.includes("Local demo spins are not included"),"profile must label server history separately from local demo spins");
-assert.ok(accountCss.includes(".jj-server-history-row")&&accountIndex.includes("css/account-history.css"),"server activity ledger must load its responsive styling");
+assert.ok(accountCss.includes(".jj-server-history-row")&&read("css/lounge-feature.bundle.css").includes("/* SOURCE: css/account-history.css */"),"server activity ledger must remain in the responsive feature bundle");
 console.log("Server account history checks passed: account auth, per-player scoping, API bridge, honest demo separation, and responsive UI.");
 
 const streamWorker=read("backend/worker.js");
