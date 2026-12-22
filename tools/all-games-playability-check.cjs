@@ -42,11 +42,15 @@ async function waitForBuild(){
    if(state.spins!==1||state.cells!==30||state.balance>=10000)report.errors.push(id+": spin did not settle, board geometry is wrong, or wager was not debited");
    await page.locator("#jj-demo-buy").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=2&&!document.querySelector("#jj-demo-buy")?.disabled,undefined,{timeout:20000});
-   const buyState=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance()}));
+   const standardBuy=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance()}));
+   await page.locator("#jj-demo-breach").click();
+   await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=3&&!document.querySelector("#jj-demo-breach")?.disabled,undefined,{timeout:20000});
+   const breachBuy=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-demo-spins").textContent),balance:window.JJ_WALLET.getBalance()}));
+   const buyState={standardBuy,breachBuy};
    const close=page.locator("#jj-demo-cabinet .jj-cabinet-close");
    if(await close.isVisible())await close.click();else await page.evaluate(()=>window.JJ_DEMO_SLOT?.close());
    await page.waitForFunction(()=>document.querySelector("#jj-demo-cabinet").hidden,undefined,{timeout:5000});
-   report.checks.push({game:id,result:"6×5 spin and 100× bonus buy settled; cabinet closed",state,buyState});
+   report.checks.push({game:id,result:"6×5 spin plus 100× Bonus Buy and 250× Bio-Breach settled; cabinet closed",state,buyState});
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;

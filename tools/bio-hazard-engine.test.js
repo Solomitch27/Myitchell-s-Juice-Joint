@@ -45,3 +45,13 @@ test("seeded free-spin rounds expose their sticky multiplier accounting", () => 
   assert.equal(Number.isFinite(result.multiplierCollected), true);
   assert.equal(result.stickyMultiplier, result.multiplierCollected);
 });
+
+test("100x and 250x bonus buys use proportionate scaling and disclose the correct cost", () => {
+  const standard = Engine.simulateBonusBuy({ features: 100, seed: 20261223, costMultiplier: 100 });
+  const breach = Engine.simulateBonusBuy({ features: 100, seed: 20261223, costMultiplier: 250 });
+  assert.equal(standard.wagered, 10000);
+  assert.equal(breach.wagered, 25000);
+  assert.equal(breach.scale, standard.scale * 2.5);
+  assert.equal(breach.rtp, breach.returned / breach.wagered);
+  assert.equal(Number.isFinite(breach.rtp), true);
+});

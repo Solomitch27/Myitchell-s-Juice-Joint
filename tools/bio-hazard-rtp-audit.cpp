@@ -73,9 +73,11 @@ void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
   long double total=base+scatter+bonus;
   cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" avgSticky="<<(features?double(sticky/features):0)<<" max="<<maxwin<<"\n";
 }
-void buys(uint64_t n,uint32_t seed,double buyScale){
+void buys(uint64_t n,uint32_t seed,double buyScale,double costMultiplier){
   RNG r(seed);long double ret=0,sticky=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
   for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
-  cout<<setprecision(10)<<"BUY seed="<<seed<<" features="<<n<<" RTP="<<double(ret/(n*100))<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" avgSticky="<<double(sticky/n)<<" max="<<mx<<"\n";
+  const double rtp=double(ret/(n*costMultiplier));
+  cout<<setprecision(10)<<"BUY seed="<<seed<<" cost="<<costMultiplier<<"x features="<<n<<" RTP="<<rtp<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" avgSticky="<<double(sticky/n)<<" max="<<mx<<"\n";
+  if(rtp<0.90||rtp>1.05){cerr<<"Bonus-buy RTP outside 90%-105% audit tolerance: "<<rtp<<"\n";exit(EXIT_FAILURE);}
 }
-int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.9055;double bonus=argc>4?stod(argv[4]):40.70;double buy=argc>5?stod(argv[5]):54.66;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy);buys(b,20261224,buy);}
+int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.9055;double bonus=argc>4?stod(argv[4]):23.725;double buy=argc>5?stod(argv[5]):33.30;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy,100);buys(b,20261224,buy,100);buys(b,20261225,buy*2.5,250);buys(b,20261226,buy*2.5,250);}
