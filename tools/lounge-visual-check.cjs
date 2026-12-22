@@ -62,6 +62,8 @@ async function inspect(browser, name, viewport, mobile) {
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
       cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      lobbyChipCount:document.querySelectorAll("#jj-casino-lobby .jj-game-chip").length,
+      lobbyChips:[...document.querySelectorAll("#jj-casino-lobby .jj-game-chip")].map(el=>{const r=el.getBoundingClientRect(),img=el.querySelector("img");return {display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,width:+r.width.toFixed(1),height:+r.height.toFixed(1),imageLoaded:!!img&&img.complete&&img.naturalWidth>0};}),
       resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,
       profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
@@ -88,6 +90,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (before.lobbyChipCount !== 6 || before.lobbyChips.some(chip=>chip.display==="none" || chip.visibility!=="visible" || chip.width<40 || chip.height<40 || !chip.imageLoaded)) report.errors.push(name + ": all six original casino lobby chip illustrations must be visible and load at usable size.");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
