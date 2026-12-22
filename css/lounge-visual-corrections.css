@@ -46,10 +46,10 @@
   background-position:center 48%!important;
   background-size:cover!important;background-repeat:no-repeat!important;
 }
-body{}
+
 @media(max-width:760px){
   #jj-header .jj-brand img{width:112px!important;height:48px!important}
-  body{}
+
 }
 
 /* Approved three-column shell: 200px rail / flexible floor / 260px chat. */
