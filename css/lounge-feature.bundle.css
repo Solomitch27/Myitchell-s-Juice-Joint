@@ -999,3 +999,15 @@ html body #jj-chat-panel .jj-chat-feed p{color:#cfc3bb!important}
 .jj-sound-toggle{white-space:nowrap;font-size:10px!important;letter-spacing:.06em}
 @media(max-width:760px){.jj-age-card{padding:26px 20px}.jj-sound-toggle{padding:8px!important}}
 @media(prefers-reduced-motion:reduce){.jj-age-gate *{animation:none!important;transition:none!important}}
+
+
+/* SOURCE: css/blackjack-table.css */
+/* MIDNIGHT BLACKJACK — split-hand presentation */
+.jj-bj-player-hands{display:flex;justify-content:center;align-items:stretch;flex-wrap:wrap;gap:10px}
+.jj-bj-player-hand{flex:1 1 220px;min-width:0;padding:8px;border:1px solid rgba(220,184,125,.24);border-radius:10px;background:rgba(5,24,17,.24)}
+.jj-bj-player-hand.active{border-color:#e4b66c;box-shadow:0 0 18px rgba(228,182,108,.18)}
+.jj-bj-player-hand>label{display:flex;justify-content:center;gap:10px;color:#e5d7bd;font-size:10px;font-weight:900;letter-spacing:1.4px}
+.jj-bj-player-hand>label b{color:#f4c47b}
+.jj-bj-player-hand .jj-bj-cards{min-height:90px}
+.jj-bj-controls button[hidden]{display:none}
+@media(max-width:520px){.jj-bj-player-hand{flex-basis:100%;padding:5px}.jj-bj-player-hand .jj-bj-cards{min-height:74px}}
