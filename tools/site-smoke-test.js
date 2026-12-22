@@ -78,6 +78,9 @@ assert.ok(/css\/style\.css\?v=[^"]+/.test(index),"responsive lounge styles must 
 assert.ok(index.includes("js/multi-slot-demo.js?"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must remain in the six-game lobby registry");
 assert.ok(read("js/app.js").includes("slice(0,3)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured floor must rotate three picks while the full lobby retains all six games");
+assert.ok(read("js/app.js").includes("LOCAL DEMO PROGRESS · NOT ACCOUNT VIP")&&read("js/app.js").includes("jj-vip-verified-bets")&&read("js/app.js").includes("SETTLEMENT NOT CONNECTED"),"VIP must separate local demo progression from verified account rewards");
+assert.ok(read("js/app.js").includes("data-refresh-hit-feed")&&read("js/app.js").includes("refreshServerHits().finally"),"Recent Hits must expose a working server-feed refresh control");
+assert.ok(read("css/destination-experiences.css").includes(".jj-vip-server-panel")&&read("css/destination-experiences.css").includes(".jj-hit-refresh"),"VIP transparency and hit-feed refresh controls must be styled");
 assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app.js").includes("RECENT HITS")&&read("js/app.js").includes("VIP CLUB")&&read("js/app.js").includes("function recentHitsPage()"),"lounge floor must render VIP, Cage and clickable Recent Hits with a full hit page");
 assert.ok(read("js/app.js").includes("jj-quick-count")&&read("js/app.js").includes("♛")&&!read("js/app.js").includes("jj-panel-bonus"),"Bonus Hunt must have one crown/count shortcut and no duplicate lower panel");
 assert.ok(read("js/app.js").includes("jj-cage-open-vault")&&!read("js/navigation.js").includes('target: "vault"'),"Vault must be accessed from inside The Cage rather than a separate main navigation location");

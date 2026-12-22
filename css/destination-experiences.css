@@ -20,3 +20,20 @@
 .jj-destination-footnote{padding:12px 0;color:#8f897f;font-size:10px;line-height:1.6;border-top:1px solid rgba(160,139,102,.16)}
 @media(max-width:900px){.jj-sport-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jj-destination-hero{grid-template-columns:minmax(0,1fr) 120px}.jj-destination-seal,.jj-live-emblem,.jj-promo-mark{font-size:16px}.jj-destination-seal b,.jj-live-emblem strong{font-size:19px}}
 @media(max-width:600px){.jj-destination-hero{grid-template-columns:minmax(0,1fr);padding:22px}.jj-destination-seal,.jj-live-emblem,.jj-promo-mark{display:none}.jj-sport-category-grid,.jj-live-table-grid,.jj-promo-grid{grid-template-columns:1fr}.jj-sports-slip,.jj-live-standards,.jj-hunt-summary{align-items:stretch;flex-direction:column}.jj-hunt-summary-list{max-width:none}.jj-destination-section .jj-section-heading{align-items:start;flex-direction:column}.jj-live-table-art{height:110px}}
+
+/* VIP account transparency and Hit Board controls */
+.jj-vip-server-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);gap:20px;align-items:center;margin:16px 0 24px;padding:22px;border:1px solid rgba(190,157,99,.32);border-radius:14px;background:linear-gradient(120deg,rgba(23,39,29,.96),rgba(23,20,22,.96));box-shadow:0 12px 28px rgba(0,0,0,.2)}
+.jj-vip-server-panel h2{margin:6px 0;color:#ecdfc8;font:700 22px Georgia,serif}
+.jj-vip-server-panel p{margin:0;color:#b8b0a5;font-size:11px;line-height:1.6}
+.jj-vip-server-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.jj-vip-server-metrics>div{min-width:0;padding:12px 9px;border:1px solid rgba(190,157,99,.2);border-radius:8px;background:rgba(8,12,9,.5)}
+.jj-vip-server-metrics small,.jj-vip-server-metrics strong{display:block}
+.jj-vip-server-metrics small{color:#a99d89;font-size:8px;font-weight:800;letter-spacing:.08em}
+.jj-vip-server-metrics strong{margin-top:7px;color:#e8d5ad;font:700 15px Georgia,serif;overflow-wrap:anywhere}
+.jj-vip-integrity-note{color:#b6aa97;font-size:10px;line-height:1.65}
+.jj-hit-board-tools{display:flex;align-items:center;gap:10px}
+.jj-hit-board-tools>strong{color:#c6a66d;font-size:9px;letter-spacing:.1em;white-space:nowrap}
+.jj-hit-refresh{padding:8px 11px;border:1px solid rgba(190,157,99,.36);border-radius:7px;background:linear-gradient(145deg,#263b2d,#171a17);color:#e2c994;font-size:9px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.jj-hit-refresh:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){.jj-vip-server-panel{grid-template-columns:1fr;padding:18px}.jj-vip-server-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.jj-vip-server-metrics{grid-template-columns:1fr}.jj-hit-board-tools{align-items:flex-start;flex-direction:column}}
