@@ -94,7 +94,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
-  const expectedColumns = phone || tabletLandscape ? 2 : 3;
+  const expectedColumns = viewport.width <= 1050 ? 2 : 3;
   if (before.cardColumns !== expectedColumns) report.errors.push(name + ": featured grid should use "+expectedColumns+" columns, found "+before.cardColumns+".");
   if (before.lobbyColumns !== expectedColumns) report.errors.push(name + ": full casino lobby should use "+expectedColumns+" columns, found "+before.lobbyColumns+".");
   if ((phone && viewport.width >= 371 || tabletLandscape) && before.featuredCards.length === 3) {
@@ -102,6 +102,10 @@ async function inspect(browser, name, viewport, mobile) {
     if (third.gridColumn !== "1 / -1" || Math.abs(third.x+third.width/2-center)>2) report.errors.push(name + ": the third featured pick should be centered beneath the two-column row.");
   }
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
+  if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
+  if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
+  const navGeometry = await page.locator("#jj-mobile-nav .jj-mobile-tab").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,width:r.width,y:r.y,height:r.height}}));
+  if (compact && (navGeometry.length!==5 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": five navigation emblems must occupy one left-to-right row.");
   if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
