@@ -11,6 +11,8 @@ async function waitForBuild() {
   const styleVersion = source.match(/css\/style\.css\?v=([^"]+)/)?.[1];
   const interactionVersion = source.match(/css\/lounge-interaction-fixes\.css\?v=([^"]+)/)?.[1];
   const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
+  const polishVersion = source.match(/css\/lounge-polish-pass\.css\?v=([^"]+)/)?.[1];
+  const floorVersion = source.match(/js\/lounge-floor-simulation\.js\?v=([^"]+)/)?.[1];
   if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
