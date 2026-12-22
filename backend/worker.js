@@ -308,7 +308,7 @@ export default {async fetch(req,env){
   if(req.method==="POST"&&p==="/events/raffle/draw"){
     await requireStream(env.DB,u.id);
     const b=await read(req),raffleId=Math.floor(+b.raffleId),prize=amt(b.prize),prizeCents=Math.round(prize*100),requestId=String(b.idempotencyKey||"");
-    if(!raffleId||!prizeCents||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"INVALID_RAFFLE_DRAW"},400);
+    if(!raffleId||!Number.isSafeInteger(prizeCents)||prizeCents<1||prizeCents>100000000||!/^[A-Za-z0-9_-]{16,80}$/.test(requestId))return out({error:"INVALID_RAFFLE_DRAW"},400);
     const key="raffle:"+requestId,requestHash=await hash(u.id+"|"+raffleId+"|"+prizeCents);
     const prior=await env.DB.prepare("SELECT d.request_hash,d.winner_player_id,d.winner_ticket_count,d.total_tickets,d.prize_cents,p.display_name FROM raffle_draws d JOIN players p ON p.id=d.winner_player_id WHERE d.idempotency_key=? AND d.drawn_by=?").bind(key,u.id).first();
     if(prior){
@@ -325,13 +325,18 @@ export default {async fetch(req,env){
     const ticketRoll=random%total;let cursor=ticketRoll,winner=rows.results.find(x=>(cursor-=Number(x.tickets))<0);
     if(!winner)return out({error:"DRAW_SELECTION_FAILED"},500);
     const now=Date.now(),claimToken=rand(16);
-    const batch=await env.DB.batch([
+    let batch;
+    try{batch=await env.DB.batch([
      env.DB.prepare("INSERT INTO raffle_draws(raffle_id,winner_player_id,drawn_at,drawn_by,idempotency_key,request_hash,prize_cents,winner_ticket_count,total_tickets,ticket_roll,claim_token) SELECT ?,?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM raffles WHERE id=? AND active=1 AND closes_at<=?) AND NOT EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? OR idempotency_key=?)").bind(raffleId,winner.player_id,now,u.id,key,requestHash,prizeCents,Number(winner.tickets),total,ticketRoll,claimToken,raffleId,now,raffleId,key),
      env.DB.prepare("UPDATE raffles SET active=0 WHERE id=? AND active=1 AND closes_at<=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(raffleId,now,raffleId,claimToken),
      env.DB.prepare("UPDATE players SET credits=credits+(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(prizeCents,winner.player_id,raffleId,claimToken),
      env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,'GOLDEN_TICKET',?/100.0,?,? WHERE EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind(winner.player_id,prizeCents,raffle.title,now,raffleId,claimToken),
      env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'raffle_prize','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM raffle_draws WHERE raffle_id=? AND claim_token=?)").bind("raffle:"+raffleId+":winner",winner.player_id,prizeCents,String(raffleId),requestHash,now,now,winner.player_id,raffleId,claimToken)
-    ]);
+    ]);}catch(e){
+     const existing=await env.DB.prepare("SELECT d.idempotency_key,d.request_hash,d.winner_ticket_count,d.total_tickets,d.prize_cents,p.display_name FROM raffle_draws d JOIN players p ON p.id=d.winner_player_id WHERE d.raffle_id=? OR d.idempotency_key=?").bind(raffleId,key).first();
+     if(existing){if(existing.idempotency_key===key&&existing.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);if(existing.request_hash===requestHash)return out({ok:true,replayed:true,gamerTag:existing.display_name,tickets:existing.winner_ticket_count,totalTickets:existing.total_tickets,prize:existing.prize_cents/100});return out({error:"RAFFLE_ALREADY_DRAWN"},409);}
+     return out({error:"RAFFLE_DRAW_TRANSACTION_FAILED"},409);
+    }
     if(!Number(batch[0]?.meta?.changes||0)){
      const existing=await env.DB.prepare("SELECT d.request_hash,d.winner_player_id,d.winner_ticket_count,d.total_tickets,d.prize_cents,p.display_name FROM raffle_draws d JOIN players p ON p.id=d.winner_player_id WHERE d.raffle_id=?").bind(raffleId).first();
      if(existing&&existing.request_hash===requestHash)return out({ok:true,replayed:true,gamerTag:existing.display_name,tickets:existing.winner_ticket_count,totalTickets:existing.total_tickets,prize:existing.prize_cents/100});
