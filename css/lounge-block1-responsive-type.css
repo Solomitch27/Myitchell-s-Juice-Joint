@@ -1,0 +1,81 @@
+/* BLOCK 1 — responsive floor repair and readable type.
+   Loaded last so earlier legacy media queries cannot undo the layout. */
+@media (min-width:761px) and (max-width:1023px){
+  html body #jj-app{display:block!important;min-height:100vh!important;padding-bottom:0!important}
+  html body #jj-main{width:100%!important;max-width:100%!important;min-width:0!important;padding:18px 20px 112px!important}
+  html body #jj-mobile-nav{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center!important;justify-content:space-around!important;
+    position:fixed!important;top:auto!important;right:0!important;bottom:0!important;left:0!important;
+    transform:none!important;margin:0!important;width:100vw!important;max-width:100vw!important;
+    height:74px!important;min-height:74px!important;max-height:74px!important;
+    box-sizing:border-box!important;gap:5px!important;padding:6px 10px calc(6px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;z-index:1200!important;
+    border-top:1px solid rgba(220,153,86,.42)!important;
+    background:rgba(13,10,14,.97)!important;box-shadow:0 -10px 30px rgba(0,0,0,.48)!important;
+    backdrop-filter:blur(18px)!important
+  }
+  html body #jj-mobile-nav>.jj-mobile-tab{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    width:auto!important;min-width:0!important;max-width:none!important;height:60px!important;min-height:60px!important;
+    margin:0!important;padding:3px 1px!important;white-space:nowrap!important
+  }
+  html body #jj-mobile-nav .jj-mobile-emblem{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
+  html body #jj-mobile-nav .jj-mobile-tab small{display:block!important;font-size:8px!important;line-height:1.1!important;letter-spacing:.35px!important}
+  html body #jj-main #jj-featured-games,
+  html body #jj-main #jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  html body #jj-main #jj-featured-games>.jj-game-card:nth-child(3){grid-column:1/-1!important;width:calc(50% - 6px)!important;justify-self:center!important}
+  html body #jj-footer{padding-bottom:88px!important}
+}
+@media (max-width:760px){
+  html body #jj-mobile-nav{
+    display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+    align-items:center!important;justify-content:space-around!important;
+    position:fixed!important;top:auto!important;right:0!important;bottom:0!important;left:0!important;
+    transform:none!important;margin:0!important;width:100vw!important;max-width:100vw!important;
+    height:72px!important;min-height:72px!important;max-height:72px!important;
+    box-sizing:border-box!important;gap:3px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;z-index:1200!important
+  }
+  html body #jj-mobile-nav>.jj-mobile-tab{
+    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+    align-items:center!important;justify-content:center!important;gap:2px!important;
+    width:auto!important;min-width:0!important;max-width:none!important;height:60px!important;min-height:60px!important;
+    margin:0!important;padding:2px 0!important
+  }
+  html body #jj-mobile-nav .jj-mobile-emblem{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
+  html body #jj-mobile-nav .jj-mobile-tab small{display:block!important;font-size:7px!important;line-height:1.1!important;letter-spacing:.25px!important}
+  html body #jj-main #jj-featured-games,
+  html body #jj-main #jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  html body #jj-main #jj-featured-games>.jj-game-card:nth-child(3){grid-column:1/-1!important;width:calc(50% - 4.5px)!important;justify-self:center!important}
+  html body #jj-main{padding-bottom:104px!important}
+  html body #jj-footer{padding-bottom:88px!important}
+}
+@media (min-width:1024px){
+  html body #jj-mobile-nav{display:none!important}
+}
+/* More legible game-card copy without flattening the illustrated art. */
+html body #jj-main #jj-featured-games .jj-game-info h3,
+html body #jj-main #jj-casino-lobby .jj-game-info h3{
+  color:#fff3e6!important;font-size:clamp(13px,1vw,15px)!important;line-height:1.25!important;
+  letter-spacing:.1px!important
+}
+html body #jj-main #jj-featured-games .jj-game-type,
+html body #jj-main #jj-casino-lobby .jj-game-type{
+  color:#e9b875!important;font-size:9px!important;line-height:1.45!important;letter-spacing:.55px!important
+}
+html body #jj-main #jj-featured-games .jj-game-description,
+html body #jj-main #jj-casino-lobby .jj-game-description{
+  color:#c5b9b2!important;font-size:11px!important;line-height:1.5!important;margin:7px 0 10px!important
+}
+html body #jj-main #jj-featured-games .jj-game-button,
+html body #jj-main #jj-casino-lobby .jj-game-button{
+  font-size:10px!important;letter-spacing:.45px!important;font-weight:850!important
+}
+html body #jj-main .jj-content-section>h2,
+html body #jj-main .jj-section-heading h2{
+  color:#fff0df!important;font-size:clamp(17px,1.5vw,21px)!important;letter-spacing:1.1px!important
+}
+html body #jj-chat-panel .jj-chat-feed{color:#e2d8d0!important;font-size:12px!important;line-height:1.55!important}
+html body #jj-chat-panel .jj-chat-feed p{color:#cfc3bb!important}
