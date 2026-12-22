@@ -6,6 +6,7 @@ fs.mkdirSync("artifacts", { recursive: true });
 const report = { site, checks: [], errors: [] };
 const registrySource = fs.readFileSync("js/games.js", "utf8");
 const expectedFeaturedCount = Math.min((registrySource.match(/featured:\s*true/g) || []).length, 6);
+const expectedGameCount = (registrySource.match(/id:\s*"/g) || []).length;
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
@@ -32,7 +33,6 @@ async function waitForBuild() {
 async function inspect(browser, name, viewport, mobile) {
   const compact = viewport.width <= 900;
   const phone = viewport.width <= 760;
-  const tabletLandscape = viewport.width >= 901 && viewport.width <= 1050;
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: compact });
   const page = await context.newPage();
   const pageErrors = [];
@@ -64,6 +64,7 @@ async function inspect(browser, name, viewport, mobile) {
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
       cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      fullCollectionVisible:!!($("#jj-casino-lobby")?.closest(".jj-full-floor")&&!$("#jj-casino-lobby").closest(".jj-full-floor").hidden),
       resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,
       profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
@@ -102,7 +103,9 @@ async function inspect(browser, name, viewport, mobile) {
   const expectedFeaturedColumns = viewport.width <= 1050 ? 2 : 6;
   const expectedLobbyColumns = viewport.width <= 1050 ? 2 : 3;
   if (before.cardColumns !== expectedFeaturedColumns) report.errors.push(name + ": featured grid should use "+expectedFeaturedColumns+" columns, found "+before.cardColumns+".");
-  if (before.lobbyColumns !== expectedLobbyColumns) report.errors.push(name + ": additional game catalogue should use "+expectedLobbyColumns+" columns, found "+before.lobbyColumns+".");
+  const expectedCollectionVisible = expectedGameCount > expectedFeaturedCount;
+  if (before.fullCollectionVisible !== expectedCollectionVisible) report.errors.push(name + ": the additional catalogue should be "+(expectedCollectionVisible?"visible":"hidden")+" based on unfeatured game count.");
+  if (expectedCollectionVisible && before.lobbyColumns !== expectedLobbyColumns) report.errors.push(name + ": additional game catalogue should use "+expectedLobbyColumns+" columns, found "+before.lobbyColumns+".");
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
   if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
   if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
