@@ -63,6 +63,30 @@ async function waitForBuild(){
     for(let hand=0;hand<4&&!await page.locator("#jj-bj-stand").isDisabled();hand++){await page.locator("#jj-bj-stand").click();actions.stand=true;}
     await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
    }
+   const rigAvailable=await page.evaluate(()=>typeof window.JJ_BLACKJACK.__testRig==="function");
+   if(!rigAvailable)report.errors.push("Blackjack local regression rig is missing.");
+   else {
+    await page.evaluate(()=>window.JJ_BLACKJACK.__testRig({hands:[{cards:[{f:"8",s:"♠",v:8},{f:"8",s:"♥",v:8}],bet:10,done:false,split:false,splitAces:false,naturalEligible:true}],dealer:[{f:"6",s:"♣",v:6},{f:"10",s:"♠",v:10}],phase:"player",activeHand:0,insuranceBet:0,bet:10}));
+    if(await page.locator("#jj-bj-split").isDisabled())report.errors.push("Blackjack matching pair did not enable Split.");
+    else {await page.locator("#jj-bj-split").click();for(let hand=0;hand<4&&!await page.locator("#jj-bj-stand").isDisabled();hand++)await page.locator("#jj-bj-stand").click();await page.waitForFunction(()=>document.querySelector("#jj-bj-deal").disabled===false,undefined,{timeout:5000});if(await page.locator("#jj-bj-player-cards .jj-bj-player-hand").count()!==2)report.errors.push("Blackjack Split did not create two separate hands.");}
+    const beforeInsurance=await page.evaluate(()=>window.JJ_WALLET.getBalance());
+    await page.evaluate(()=>window.JJ_BLACKJACK.__testRig({hands:[{cards:[{f:"10",s:"♠",v:10},{f:"8",s:"♥",v:8}],bet:10,done:false,split:false,splitAces:false,naturalEligible:true}],dealer:[{f:"A",s:"♠",v:11},{f:"K",s:"♥",v:10}],phase:"insurance",activeHand:0,insuranceBet:0,bet:10}));
+    if(!await page.locator("#jj-bj-insurance").isVisible())report.errors.push("Blackjack dealer Ace did not offer Insurance.");
+    else await page.locator("#jj-bj-insurance").click();
+    await page.waitForFunction(()=>document.querySelector("#jj-bj-insurance").hidden,undefined,{timeout:5000});
+    const insuranceResult=await page.locator("#jj-bj-message").textContent(),afterInsurance=await page.evaluate(()=>window.JJ_WALLET.getBalance());
+    if(!insuranceResult.includes("INSURANCE PAID 2:1")||Math.round((afterInsurance-beforeInsurance)*100)!==1000)report.errors.push("Blackjack Insurance did not settle at 2:1.");
+    const beforeNatural=await page.evaluate(()=>window.JJ_WALLET.getBalance());
+    await page.evaluate(()=>window.JJ_BLACKJACK.__testRig({hands:[{cards:[{f:"A",s:"♠",v:11},{f:"K",s:"♥",v:10}],bet:10,done:false,split:false,splitAces:false,naturalEligible:true}],dealer:[{f:"6",s:"♣",v:6},{f:"10",s:"♠",v:10}],phase:"player",activeHand:0,insuranceBet:0,bet:10}));
+    await page.locator("#jj-bj-stand").click();
+    await page.waitForFunction(()=>document.querySelector("#jj-bj-deal").disabled===false,undefined,{timeout:5000});
+    const naturalResult=await page.locator("#jj-bj-message").textContent(),afterNatural=await page.evaluate(()=>window.JJ_WALLET.getBalance());
+    if(!naturalResult.includes("BLACKJACK 3:2")||Math.round((afterNatural-beforeNatural)*100)!==2500)report.errors.push("Natural Blackjack did not pay 3:2.");
+    await page.evaluate(()=>window.JJ_BLACKJACK.__testRig({hands:[{cards:[{f:"A",s:"♠",v:11},{f:"A",s:"♥",v:11}],bet:10,done:false,split:false,splitAces:false,naturalEligible:true}],dealer:[{f:"6",s:"♣",v:6},{f:"10",s:"♠",v:10}],phase:"player",activeHand:0,insuranceBet:0,bet:10}));
+    await page.locator("#jj-bj-split").click();
+    const splitAces=await page.locator("#jj-bj-player-cards .jj-bj-player-hand").count(),splitAceCards=await page.locator("#jj-bj-player-cards .jj-bj-player-hand .jj-bj-card").count();
+    if(splitAces!==2||splitAceCards!==4)report.errors.push("Split aces did not receive one card each and stand.");
+   }
    await page.locator("#jj-blackjack [data-bj-close]").last().click();
    await page.waitForFunction(()=>document.querySelector("#jj-blackjack").hidden,undefined,{timeout:5000});
    report.checks.push({game:id,result:"deal, player action and round settlement completed",state,actions});
