@@ -53,6 +53,12 @@ test("Cage reload is one $4,000 claim per rolling 24 hours and preserves stored 
     const saved = JSON.parse(localStorage.getItem("jj_cage_daily_reloads"));
     assert.equal(saved.totalClaims, 2);
     assert.equal(saved.legacyNote, "keep-me");
+    for (let claim = 3; claim <= 5; claim++) {
+      wallet.balance = 0;
+      now += 24 * 60 * 60 * 1000;
+      assert.equal(wallet.claimDailyReload().credited, 4000);
+    }
+    assert.equal(wallet.getDailyReloadStatus().progress, 5);
   } finally { Date.now = originalNow; }
 });
 
