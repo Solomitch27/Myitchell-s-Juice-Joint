@@ -51,7 +51,7 @@
   const avatar=node("span",compact?"jj-home-floor-avatar":"jj-floor-avatar",p.name.slice(0,1));
   const info=node("span",compact?"jj-home-floor-player-info":"jj-floor-player-info");
   info.append(node("b","",p.name),node("small","",p.tier+" · "+p.state));
-  chip.append(avatar,info,node("span",compact?"jj-home-floor-player-game":"jj-floor-player-game",p.game));
+  chip.append(avatar,info,node("span",compact?"jj-home-floor-player-game":"jj-floor-player-game",compact?"ON "+p.game:p.game));
   return chip;
  }
  function renderChatRoster(){
