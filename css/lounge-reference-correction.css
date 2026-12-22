@@ -1,8 +1,7 @@
 /* Shared environment backgrounds are centralized in lounge-final-lock.css; this file owns hero, feature and responsive refinements. */
-/* MIDNIGHT LOUNGE — FINAL ENVIRONMENT LOCK
-   The speakeasy photograph is the only global environment image.
+/* MIDNIGHT LOUNGE — REFERENCE REFINEMENTS
    Welcome artwork is reserved for the hero. Replica screenshot is reference-only.
-   This file intentionally styles the lounge shell, not individual game art. */
+   This file owns hero, feature-panel, signoff and responsive refinements. */
 :root{
  --jj-lounge-ink:#080709;
  --jj-lounge-gold:#e9b878;
