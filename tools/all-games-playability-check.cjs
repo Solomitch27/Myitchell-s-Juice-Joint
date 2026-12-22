@@ -38,9 +38,9 @@ async function waitForBuild(){
   await page.waitForFunction(selector=>{const root=document.querySelector(selector);return root&&!root.hidden&&root.querySelector("[data-jj-sound-toggle]");},cabinetSelector,{timeout:10000});
   const cabinetSound=page.locator(cabinetSelector+" [data-jj-sound-toggle]:visible").first();
   await cabinetSound.click();
-  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="true")report.errors.push(id+": cabinet sound toggle did not mute the shared audio manager.");
-  await headerSound.click();
-  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="false")report.errors.push(id+": header and cabinet sound controls are not synchronized.");
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="true"||!(await headerSound.textContent()).includes("SOUND OFF"))report.errors.push(id+": cabinet toggle did not mute and synchronize the global header.");
+  await cabinetSound.click();
+  if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="false"||!(await headerSound.textContent()).includes("SOUND ON"))report.errors.push(id+": cabinet toggle did not restore and synchronize global sound.");
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
