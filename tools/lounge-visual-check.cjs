@@ -13,12 +13,13 @@ async function waitForBuild() {
   const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
   const polishVersion = source.match(/css\/lounge-polish-pass\.css\?v=([^"]+)/)?.[1];
   const floorVersion = source.match(/js\/lounge-floor-simulation\.js\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  const responsiveVersion = source.match(/css\/lounge-responsive-chat-brand-pass\.css\?v=([^"]+)/)?.[1];
+  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const response = await fetch(site, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion)) return;
+      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion)) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
@@ -26,7 +27,10 @@ async function waitForBuild() {
 }
 
 async function inspect(browser, name, viewport, mobile) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  const compact = viewport.width <= 900;
+  const phone = viewport.width <= 760;
+  const tabletLandscape = viewport.width >= 901 && viewport.width <= 1050;
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: compact });
   const page = await context.newPage();
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
@@ -35,7 +39,10 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
-  // Floor Activity is intentionally a separate tab; activate it before asserting its hidden roster.\n  await page.locator(".jj-chat-tabs [data-chat-tab=ai]").click();\n  await page.waitForSelector("#jj-floor-roster .jj-floor-player", { state: "visible", timeout: 15000 });\n  await page.locator(".jj-chat-tabs [data-chat-tab=live]").click();
+  // Floor Activity is a separate, initially hidden tab. Open it before testing its roster.
+  await page.locator(".jj-chat-tabs [data-chat-tab=ai]").click();
+  await page.waitForSelector("#jj-floor-roster .jj-floor-player", { state: "visible", timeout: 15000 });
+  await page.locator(".jj-chat-tabs [data-chat-tab=live]").click();
   const before = await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
@@ -66,7 +73,7 @@ async function inspect(browser, name, viewport, mobile) {
   });
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
-  if (mobile && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
+  if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
@@ -77,15 +84,15 @@ async function inspect(browser, name, viewport, mobile) {
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
-  if (mobile && before.cardColumns !== 2) report.errors.push(name + ": featured lobby should use two columns on mobile, found "+before.cardColumns+".");
-  if (mobile && before.lobbyColumns !== 2) report.errors.push(name + ": full casino lobby should use two columns on mobile, found "+before.lobbyColumns+".");
-  if (!mobile && before.lobbyColumns !== 3) report.errors.push(name + ": full casino lobby should use three columns on desktop, found "+before.lobbyColumns+".");
+  const expectedColumns = phone || tabletLandscape ? 2 : 3;
+  if (before.cardColumns !== expectedColumns) report.errors.push(name + ": featured grid should use "+expectedColumns+" columns, found "+before.cardColumns+".");
+  if (before.lobbyColumns !== expectedColumns) report.errors.push(name + ": full casino lobby should use "+expectedColumns+" columns, found "+before.lobbyColumns+".");
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
-  if (mobile && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
-  if (!mobile && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
+  if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
+  if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
-  if (mobile) {
-    await page.locator('[data-drawer="sidebar"]').click();
+  if (compact) {
+    await page.locator('[data-drawer="sidebar"]').first().click();
     await page.waitForFunction(()=>document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"));
     const sidebarOpen = await page.locator("#jj-sidebar").evaluate(el=>getComputedStyle(el).visibility==="visible" && el.getAttribute("aria-hidden")==="false");
     if (!sidebarOpen) report.errors.push(name + ": navigation drawer did not open accessibly.");
@@ -98,7 +105,7 @@ async function inspect(browser, name, viewport, mobile) {
     await page.keyboard.press("Escape");
     await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
   }
-  await page.locator(mobile ? '#jj-mobile-nav [data-section="cage"]' : '#jj-header .jj-header-wallet').click();
+  await page.locator(compact ? '#jj-mobile-nav [data-section="cage"]' : '#jj-header .jj-header-wallet').click();
   await page.waitForFunction(()=>document.querySelector("#jj-main h1")?.textContent.includes("THE CAGE"));
   await page.locator(".jj-back-casino").click();
   await page.waitForSelector("#jj-featured-games .jj-game-card");
@@ -117,8 +124,13 @@ async function inspect(browser, name, viewport, mobile) {
   await waitForBuild();
   const browser=await chromium.launch({headless:true});
   try {
-    await inspect(browser,"mobile",{width:390,height:844},true);
-    await inspect(browser,"desktop",{width:1440,height:900},false);
+    await inspect(browser,"phone-390",{width:390,height:844},true);
+    await inspect(browser,"tablet-768",{width:768,height:1024},false);
+    await inspect(browser,"tablet-820",{width:820,height:1180},false);
+    await inspect(browser,"tablet-landscape-1024",{width:1024,height:768},false);
+    await inspect(browser,"laptop-1280",{width:1280,height:800},false);
+    await inspect(browser,"desktop-1440",{width:1440,height:900},false);
+    await inspect(browser,"wide-1920",{width:1920,height:1080},false);
   } finally { await browser.close(); }
   fs.writeFileSync("artifacts/lounge-visual-report.json",JSON.stringify(report,null,2));
   console.log(JSON.stringify({site:report.site,checks:report.checks.map(x=>({device:x.device,viewport:x.metrics.viewport,columns:x.metrics.cardColumns,cards:x.metrics.cards,filteredCards:x.filteredCards,emptyMessage:x.emptyMessage})),errors:report.errors},null,2));
