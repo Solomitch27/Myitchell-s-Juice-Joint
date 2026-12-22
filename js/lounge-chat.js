@@ -41,8 +41,9 @@
   if(!n){n=document.createElement("div");n.id="jj-chat-presence";n.className="jj-chat-presence";n.innerHTML='<span class="jj-presence-led"></span><strong>FLOOR PRESENCE</strong><span class="jj-presence-count">— ONLINE</span><div class="jj-presence-people" aria-label="Players currently online"></div>';const tabs=$("#jj-chat-panel .jj-chat-tabs");if(tabs)tabs.before(n);}
   return n;
  }
+ function isVisible(){return document.visibilityState==="visible";}
  async function refreshPresence(){
-  if(presenceBusy||!window.JJ_API?.configured)return;
+  if(presenceBusy||!window.JJ_API?.configured||!isVisible())return;
   presenceBusy=true;
   try{
    await window.JJ_API.presence();
@@ -54,7 +55,7 @@
   finally{presenceBusy=false;}
  }
  async function refresh(){
-  if(busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
+  if(busy||!window.JJ_API?.configured||!isVisible()||!$("#jj-live-chat"))return;
   busy=true;
   try{
    const data=await window.JJ_API.chat();
@@ -72,7 +73,7 @@
   if(!window.JJ_API?.configured){status.textContent="LOCAL PREVIEW · shared messaging activates when the protected server is configured.";return;}
   const feed=$("#jj-live-chat");
   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Connecting to the shared lounge floor…";feed.replaceChildren(note);}
-  refresh();refreshPresence();window.setInterval(refresh,6000);window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence();},30000);
+  refresh();refreshPresence();window.setInterval(()=>{if(isVisible())refresh();},6000);window.setInterval(()=>{if(isVisible())refreshPresence();},30000);
   window.addEventListener("jj:chatRefresh",refresh);
   document.addEventListener("jj:roleChange",()=>{lastSignature="";refresh();refreshPresence();});
   window.addEventListener("focus",refreshPresence);
