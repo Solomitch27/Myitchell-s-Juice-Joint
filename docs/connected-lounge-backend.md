@@ -167,3 +167,12 @@ The profile labels this as **server account activity** and explicitly excludes b
 The code-drop and Make It Rain claim handlers now use D1 batches to create the unique claim, increment the event claim count, credit the player's server balance, add the legacy activity row, and write a completed `bonus_credit` record to `wallet_operations` as one atomic batch. Each event/player pair uses a deterministic idempotency key, and the operation stores the amount in integer cents plus a SHA-256 request hash. The authenticated wallet history endpoint therefore includes these server-issued stream credits.
 
 This change applies to stream code and Rain claims only. It does not yet make tips, Vault transfers, bounties, raffle prizes, or slot wagers/payouts part of a fully idempotent transaction service. The claim routes require migration 006. D1 batch behavior and concurrent duplicate-claim handling still need integration tests against a disposable Cloudflare D1 database before production use.
+
+
+### Atomic player-to-player tips (migration 007)
+
+Apply `backend/migrations/007-idempotent-player-tips.sql` after migrations 002–006 and deploy the matching Worker. `POST /api/tip` now requires an authenticated Gamer Tag account session and a client-generated idempotency key. The Worker validates the recipient and amount, then uses one D1 batch to create a unique transfer record, debit the sender, credit the recipient, add both legacy ledger rows, and write both signed integer-cent `tip` operations to `wallet_operations`. A conditional transfer insert checks the sender's available credits before any guarded follow-up statement can change either balance.
+
+The browser retains the same request key when retrying an unchanged tip after a network error. A successful retry returns the original transfer without moving credits again; reusing a key with different sender/recipient/amount details is rejected. Sender and recipient activity histories each receive their own signed entry. Tips are virtual credits only.
+
+This implementation requires migration 007 and the updated Worker. It has not been live-tested against a deployed D1 database; verify insufficient funds, same-key retries, altered-payload key reuse, and concurrent duplicate requests against a disposable D1 database before public use.
