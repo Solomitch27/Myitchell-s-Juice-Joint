@@ -39,6 +39,8 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
+      - name: Validate backend schema and D1 migrations
+        run: python3 tools/backend-schema-check.py
       - name: Validate all SVG artwork
         run: |
           python3 - <<'PY'
