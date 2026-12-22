@@ -194,7 +194,7 @@ export default {async fetch(req,env){
    if(eachCents<1)return out({error:"RAIN_AMOUNT_TOO_SMALL"},400);
    const recipientIds=people.results.map(x=>x.id),recipientNames=people.results.map(x=>x.display_name||"Player");
    const batch=[
-    env.DB.prepare("INSERT INTO rain_transfers(idempotency_key,sender_id,amount_cents,each_cents,recipient_count,recipient_ids_json,request_hash,claim_token,created_at) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND ROUND(credits*100)>=?) AND NOT EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=?)").bind(key,u.id,totalCents,eachCents,people.results.length,JSON.stringify(recipientIds),requestHash,claimToken,now,u.id,totalCents,key),
+    env.DB.prepare("INSERT INTO rain_transfers(idempotency_key,sender_id,requested_cents,amount_cents,each_cents,recipient_count,recipient_ids_json,request_hash,claim_token,created_at) SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM players WHERE id=? AND ROUND(credits*100)>=?) AND NOT EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=?)").bind(key,u.id,cents,totalCents,eachCents,people.results.length,JSON.stringify(recipientIds),requestHash,claimToken,now,u.id,totalCents,key),
     env.DB.prepare("UPDATE players SET credits=credits-(?/100.0) WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(totalCents,u.id,key,requestHash,claimToken),
     env.DB.prepare("INSERT INTO ledger(player_id,kind,amount,note,created_at) SELECT ?,'RAIN_SENT',?/100.0,'Community rain',? WHERE EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(u.id,-totalCents,now,key,requestHash,claimToken),
     env.DB.prepare("INSERT INTO wallet_operations(idempotency_key,player_id,operation_type,status,amount_cents,balance_after_cents,reference_id,request_hash,created_at,completed_at) SELECT ?,?,'rain_sent','completed',?,ROUND(credits*100),?,?,?,? FROM players WHERE id=? AND EXISTS(SELECT 1 FROM rain_transfers WHERE idempotency_key=? AND request_hash=? AND claim_token=?)").bind(key+":sender",u.id,-totalCents,key,requestHash,now,now,u.id,key,requestHash,claimToken)
@@ -206,10 +206,10 @@ export default {async fetch(req,env){
    }
    const result=await env.DB.batch(batch);
    if(!Number(result[0]?.meta?.changes||0)){
-    const prior=await env.DB.prepare("SELECT request_hash,each_cents,recipient_count,recipient_ids_json,amount_cents FROM rain_transfers WHERE idempotency_key=? AND sender_id=?").bind(key,u.id).first();
+    const prior=await env.DB.prepare("SELECT request_hash,requested_cents,each_cents,recipient_count,recipient_ids_json,amount_cents FROM rain_transfers WHERE idempotency_key=? AND sender_id=?").bind(key,u.id).first();
     if(prior){
      if(prior.request_hash!==requestHash)return out({error:"IDEMPOTENCY_KEY_REUSED"},409);
-     return out({ok:true,replayed:true,recipients:prior.recipient_count,each:prior.each_cents/100,total:prior.amount_cents/100,retained:0,recipientIds:JSON.parse(prior.recipient_ids_json)});
+     return out({ok:true,replayed:true,recipients:prior.recipient_count,each:prior.each_cents/100,total:prior.amount_cents/100,retained:(prior.requested_cents-prior.amount_cents)/100,recipientIds:JSON.parse(prior.recipient_ids_json)});
     }
     return out({error:"INSUFFICIENT_CREDITS"},409);
    }
