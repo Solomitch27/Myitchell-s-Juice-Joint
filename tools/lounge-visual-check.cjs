@@ -5,7 +5,7 @@ const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-
 fs.mkdirSync("artifacts", { recursive: true });
 const report = { site, checks: [], errors: [] };
 const registrySource = fs.readFileSync("js/games.js", "utf8");
-const expectedFeaturedCount = Math.min((registrySource.match(/featured:\\s*true/g) || []).length, 6);
+const expectedFeaturedCount = Math.min((registrySource.match(/featured:\s*true/g) || []).length, 6);
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
