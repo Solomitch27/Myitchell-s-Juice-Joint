@@ -1,6 +1,5 @@
 /* Shared environment backgrounds are centralized in lounge-final-lock.css; this file owns footer geometry and responsive spacing. */
 /* BACKGROUND / FOOTER CORRECTION — preserve approved lounge photos, never use the replica screenshot as artwork. */
-/* One page-wide lounge layer, with the moody room photo confined to the main content region. */
 html,body{min-height:100%}
 /* Footer is a real end-cap, not a transparent window onto the content behind it. */
 #jj-footer{
