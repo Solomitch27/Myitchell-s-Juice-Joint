@@ -1863,6 +1863,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-game-art.jj-art-missing img{display:none!important}
 .jj-game-art.jj-art-missing .jj-game-status,
 .jj-game-art.jj-art-missing .jj-game-chip{display:none}
+.jj-game-chip.jj-chip-missing{display:none!important}
 
 
 /* BIO HAZARD — original Dr. Toxin artwork and dedicated cabinet identity */
