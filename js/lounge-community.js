@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const $=s=>document.querySelector(s),money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-let selected=null,searchTimer=null,presenceTimer=null;
+let selected=null,searchTimer=null,presenceTimer=null,pendingTip=null;
 function status(message){const el=$("#jj-community-status");if(el)el.textContent=message;}
 function render(){
  const main=$("#jj-main");if(!main)return;
@@ -40,10 +40,12 @@ async function searchPlayers(q){
 }
 async function sendTip(){
  const amount=Number($("#jj-tip-amount").value),button=$("#jj-send-tip");if(!selected||!Number.isFinite(amount)||amount<=0){status("Choose a player and enter a valid tip amount.");return;}
- if(!confirm("Send "+money(amount)+" in virtual credits to "+selected.display_name+"?"))return;
+ const cents=Math.round(amount*100),signature=selected.id+"|"+cents;
+ if(!confirm("Send "+money(cents/100)+" in virtual credits to "+selected.display_name+"?"))return;
+ if(!pendingTip||pendingTip.signature!==signature){const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);pendingTip={signature,key:Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")};}
  button.disabled=true;
- try{const r=await window.JJ_API.tip(selected.id,amount);status("Tip sent: "+money(r.amount)+" to "+selected.display_name+".");$("#jj-tip-amount").value="";selected=null;$("#jj-tip-selected").textContent="No recipient selected.";$("#jj-player-search").value="";window.dispatchEvent(new CustomEvent("jj:communityRefresh"));}
- catch(e){status("Tip not sent: "+(e.message||"connection error"));}
+ try{const r=await window.JJ_API.tip(selected.id,cents/100,pendingTip.key);status("Tip sent: "+money(r.amount)+" to "+selected.display_name+(r.replayed?" (confirmed retry).":"."));pendingTip=null;$("#jj-tip-amount").value="";selected=null;$("#jj-tip-selected").textContent="No recipient selected.";$("#jj-player-search").value="";window.dispatchEvent(new CustomEvent("jj:communityRefresh"));}
+ catch(e){status("Tip not sent: "+(e.message||"connection error")+". Retry the same tip to safely check its result.");}
  finally{button.disabled=false;}
 }
 async function sendRain(){
