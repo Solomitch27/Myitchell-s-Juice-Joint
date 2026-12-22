@@ -3061,9 +3061,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* LOBBY CARD CLEANUP — remove the decorative bottom-right game chip from every card. */
-.jj-game-chip{display:none!important;}
-
 
 /* BIO HAZARD — persistent free-spin multiplier bank */
 #jj-demo-cabinet .jj-bonus-meter{
