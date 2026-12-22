@@ -226,3 +226,9 @@ assert.ok(socialChat.includes("refreshPresence")&&socialChat.includes("jj-chat-p
 assert.ok(socialChat.includes("jj-chat-tier")&&socialChat.includes('["obsidian","platinum","gold","silver"]'),"VIP tier identities must render from server-provided tiers");
 assert.ok(socialCss.includes(".jj-presence-player.obsidian")&&socialCss.includes(".jj-presence-player.gold")&&socialCss.includes("@media(max-width:520px)"),"presence and VIP identities must have tier-specific mobile styling");
 console.log("Lounge social checks passed: bounded online roster, server slow mode, live presence refresh and VIP identity styling.");
+
+assert.ok(app.includes("function sportsPage()")&&app.includes("SPORTS CATEGORIES")&&app.includes("NO BETS ACCEPTED"),"Sportsbook must have a designed destination and must not imply unconnected odds or bet settlement.");
+assert.ok(app.includes("function liveCasinoPage()")&&app.includes("TABLE COLLECTION")&&app.includes("LIVE PROVIDER NOT CONNECTED"),"Live Casino must have a designed room directory with honest provider status.");
+assert.ok(app.includes("function promotionsPage()")&&app.includes("YOUR PERSONAL QUEUE")&&app.includes("PROMOTION ENGINE NOT ACTIVE"),"Promotions must combine the offer board and saved hunt queue without pretending rewards are active.");
+assert.ok(!app.includes('placeholder("LIVE CASINO"')&&!app.includes('placeholder("SPORTSBOOK"'),"Sportsbook and Live Casino must no longer render generic placeholder pages.");
+assert.ok(index.includes("destination-experiences.css?v=20261222-destinations1"),"destination experience styles must be cache-busted and loaded.");
