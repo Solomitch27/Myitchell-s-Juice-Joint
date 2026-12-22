@@ -3,6 +3,7 @@
 CREATE TABLE IF NOT EXISTS rain_transfers (
   idempotency_key TEXT PRIMARY KEY CHECK(length(idempotency_key) BETWEEN 21 AND 100),
   sender_id TEXT NOT NULL REFERENCES players(id),
+  requested_cents INTEGER NOT NULL CHECK(requested_cents > 0),
   amount_cents INTEGER NOT NULL CHECK(amount_cents > 0),
   each_cents INTEGER NOT NULL CHECK(each_cents > 0),
   recipient_count INTEGER NOT NULL CHECK(recipient_count BETWEEN 2 AND 50),
