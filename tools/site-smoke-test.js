@@ -216,3 +216,13 @@ assert.ok(hitApp.includes("refreshServerHits")&&hitApp.includes("jj-live-hit-tic
 assert.ok(hitApp.includes("PRIVATE TO THIS DEVICE")&&hitApp.includes("SHARED LOUNGE FEED")&&hitApp.includes("data-replay-id"),"local demo wins and replay controls must remain clearly separated from shared hits");
 assert.ok(hitApp.includes("document.visibilityState==="+"visible")&&hitCss.includes(".jj-live-hit-ticker")&&hitCss.includes(".jj-replay-row"),"hit ticker must refresh while visible and replay rows must be responsive");
 console.log("Recent Hits and replay UI checks passed: sanitized shared feed, local/server separation, refresh and responsive replay archive.");
+
+const socialWorker=read("backend/worker.js"),socialChat=read("js/lounge-chat.js"),socialApi=read("js/lounge-api.js"),socialCss=read("css/lounge-chat.css");
+const presenceAt=socialWorker.indexOf('p==="/presence"'),presenceEnd=socialWorker.indexOf('p==="/profile"',presenceAt),presenceRoute=socialWorker.slice(presenceAt,presenceEnd);
+assert.ok(presenceRoute.includes("last_seen>?")&&presenceRoute.includes("COUNT(*) AS online")&&presenceRoute.includes("LIMIT 8"),"presence endpoint must expose recently active named players and a bounded roster");
+assert.ok(socialWorker.includes("CHAT_SLOW_MODE")&&socialWorker.includes("now-30000")&&socialWorker.includes("now-1500"),"shared chat must enforce server-side flood protection");
+assert.ok(socialApi.includes('chatPresence: () => request("/presence")'),"API bridge must expose authenticated presence snapshot");
+assert.ok(socialChat.includes("refreshPresence")&&socialChat.includes("jj-chat-presence")&&socialChat.includes("visibilitychange"),"chat panel must refresh live presence and handle returning to the tab");
+assert.ok(socialChat.includes("jj-chat-tier")&&socialChat.includes('["obsidian","platinum","gold","silver"]'),"VIP tier identities must render from server-provided tiers");
+assert.ok(socialCss.includes(".jj-presence-player.obsidian")&&socialCss.includes(".jj-presence-player.gold")&&socialCss.includes("@media(max-width:520px)"),"presence and VIP identities must have tier-specific mobile styling");
+console.log("Lounge social checks passed: bounded online roster, server slow mode, live presence refresh and VIP identity styling.");
