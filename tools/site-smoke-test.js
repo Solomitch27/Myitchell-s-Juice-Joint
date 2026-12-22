@@ -141,3 +141,11 @@ assert.ok(walletLedger.includes("CREATE TABLE IF NOT EXISTS game_round_settlemen
 assert.ok(walletLedger.includes("CHECK(wager_cents > 0)")&&walletLedger.includes("CHECK(payout_cents >= 0)")&&walletLedger.includes("json_valid(settlement_json)"),"settled round records must validate amounts and JSON payloads");
 assert.ok(backendDocs.includes("This is a data-layer foundation, not an activated settlement service")&&backendDocs.includes("existing `POST /api/round` still returns a seed-derived HMAC digest"),"backend docs must clearly disclose that server settlement is not active");
 console.log("Wallet ledger schema checks passed: idempotency, integer-cent accounting, unique fair-session nonces, and honest settlement status.");
+
+const accountApi=read("js/lounge-api.js"),accountApp=read("js/app.js"),accountWorker=read("backend/worker.js"),accountCss=read("css/account-history.css"),accountIndex=read("index.html");
+assert.ok(accountWorker.includes('p==="/wallet/history"')&&accountWorker.includes('if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403)'),"wallet history must require a Gamer Tag account session");
+assert.ok(accountWorker.includes("FROM wallet_operations WHERE player_id=?")&&accountWorker.includes("FROM game_round_settlements WHERE player_id=?"),"history must be scoped to the authenticated player's server ledger and settled rounds");
+assert.ok(accountApi.includes('walletHistory: () => request("/wallet/history")'),"frontend API must expose authenticated server wallet history");
+assert.ok(accountApp.includes("SERVER ACCOUNT ACTIVITY")&&accountApp.includes("loadServerHistory")&&accountApp.includes("Local demo spins are not included"),"profile must label server history separately from local demo spins");
+assert.ok(accountCss.includes(".jj-server-history-row")&&accountIndex.includes("css/account-history.css"),"server activity ledger must load its responsive styling");
+console.log("Server account history checks passed: account auth, per-player scoping, API bridge, honest demo separation, and responsive UI.");
