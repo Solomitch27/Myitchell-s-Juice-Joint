@@ -46,7 +46,7 @@ async function waitForBuild(){
    report.checks.push({game:id,result:"6×5 Bio Hazard spin settled and cabinet closed",state});
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
-   const expected=id==="couch-lock"?49:15;
+   const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
    await page.locator("#jj-multi-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
