@@ -107,9 +107,9 @@ assert.ok(app.includes("accountRegister")&&app.includes("accountLogin")&&read("j
 assert.ok(read("backend/worker.js").includes("/events/code/claim")&&read("backend/worker.js").includes("/events/rain/claim")&&read("backend/worker.js").includes("/events/bounty/award"),"server-side stream event claims and awards must exist");
 console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
-assert.ok(index.includes('Myitchell%E2%80%99s%20Juice%20Joint%20Logo.png')&&index.includes('Welcome%20to%20the%20Juice%20Joint.png')&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"original lounge logo, welcome artwork and casino hero CTA must remain wired");
+assert.ok(index.includes("myitchell-s-juice-joint-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"optimized lounge logo, welcome artwork and casino hero CTA must remain wired");
 const shellCss=read("css/lounge-reference-correction.css");
-assert.ok(shellCss.includes('Moody%20Luxurious%20Speakeasy%20Lounge.png')&&shellCss.includes('Welcome%20to%20the%20Juice%20Joint.png')&&!shellCss.includes('Midnight%20Juice%20Joint%20Casino%20Lounge.png'),"real speakeasy photo is the page environment; replica screenshot is reference-only");
+assert.ok(shellCss.includes("moody-luxurious-speakeasy-lounge.webp")&&shellCss.includes("welcome-to-the-juice-joint.webp")&&!shellCss.includes("midnight-juice-joint-casino-lounge"),"optimized speakeasy photo is the page environment; replica screenshot is reference-only");
 assert.ok(shellCss.includes("#jj-footer")&&shellCss.includes("#jj-main{background:transparent"),"footer and main must preserve one continuous lounge environment");
 assert.ok(index.includes('id="jj-global-search"')&&index.includes('data-drawer="sidebar"')&&index.includes('data-drawer="chat"'),"compact header search and mobile drawer toggles must exist");
 assert.ok(index.includes('id="jj-wallet-balance"')&&index.includes('id="jj-profile-button"')&&index.includes('data-section="cage"'),"live wallet and existing profile navigation must remain wired");
@@ -121,7 +121,7 @@ assert.ok(read("js/navigation.js").includes("Live Casino")&&read("js/navigation.
 assert.ok(css.includes("#jj-header .jj-wallet-display{display:flex;flex-direction:column"),"mobile header must retain the live balance pill");
 
 assert.ok(app.includes('badge.textContent=name+" · LOCAL"')&&index.includes('placeholder="Type a message..."')&&!index.includes('aria-label="Type a message" disabled'),"chat composer must accept clearly local-only preview messages");
-assert.ok(app.includes('b.textContent=p&&p.username?p.username.charAt(0).toUpperCase():"S"'),"profile control must retain a compact circular avatar initial");
+assert.ok(app.includes('class="jj-profile-initial"')&&app.includes('class="jj-profile-crest"'),"profile control must retain its uploaded crest and account initial");
 
 assert.ok(css.includes("#jj-sidebar{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-chat-panel{display:flex!important;flex-direction:column!important;position:fixed!important")&&css.includes("#jj-sidebar.jj-drawer-open{transform:translateX(0)!important}")&&css.includes("#jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}"),"mobile drawers must slide in from the sides");
 
