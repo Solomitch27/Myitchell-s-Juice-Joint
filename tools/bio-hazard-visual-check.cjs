@@ -29,8 +29,8 @@ async function inspectDevice(browser,name,options){
   page.on("pageerror",error=>pageErrors.push(error.message));
   const url=new URL(site);url.searchParams.set("bio-visual-check",Date.now().toString());
   await page.goto(url.toString(),{waitUntil:"domcontentloaded",timeout:60000});
-  await page.waitForSelector('#jj-featured-games [data-launch="bio-hazard-1000"]',{timeout:30000});
-  await page.locator('#jj-featured-games [data-launch="bio-hazard-1000"]').first().click();
+  await page.waitForSelector('#jj-casino-lobby [data-launch="bio-hazard-1000"]',{timeout:30000});
+  await page.locator('#jj-casino-lobby [data-launch="bio-hazard-1000"]').first().click();
   await page.waitForFunction(()=>{const root=document.querySelector("#jj-demo-cabinet");return root&&!root.hidden;},undefined,{timeout:15000});
   await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:15000});
   const before=await page.evaluate(async()=>{
