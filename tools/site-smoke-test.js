@@ -260,7 +260,7 @@ assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!impo
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
 const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("grid-template-columns:repeat(6,minmax(0,1fr))!important"),"featured floor must show six original game cards across the desktop row");
-assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
+assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"additional catalogue entries must use a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
 const sixFeaturedApp=read("js/app.js"),sixFeaturedGames=read("js/games.js"),sixFeaturedIndex=read("index.html");
 assert.ok(sixFeaturedApp.includes('picks=[...recentGames,...sorted.filter(g=>!recent.includes(g.id)&&g.featured)].slice(0,6);')&&sixFeaturedApp.includes('picks=[...sorted].reverse().slice(0,6);')&&sixFeaturedApp.includes('picks=sorted.filter(g=>g.featured).slice(0,6);'),"House Picks, Recently Played and Newest must each fill the six-card featured shelf");
