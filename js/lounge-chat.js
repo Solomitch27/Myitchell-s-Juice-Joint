@@ -46,6 +46,7 @@
   presenceBusy=true;
   try{
    await window.JJ_API.presence();
+   await window.JJ_API.presence();
    const data=await window.JJ_API.chatPresence(),node=presenceNode(),count=node.querySelector(".jj-presence-count"),people=node.querySelector(".jj-presence-people");
    if(count)count.textContent=Number(data.online||0)+" ONLINE";
    if(people){people.replaceChildren();(data.players||[]).slice(0,8).forEach(player=>{const chip=document.createElement("span"),tier=String(player.vip_tier||"").toLowerCase();chip.className="jj-presence-player"+(["obsidian","platinum","gold","silver"].includes(tier)?" "+tier:"");chip.textContent=String(player.display_name||"PLAYER").slice(0,20);chip.title=tier?tier.toUpperCase()+" VIP":"Lounge player";people.appendChild(chip);});if(!people.children.length){const empty=document.createElement("span");empty.className="jj-presence-empty";empty.textContent="Be the first on the floor";people.appendChild(empty);}}
