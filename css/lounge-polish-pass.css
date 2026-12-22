@@ -41,10 +41,19 @@
  border-color:#718d68!important;
 }
 .jj-lounge-emblem{
- display:inline-block;vertical-align:middle;width:30px;height:30px;margin-right:9px;
- background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
- background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-98px -26px;
+ display:inline-block;vertical-align:middle;width:34px;height:34px;margin-right:9px;
+ background-image:url("../assets/optimized/luxury-casino-icon-grid.webp");
+ background-repeat:no-repeat;background-size:300% 300%;background-position:0 100%;
  filter:drop-shadow(0 2px 4px #000b);
+}
+#jj-live-chat .jj-chat-welcome b:before{
+ content:"";display:inline-block;width:24px;height:24px;margin-right:7px;vertical-align:middle;
+ background:url("../assets/optimized/luxury-casino-icon-grid.webp") 0 100%/300% 300% no-repeat;
+ filter:drop-shadow(0 1px 3px #000b);
+}
+#jj-top-nav .jj-top-link[data-section="lounge"] span{
+ display:inline-block;width:25px;height:25px;font-size:0!important;
+ background:url("../assets/optimized/luxury-casino-icon-grid.webp") 0 100%/300% 300% no-repeat;
 }
 #jj-sidebar .jj-nav-item[data-section="lounge"] .jj-nav-label:before{
  content:"";display:inline-block;width:24px;height:25px;margin-right:8px;vertical-align:middle;
@@ -52,12 +61,17 @@
  background-repeat:no-repeat;background-size:244px 81.3px;background-position:-82px -22px;
 }
 #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{
- flex:0 0 48px!important;width:48px!important;height:50px!important;
- background-size:271.5px 90.5px!important;background-repeat:no-repeat!important;
- background-position-y:center!important;
+ display:block!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
+ background-image:url("../assets/optimized/luxury-casino-icon-grid.webp")!important;
+ background-size:300% 300%!important;background-repeat:no-repeat!important;
+ filter:drop-shadow(0 2px 4px #000b);
 }
+#jj-mobile-nav .emblem-lobby{background-position:0 0!important}
+#jj-mobile-nav .emblem-cage{background-position:0 50%!important}
+#jj-mobile-nav .emblem-lounge{background-position:0 100%!important}
+#jj-mobile-nav .emblem-hits{background-position:50% 100%!important}
+#jj-mobile-nav .emblem-activity{background-position:100% 100%!important}
 #jj-mobile-nav .jj-mobile-tab{overflow:visible!important;min-width:0!important}
-#jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{max-width:100%;filter:drop-shadow(0 2px 4px #000b)}
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
  #jj-app{grid-template-columns:200px minmax(0,1fr) 300px!important}
