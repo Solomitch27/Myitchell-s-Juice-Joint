@@ -39,7 +39,9 @@ async function inspect(browser, name, viewport, mobile) {
     return {
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
-      cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,\n      resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,\n      profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
+      cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,
+      profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
