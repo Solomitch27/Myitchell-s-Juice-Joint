@@ -4,7 +4,7 @@
 */
 (() => {
  "use strict";
- const KEY="jj_stream_events_v1",ROLE="jj_pitboss_role";
+ const KEY="jj_stream_events_v1",ROLE="jj_pitboss_server_role_v1";
  const $=s=>document.querySelector(s),read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d));}catch{return d;}};
  const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
  const user=()=>{try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null")?.username||"LOCAL PLAYER";}catch{return "LOCAL PLAYER";}};
