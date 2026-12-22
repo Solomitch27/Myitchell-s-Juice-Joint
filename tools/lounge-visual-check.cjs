@@ -66,7 +66,8 @@ async function inspect(browser, name, viewport, mobile) {
       cardColumns:columns,
       featuredDisplay:getComputedStyle($("#jj-featured-games")).display,
       featuredGrid:getComputedStyle($("#jj-featured-games")).gridTemplateColumns,
-      featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
+      featuredGridRect:rect("#jj-featured-games"),
+      featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({x:+el.getBoundingClientRect().x.toFixed(1),width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
       lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(Boolean).length,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
@@ -96,6 +97,10 @@ async function inspect(browser, name, viewport, mobile) {
   const expectedColumns = phone || tabletLandscape ? 2 : 3;
   if (before.cardColumns !== expectedColumns) report.errors.push(name + ": featured grid should use "+expectedColumns+" columns, found "+before.cardColumns+".");
   if (before.lobbyColumns !== expectedColumns) report.errors.push(name + ": full casino lobby should use "+expectedColumns+" columns, found "+before.lobbyColumns+".");
+  if ((phone && viewport.width >= 371 || tabletLandscape) && before.featuredCards.length === 3) {
+    const third=before.featuredCards[2],center=before.featuredGridRect.x+before.featuredGridRect.width/2;
+    if (third.gridColumn !== "1 / -1" || Math.abs(third.x+third.width/2-center)>2) report.errors.push(name + ": the third featured pick should be centered beneath the two-column row.");
+  }
   // Featured-card grid geometry is intentionally deferred; report it without blocking shell QA.
   if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");

@@ -158,3 +158,15 @@
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
  }
 }
+
+/* Keep the third featured pick visually balanced when compact grids have two columns. */
+@media (min-width:371px) and (max-width:760px){
+ html body #jj-app #jj-main #jj-featured-games>.jj-game-card:nth-child(3){
+  grid-column:1/-1!important;width:calc(50% - 4.5px)!important;justify-self:center!important;
+ }
+}
+@media (min-width:901px) and (max-width:1050px){
+ html body #jj-app #jj-main #jj-featured-games>.jj-game-card:nth-child(3){
+  grid-column:1/-1!important;width:calc(50% - 5px)!important;justify-self:center!important;
+ }
+}
