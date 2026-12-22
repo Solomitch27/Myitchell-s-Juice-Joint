@@ -27,3 +27,12 @@
 #jj-live-chat .jj-chat-tier.silver{color:#b9c3cc}
 #jj-live-chat .jj-role-badge{margin-left:5px}
 @media(max-width:520px){.jj-chat-presence{padding:9px 10px}.jj-presence-player{max-width:104px}.jj-chat-presence>strong{font-size:.56rem}}
+
+
+/* VIP CRESTS IN SHARED CHAT */
+#jj-live-chat .jj-chat-tier{display:inline-flex;align-items:center;gap:3px;padding:2px 5px}
+#jj-live-chat .jj-chat-tier:before{content:"";display:inline-block;width:19px;height:13px;background-image:url("../assets/optimized/four-tier-cannabis-vip-badges.webp");background-size:200% 200%;background-repeat:no-repeat;filter:drop-shadow(0 1px 2px #000)}
+#jj-live-chat .jj-chat-tier.obsidian:before{background-position:0 0}
+#jj-live-chat .jj-chat-tier.platinum:before{background-position:100% 0}
+#jj-live-chat .jj-chat-tier.gold:before{background-position:0 100%}
+#jj-live-chat .jj-chat-tier.silver:before{background-position:100% 100%}
