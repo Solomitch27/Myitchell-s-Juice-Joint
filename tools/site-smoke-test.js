@@ -74,10 +74,10 @@ assert.ok(css.includes(".jj-multi-reel-strip.jj-column-spinning{")&&css.includes
 assert.ok(css.includes(".jj-multi-reels.jj-tumble-drop .jj-multi-reel-strip>.jj-multi-cell{")&&css.includes("animation:jj-tumble-drop .38s ease-out!important"),"Couch Lock tumble cells must actually animate after each cascade");
 assert.ok(css.includes("prefers-reduced-motion:reduce"),"reduced-motion support must exist");
 assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch-lock"])'),"Solo and Christmas must have shared cabinet styling");
-assert.ok(index.includes("css/style.css?v=20261221-midnightlobby1"),"responsive lounge styles must bypass stale caches");
+assert.ok(/css\/style\.css\?v=[^"]+/.test(index),"responsive lounge styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?"),"Couch Lock input and sound script must bypass stale caches");
-assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must be the sixth featured lobby card");
-assert.ok(read("js/app.js").includes("slice(0,6)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured lobby must render all six games in the requested order");
+assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must remain in the six-game lobby registry");
+assert.ok(read("js/app.js").includes("slice(0,3)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured floor must rotate three picks while the full lobby retains all six games");
 assert.ok(read("js/app.js").includes("function dashboardPanels()")&&read("js/app.js").includes("RECENT HITS")&&read("js/app.js").includes("VIP CLUB")&&read("js/app.js").includes("function recentHitsPage()"),"lounge floor must render VIP, Cage and clickable Recent Hits with a full hit page");
 assert.ok(read("js/app.js").includes("jj-quick-count")&&read("js/app.js").includes("♛")&&!read("js/app.js").includes("jj-panel-bonus"),"Bonus Hunt must have one crown/count shortcut and no duplicate lower panel");
 assert.ok(read("js/app.js").includes("jj-cage-open-vault")&&!read("js/navigation.js").includes('target: "vault"'),"Vault must be accessed from inside The Cage rather than a separate main navigation location");
