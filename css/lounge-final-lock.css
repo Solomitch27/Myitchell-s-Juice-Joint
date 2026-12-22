@@ -1,4 +1,4 @@
-/* FINAL LOUNGE ENVIRONMENT — one source of truth for the room photography.
+/* FINAL LOUNGE ENVIRONMENT — single source of truth for room photography and shell surfaces.
    The speakeasy image is the page environment; the welcome artwork is hero-only.
    Game-card artwork and chip placement are deliberately untouched. */
 :root{
@@ -34,7 +34,8 @@ body{
   backdrop-filter:blur(16px) saturate(115%)!important;
 }
 #jj-chat-panel{
-  background:linear-gradient(180deg,rgba(11,9,12,.92),rgba(7,6,9,.88))!important;
+  background:linear-gradient(180deg,#17251c 0%,#17191a 45%,#151319 100%)!important;
+  border-left-color:#496247!important;
   backdrop-filter:blur(16px) saturate(115%)!important;
 }
 #jj-lounge-banner{
