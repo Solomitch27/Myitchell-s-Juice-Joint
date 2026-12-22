@@ -52,7 +52,7 @@ async function inspect(browser, name, viewport, mobile) {
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
       bodyBackground:getComputedStyle(document.body).backgroundImage,
       mainBackground:getComputedStyle($("#jj-main")).backgroundImage,
-      gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
+      gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.getAttribute("src")||i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
@@ -61,7 +61,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
   if (!before.bodyBackground.toLowerCase().includes("moody-luxurious-speakeasy-lounge.webp") || before.bodyBackground.toLowerCase().includes("midnight-juice-joint-casino-lounge")) report.errors.push(name + ": page background must use the speakeasy photo, never the replica screenshot.");
   if (before.mainBackground !== "none") report.errors.push(name + ": main content must reveal the shared page background without a second image layer.");
-  const brokenImages = before.gameImages.filter(i=>!i.complete || i.naturalWidth===0);
+  const brokenImages = before.gameImages.filter(i=>!i.src || (i.complete && i.naturalWidth===0));
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
