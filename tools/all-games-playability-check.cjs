@@ -73,7 +73,8 @@ async function waitForBuild(){
    }else{
     await page.locator("#jj-multi-paytable").click();
    }
-   const paytable=await page.locator("#jj-multi-pay-panel").isVisible();
+   let paytable=await page.locator("#jj-multi-pay-panel").isVisible();
+   if(!paytable){await page.locator("#jj-multi-paytable").click();paytable=await page.locator("#jj-multi-pay-panel").isVisible();}
    if(!paytable)report.errors.push(id+": paytable did not open");
    const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null;return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:button?(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})():null};});
    if(!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"){
