@@ -1547,7 +1547,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
  #jj-hero{min-height:230px;padding:20px}
  #jj-hero:after{top:12%;right:5%;max-width:45%;font-size:13px}
  #jj-hero h1{font-size:30px;max-width:70%}
- #jj-featured-games{grid-template-columns:1fr}
+ #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))}
  .jj-game-art{height:190px}
 }
 
