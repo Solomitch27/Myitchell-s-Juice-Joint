@@ -6,7 +6,7 @@ Live deployment: unchanged. This document is an evidence-based audit and refacto
 
 ## Executive verdict
 
-The project has a strong original identity and a meaningful set of custom game assets, but it is not yet at a clean launch standard. The largest maintainability/performance risk is accumulated CSS override layering: `index.html` currently loads 23 stylesheets, includes a large inline responsive override, and the base `css/style.css` is approximately 238 KB. The stylesheet contains sequential "PROMPT" blocks and repeated component/media-query definitions. This is a strong indicator that previous visual fixes were layered rather than consolidated at their source.
+The project has a strong original identity and a meaningful set of custom game assets, but it is not yet at a clean launch standard. The largest maintainability/performance risk is accumulated CSS override layering: `index.html` currently loads 24 stylesheets, includes a large inline responsive override, and the base `css/style.css` is approximately 238 KB. The stylesheet contains sequential "PROMPT" blocks and repeated component/media-query definitions. This is a strong indicator that previous visual fixes were layered rather than consolidated at their source.
 
 Do not delete CSS files or remove selectors by filename/age alone. Several later files contain currently active fixes. First map selector ownership and computed styles, then consolidate into a small set of intentional layers and prove visual parity at all target breakpoints.
 
@@ -85,7 +85,7 @@ For Juice Joint, preserve the custom Midnight Lounge/speakeasy atmosphere, illus
 
 ## 5. Release blockers
 
-- CSS cascade has not yet been consolidated or proven free of obsolete overrides.
+- CSS is request-bundled in two ordered files, but selector ownership and duplicate/obsolete rule cleanup are not complete. Bundling is a transport optimization, not proof that the cascade is maintainable.
 - No current screenshot-backed visual audit has been completed in this pass; browser automation and the earlier PR workflow screenshots are separate evidence, not substitutes for fresh captures.
 - Wallet storage and product rules are inconsistent with the newer canonical specification.
 - Server-side account, host/mod authorization, outcome generation and settlement need to be verified before those features are presented as secure/production.
@@ -94,7 +94,7 @@ For Juice Joint, preserve the custom Midnight Lounge/speakeasy atmosphere, illus
 
 ## 6. Acceptance criteria before calling the visual cleanup complete
 
-- A single authoritative stylesheet per UI layer; no unexplained cascade overrides or dead CSS.
+- A small, intentional set of authoritative stylesheet layers; no unexplained cascade overrides or dead CSS. The current two-bundle transport layer is only an interim performance improvement.
 - No missing images, console errors, horizontal overflow or broken navigation at supported widths.
 - Header, navigation, featured shelf, lobby, chat and wallet maintain consistent spacing and clear hierarchy.
 - Search/filter and every visible action works.
