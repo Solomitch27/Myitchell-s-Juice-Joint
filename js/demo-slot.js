@@ -125,6 +125,7 @@
     const result=Engine.paidSpin(Math.random,bet,ante),win=result.return;stickyBonusMultiplier=result.scatters>=4?result.bonus.stickyMultiplier:0;
     animateBoard(result.board,()=>{
       spins++;
+      if(result.cascades>1||result.bonus.cascades>1)window.JJ_AUDIO?.cascade();
       if(win>0){window.JJ_AUDIO?.bigWin();w.creditWin(win,"Bio Hazard 1000 simulated tumble payout");totalWon+=win;}
       if(result.scatters>=4){
         const retrigger=result.bonus.retriggers? " • "+result.bonus.retriggers+" RETRIGGER"+(result.bonus.retriggers===1?"":"S"):"";
@@ -142,6 +143,7 @@
     const scale=Engine.CONFIG.bonusBuyScale*(multiplier===250?2.8:1);
     const bonus=Engine.playFreeSpins(Math.random,bet,Engine.CONFIG.freeSpins,Engine.CONFIG.maxWin*bet,scale);stickyBonusMultiplier=bonus.stickyMultiplier;
     animateBoard(bonus.board||Engine.makeBoard(Math.random),()=>{
+      if(bonus.cascades>1)window.JJ_AUDIO?.cascade();
       const award=bonus.payout||0;spins++;
       if(award>0){window.JJ_AUDIO?.bigWin();w.creditWin(award,"Bio Hazard 1000 • "+label+" "+multiplier+"× return");totalWon+=award;}
       say(label+" "+multiplier+"× COMPLETE • "+bonus.spinsPlayed+" FREE SPINS"+(bonus.retriggers?" • "+bonus.retriggers+" RETRIGGERS":"")+" • STICKY MULTIPLIER "+Math.max(1,bonus.stickyMultiplier)+"× • "+money(award)+" RETURN. "+(award>=cost*2?"THAT’S A MONSTER HIT!":"BACK TO THE LAB!"));
