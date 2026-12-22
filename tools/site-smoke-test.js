@@ -161,3 +161,13 @@ for(const route of ['p==="/events/code/claim"','p==="/events/rain/claim"']){
 assert.ok(streamWorker.includes('const key="stream-code:"+d.id+":"+u.id')&&streamWorker.includes('const key="stream-rain:"+drop.id+":"+u.id'),"stream credit operations must use deterministic per-player event idempotency keys");
 assert.ok(streamWorker.includes('Math.round(d.amount*100)')&&streamWorker.includes('Math.round(drop.amount*100)'),"stream credit operations must record integer cents");
 console.log("Stream credit ledger checks passed: batched claims, per-player idempotency, and integer-cent accounting.");
+
+const tipWorker=read("backend/worker.js"),tipApi=read("js/lounge-api.js"),tipCommunity=read("js/lounge-community.js"),tipMigration=read("backend/migrations/007-idempotent-player-tips.sql");
+const tipAt=tipWorker.indexOf('p==="/tip"'),tipEnd=tipWorker.indexOf('if(req.method===',tipAt+30),tipRoute=tipWorker.slice(tipAt,tipEnd);
+assert.ok(tipRoute.includes("if(!u.account)")&&tipRoute.includes("tip_transfers")&&tipRoute.includes("env.DB.batch(["),"tips must require an account session and use one D1 batch");
+assert.ok(tipRoute.includes("ROUND(credits*100)>=?")&&tipRoute.includes("credits=credits-(?/100.0)")&&tipRoute.includes("credits=credits+(?/100.0)"),"tip batch must guard sender funds and debit/credit in cents");
+assert.ok(tipRoute.includes("wallet_operations")&&tipRoute.includes('key+":sender"')&&tipRoute.includes('key+":recipient"'),"both sides of a tip must receive matching wallet history operations");
+assert.ok(tipRoute.includes("IDEMPOTENCY_KEY_REUSED")&&tipRoute.includes("replayed:true"),"tip retries must return prior success and reject key reuse with different details");
+assert.ok(tipApi.includes("tip: (to, amount, idempotencyKey)")&&tipCommunity.includes("pendingTip={signature,key:"),"frontend must retain a retry key for the same intended transfer");
+assert.ok(tipMigration.includes("CREATE TABLE IF NOT EXISTS tip_transfers")&&tipMigration.includes("CHECK(sender_id <> recipient_id)")&&tipMigration.includes("amount_cents INTEGER NOT NULL CHECK(amount_cents > 0)"),"tip transfer table must enforce unique keys, positive cents and no self-tips");
+console.log("Player tip settlement checks passed: atomic paired balances, account auth, retry idempotency and paired wallet history.");
