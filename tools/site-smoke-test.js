@@ -182,3 +182,13 @@ assert.ok(vaultRoute.includes("IDEMPOTENCY_KEY_REUSED")&&vaultRoute.includes("re
 assert.ok(vaultApi.includes("vaultTransfer: (direction,amount,idempotencyKey)")&&vaultApp.includes("pendingVaultTransfer={signature,key:"),"Vault UI must retain a retry key for an unchanged transfer");
 assert.ok(vaultMigration.includes("CREATE TABLE IF NOT EXISTS vault_transfers")&&vaultMigration.includes("claim_token TEXT NOT NULL UNIQUE")&&vaultMigration.includes("amount_cents INTEGER NOT NULL CHECK(amount_cents > 0)"),"Vault migration must enforce unique requests and positive integer cents");
 console.log("Vault transfer ledger checks passed: atomic play/vault movement, lock validation, retry safety and history.");
+
+const rainWorker=read("backend/worker.js"),rainApi=read("js/lounge-api.js"),rainCommunity=read("js/lounge-community.js"),rainMigration=read("backend/migrations/009-idempotent-community-rain.sql");
+const rainAt=rainWorker.indexOf('p==="/rain"'),rainEnd=rainWorker.indexOf('if(req.method===',rainAt+25),rainRoute=rainWorker.slice(rainAt,rainEnd);
+assert.ok(rainRoute.includes("if(!u.account)")&&rainRoute.includes("env.DB.batch(batch)"),"community Rain must require a shared account and one atomic D1 batch");
+assert.ok(rainRoute.includes("rain_transfers")&&rainRoute.includes("claim_token=?")&&rainRoute.includes("wallet_operations"),"Rain must claim one unique transfer and ledger every side");
+assert.ok(rainRoute.includes("IDEMPOTENCY_KEY_REUSED")&&rainRoute.includes("replayed:true"),"Rain retries must not distribute twice and altered payload reuse must fail");
+assert.ok(rainRoute.includes("ROUND(credits*100)>=?")&&rainRoute.includes("eachCents=Math.floor(cents/people.results.length)"),"Rain must guard sender funds and distribute whole cents without overspending");
+assert.ok(rainApi.includes("rain: (amount, recipients, idempotencyKey)")&&rainCommunity.includes("pendingRain={signature,key:")&&rainCommunity.includes("Retry the same amount"),"Rain UI must preserve its retry key after an uncertain network result");
+assert.ok(rainMigration.includes("CREATE TABLE IF NOT EXISTS rain_transfers")&&rainMigration.includes("claim_token TEXT NOT NULL UNIQUE")&&rainMigration.includes("json_valid(recipient_ids_json)"),"Rain migration must constrain unique claims and recorded recipients");
+console.log("Community Rain checks passed: atomic distribution, sender guard, recipient ledger, integer-cent allocation and safe retries.");
