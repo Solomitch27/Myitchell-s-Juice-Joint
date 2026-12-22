@@ -214,7 +214,7 @@ assert.ok(hitRoute.includes("h.id")&&hitRoute.includes("h.game_name")&&hitRoute.
 assert.ok(!hitRoute.includes("replay_json"),"public hit feed must not expose unverified replay payloads");
 assert.ok(hitApp.includes("refreshServerHits")&&hitApp.includes("jj-live-hit-ticker")&&hitApp.includes("jj-server-hit-list"),"lounge dashboard and Recent Hits page must render the server hit feed");
 assert.ok(hitApp.includes("PRIVATE TO THIS DEVICE")&&hitApp.includes("SHARED LOUNGE FEED")&&hitApp.includes("data-replay-id"),"local demo wins and replay controls must remain clearly separated from shared hits");
-assert.ok(hitApp.includes("document.visibilityState==="+"visible")&&hitCss.includes(".jj-live-hit-ticker")&&hitCss.includes(".jj-replay-row"),"hit ticker must refresh while visible and replay rows must be responsive");
+assert.ok(hitApp.includes('document.visibilityState==="visible"')&&hitCss.includes(".jj-live-hit-ticker")&&hitCss.includes(".jj-replay-row"),"hit ticker must refresh while visible and replay rows must be responsive");
 console.log("Recent Hits and replay UI checks passed: sanitized shared feed, local/server separation, refresh and responsive replay archive.");
 
 const socialWorker=read("backend/worker.js"),socialChat=read("js/lounge-chat.js"),socialApi=read("js/lounge-api.js"),socialCss=read("css/lounge-chat.css");
