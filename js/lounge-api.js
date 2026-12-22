@@ -27,6 +27,7 @@
     changePin: (currentPin,newPin) => request("/account/pin/change",{method:"POST",body:{currentPin,newPin}}),
     session: () => request("/session"),
     wallet: () => request("/wallet"),
+    walletHistory: () => request("/wallet/history"),
     vaultTransfer: (direction,amount) => request("/vault/transfer",{method:"POST",body:{direction,amount}}),
     events: () => request("/events"),
     streamAccess: () => request("/stream/access"),
