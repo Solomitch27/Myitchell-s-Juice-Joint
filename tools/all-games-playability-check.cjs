@@ -36,7 +36,7 @@ async function waitForBuild(){
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
   const cabinetSelector=id==="midnight-blackjack"?"#jj-blackjack":id==="bio-hazard-1000"?"#jj-demo-cabinet":"#jj-multi-cabinet";
   await page.waitForFunction(selector=>{const root=document.querySelector(selector);return root&&!root.hidden&&root.querySelector("[data-jj-sound-toggle]");},cabinetSelector,{timeout:10000});
-  const cabinetSound=page.locator(cabinetSelector+" [data-jj-sound-toggle]").first();
+  const cabinetSound=page.locator(cabinetSelector+" [data-jj-sound-toggle]:visible").first();
   await cabinetSound.click();
   if(await page.evaluate(()=>localStorage.getItem("jj_audio_muted_v1"))!=="true")report.errors.push(id+": cabinet sound toggle did not mute the shared audio manager.");
   await headerSound.click();
