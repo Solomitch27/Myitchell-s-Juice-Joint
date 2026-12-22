@@ -7,3 +7,7 @@
 .jj-bj-player-hand .jj-bj-cards{min-height:90px}
 .jj-bj-controls button[hidden]{display:none}
 @media(max-width:520px){.jj-bj-player-hand{flex-basis:100%;padding:5px}.jj-bj-player-hand .jj-bj-cards{min-height:74px}}
+
+.jj-bj-card{animation:jj-bj-card-enter 120ms cubic-bezier(.2,.8,.25,1) both}
+@keyframes jj-bj-card-enter{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.jj-bj-card{animation:none}}
