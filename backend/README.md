@@ -10,6 +10,18 @@ The server API origin is intentionally blank in `js/lounge-config.js`. Do not se
 
 ## D1 provisioning
 
+Copy `wrangler.toml.example` to `wrangler.toml`, create the D1 database in Cloudflare, and replace only the `database_id` placeholder with the exact ID returned by Cloudflare. The example contains no secrets. From the repository root, apply the schema and migrations to the new database:
+
+```bash
+npx wrangler d1 execute mjj-lounge --remote --file=backend/schema.sql
+for migration in backend/migrations/0*.sql; do
+  npx wrangler d1 execute mjj-lounge --remote --file="$migration"
+done
+npx wrangler deploy --config wrangler.toml
+```
+
+Run this only against a newly created staging database first. Do not re-run the non-idempotent `ALTER TABLE` migrations against an already migrated database. The loop applies files in lexical order (002 through 010).
+
 1. Create a Cloudflare D1 database dedicated to the lounge.
 2. Apply `backend/schema.sql` once.
 3. Apply each migration exactly once, in this order:
