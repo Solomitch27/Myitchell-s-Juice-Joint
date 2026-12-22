@@ -74,7 +74,7 @@ The VIP Club now presents the reward rules:
 
 The browser wallet now includes:
 - Hotbox Vault deposits with a five-minute Tilt Check lock; moving credits back to play requires the cooldown to expire and a confirmation.
-- A zero-balance emergency Tab with a $5,000 local demo limit. It only opens at exactly $0.00 with no outstanding Tab. Thirty percent of future game wins is withheld until the Tab is repaid.
+- A zero-balance emergency Tab with a $2,500 local demo limit. It only opens at exactly $0.00 with no outstanding Tab. Thirty percent of future game wins is withheld until the Tab is repaid.
 - Golden Ticket entries accrue locally at one ticket per $1,000 of lifetime demo wagers.
 - PitBoss 27 has a Host PIN gate (42027), a separate Mod PIN (default 27420) stored in localStorage and rotatable by Host, and Stream Events controls for code drops, rain, bounties and raffle draws. Host/Mod badges can appear beside the current local profile in chat.
 - Lounge chat has a local-preview redeem box and supports `/claim CODE`.
