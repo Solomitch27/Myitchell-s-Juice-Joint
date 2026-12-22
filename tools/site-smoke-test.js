@@ -244,7 +244,7 @@ assert.ok(app.includes("function sportsPage()")&&app.includes("SPORTS CATEGORIES
 assert.ok(app.includes("function liveCasinoPage()")&&app.includes("TABLE COLLECTION")&&app.includes("LIVE PROVIDER NOT CONNECTED"),"Live Casino must have a designed room directory with honest provider status.");
 assert.ok(app.includes("function promotionsPage()")&&app.includes("YOUR PERSONAL QUEUE")&&app.includes("PROMOTION ENGINE NOT ACTIVE"),"Promotions must combine the offer board and saved hunt queue without pretending rewards are active.");
 assert.ok(!app.includes('placeholder("LIVE CASINO"')&&!app.includes('placeholder("SPORTSBOOK"'),"Sportsbook and Live Casino must no longer render generic placeholder pages.");
-assert.ok(index.includes("destination-experiences.css?v=20261222-vip-hitboard2"),"destination experience styles must be cache-busted and loaded.");
+assert.ok(read("css/lounge-feature.bundle.css").includes("/* SOURCE: css/destination-experiences.css */"),"destination experience styles must remain in the ordered feature bundle.");
 
 const loungeCommunity=read("js/lounge-community.js"),loungeCommunityCss=read("css/lounge-community.css");
 assert.ok(loungeCommunity.includes("THE HOUSE REGULARS")&&loungeCommunity.includes("100 fictional house characters"),"Lounge destination must explain the 100-character house simulation.");
@@ -261,9 +261,9 @@ assert.ok(pitbossProof.includes("actual === expected")&&pitbossProof.includes("V
 assert.ok(pitbossApp.includes("separate server seed panel above can verify seed commitments")&&pitbossApp.includes("not generated or settled by that server proof"),"PitBoss must distinguish local demo session stats from server seed proof and settlement");
 console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
 
-assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
+assert.ok(read("css/lounge-feature.bundle.css").includes("/* SOURCE: css/stake-inspired-lobby-lock.css */"),"approved Stake-inspired lounge layout lock must remain in the ordered feature bundle");
 const block1Css=read("css/lounge-block1-responsive-type.css");
-assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
+assert.ok(read("css/lounge-feature.bundle.css").includes("/* SOURCE: css/lounge-block1-responsive-type.css */"),"Block 1 responsive repair must remain in the ordered feature bundle");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
 assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important")&&block1Css.includes("nth-child(3)"),"featured and full game grids must use two columns on compact screens with a centered third feature");
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
