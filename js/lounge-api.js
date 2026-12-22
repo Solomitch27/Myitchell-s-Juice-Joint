@@ -42,7 +42,7 @@
     presence: () => request("/presence", { method: "POST", body: {} }),
     saveProfile: displayName => request("/profile", { method: "POST", body: { displayName } }),
     players: query => request("/players?q=" + encodeURIComponent(query)),
-    tip: (to, amount) => request("/tip", { method: "POST", body: { to, amount } }),
+    tip: (to, amount, idempotencyKey) => request("/tip", { method: "POST", body: { to, amount, idempotencyKey } }),
     rain: (amount, recipients) => request("/rain", { method: "POST", body: { amount, recipients } }),
     chat: () => request("/chat"),
     sendChat: message => request("/chat", { method: "POST", body: { message } }),
