@@ -18,7 +18,7 @@ This document extends the existing Myitchell's Juice Joint game/lobby specificat
 
 - A new local profile/session initializes with **$10,000.00** in virtual play credits only when no valid existing balance is present.
 - Never reset an existing player's balance on page load, deploy, game update or schema migration.
-- Daily Reload grants **$4,000** and has a five-claim progression/availability display. The claim timer resets every 24 hours. The precise meaning of "5/5 daily claims" should be represented clearly in the UI and implemented consistently; do not silently grant five reloads if the intended rule is one $4,000 claim per day.
+- Daily Reload grants **$4,000 once per rolling 24 hours**, only when active Play Balance is exactly $0.00. Show a five-claim progress tracker (1/5 through 5/5); this is progress display only and does not grant multiple reloads inside one 24-hour window. Preserve the tracker and last-claim timestamp across refreshes.
 - Persist claim timestamps and claim count alongside the wallet state.
 
 ### Hotbox Vault and Tilt Check
