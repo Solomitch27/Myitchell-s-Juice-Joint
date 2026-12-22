@@ -48,9 +48,15 @@ async function waitForBuild(){
    await page.locator("#jj-multi-paytable").click();
    const paytable=await page.locator("#jj-multi-pay-panel").isVisible();
    if(!paytable)report.errors.push(id+": paytable did not open");
-   await page.locator("#jj-multi-cabinet [data-multi-close]").click();
+   const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null;return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:button?(()=>{const r=button.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})():null};});
+   if(!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"){
+    await page.locator("#jj-multi-cabinet [data-multi-close]").click({timeout:5000});
+   }else if(!closeState.rootHidden){
+    report.errors.push(id+": close control is not visible: "+JSON.stringify(closeState));
+    await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());
+   }
    await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
-   report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable});
+   report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable,closeState});
   }
   if(errors.length>startErrors)report.errors.push(id+": browser errors: "+errors.slice(startErrors).join(" | "));
   await page.screenshot({path:"artifacts/game-audit-after-"+id+".png",fullPage:false});

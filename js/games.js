@@ -28,7 +28,7 @@ window.JJ_GAMES = [
     demo: true,
     image: "assets/games/solos-stash.svg?v=20261221-artmatch1",
     chip: "assets/chips/solos-stash.svg?v=logo3",
-    description: "Break into the midnight stash vault and chase the big haul.",
+    description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
     featured: true
   },
   {

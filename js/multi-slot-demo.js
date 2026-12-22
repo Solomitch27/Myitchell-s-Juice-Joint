@@ -19,9 +19,9 @@
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
       art:"assets/symbols/solos-stash.svg",
-      symbols:["crown","vault","gem","money","headphones","key","seven","dice"],
-      pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3},
-      min:3, cluster:false, description:"Three or more matching symbols anywhere pay in this prototype."
+      symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
+      pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3,wild:0},
+      min:3, cluster:false, description:"Three or more matching symbols anywhere pay. A gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol on the board."
     },
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
@@ -36,7 +36,26 @@
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-  function pick(cfg){return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];}
+  function pick(cfg){
+    if(cfg.id==="solos-stash"){
+      if(Math.random()<.045)return "wild";
+      const paying=cfg.symbols.filter(sym=>sym!=="wild");
+      return paying[Math.floor(Math.random()*paying.length)];
+    }
+    return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];
+  }
+  function expandSoloWilds(board,cfg){
+    if(cfg.id!=="solos-stash")return {board,wildCells:[],target:null};
+    const wildColumns=[];
+    for(let x=0;x<cfg.cols;x++)if(Array.from({length:cfg.rows},(_,y)=>board[y*cfg.cols+x]).includes("wild"))wildColumns.push(x);
+    if(!wildColumns.length)return {board,wildCells:[],target:null};
+    const counts={};
+    board.forEach(sym=>{if(sym!=="wild")counts[sym]=(counts[sym]||0)+1;});
+    const target=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"crown";
+    const expanded=board.slice(),wildCells=[];
+    wildColumns.forEach(x=>{for(let y=0;y<cfg.rows;y++){const i=y*cfg.cols+x;expanded[i]="wild";wildCells.push(i);}});
+    return {board:expanded,wildCells,target};
+  }
   function cells(cfg){return Array.from({length:cfg.cols*cfg.rows},()=>pick(cfg));}
   function clusters(board,cfg){
     const seen=new Uint8Array(board.length),groups=[];
@@ -107,10 +126,11 @@
   }
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
-    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+Number(active.pay[sym]||0)+'× BET</b></div>').join("");
-    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
+    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
+    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. A WILD symbol expands to fill its entire reel and substitutes for the most frequent paying symbol on the board.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
-    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: 25,000× wager. Couch Lock uses connected clusters and the displayed cluster-size multiplier; symbol base values are not standalone wins.</p>';
+    const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
+    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
     const index=active.symbols.indexOf(id);
@@ -267,12 +287,25 @@
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;wagered+=wager;sync();playSound("spin");w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
     let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[];
-    const finishRound=()=>{total=Math.min(total,wager*25000);if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
+    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+round+" CASCADE"+(round===1?"":"S")+" • NET "+money(total-wager));}else say("NO WIN • "+round+" CASCADES • NEXT ONE COULD BE THE ONE.");draw(board,allHits);spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
-        const counts={};board.forEach((s,i)=>(counts[s]??=[]).push(i));
-        Object.entries(counts).forEach(([sym,idx])=>{if(idx.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(idx.length,5);allHits.push(...idx);}});
+        let wildTarget=null;
+        if(active.id==="solos-stash"){
+          const expanded=expandSoloWilds(board,active);
+          board=expanded.board;wildTarget=expanded.target;
+          if(expanded.wildCells.length){
+            allHits.push(...expanded.wildCells);draw(board,expanded.wildCells);
+            say("EXPANDING WILD! "+expanded.wildCells.length+" GOLD WILD POSITIONS • "+String(wildTarget).toUpperCase()+" SUBSTITUTIONS");
+          }
+        }
+        const counts={};board.forEach((s,i)=>{if(s!=="wild")(counts[s]??=[]).push(i);});
+        Object.entries(counts).forEach(([sym,idx])=>{
+          const wilds=active.id==="solos-stash"&&sym===wildTarget?board.map((s,i)=>s==="wild"?i:-1).filter(i=>i>=0):[];
+          const matched=idx.concat(wilds);
+          if(matched.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(matched.length,5);allHits.push(...matched);}
+        });
       }else if(groups.length){
         const hits=groups.flatMap(g=>g.cells);allHits.push(...hits);
         const cascadeWin=groups.reduce((sum,g)=>sum+clusterPayout(g,wager,active),0);total+=cascadeWin;
