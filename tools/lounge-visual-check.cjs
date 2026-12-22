@@ -39,10 +39,19 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  // Compact layouts hide chat in a drawer; open it before testing its tabs.
+  if (compact) {
+    await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
+    await page.waitForFunction(()=>document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
+  }
   // Floor Activity is a separate, initially hidden tab. Open it before testing its roster.
   await page.locator(".jj-chat-tabs [data-chat-tab=ai]").click();
   await page.waitForSelector("#jj-floor-roster .jj-floor-player", { state: "visible", timeout: 15000 });
   await page.locator(".jj-chat-tabs [data-chat-tab=live]").click();
+  if (compact) {
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"));
+  }
   const before = await page.evaluate(() => {
     const $ = selector => document.querySelector(selector);
     const rect = selector => { const r=$(selector).getBoundingClientRect(); return {x:+r.x.toFixed(1),y:+r.y.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}; };
