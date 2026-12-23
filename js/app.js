@@ -71,7 +71,7 @@ function card(g,index){
   const fav=read("jj_favorite_games").includes(g.id),queue=read("jj_bonus_hunt").includes(g.id);
   const featured=Number.isInteger(index)&&index<6;
   const artLoading=featured?"eager":"lazy",artPriority=featured&&index<2?"high":"auto";
-  return '<article class="jj-game-card" data-game="'+g.id+'" tabindex="0" role="button" aria-label="Launch '+g.name+'" '+(g.status==="live"?'data-launch="'+g.id+'"':'')+'><div class="jj-game-art" data-game-title="'+g.name+'"><img src="'+g.image+'" alt="'+g.name+' artwork" width="720" height="450" loading="'+artLoading+'" fetchpriority="'+artPriority+'" decoding="async" onerror="this.closest(\'.jj-game-art\').classList.add(\'jj-art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip" aria-label="'+g.name+' game chip"><img src="'+(g.chip||g.image)+'" alt="'+g.name+' chip" width="200" height="200" loading="eager" fetchpriority="low" decoding="async"></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
+  return '<article class="jj-game-card" data-game="'+g.id+'"><div class="jj-game-art" data-game-title="'+g.name+'"><img src="'+g.image+'" alt="'+g.name+' artwork" width="720" height="450" loading="'+artLoading+'" fetchpriority="'+artPriority+'" decoding="async" onerror="this.closest(\'.jj-game-art\').classList.add(\'jj-art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip" aria-label="'+g.name+' game chip"><img src="'+(g.chip||g.image)+'" alt="'+g.name+' chip" width="200" height="200" loading="eager" fetchpriority="low" decoding="async"></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
 }
 function renderCasino(){
  const order=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","snowball-blitz","midnight-blackjack"];
@@ -309,13 +309,7 @@ function navigate(target){
 }
 function bind(){
  document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);return;}
-  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".jj-game-card[role='button'][data-launch]")){
-   e.preventDefault();const id=e.target.dataset.launch;
-   if(e.target.querySelector(".jj-game-button:disabled"))return;
-   store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));
-   document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));
-  }
+  if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);}
  });
  document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
