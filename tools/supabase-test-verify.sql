@@ -91,7 +91,7 @@ begin
     values ('00000000-0000-4000-8000-000000000004','{"gamer_tag":"bad tag"}'::jsonb);
     raise exception 'Expected invalid Gamer Tag rejection';
   exception when raise_exception then
-    null;
+    if sqlerrm <> 'INVALID_GAMER_TAG' then raise; end if;
   end;
 end;
 $$;
