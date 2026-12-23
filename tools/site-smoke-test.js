@@ -10,6 +10,9 @@ for(const stylesheet of linkedStylesheets){
   assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
 }
 assert.ok(!linkedStylesheets.includes("css/lounge-atmosphere-lock.css"),"redundant atmosphere lock must not be loaded; later environment rules are authoritative");
+assert.ok(!linkedStylesheets.includes("css/lounge-background-correction.css"),"redundant background correction must not be loaded; footer geometry belongs to the final environment stylesheet");
+const finalEnvironmentCss=read("css/lounge-final-lock.css");
+assert.ok(finalEnvironmentCss.includes("min-height:88px")&&finalEnvironmentCss.includes("padding:22px 18px")&&finalEnvironmentCss.includes("#jj-footer p{margin:4px 0"),"final environment stylesheet must own footer geometry and text spacing");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
