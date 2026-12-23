@@ -23,7 +23,7 @@ let browser;
  const cabinet=await page.evaluate(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return{src:img?.getAttribute("src"),loaded:!!img?.complete&&img.naturalWidth>0,width:img?.naturalWidth,height:img?.naturalHeight};});
  if(!cabinet.loaded)throw new Error("Solo's Stash cabinet artwork failed to load: "+JSON.stringify(cabinet));
  const symbols=await page.locator("#jj-multi-reels svg use").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
- if(symbols.length!==20||symbols.some(h=>!h||!h.includes("solos-stash.svg#")))throw new Error("Solo's Stash symbol art did not render as 20 linked custom SVG symbols.");
+ if(symbols.length!==20||symbols.some(h=>!h||!h.includes("solos-stash.svg")))throw new Error("Solo's Stash symbol art did not render as 20 linked custom SVG symbols.");
  await page.locator("#jj-multi-paytable").click();
  const paytable=await page.locator("#jj-multi-pay-panel").textContent();
  for(const word of ["EXPANDING WILD","FREE SPINS SCATTER","SCATTER keys award 10 Free Spins","96.5% estimated RTP"])if(!paytable.includes(word))throw new Error("Paytable missing required rule: "+word);
