@@ -39,6 +39,18 @@ This is a filename, reference, and visual-content audit of the repository assets
 - Local cover art currently exists for Christmas Heist and Solo's Stash.
 - Local lounge hero, logo, icons, and mascot assets also exist under `assets/`.
 
+
+## Owner-character artwork supplied in chat (2026-12-23)
+
+Two additional 1254×1254 WebP composite artworks were supplied directly by the project owner in this conversation. They are not yet repository files; do not claim they are integrated or rename their uploaded originals.
+
+| Supplied artwork | Confirmed content | Intended game use | Integration decision |
+|---|---|---|---|
+| Christmas Heist / SoloMitch27 composite | SoloMitch27 owner-character portrait (purple cap, headphones, sunglasses, beard), Solo crown, Santa Wild, reindeer, sleigh, vault and holiday loot; title banner reads “SOLOMITCH27 EST. 2020”. | Christmas Heist owner-character portrait symbol / premium identity symbol; title/brand treatment reference. | Preserve full composite as source. Extract the owner portrait as a separate transparent/clean-edged symbol only after a careful crop; do not use the flattened screen as the live game UI. |
+| Bio Hazard / SoloMitch27 composite | Same owner-character portrait and “SOLOMITCH27 EST. 2020” identity, with toxic-lab symbols, biohazard scatter, gas mask, green/purple palette and bonus imagery. | Bio Hazard owner-character portrait symbol / identity art. | Preserve full composite as source. Compare the portrait with the current 12-symbol Bio Hazard atlas before adding it; do not silently replace an existing pay symbol or alter the RTP symbol weights. |
+
+The portrait is confirmed by the supplied images, not inferred from the earlier generic Santa artwork. These owner-character composites supersede the earlier uncertainty about whether the Christmas artwork depicts SoloMitch27. Their uploaded originals should be retained separately from any derived crops.
+
 ## Findings and safe next steps
 
 1. **Christmas Heist has a substantial, previously unclassified art set.** The two numeric WebP files are not random assets: one is a dedicated symbol sheet and the other is a full-screen game concept. The symbol sheet is the stronger candidate for actual gameplay integration; the flattened concept is a visual reference only.
