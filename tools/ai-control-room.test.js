@@ -124,6 +124,7 @@ assert.equal(validateIssueEvent({ ...validEvent, issue: { ...validEvent.issue, u
 const taskTemplate = fs.readFileSync(path.join(root, ".github", "ISSUE_TEMPLATE", "ai-control-room-task.md"), "utf8");
 for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scope:", "Acceptance Criteria:"]) {
   assert.ok(taskTemplate.includes(field), "task issue template must include " + field);
+assert.match(taskTemplate, /Allowed Paths:\s*\n/, "task template must force an explicit file allowlist");
 }
 const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
 const guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
