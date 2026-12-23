@@ -2244,7 +2244,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* COUCH LOCK — original 3D PNG sprite atlas */
-#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
+#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
 #jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-art{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
@@ -2515,7 +2515,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-symbol-atlas.webp?v=20261223");background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
@@ -2850,7 +2850,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell .jj-multi-symbol-art{
   display:block;width:auto;height:100%;max-width:100%;aspect-ratio:1;
-  margin:auto;background-repeat:no-repeat;background-size:400% 200%;
+  margin:auto;background-repeat:no-repeat;background-size:400% 300%;
   background-position:var(--sprite-x) var(--sprite-y);
   filter:drop-shadow(0 2px 3px #000d) drop-shadow(0 0 4px #6df05a44);
 }
@@ -3093,7 +3093,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
   background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
-  background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
+  background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
 #jj-demo-reels .jj-bio-letter{
@@ -3103,11 +3103,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   -webkit-text-stroke:1px #f3e8c9;
   text-shadow:0 3px 2px #000,0 0 10px currentColor,0 0 18px #000;
 }
-#jj-demo-reels .jj-bio-letter.pay-a{color:#e2e8e0}
-#jj-demo-reels .jj-bio-letter.pay-k{color:#e6c477}
-#jj-demo-reels .jj-bio-letter.pay-q{color:#9ce36b}
-#jj-demo-reels .jj-bio-letter.pay-j{color:#bca1ee}
-#jj-demo-reels .jj-bio-letter.pay-10{color:#a8c7d2;font-size:clamp(19px,3.3vw,40px)}
+
 #jj-demo-cabinet .jj-reel-cell{aspect-ratio:1;min-height:0;box-sizing:border-box;padding:0}
 
 
