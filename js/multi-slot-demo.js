@@ -19,9 +19,10 @@
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
       art:"assets/symbols/solos-stash.svg",
-      symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
-      pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3,wild:0},
-      min:3, cluster:false, description:"Three or more matching symbols anywhere pay. A gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol on the board."
+      symbols:["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"],
+      pay:{papers:3,grinder:4,ashtray:5,lighter:6,seal:8,bud:10,bullion:12,safe:15,reserve:20,wild:0,scatter:0},
+      min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,
+      description:"Three or more matching reserve symbols anywhere pay. The emerald vault key SCATTER awards 10 Free Spins; each additional 3+ SCATTER retriggers 5. Gold WILD symbols expand to fill their reel and substitute for paying symbols."
     },
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
@@ -32,7 +33,7 @@
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
     }
   };
-  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="";
+  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="", freeSpinsRemaining=0;
   const betByGame=Object.create(null);
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
@@ -40,7 +41,8 @@
   function pick(cfg){
     if(cfg.id==="solos-stash"){
       if(Math.random()<.045)return "wild";
-      const paying=cfg.symbols.filter(sym=>sym!=="wild");
+      if(Math.random()<.018)return "scatter";
+      const paying=cfg.symbols.filter(sym=>sym!=="wild"&&sym!=="scatter");
       return paying[Math.floor(Math.random()*paying.length)];
     }
     return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];
@@ -51,7 +53,7 @@
     for(let x=0;x<cfg.cols;x++)if(Array.from({length:cfg.rows},(_,y)=>board[y*cfg.cols+x]).includes("wild"))wildColumns.push(x);
     if(!wildColumns.length)return {board,wildCells:[],target:null};
     const counts={};
-    board.forEach(sym=>{if(sym!=="wild")counts[sym]=(counts[sym]||0)+1;});
+    board.forEach(sym=>{if(sym!=="wild"&&sym!=="scatter")counts[sym]=(counts[sym]||0)+1;});
     const target=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"crown";
     const expanded=board.slice(),wildCells=[];
     wildColumns.forEach(x=>{for(let y=0;y<cfg.rows;y++){const i=y*cfg.cols+x;expanded[i]="wild";wildCells.push(i);}});
@@ -128,7 +130,7 @@
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
-    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. A WILD symbol expands to fill its entire reel and substitutes for the most frequent paying symbol on the board.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
+    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. Gold WILD expands across its reel and substitutes for the most frequent paying symbol. Three SCATTER keys award 10 Free Spins; each 3+ SCATTER retriggers 5. Free Spins use the triggering wager and do not deduct credits.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
     const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
@@ -226,7 +228,7 @@
 
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
-    spins=0;wagered=0;won=0;bestWin=0;ante=false;turbo=false;
+    spins=0;wagered=0;won=0;bestWin=0;freeSpinsRemaining=0;ante=false;turbo=false;
     $("#jj-multi-ante").textContent="ANTE OFF";$("#jj-multi-ante").setAttribute("aria-pressed","false");
     $("#jj-multi-turbo").textContent="TURBO OFF";$("#jj-multi-turbo").setAttribute("aria-pressed","false");
     $("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));const audioIcon=root.querySelector(".jj-couch-audio");if(audioIcon){audioIcon.textContent=soundEnabled?"♫":"♪";audioIcon.setAttribute("aria-pressed",String(soundEnabled));}const autoRow=root.querySelector(".jj-auto-row"),autoButton=root.querySelector(".jj-couch-auto");if(autoRow)autoRow.hidden=true;if(autoButton){autoButton.textContent="AUTO";autoButton.setAttribute("aria-expanded","false");}stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(id==="couch-lock"?"READY":active.description);
@@ -282,13 +284,21 @@
     };
     step();
   }
-  function spin(onComplete){
+  function spin(onComplete,isFreeSpin=false){
     if(!active||busy)return;
     const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
-    if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
-    busy=true;wagered+=wager;sync();playSound("spin");w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
+    if(!w||(!isFreeSpin&&w.getBalance()<wager)){say("Not enough demo credits. Reset to continue.");return;}
+    busy=true;if(!isFreeSpin){wagered+=wager;w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();}
+    else {freeSpinsRemaining=Math.max(0,freeSpinsRemaining-1);say("FREE SPINS • "+(freeSpinsRemaining+1)+" REMAINING");}
+    sync();playSound("spin");
     let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false;
-    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
+    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;sync();
+      if(active.id==="solos-stash"&&freeSpinsRemaining>0){
+        say("FREE SPINS • "+freeSpinsRemaining+" REMAINING");
+        setTimeout(()=>spin(onComplete,true),turbo?320:760);
+        return;
+      }
+      if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
@@ -301,7 +311,7 @@
             say("EXPANDING WILD! "+expanded.wildCells.length+" GOLD WILD POSITIONS • "+String(wildTarget).toUpperCase()+" SUBSTITUTIONS");
           }
         }
-        const counts={};board.forEach((s,i)=>{if(s!=="wild")(counts[s]??=[]).push(i);});
+        const counts={};board.forEach((s,i)=>{if(s!=="wild"&&s!=="scatter")(counts[s]??=[]).push(i);});
         Object.entries(counts).forEach(([sym,idx])=>{
           const wilds=active.id==="solos-stash"&&sym===wildTarget?board.map((s,i)=>s==="wild"?i:-1).filter(i=>i>=0):[];
           const matched=idx.concat(wilds);
@@ -313,6 +323,15 @@
         draw(board,hits);round++;
         say("TUMBLE "+round+" • "+groups.length+" CLUSTER"+(groups.length===1?"":"S")+" • "+money(total));
         if(round<20){const before=board.slice(),nextBoard=tumble(board,active,groups);replaySteps.push({board:before,hits:hits.slice(),nextBoard:nextBoard.slice(),win:cascadeWin});board=nextBoard;draw(board);$("#jj-multi-reels")?.classList.add("jj-tumble-drop");setTimeout(()=>{$("#jj-multi-reels")?.classList.remove("jj-tumble-drop");settle();},turbo?140:360);return;}
+      }
+      if(active.id==="solos-stash"){
+        const scatters=board.filter(sym=>sym==="scatter").length;
+        if(scatters>=3){
+          const awarded=isFreeSpin?active.retriggerAward:active.freeSpinsAward;
+          freeSpinsRemaining+=awarded;
+          say("VAULT KEY BONUS • "+awarded+" FREE SPINS AWARDED");
+        }
+        if(scatters>0&&scatters<3)say(scatters+" SCATTER KEY"+(scatters===1?"":"S")+" • "+(3-scatters)+" MORE TO UNLOCK FREE SPINS");
       }
       if(active.id==="christmas-heist"&&!bonusPlayed){
         const gifts=board.map((sym,i)=>sym==="gift"?i:-1).filter(i=>i>=0);
