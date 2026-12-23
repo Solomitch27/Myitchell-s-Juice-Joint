@@ -88,6 +88,7 @@ function renderCasino(){
  }
  if(featured)featured.innerHTML=picks.map((g,i)=>card(g,i)).join("");
  if(lobby)lobby.innerHTML=sorted.map((g,i)=>card(g,i+6)).join("");
+ const count=$("#jj-floor-count");if(count)count.textContent=games.length+" GAMES";
  document.querySelectorAll("[data-featured-mode]").forEach(b=>{
   const active=b.dataset.featuredMode===featuredMode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
  });
@@ -368,7 +369,7 @@ function applyFilters(){
   }else empty?.remove();
  });
 }
-function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+function start(){setDrawer("sidebar",false);setDrawer("chat",false);current="casino";renderNav();const compact=$("#jj-compact-home-features");if(compact)compact.outerHTML=compactHomeFeatures();renderCasino();applyFilters();updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.querySelector("#jj-main")&&document.querySelector("#jj-header"))start();
 else document.addEventListener("DOMContentLoaded",start,{once:true});
 })();
