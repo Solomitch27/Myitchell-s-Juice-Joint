@@ -49,7 +49,7 @@
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduced){renderBoard(board);done();return;}
     const random=Engine.makeBoard(Math.random).flat(),final=Array.isArray(board[0])?board.flat():board;
-    const duration=turbo?420:680,stagger=turbo?45:85;
+    const duration=turbo?180:450,stagger=turbo?20:70;
     root.style.setProperty("--cols",6);root.style.setProperty("--rows",5);
     root.innerHTML=Array.from({length:6},(_,col)=>{
       const symbols=Array.from({length:10},(_,slot)=>{const row=slot%5,i=row*6+col;return tileMarkup(slot<5?random[i]:final[i],i);}).join("");
