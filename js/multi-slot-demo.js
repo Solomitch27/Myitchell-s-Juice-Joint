@@ -223,9 +223,12 @@
     active=CONFIG[id];if(!active)return;active.id=id;bet=betByGame[id]??1;make();
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
+    const soloStage=win.querySelector(".jj-solo-cabinet-stage");
+    const header=win.querySelector(".jj-multi-head");
+    if(id==="solos-stash")win.insertBefore(header,soloStage);
+    else win.insertBefore(soloStage,header);
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
-    const soloStage=win.querySelector(".jj-solo-cabinet-stage");
     const reelWrap=win.querySelector(".jj-multi-reel-wrap");
     if(cabinetFrame){cabinetFrame.hidden=!active.cabinet;if(active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;}
     if(soloStage&&reelWrap){
