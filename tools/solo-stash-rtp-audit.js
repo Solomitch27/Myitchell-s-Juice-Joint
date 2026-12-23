@@ -14,7 +14,7 @@ console.log(JSON.stringify({
   scatterTriggerPercent:Number((result.triggerRate*100).toFixed(4)),
   paidSpinHitPercent:Number((result.paidHitRate*100).toFixed(4)),
   freeSpinsAwarded:result.freeSpinsAwarded,
-  50xPlusHits:result.recentHits50x,
+  "50xPlusHits":result.recentHits50x,
   largestObservedPaidMultiplier:Number(result.paidMaxMultiplier.toFixed(4)),
   prototypeWinCap:"500x"
 },null,2));
