@@ -22,6 +22,8 @@ let browser;
  await page.waitForFunction(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return !!img&&img.complete&&img.naturalWidth>0;},undefined,{timeout:10000});
  const cabinet=await page.evaluate(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return{src:img?.getAttribute("src"),loaded:!!img?.complete&&img.naturalWidth>0,width:img?.naturalWidth,height:img?.naturalHeight};});
  if(!cabinet.loaded)throw new Error("Solo's Stash cabinet artwork failed to load: "+JSON.stringify(cabinet));
+ const frameState=await page.evaluate(()=>({maskHidden:document.querySelector("#jj-multi-cabinet .jj-couch-screen-mask")?.hidden,sideMarksHidden:document.querySelector("#jj-multi-cabinet .jj-couch-side-markings")?.hidden}));
+ if(!frameState.maskHidden||!frameState.sideMarksHidden)throw new Error("Couch Lock-only overlays leaked into Solo's Stash: "+JSON.stringify(frameState));
  const symbols=await page.locator("#jj-multi-reels svg use").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("href")));
  if(symbols.length!==20||symbols.some(h=>!h||!h.includes("solos-stash.svg")))throw new Error("Solo's Stash symbol art did not render as 20 linked custom SVG symbols.");
  await page.locator("#jj-multi-paytable").click();
