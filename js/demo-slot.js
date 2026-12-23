@@ -29,11 +29,12 @@
   }
   function tileMarkup(tile,i){
     const id=typeof tile==="string"?tile:tile.id,index=SPRITE[id];
+    const labels={wild:"Biohazard seal wild",testTube:"Test tube",petriDish:"Petri dish",hazardTape:"Hazard tape caution sign",syringe:"Syringe",gasMaskFilter:"Gas mask filter",hazmatSuit:"Hazmat suit",radioactiveBarrel:"Glowing radioactive barrel",mutantSkull:"Bio-mutant skull",containmentCore:"Containment core",multiplier:"Radioactive multiplier orb",scatter:"Bio-meltdown reactor scatter"};
     const art=index!==undefined
-      ?'<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
-      :'<span class="jj-bio-letter pay-'+String(id).toLowerCase()+'" aria-hidden="true">'+id+'</span>';
+      ?'<span class="jj-bio-sprite" aria-hidden="true" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*50)+'%"></span>'
+      :'<span class="jj-bio-letter" aria-hidden="true">'+id+'</span>';
     const extra=id==="multiplier"&&tile.value?'<span class="jj-multiplier-value">'+tile.value+'×</span>':"";
-    return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+id+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
+    return '<div class="jj-reel-cell '+id+'" data-cell-index="'+i+'" role="img" aria-label="'+(labels[id]||id)+(id==="multiplier"?" "+tile.value+" times":"")+'">'+art+extra+'</div>';
   }
   function renderBoard(board){
     const root=$("jj-demo-reels");if(!root)return;
