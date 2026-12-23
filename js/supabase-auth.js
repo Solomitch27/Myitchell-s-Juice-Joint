@@ -20,6 +20,7 @@ const cleanEmail = value => String(value || "").trim().toLowerCase();
 const cleanTag = value => String(value || "").trim();
 const validTag = value => /^[A-Za-z0-9_]{3,20}$/.test(value);
 const validPassword = value => typeof value === "string" && value.length >= 10;
+const appRedirectUrl = () => new URL("./", window.location.href).toString();
 
 function assertCredentials(email, password) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
@@ -60,7 +61,7 @@ const api = Object.freeze({
       email,
       password,
       options: {
-        emailRedirectTo: window.location.origin + "/",
+        emailRedirectTo: appRedirectUrl(),
         data: { gamer_tag: gamerTag, display_name: gamerTag }
       }
     });
