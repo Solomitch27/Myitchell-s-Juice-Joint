@@ -5,7 +5,7 @@
 ## Zero-cost mode (current recommendation)
 
 - Keep `AI_CONTROL_ROOM_RUNNERS_ENABLED` unset or set to `false`.
-- Create new task issues with `Worker: manual` (the issue template now defaults to this). GitHub validates and records the task without starting a model runner. Ask ChatGPT in the existing conversation to retrieve and work the issue; no API key, provider secret, or paid AI plan is needed for this manual path.
+- Create task issues with `Worker: manual` (the feature-branch issue template defaults to this). The issue is the durable task record and can be retrieved by ChatGPT through the connected GitHub integration; no API key, provider secret, or paid AI plan is needed for this manual path. Automatic issue validation/confirmation is **not active yet**: GitHub requires the `issues` workflow to exist on the repository default branch, while this implementation remains on the feature branch. Do not describe the intake smoke test as passed.
 - Do not add `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for this mode.
 - ChatGPT can work against the shared GitHub repository through its connected GitHub integration and report results in the existing ChatGPT conversation.
 - Claude's free consumer chat can be used as an optional manual second opinion, but it is not callable by GitHub Actions and is not part of an automatic cross-review loop.
