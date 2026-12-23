@@ -57,6 +57,26 @@
     }).join("");
     setTimeout(()=>{renderBoard(board);done();},duration+5*stagger+60);
   }
+  function animateCascades(steps,finalBoard,done){
+    const root=$("jj-demo-reels");
+    const frames=Array.isArray(steps)?steps:[];
+    const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!root||!frames.length||reduced){renderBoard(finalBoard);done();return;}
+    let index=0;
+    function next(){
+      if(index>=frames.length){renderBoard(finalBoard);done();return;}
+      const frame=frames[index++];
+      renderBoard(frame.board);
+      const cells=root.querySelectorAll(".jj-reel-cell");
+      for(const [x,y] of frame.wins){const cell=cells[y*6+x];if(cell)cell.classList.add("jj-cascade-hit");}
+      setTimeout(()=>{
+        renderBoard(frame.nextBoard);
+        root.classList.add("jj-cascade-drop");
+        setTimeout(()=>{root.classList.remove("jj-cascade-drop");next();},200);
+      },250);
+    }
+    next();
+  }
   function say(s){const el=$("jj-demo-message");if(el)el.textContent=s;}
   function readHuntQueue(){try{const value=JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]");return Array.isArray(value)?value:[];}catch{return[];}}
   function updateHuntButton(){
@@ -123,7 +143,7 @@
     if(!w||w.getBalance()<wager){say("Insufficient demo credits. Reset your demo balance to continue.");return;}
     busy=true;sync();w.balance-=wager;w.record("BET",-wager,"Bio Hazard 1000 tumble spin"+(ante?" + ante":""));w.notify();
     const result=Engine.paidSpin(Math.random,bet,ante),win=result.return;stickyBonusMultiplier=result.scatters>=4?result.bonus.stickyMultiplier:0;
-    animateBoard(result.board,()=>{
+    animateCascades(result.baseSteps,result.board,()=>{
       spins++;
       if(win>0){w.creditWin(win,"Bio Hazard 1000 simulated tumble payout");totalWon+=win;}
       if(result.scatters>=4){
