@@ -66,6 +66,8 @@ assert.ok(index.includes("js/solo-stash-engine.js")&&index.indexOf("js/solo-stas
 assert.ok(soloEngine.includes("function evaluateBoard")&&soloEngine.includes("function simulate"),"Solo's Stash must use its tested math engine");
 assert.ok(soloEngine.includes("papers:.235")&&soloEngine.includes("scatter:.015"),"Solo's Stash must use calibrated weighted symbol probabilities");
 assert.ok(multi.includes("window.SOLO_STASH_ENGINE.evaluateBoard(board,wager)"),"Solo's Stash UI must resolve wins through the math engine");
+assert.ok(multi.includes("freeSpinWager=wager")&&multi.includes("isFreeSpin&&freeSpinWager>0?freeSpinWager"),"Solo's Stash Free Spins must retain the triggering wager");
+assert.ok(multi.includes("featureLocked")&&multi.includes("#jj-multi-ante"),"Solo's Stash must lock bet and ante controls during Free Spins");
 
 const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
 for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);
