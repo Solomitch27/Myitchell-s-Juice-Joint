@@ -26,7 +26,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "live",
     demo: true,
-    image: "assets/covers/solos-stash-cover.svg?v=20261223-art-audit1",
+    image: "assets/optimized/solo-stash-vault-hero.webp?v=20261223-art-audit2",
     chip: "assets/chips/solos-stash.svg?v=logo3",
     description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
     featured: true
