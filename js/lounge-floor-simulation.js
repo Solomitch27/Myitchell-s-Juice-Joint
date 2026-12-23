@@ -59,6 +59,6 @@
  }
  renderRoster();
  for(let i=0;i<7;i++)addEvent(players[(i*13+4)%players.length]);
- window.setInterval(tick,6500);
+ window.setInterval(()=>{if(document.visibilityState==="visible")tick();},6500);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 })();
