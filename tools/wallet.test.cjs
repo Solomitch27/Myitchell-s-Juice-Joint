@@ -27,7 +27,7 @@ function createWallet(initial = {}) {
   };
   context.window = context;
   vm.runInNewContext(readFileSync("js/wallet.js", "utf8"), context);
-  return { wallet: context.JJ_WALLET, localStorage, events, context };
+  return { wallet: context.JJ_WALLET, localStorage, events, context, snapshot: () => Object.fromEntries(data) };
 }
 
 test("legacy wallet and Bonus Hunt migrate once without changing either source save", () => {
@@ -78,11 +78,11 @@ test("legacy wallet and Bonus Hunt migrate once without changing either source s
 
 test("legacy migration is idempotent and never reimports over later wallet changes", () => {
   const walletSave = JSON.stringify({ balance: 5000, vaultBalance: 100, vipXP: 5000, stats: { totalWagered: 5000 } });
-  const { wallet, localStorage, context } = createWallet({ nyx1000_v2: walletSave });
+  const { wallet, localStorage, snapshot } = createWallet({ nyx1000_v2: walletSave });
   wallet.balance = 321;
   wallet.notify();
-  vm.runInNewContext(readFileSync("js/wallet.js", "utf8"), context);
-  assert.equal(context.JJ_WALLET.getBalance(), 321);
+  const secondLoad = createWallet(snapshot());
+  assert.equal(secondLoad.wallet.getBalance(), 321);
   assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
   assert.ok(localStorage.getItem("jj_legacy_migration_v1"));
 });
