@@ -33,7 +33,7 @@
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
     }
   };
-  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="", freeSpinsRemaining=0;
+  let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="", freeSpinsRemaining=0, freeSpinWager=0;
   const betByGame=Object.create(null);
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
@@ -178,7 +178,7 @@
       });
     }catch(error){console.warn("Game audio unavailable",error);}
   }
-  function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);const freeBadge=$("#jj-multi-free-spins");if(freeBadge){freeBadge.hidden=active?.id!=="solos-stash"||freeSpinsRemaining<1;freeBadge.textContent="FREE SPINS: "+freeSpinsRemaining;}$("#jj-multi-spin").disabled=busy||freeSpinsRemaining>0||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy);}
+  function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);const freeBadge=$("#jj-multi-free-spins");if(freeBadge){freeBadge.hidden=active?.id!=="solos-stash"||freeSpinsRemaining<1;freeBadge.textContent="FREE SPINS: "+freeSpinsRemaining;}$("#jj-multi-spin").disabled=busy||freeSpinsRemaining>0||w.getBalance()<bet*(ante?1.25:1);const featureLocked=active?.id==="solos-stash"&&freeSpinsRemaining>0;["#jj-multi-down","#jj-multi-up","#jj-multi-max","#jj-multi-ante"].forEach(selector=>{const control=$(selector);if(control)control.disabled=busy||featureLocked;});$("#jj-multi-reset").disabled=busy;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy);}
   let autoRunning=false;
   function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){
@@ -211,7 +211,7 @@
 
     win.dataset.game=id;
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
-    spins=0;wagered=0;won=0;bestWin=0;freeSpinsRemaining=0;ante=false;turbo=false;
+    spins=0;wagered=0;won=0;bestWin=0;freeSpinsRemaining=0;freeSpinWager=0;ante=false;turbo=false;
     $("#jj-multi-ante").textContent="ANTE OFF";$("#jj-multi-ante").setAttribute("aria-pressed","false");
     $("#jj-multi-turbo").textContent="TURBO OFF";$("#jj-multi-turbo").setAttribute("aria-pressed","false");
     $("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));const audioIcon=root.querySelector(".jj-couch-audio");if(audioIcon){audioIcon.textContent=soundEnabled?"♫":"♪";audioIcon.setAttribute("aria-pressed",String(soundEnabled));}const autoRow=root.querySelector(".jj-auto-row"),autoButton=root.querySelector(".jj-couch-auto");if(autoRow)autoRow.hidden=true;if(autoButton){autoButton.textContent="AUTO";autoButton.setAttribute("aria-expanded","false");}stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(id==="couch-lock"?"READY":active.description);
@@ -269,13 +269,13 @@
   }
   function spin(onComplete,isFreeSpin=false){
     if(!active||busy)return;
-    const w=window.JJ_WALLET,wager=bet*(ante?1.25:1);
+    const w=window.JJ_WALLET,wager=isFreeSpin&&freeSpinWager>0?freeSpinWager:bet*(ante?1.25:1);
     if(!w||(!isFreeSpin&&w.getBalance()<wager)){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;if(!isFreeSpin){wagered+=wager;w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();}
     else {freeSpinsRemaining=Math.max(0,freeSpinsRemaining-1);say("FREE SPINS • "+(freeSpinsRemaining+1)+" REMAINING");}
     sync();playSound("spin");
     let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false;
-    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;sync();
+    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;if(active.id==="solos-stash"&&freeSpinsRemaining===0)freeSpinWager=0;sync();
       if(active.id==="solos-stash"&&freeSpinsRemaining>0){
         say("FREE SPINS • "+freeSpinsRemaining+" REMAINING");
         setTimeout(()=>spin(onComplete,true),turbo?320:760);
@@ -313,6 +313,7 @@
         const scatters=board.filter(sym=>sym==="scatter").length;
         if(scatters>=3){
           const awarded=isFreeSpin?active.retriggerAward:active.freeSpinsAward;
+          if(!isFreeSpin&&freeSpinsRemaining===0)freeSpinWager=wager;
           freeSpinsRemaining+=awarded;
           say("VAULT KEY BONUS • "+awarded+" FREE SPINS AWARDED");
         }
