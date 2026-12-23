@@ -39,6 +39,7 @@ async function inspect(browser, name, viewport, mobile) {
       };
     });
     const navTabs = [...document.querySelectorAll("#jj-mobile-nav .jj-mobile-tab")].map(node => node.dataset.section || node.dataset.drawer || node.textContent.trim());
+    const navEmblems = [...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(node => [...node.classList].find(name => name.startsWith("emblem-")) || "missing");
     const nav = document.querySelector("#jj-mobile-nav");
     return {
       viewport: { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth },
@@ -53,7 +54,10 @@ async function inspect(browser, name, viewport, mobile) {
         const image = card.querySelector(".jj-game-art img");
         return !!image && image.complete && image.naturalWidth > 0;
       }),
-      navTabs
+      navTabs,
+      navEmblems,
+      expectedMobileNavOrder: JSON.stringify(navTabs) === JSON.stringify(["casino", "cage", "chat", "recent-hits", "pitboss", "profile"]),
+      expectedMobileEmblems: ["emblem-lobby", "emblem-cage", "emblem-lounge", "emblem-hits", "emblem-activity", "emblem-profile"].every(name => navEmblems.includes(name))
     };
   }, expectedGames);
 
@@ -72,7 +76,8 @@ async function inspect(browser, name, viewport, mobile) {
     if (before.mobileNav && before.mobileNav.display !== "none") report.errors.push(name + ": mobile navigation should be hidden on wide layouts");
   } else {
     if (!before.mobileNav || before.mobileNav.display === "none" || before.mobileNav.visibility === "hidden") report.errors.push(name + ": compact bottom navigation is not visible");
-    if (before.navTabs.length !== 6) report.errors.push(name + ": expected six mobile navigation tabs, found " + before.navTabs.length);
+    if (before.navTabs.length !== 6 || !before.expectedMobileNavOrder) report.errors.push(name + ": mobile navigation must be Lobby, Cage, Lounge, Hits, Activity and Profile in that order");
+    if (!before.expectedMobileEmblems) report.errors.push(name + ": one or more of the six approved mobile emblems is missing");
     if (before.mobileNav?.rect?.width < viewport.width - 2) report.errors.push(name + ": mobile navigation does not span the viewport");
   }
 
