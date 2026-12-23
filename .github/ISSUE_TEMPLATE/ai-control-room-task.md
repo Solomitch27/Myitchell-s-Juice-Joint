@@ -8,7 +8,7 @@ Describe the requested outcome and relevant context above the metadata block.
 
 <!-- AI_CONTROL_ROOM_TASK -->
 Task ID: JJ-YYYYMMDD-###
-Worker: claude
+Worker: manual
 Base Ref: feature/ai-control-room-foundation
 Allowed Paths:
 Scope: Describe exactly what files and behavior may change.
