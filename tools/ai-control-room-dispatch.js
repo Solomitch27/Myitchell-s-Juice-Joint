@@ -8,16 +8,9 @@ function validateIssueEvent(event, repository) {
     return { ok: false, errors: ["event: only newly opened issues are accepted"] };
   }
   const actor = event.issue.user && event.issue.user.login;
-  const parsed = parseTaskIssue({
-    title: event.issue.title,
-    body: event.issue.body,
-    actor,
-    repository
-  });
+  const parsed = parseTaskIssue({ title: event.issue.title, body: event.issue.body, actor, repository });
   errors.push(...parsed.errors);
-  if (!Number.isInteger(event.issue.number) || event.issue.number < 1) {
-    errors.push("issue number: must be a positive integer");
-  }
+  if (!Number.isInteger(event.issue.number) || event.issue.number < 1) errors.push("issue number: must be a positive integer");
   if (errors.length) return { ok: false, errors };
   return { ok: true, errors: [], task: { ...parsed.task, issueNumber: event.issue.number } };
 }
@@ -25,7 +18,16 @@ function validateIssueEvent(event, repository) {
 function writeTaskOutput(outputPath, task) {
   if (!outputPath) throw new Error("GITHUB_OUTPUT is required");
   const encoded = Buffer.from(JSON.stringify(task), "utf8").toString("base64");
-  fs.appendFileSync(outputPath, "task_json=" + encoded + "\n", { encoding: "utf8", mode: 0o600 });
+  const titleEncoded = Buffer.from(task.title, "utf8").toString("base64");
+  const lines = [
+    "task_json=" + encoded,
+    "task_id=" + task.taskId,
+    "worker=" + task.worker,
+    "base_ref=" + task.baseRef,
+    "issue_number=" + task.issueNumber,
+    "task_title_b64=" + titleEncoded
+  ];
+  fs.appendFileSync(outputPath, lines.join("\n") + "\n", { encoding: "utf8", mode: 0o600 });
 }
 
 function main(env = process.env) {
