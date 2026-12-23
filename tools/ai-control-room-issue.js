@@ -5,7 +5,7 @@ const REPOSITORY = "Solomitch27/Myitchell-s-Juice-Joint";
 const MAX_BODY_LENGTH = 12000;
 const START = "<!-- AI_CONTROL_ROOM_TASK -->";
 const END = "<!-- /AI_CONTROL_ROOM_TASK -->";
-const REQUIRED = ["Task ID", "Worker", "Base Ref", "Scope", "Acceptance Criteria"];
+const REQUIRED = ["Task ID", "Worker", "Base Ref", "Allowed Paths", "Scope", "Acceptance Criteria"];
 
 function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } = {}) {
   const errors = [];
@@ -46,14 +46,14 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   const taskId = values.get("Task ID") || "";
   const worker = values.get("Worker") || "";
   const baseRef = values.get("Base Ref") || "";
-  const scope = values.get("Scope") || "";
+  const allowedPathsRaw = values.get("Allowed Paths") || "";\n  const allowedPaths = allowedPathsRaw.split(";").map(value => value.trim()).filter(Boolean);\n  const scope = values.get("Scope") || "";
   const acceptanceCriteria = values.get("Acceptance Criteria") || "";
   if (taskId && !/^JJ-\d{8}-\d{3}$/.test(taskId)) errors.push("Task ID: must match JJ-YYYYMMDD-###");
   if (worker && !["claude", "codex"].includes(worker)) errors.push("Worker: must be claude or codex");
   if (baseRef && (!/^feature\/[A-Za-z0-9._/-]{1,100}$/.test(baseRef) || baseRef.includes("..") || baseRef.endsWith("/") || baseRef.includes("//"))) {
     errors.push("Base Ref: must be a safe feature/* branch; production refs are not allowed");
   }
-  if (scope.length > 2000) errors.push("Scope: must be 2000 characters or fewer");
+  if (!allowedPaths.length) errors.push("Allowed Paths: provide at least one exact repository-relative file path");\n  for (const filePath of allowedPaths) {\n    if (filePath.length > 240 || filePath.startsWith("/") || filePath.includes("\\\\") || filePath.split("/").some(part => !part || part === "." || part === "..") || !/^[A-Za-z0-9._/-]+$/.test(filePath) || filePath === ".git" || filePath.startsWith(".git/")) {\n      errors.push("Allowed Paths: unsafe repository-relative path " + filePath);\n    }\n  }\n  if (new Set(allowedPaths).size !== allowedPaths.length) errors.push("Allowed Paths: duplicate paths are not allowed");\n  if (scope.length > 2000) errors.push("Scope: must be 2000 characters or fewer");
   if (acceptanceCriteria.length > 2000) errors.push("Acceptance Criteria: must be 2000 characters or fewer");
 
   if (errors.length) return { ok: false, errors };
