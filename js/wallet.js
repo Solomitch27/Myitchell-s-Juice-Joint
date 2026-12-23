@@ -24,7 +24,7 @@ const legacyMigration = (() => {
       "jj_demo_legacy_wallet_snapshot_v1", "jj_demo_legacy_stats_v1", "jj_demo_rakeback_available",
       "jj_demo_weekly_boost_last_claim", "jj_demo_monthly_bonus_last_claim",
       "jj_demo_daily_reloads_remaining", "jj_demo_daily_reload_reset_at",
-      "jj_demo_legacy_raffle_tickets", "jj_tab_debt", "jj_local_profile",
+      "jj_demo_legacy_raffle_tickets", "jj_tab_debt", "jj_demo_tab_loan_active", "jj_local_profile",
       "jj_saved_bonus_records_v1", "jj_bonus_hunt"
     ];
     const backup = {};
@@ -72,6 +72,7 @@ const legacyMigration = (() => {
         if (owed === null) throw new Error("Legacy Tab debt is invalid. No legacy values were changed.");
         writes.jj_tab_debt = String(Math.round(owed * 100) / 100);
       }
+      if (has(parsed, "tabLoanActive")) writes.jj_demo_tab_loan_active = parsed.tabLoanActive ? "1" : "0";
       writes.jj_demo_legacy_wallet_snapshot_v1 = JSON.stringify(clean);
       writes.jj_demo_legacy_stats_v1 = JSON.stringify(stats);
       if (typeof parsed.gamerTag === "string" && /^[A-Za-z0-9_]{3,20}$/.test(parsed.gamerTag) && !localStorage.getItem("jj_local_profile")) {
@@ -88,19 +89,24 @@ const legacyMigration = (() => {
       if (!Array.isArray(parsedBonuses)) throw new Error("The saved Bonus Hunt data is not an array. Its original value was preserved.");
       const bonuses = parsedBonuses.map((entry, index) => {
         const b = entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
-        const bet = finiteNonNegative(b.betSize) ?? 1;
+        const betValue = finiteNonNegative(b.betSize);
+        const bet = betValue && betValue > 0 ? betValue : 1;
+        const buyValue = finiteNonNegative(b.buyCost);
+        const spinsValue = finiteNonNegative(b.spinsAwarded);
+        const multiplierValue = finiteNonNegative(b.startingMultiplier);
+        const savedValue = finiteNonNegative(b.savedAt);
         return {
           ...b,
           id: typeof b.id === "string" && b.id ? b.id : "legacy_bonus_" + index,
           gameId: typeof b.gameId === "string" && b.gameId ? b.gameId : "unknown",
           gameTitle: typeof b.gameTitle === "string" && b.gameTitle ? b.gameTitle : "Unknown Slot",
-          betSize: bet || 1,
-          buyCost: finiteNonNegative(b.buyCost) ?? (bet || 1) * 100,
+          betSize: bet,
+          buyCost: buyValue && buyValue > 0 ? buyValue : bet * 100,
           bonusType: typeof b.bonusType === "string" && b.bonusType ? b.bonusType : "FREE_SPINS",
-          spinsAwarded: Math.max(0, Math.floor(finiteNonNegative(b.spinsAwarded) ?? 10)),
-          startingMultiplier: finiteNonNegative(b.startingMultiplier) ?? 1,
+          spinsAwarded: spinsValue && spinsValue > 0 ? Math.floor(spinsValue) : 10,
+          startingMultiplier: multiplierValue && multiplierValue > 0 ? multiplierValue : 1,
           preloadedGridMultiplier: finiteNonNegative(b.preloadedGridMultiplier) ?? 0,
-          savedAt: finiteNonNegative(b.savedAt) ?? Date.now(),
+          savedAt: savedValue && savedValue > 0 ? savedValue : Date.now(),
           status: typeof b.status === "string" && b.status ? b.status : "QUEUED"
         };
       });
