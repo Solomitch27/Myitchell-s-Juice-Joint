@@ -62,6 +62,7 @@ async function profile(browser, name, viewport, mobile) {
     const css = resources.filter(x => /\.css(?:\?|$)/i.test(x.name));
     const cssCascade = (() => {
       const selectorCounts = new Map();
+      const selectorRecords = new Map();
       const exactRuleCounts = new Map();
       const exactRuleRecords = new Map();
       const sheets = [];
@@ -75,6 +76,10 @@ async function profile(browser, name, viewport, mobile) {
             const selector = rule.selectorText.replace(/\s+/g, " ").trim();
             selectorCounts.set(selector, (selectorCounts.get(selector) || 0) + 1);
             const declarations = rule.style.cssText.replace(/\s+/g, " ").trim();
+            const selectorRecord = selectorRecords.get(selector) || { selector, count: 0, rules: [] };
+            selectorRecord.count++;
+            selectorRecord.rules.push({ context: context.join(" && "), declarations, sheet: stats.href });
+            selectorRecords.set(selector, selectorRecord);
             const signature = context.join(" && ") + "|" + selector + "|" + declarations;
             exactRuleCounts.set(signature, (exactRuleCounts.get(signature) || 0) + 1);
             const record = exactRuleRecords.get(signature) || { context: context.join(" && "), selector, declarations, sheets: [] };
@@ -100,6 +105,7 @@ async function profile(browser, name, viewport, mobile) {
         importantDeclarationCount,
         duplicateSelectorCount: [...selectorCounts.values()].filter(count => count > 1).length,
         repeatedSelectorInstances: [...selectorCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
+        duplicateSelectorExamples: [...selectorRecords.values()].filter(record => record.count > 1).sort((a,b) => b.count - a.count).slice(0, 60),
         duplicateExactRuleCount: [...exactRuleCounts.values()].filter(count => count > 1).length,
         repeatedExactRuleInstances: [...exactRuleCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
         duplicateExactRuleExamples: [...exactRuleRecords.values()].filter(record => record.sheets.length > 1).slice(0, 40),
