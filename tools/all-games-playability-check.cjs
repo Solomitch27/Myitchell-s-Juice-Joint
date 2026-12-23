@@ -107,14 +107,14 @@ async function waitForBuild(){
    let paytable=await page.locator("#jj-multi-pay-panel").isVisible();
    if(!paytable){await page.locator("#jj-multi-paytable").click();paytable=await page.locator("#jj-multi-pay-panel").isVisible();}
    if(!paytable)report.errors.push(id+": paytable did not open");
-   const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null,rect=button?.getBoundingClientRect();return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,windowHidden:root?getComputedStyle(root.querySelector(".jj-multi-window")).display:null};});
+   const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null,rect=button?.getBoundingClientRect();return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,inViewport:!!rect&&rect.bottom>0&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth,windowHidden:root?getComputedStyle(root.querySelector(".jj-multi-window")).display:null};});
    await page.screenshot({path:"artifacts/close-state-"+id+".png",fullPage:false});
    if(id==="couch-lock"){
     const lobby=page.locator("#jj-multi-cabinet .jj-couch-lobby");
     if(!await lobby.isVisible())report.errors.push(id+": custom LOBBY control is not visible");
     else await lobby.click();
    }else{
-    const closeVisible=!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"&&(closeState.buttonRect?.width||0)>0&&(closeState.buttonRect?.height||0)>0&&closeState.windowHidden!=="none";
+    const closeVisible=!closeState.rootHidden&&closeState.buttonExists&&closeState.buttonDisplay!=="none"&&closeState.buttonVisibility!=="hidden"&&closeState.inViewport&&(closeState.buttonRect?.width||0)>0&&(closeState.buttonRect?.height||0)>0&&closeState.windowHidden!=="none";
     if(closeVisible){
      try{await page.locator("#jj-multi-cabinet [data-multi-close]").click({timeout:5000});}
      catch(error){report.errors.push(id+": visible close control click failed: "+error.message+" "+JSON.stringify(closeState));await page.evaluate(()=>window.JJ_MULTI_DEMOS?.close());}
