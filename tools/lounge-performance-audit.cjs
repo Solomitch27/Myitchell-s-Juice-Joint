@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
-const report = { site, capturedAt: new Date().toISOString(), profiles: [], errors: [], note: "Baseline only: no optimization has been applied." };
+const report = { site, capturedAt: new Date().toISOString(), profiles: [], errors: [], note: "Post-optimization browser snapshot; compare transfer size, CSS cascade complexity, and runtime behavior across revisions." };
 fs.mkdirSync("artifacts", { recursive: true });
 
 async function profile(browser, name, viewport, mobile) {
@@ -60,6 +60,43 @@ async function profile(browser, name, viewport, mobile) {
     const images = [...document.images].map(img => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth, loading: img.loading, decoding: img.decoding }));
     const js = resources.filter(x => /script|\.js(?:\?|$)/i.test(x.name));
     const css = resources.filter(x => /\.css(?:\?|$)/i.test(x.name));
+    const cssCascade = (() => {
+      const selectorCounts = new Map();
+      const sheets = [];
+      let styleRuleCount = 0;
+      let importantDeclarationCount = 0;
+      function visit(rules, stats) {
+        for (const rule of rules) {
+          if (rule.selectorText && rule.style) {
+            styleRuleCount++;
+            stats.styleRules++;
+            const selector = rule.selectorText.replace(/\s+/g, " ").trim();
+            selectorCounts.set(selector, (selectorCounts.get(selector) || 0) + 1);
+            for (let i = 0; i < rule.style.length; i++) {
+              if (rule.style.getPropertyPriority(rule.style[i]) === "important") {
+                importantDeclarationCount++;
+                stats.importantDeclarations++;
+              }
+            }
+          }
+          if (rule.cssRules) {
+            try { visit(rule.cssRules, stats); } catch (_) {}
+          }
+        }
+      }
+      for (const sheet of document.styleSheets) {
+        const stats = { href: sheet.href || "inline", styleRules: 0, importantDeclarations: 0 };
+        try { visit(sheet.cssRules, stats); } catch (_) { stats.unreadable = true; }
+        sheets.push(stats);
+      }
+      return {
+        styleRuleCount,
+        importantDeclarationCount,
+        duplicateSelectorCount: [...selectorCounts.values()].filter(count => count > 1).length,
+        repeatedSelectorInstances: [...selectorCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
+        sheets
+      };
+    })();
     return {
       resources: { count: resources.length, totalTransferBytes: resources.reduce((n,x)=>n+(x.transferSize||0),0), byType },
       spriteAssetCheck: {
@@ -68,6 +105,7 @@ async function profile(browser, name, viewport, mobile) {
       },
       scripts: { count: js.length, transferBytes: js.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(js.reduce((n,x)=>n+x.duration,0)) },
       stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
+      cssCascade,
       images: { count: images.length, loaded: images.filter(x=>x.complete&&x.naturalWidth>0).length, failed: images.filter(x=>x.complete&&x.naturalWidth===0).length, records: images },
       expensivePaintNodes: expensive,
       resourceDetails: resources.map(x => ({ name: x.name, initiatorType: x.initiatorType, transferBytes: x.transferSize || 0, decodedBodyBytes: x.decodedBodySize || 0, durationMs: Math.round(x.duration), startTimeMs: Math.round(x.startTime), responseEndMs: Math.round(x.responseEnd) })).sort((a,b) => b.transferBytes-a.transferBytes),
