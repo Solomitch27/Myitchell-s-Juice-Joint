@@ -87,6 +87,7 @@ async function inspect(browser, name, viewport, mobile) {
       featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({x:+el.getBoundingClientRect().x.toFixed(1),width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
       lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(Boolean).length,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
+      sidebarLabels:[...document.querySelectorAll("#jj-sidebar .jj-nav-label")].map(el=>({text:el.textContent.trim(),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight})),
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
       chatComposer:{tag:$("#jj-chat-compose textarea")?.tagName,rows:$("#jj-chat-compose textarea")?.rows},
@@ -100,6 +101,7 @@ async function inspect(browser, name, viewport, mobile) {
     };
   });
   if (name === "tablet-landscape-1024" && (before.sidebar.rect.width < 165 || before.chat.rect.width < 230)) report.errors.push(name + ": three-column tablet landscape rails are too narrow for readable navigation and chat.");
+  if (name === "tablet-landscape-1024" && before.sidebarLabels.some(label=>label.scrollWidth>label.clientWidth+1)) report.errors.push(name + ": a tablet landscape sidebar label is clipped.");
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "HOUSE SIMULATION") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
