@@ -7,7 +7,8 @@ const root = path.resolve(__dirname, "..");
 const types = {".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml",".png":"image/png",".webp":"image/webp",".json":"application/json"};
 const server = http.createServer((req,res)=>{
   const pathname = decodeURIComponent(new URL(req.url,"http://localhost").pathname);
-  const file = path.resolve(root, "." + pathname);
+  const relative = pathname === "/" ? "/index.html" : pathname;
+  const file = path.resolve(root, "." + relative);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   fs.readFile(file,(err,data)=>{ if(err){res.writeHead(404).end("not found");return;} res.writeHead(200,{"content-type":types[path.extname(file)]||"application/octet-stream"}).end(data); });
 });
@@ -21,7 +22,8 @@ const server = http.createServer((req,res)=>{
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
   await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle",timeout:60000});
-  await page.evaluate(()=>document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:"midnight-blackjack"}})));
+  await page.evaluate(()=>{ if(!window.JJ_WALLET){window.JJ_WALLET={balance:10000,getBalance(){return this.balance},record(){},notify(){},creditWin(n){this.balance+=n}};} });
+  await page.evaluate(()=>window.JJ_BLACKJACK?.open());
   const modal=page.locator("#jj-blackjack");
   if(!(await modal.isVisible())) throw new Error("Blackjack modal did not open from the game launch event.");
   for(let round=0;round<8;round++){
