@@ -33,7 +33,10 @@ const AxeBuilder = require("@axe-core/playwright").default;
       fs.mkdirSync("artifacts/accessibility", { recursive: true });
       fs.writeFileSync("artifacts/accessibility/" + target.name + ".json", JSON.stringify(report, null, 2));
       console.log("\n" + target.name.toUpperCase() + ": " + results.violations.length + " axe violations, " + results.passes.length + " checks passed.");
-      for (const violation of results.violations) console.log("[" + violation.impact + "] " + violation.id + ": " + violation.help + " (" + violation.nodes.length + " nodes)");
+      for (const violation of results.violations) {
+        console.log("[" + violation.impact + "] " + violation.id + ": " + violation.help + " (" + violation.nodes.length + " nodes)");
+        for (const node of violation.nodes) console.log("  TARGET " + node.target.join(", ") + " — " + node.failureSummary);
+      }
       failures += results.violations.length;
       await context.close();
     }
