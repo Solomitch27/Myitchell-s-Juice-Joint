@@ -267,9 +267,9 @@ assert.equal(rejectedPackage.ok, false, "out-of-scope changes must fail closed")
 assert.deepEqual(rejectedPackage.unexpected, ["outside.md"]);
 assert.equal(fs.existsSync(path.join(unexpectedRoot, "rejected.patch")), false, "rejected changes must not produce a patch");
 const secretRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-secret-"));
-createGitRepo(secretRoot, { "allowed.md": "base\\n" });
+createGitRepo(secretRoot, { "allowed.md": "base\n" });
 const secretPatch = path.join(secretRoot, "secret.patch");
-fs.writeFileSync(secretPatch, "diff --git a/allowed.md b/allowed.md\\n--- a/allowed.md\\n+++ b/allowed.md\\n@@ -1 +1 @@\\n-base\\n+sk-123456789012345678901234567890\\n");
+fs.writeFileSync(secretPatch, "diff --git a/allowed.md b/allowed.md\n--- a/allowed.md\n+++ b/allowed.md\n@@ -1 +1 @@\n-base\n+sk-123456789012345678901234567890\n");
 const secretResult = applyScopedPatch({
   cwd: secretRoot,
   task: { ...runnerTask, allowedPaths: ["allowed.md"] },
