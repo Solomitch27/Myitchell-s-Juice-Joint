@@ -19,13 +19,13 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
 #jj-app{
  width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
- display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
- grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
+ display:grid!important;grid-template-columns:205px minmax(0,1fr) 275px!important;
+ grid-template-rows:60px minmax(0,1fr) auto!important;align-items:stretch;
  background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
 }
 #jj-header{
  grid-column:1/-1!important;grid-row:1!important;position:sticky!important;top:0;z-index:80;
- height:72px!important;min-height:72px!important;padding:0 22px!important;display:flex!important;
+ height:60px!important;min-height:60px!important;padding:0 22px!important;display:flex!important;
  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;
  background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
  box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
