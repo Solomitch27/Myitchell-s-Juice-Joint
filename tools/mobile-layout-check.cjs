@@ -71,11 +71,15 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
 
  const chatToggle=page.locator('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
  await chatToggle.click();
- await page.waitForFunction(()=>{
+ await page.waitForTimeout(250);
+ const chatState=await page.evaluate(()=>{
   const el=document.querySelector("#jj-chat-panel"),r=el?.getBoundingClientRect();
   const toggle=document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
-  return !!el?.classList.contains("jj-drawer-open")&&toggle?.getAttribute("aria-expanded")==="true"&&!!r&&r.left>=20&&r.right<=innerWidth+1;
- },undefined,{timeout:7000});
+  const backdrop=document.querySelector("#jj-drawer-backdrop");
+  const box=toggle?.getBoundingClientRect();
+  return {open:!!el?.classList.contains("jj-drawer-open"),expanded:toggle?.getAttribute("aria-expanded"),rect:r?{left:r.left,right:r.right,width:r.width}:null,transform:el?getComputedStyle(el).transform:null,ariaHidden:el?.getAttribute("aria-hidden"),inert:!!el?.inert,backdropHidden:backdrop?.hidden,toggleBox:box?{x:box.x,y:box.y,width:box.width,height:box.height}:null,topAtToggle:box?document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)?.outerHTML?.slice(0,220):null};
+ });
+ if(!chatState.open||chatState.expanded!=="true"||!chatState.rect||chatState.rect.left<20||chatState.rect.right>innerWidth+1)throw new Error("Mobile chat drawer state mismatch after tapping Lounge: "+JSON.stringify(chatState));
  const chatRect=await page.locator("#jj-chat-panel").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(chatRect.width<=0||chatRect.left<12||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped or leaves no backdrop hit area: "+JSON.stringify(chatRect));
  await page.screenshot({path:"artifacts/mobile-chat-drawer-390x844.png",fullPage:false});
