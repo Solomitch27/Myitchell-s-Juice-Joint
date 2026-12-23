@@ -9,8 +9,8 @@ This is a filename, reference, and visual-content audit of the repository assets
 
 | Source file | Visually confirmed contents | Recommended role | Current integration |
 |---|---|---|---|
-| `Neon Biohazard Slot Machine Interface(1).png` | Bio Hazard cabinet/interface concept | Visual direction reference for Bio Hazard 1000 | Source and optimized copy present; live cabinet remains DOM/CSS-rendered. |
-| `Neon Biohazard Slot Symbol Atlas.png` | Bio Hazard symbol sheet | Source for toxic lab symbols | Dedicated cropped WebP atlas is integrated at `assets/symbols/bio-hazard-symbol-atlas.webp`. |
+| `Neon Biohazard Slot Machine Interface(1).png` | Project Zero cabinet/interface concept | Visual direction reference for Project Zero | Source and optimized copy present; live cabinet remains DOM/CSS-rendered. |
+| `Neon Biohazard Slot Symbol Atlas.png` | Project Zero symbol sheet | Source for toxic lab symbols | Dedicated cropped WebP atlas is integrated at `assets/symbols/bio-hazard-symbol-atlas.webp`. |
 | `Neon Christmas Heist Slot Machine(1).png` | Christmas Heist cabinet/game concept | Cabinet and layout reference | Source and optimized copy present; not wired as live cabinet art. |
 | `1000022160.webp` | Christmas Heist symbol sheet: Santa wild, vault-door scatter, jeweled gift sack, elf, reindeer, sleigh, blueprint, treasure vault, key, naughty-list book, and dynamite | **Christmas Heist symbol source**; crop individual transparent symbols if needed | Newly visually identified. Not yet integrated as a sprite atlas. Preserve the full sheet as source. |
 | `1000022162.webp` | Full Christmas Heist game-screen concept showing the title, jackpot banner, 5-column symbol presentation, and bottom controls | **Christmas Heist full-screen visual reference / concept** | Newly visually identified. It is a flattened mockup with baked-in text, amounts, and controls; do not use it as a live interactive game screen or background. |
@@ -35,7 +35,7 @@ This is a filename, reference, and visual-content audit of the repository assets
 
 - Game cards: `assets/games/{bio-hazard,couch-lock,christmas-heist,solos-stash,snowball-blitz,midnight-blackjack}.svg`
 - Lobby chips: `assets/chips/{bio-hazard,couch-lock,christmas-heist,solos-stash,snowball-blitz,midnight-blackjack}.svg`
-- Local symbol art: Bio Hazard WebP atlas, Couch Lock WebP atlas, plus SVG symbol sheets for Solo's Stash and Christmas Heist.
+- Local symbol art: Project Zero WebP atlas, Couch Lock WebP atlas, plus SVG symbol sheets for Solo's Stash and Christmas Heist.
 - Local cover art currently exists for Christmas Heist and Solo's Stash.
 - Local lounge hero, logo, icons, and mascot assets also exist under `assets/`.
 
@@ -47,7 +47,7 @@ Two additional 1254×1254 WebP composite artworks were supplied directly by the 
 | Supplied artwork | Confirmed content | Intended game use | Integration decision |
 |---|---|---|---|
 | Christmas Heist / SoloMitch27 composite | SoloMitch27 owner-character portrait (purple cap, headphones, sunglasses, beard), Solo crown, Santa Wild, reindeer, sleigh, vault and holiday loot; title banner reads “SOLOMITCH27 EST. 2020”. | Christmas Heist owner-character portrait symbol / premium identity symbol; title/brand treatment reference. | Preserve full composite as source. Extract the owner portrait as a separate transparent/clean-edged symbol only after a careful crop; do not use the flattened screen as the live game UI. |
-| Bio Hazard / SoloMitch27 composite | Same owner-character portrait and “SOLOMITCH27 EST. 2020” identity, with toxic-lab symbols, biohazard scatter, gas mask, green/purple palette and bonus imagery. | Bio Hazard owner-character portrait symbol / identity art. | Preserve full composite as source. Compare the portrait with the current 12-symbol Bio Hazard atlas before adding it; do not silently replace an existing pay symbol or alter the RTP symbol weights. |
+| Project Zero / SoloMitch27 composite | Same owner-character portrait and “SOLOMITCH27 EST. 2020” identity, with toxic-lab symbols, biohazard scatter, gas mask, green/purple palette and bonus imagery. | Project Zero owner-character portrait symbol / identity art. | Preserve full composite as source. Compare the portrait with the current 12-symbol Project Zero atlas before adding it; do not silently replace an existing pay symbol or alter the RTP symbol weights. |
 
 The portrait is confirmed by the supplied images, not inferred from the earlier generic Santa artwork. These owner-character composites supersede the earlier uncertainty about whether the Christmas artwork depicts SoloMitch27. Their uploaded originals should be retained separately from any derived crops.
 
