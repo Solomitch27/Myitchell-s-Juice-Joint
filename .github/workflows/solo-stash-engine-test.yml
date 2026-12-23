@@ -46,3 +46,5 @@ jobs:
           node --check js/multi-slot-demo.js
           node --check js/games.js
           node --check tools/site-smoke-test.js
+      - name: Run full repository smoke checks
+        run: node tools/site-smoke-test.js
