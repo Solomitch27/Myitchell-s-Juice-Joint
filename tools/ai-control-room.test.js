@@ -120,17 +120,27 @@ assert.equal(acceptedEvent.ok, true, "owner-opened valid issue should be accepte
 assert.equal(acceptedEvent.task.issueNumber, 41);
 assert.equal(validateIssueEvent({ ...validEvent, action: "edited" }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "edited issue events must not re-dispatch");
 assert.equal(validateIssueEvent({ ...validEvent, issue: { ...validEvent.issue, user: { login: "other-user" } } }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "non-owner issue must be rejected");
-const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");\nconst guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
+
+const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
+const guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
 assert.match(workflowText, /issues:\s*\n\s*types:\s*\[opened\]/);
 assert.match(workflowText, /contents:\s*read/);
 assert.match(workflowText, /issues:\s*read/);
 assert.match(workflowText, /timeout-minutes:\s*5/);
 assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
-assert.doesNotMatch(workflowText, /pull_request_target/i);\nassert.match(workflowText, /AI_CONTROL_ROOM_RUNNERS_ENABLED/);\nassert.match(workflowText, /anthropics\\/claude-code-action@v1/);\nassert.match(workflowText, /openai\\/codex-action@v1/);\nassert.match(workflowText, /permission-profile: ":read-only"/);\nassert.match(workflowText, /publish-codex/);\nassert.match(guardWorkflowText, /pull_request:/);\nassert.doesNotMatch(guardWorkflowText, /pull_request_target/);\nassert.match(guardWorkflowText, /pulls\.listFiles/);\nassert.match(guardWorkflowText, /pulls\.update/);
+assert.doesNotMatch(workflowText, /pull_request_target/i);
+assert.match(workflowText, /AI_CONTROL_ROOM_RUNNERS_ENABLED/);
+assert.match(workflowText, /anthropics\/claude-code-action@v1/);
+assert.match(workflowText, /openai\/codex-action@v1/);
+assert.match(workflowText, /permission-profile: ":read-only"/);
+assert.match(workflowText, /publish-codex/);
 assert.match(workflowText, /Reject duplicate task IDs/);
 assert.match(workflowText, /search\.issuesAndPullRequests/);
 assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
-
+assert.match(guardWorkflowText, /pull_request:/);
+assert.doesNotMatch(guardWorkflowText, /pull_request_target/);
+assert.match(guardWorkflowText, /pulls\.listFiles/);
+assert.match(guardWorkflowText, /pulls\.update/);
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
 writeTaskOutput(outputPath, acceptedEvent.task);
