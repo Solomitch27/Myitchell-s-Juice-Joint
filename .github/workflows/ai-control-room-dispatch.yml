@@ -1,0 +1,35 @@
+name: AI Control Room task intake
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: ai-control-room-intake-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  validate-task:
+    name: Validate authorized task request
+    if: github.repository == 'Solomitch27/Myitchell-s-Juice-Joint' && github.event.issue.user.login == 'Solomitch27'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      task_json: ${{ steps.validate.outputs.task_json }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate task envelope
+        id: validate
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node tools/ai-control-room-dispatch.js
