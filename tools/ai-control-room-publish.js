@@ -1,6 +1,6 @@
 "use strict";
 const fs = require("node:fs");
-const { spawnSync } = require("node:child_process");
+const path = require("node:path");
 const { decodeTaskJson, applyScopedPatch } = require("./ai-control-room-runner.js");
 const MAX_PATCH_BYTES = 150000;
 
@@ -17,7 +17,7 @@ function decodeCodexPatch(message) {
 }
 
 function writeCodexPatch(message, targetPath) {
-  if (!targetPath || !require("node:path").isAbsolute(targetPath)) throw new Error("patch output path must be absolute");
+  if (!targetPath || !path.isAbsolute(targetPath)) throw new Error("patch output path must be absolute");
   const patch = decodeCodexPatch(message);
   fs.writeFileSync(targetPath, patch, { encoding: "utf8", mode: 0o600, flag: "wx" });
   return { bytes: Buffer.byteLength(patch, "utf8") };
@@ -27,7 +27,11 @@ function applyTaskPatch({ taskJson, patchPath, cwd }) {
   const task = decodeTaskJson(taskJson);
   const result = applyScopedPatch({ cwd, task, patchPath });
   if (!result.ok) throw new Error(result.reason);
-  return { task, changedPaths: result.changedPaths, branchName: "ai-control-room/" + task.taskId + "-" + task.worker };
+  return {
+    task,
+    changedPaths: result.changedPaths,
+    branchName: "ai-control-room/" + task.taskId + "-" + task.worker
+  };
 }
 
 function main(env = process.env) {
@@ -45,7 +49,8 @@ function main(env = process.env) {
     });
     const output = [
       "branch_name=" + result.branchName,
-      "changed_paths_b64=" + Buffer.from(JSON.stringify(result.changedPaths), "utf8").toString("base64"),\n      "verification_b64=" + Buffer.from(JSON.stringify(["Patch applied; exact changed-file allowlist verified."]), "utf8").toString("base64")
+      "changed_paths_b64=" + Buffer.from(JSON.stringify(result.changedPaths), "utf8").toString("base64"),
+      "verification_b64=" + Buffer.from(JSON.stringify(["Patch applied; exact changed-file allowlist verified."]), "utf8").toString("base64")
     ];
     if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, output.join("\n") + "\n", { encoding: "utf8", mode: 0o600 });
     process.stdout.write("Validated patch for " + result.task.taskId + " (" + result.changedPaths.length + " files).\n");
