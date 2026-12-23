@@ -47,6 +47,7 @@ jobs:
             for (const pr of candidates) {
               const branch = pr.head.ref;
               const idMatch = branch.match(/JJ-\d{8}-\d{3}/i);
+              const workerMatch = branch.match(/-(claude|codex)$/);
               let failure = "";
               let allowedPaths = [];
               let taskIssueNumber = null;
@@ -63,8 +64,9 @@ jobs:
                 } else {
                   const taskIssue = matches[0];
                   taskIssueNumber = taskIssue.number;
+                  const markerCount = (taskIssue.body.match(/<!-- AI_CONTROL_ROOM_TASK -->/g) || []).length;
                   const marker = taskIssue.body.match(/<!-- AI_CONTROL_ROOM_TASK -->([\s\S]*?)<!-- \/AI_CONTROL_ROOM_TASK -->/);
-                  if (taskIssue.user.login !== "Solomitch27" || !marker) {
+                  if (taskIssue.user.login !== "Solomitch27" || !marker || markerCount !== 1 || !workerMatch) {
                     failure = "The source task issue is not owner-authored or has invalid metadata.";
                   } else {
                     const fields = new Map();
@@ -74,10 +76,13 @@ jobs:
                     }
                     const sourceId = fields.get("Task ID");
                     const sourceBase = fields.get("Base Ref");
+                    const sourceWorker = fields.get("Worker");
                     allowedPaths = (fields.get("Allowed Paths") || "").split(";").map(value => value.trim()).filter(Boolean);
-                    if (sourceId !== taskId || !sourceBase || !sourceBase.startsWith("feature/") ||
-                        sourceBase !== pr.base.ref || allowedPaths.length === 0 ||
-                        allowedPaths.some(value => value.startsWith("/") || value.includes("..") || value.includes("\\"))) {
+                    if (sourceId !== taskId || sourceWorker !== workerMatch[1] || !sourceBase || !sourceBase.startsWith("feature/") ||
+                        sourceBase !== pr.base.ref || allowedPaths.length === 0 || allowedPaths.length > 50 ||
+                        new Set(allowedPaths).size !== allowedPaths.length ||
+                        allowedPaths.some(value => value.length > 240 || value.startsWith("/") || value.includes("..") || value.includes("\\") ||
+                          value === ".git" || value.startsWith(".git/") || value.split("/").some(part => !part || part === "." || part === ".."))) {
                       failure = "Task metadata does not match the PR base branch or contains an invalid file allowlist.";
                     }
                   }
