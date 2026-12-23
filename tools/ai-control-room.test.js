@@ -266,18 +266,23 @@ const rejectedPackage = collectScopedPatch({
 assert.equal(rejectedPackage.ok, false, "out-of-scope changes must fail closed");
 assert.deepEqual(rejectedPackage.unexpected, ["outside.md"]);
 assert.equal(fs.existsSync(path.join(unexpectedRoot, "rejected.patch")), false, "rejected changes must not produce a patch");
-const secretRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-secret-"));
-createGitRepo(secretRoot, { "allowed.md": "base\n" });
-const secretPatch = path.join(secretRoot, "secret.patch");
-fs.writeFileSync(secretPatch, "diff --git a/allowed.md b/allowed.md\n--- a/allowed.md\n+++ b/allowed.md\n@@ -1 +1 @@\n-base\n+sk-123456789012345678901234567890\n");
+const secretSource = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-secret-source-"));
+createGitRepo(secretSource, { "allowed.md": "base\n" });
+fs.writeFileSync(path.join(secretSource, "allowed.md"), "sk-123456789012345678901234567890\n");
+git("git", ["add", "allowed.md"], { cwd: secretSource });
+const secretPatchText = git("git", ["diff", "--cached", "--binary", "HEAD"], { cwd: secretSource, encoding: "utf8" });
+const secretTarget = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-secret-target-"));
+createGitRepo(secretTarget, { "allowed.md": "base\n" });
+const secretPatch = path.join(secretTarget, "secret.patch");
+fs.writeFileSync(secretPatch, secretPatchText);
 const secretResult = applyScopedPatch({
-  cwd: secretRoot,
+  cwd: secretTarget,
   task: { ...runnerTask, allowedPaths: ["allowed.md"] },
   patchPath: secretPatch
 });
 assert.equal(secretResult.ok, false, "publisher must reject credential-like content even inside allowlisted files");
 assert.match(secretResult.reason, /credential-like/);
-for (const directory of [gitRoot, destinationRoot, maliciousRoot, unexpectedRoot, secretRoot]) {
+for (const directory of [gitRoot, destinationRoot, maliciousRoot, unexpectedRoot, secretSource, secretTarget]) {
   fs.rmSync(directory, { recursive: true, force: true });
 }
 
