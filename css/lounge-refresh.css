@@ -19,19 +19,19 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
 #jj-app{
  width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
- display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
- grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
+ display:grid!important;grid-template-columns:200px minmax(0,1fr) 260px!important;
+ grid-template-rows:60px minmax(0,1fr) auto!important;align-items:stretch;
  background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
 }
 #jj-header{
  grid-column:1/-1!important;grid-row:1!important;position:sticky!important;top:0;z-index:80;
- height:72px!important;min-height:72px!important;padding:0 22px!important;display:flex!important;
+ height:60px!important;min-height:60px!important;padding:0 16px!important;display:flex!important;
  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;
  background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
  box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
 }
-#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 226px;max-width:226px;min-width:0}
-#jj-header .jj-brand img{display:block;width:100%;max-width:226px;height:54px;object-fit:contain}
+#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 220px;max-width:220px;min-width:0}
+#jj-header .jj-brand img{display:block;width:100%;max-width:220px;height:48px;object-fit:contain}
 #jj-header .jj-header-search{
  display:flex;align-items:center;gap:9px;flex:1 1 250px;max-width:440px;min-width:140px;height:41px;
  margin:0;padding:0 13px;border:1px solid rgba(202,157,104,.22);border-radius:10px;
@@ -59,8 +59,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 }
 #jj-header .jj-header-icon:hover,#jj-header .jj-avatar-button:hover{border-color:var(--jj-amber)!important;background:#30201d!important}
 #jj-sidebar{
- grid-column:1!important;grid-row:2!important;position:sticky!important;top:72px!important;
- display:flex!important;flex-direction:column!important;width:auto;height:calc(100vh - 72px)!important;min-height:580px;
+ grid-column:1!important;grid-row:2!important;position:sticky!important;top:60px!important;
+ display:flex!important;flex-direction:column!important;width:auto;height:calc(100vh - 60px)!important;min-height:580px;
  overflow-y:auto;padding:23px 13px 16px!important;
  background:linear-gradient(180deg,rgba(22,18,23,.98),rgba(13,12,16,.98))!important;
  border-right:1px solid var(--jj-line)!important
