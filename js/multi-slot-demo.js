@@ -223,6 +223,17 @@
     active=CONFIG[id];if(!active)return;active.id=id;bet=betByGame[id]??1;make();
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
+    const closeButton=win.querySelector("[data-multi-close]");
+    const header=win.querySelector(".jj-multi-head");
+    if(id==="solos-stash"){
+      closeButton.classList.add("jj-solo-lobby");
+      closeButton.textContent="← LOBBY";
+      win.insertBefore(closeButton,win.querySelector(".jj-multi-wallet"));
+    }else{
+      closeButton.classList.remove("jj-solo-lobby");
+      closeButton.textContent="✕ CLOSE";
+      header.appendChild(closeButton);
+    }
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
     const soloStage=win.querySelector(".jj-solo-cabinet-stage");
