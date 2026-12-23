@@ -142,3 +142,21 @@
 ## Completion Gate
 
 Stage 2 is complete only when both provider runners can execute a harmless scoped task, produce a branch/PR, and return the same normalized report format; the validation workflow remains green; and all credentials are kept outside source control. No automatic merge or deployment is permitted. Stage 3 separately adds automatic cross-assistant review, correction routing, and the two-way handoff loop.
+
+---
+
+## Implementation outcome — 2026-12-23
+
+The approved runner plan was implemented with the following refinements:
+
+- Task intake is owner-only and validates one strict metadata block, including a non-production feature base ref and an exact semicolon-separated file allowlist.
+- Claude works in an isolated job without a GitHub write token; its changes are packaged into a short-lived patch artifact. Codex returns a bounded unified diff in read-only mode.
+- A separate publisher applies each patch and rejects any changed path outside the validated allowlist before creating a reviewable PR.
+- The opposite provider performs an independent read-only review: Codex reviews Claude proposals, and Claude reviews Codex proposals.
+- Review output is validated against a shared JSON schema and rendered into one consolidated report on the originating task issue. If independent review fails, a blocked fallback report is posted.
+- The scope guard also runs after the parent task workflow completes, covering PRs created with the workflow token.
+- Provider jobs remain disabled until the user privately configures both provider secrets and explicitly sets `AI_CONTROL_ROOM_RUNNERS_ENABLED=true`.
+
+**Verification evidence:** GitHub Actions run [#51287541958](https://github.com/Solomitch27/Myitchell-s-Juice-Joint/actions/runs/51287541958) passed the Node test suite, workflow YAML parsing, and repository validator. This is static verification only; no provider API calls or end-to-end runner demonstration have been performed.
+
+**Remaining gate:** User review and merge approval, private provider credential setup, spending limits, then one harmless documentation-only end-to-end demonstration. No merge, deployment, or production action is authorized by this plan.
