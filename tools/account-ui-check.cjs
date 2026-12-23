@@ -30,6 +30,8 @@ const authStub = [
       body: authStub
     }));
     await page.goto(site, { waitUntil: "domcontentloaded" });
+    const ageAcknowledgment = page.locator("[data-jj-age-accept]");
+    if (await ageAcknowledgment.count()) await ageAcknowledgment.click();
     await page.waitForSelector("#jj-profile-button");
     await page.locator("#jj-profile-button").click();
     await page.waitForSelector("#jj-profile-form");
