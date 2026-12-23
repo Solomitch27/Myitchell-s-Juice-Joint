@@ -47,7 +47,7 @@ window.JJ_GAMES = [
   },
   {
     id: "bio-hazard-1000",
-    name: "Bio Hazard 1000",
+    name: "Project Zero",
     category: "Slots",
     type: "6×5 • 15,625 WAYS • 100× / 250× BUY",
     rows: 5,
