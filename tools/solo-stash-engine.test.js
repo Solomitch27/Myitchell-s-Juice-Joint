@@ -26,7 +26,7 @@ test("SCATTER keys remain countable when an expanding WILD occupies the same ree
   const result=Engine.evaluateBoard(board,1);
   assert.deepEqual(result.wildCells,[0,5,10,15]);
   assert.equal(result.scatters,3);
-  assert.equal(result.freeSpinAward,10);
+  assert.equal(result.freeSpinsAward,10);
 });
 test("three or more SCATTER keys award ten Free Spins",()=>{
   const board=["scatter","papers","scatter","grinder","scatter", "papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","papers","grinder","ashtray","lighter","seal","bud"];
