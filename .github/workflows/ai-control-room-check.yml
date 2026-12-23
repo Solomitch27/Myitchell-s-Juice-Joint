@@ -1,0 +1,41 @@
+name: AI Control Room validation
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - ".github/ai-control-room/**"
+      - "tools/ai-control-room-check.js"
+      - "tools/ai-control-room.test.js"
+      - ".github/workflows/ai-control-room-check.yml"
+  pull_request:
+    paths:
+      - ".github/ai-control-room/**"
+      - "tools/ai-control-room-check.js"
+      - "tools/ai-control-room.test.js"
+      - ".github/workflows/ai-control-room-check.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-control-room-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate shared records
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run control-room tests
+        run: node tools/ai-control-room.test.js
+      - name: Validate repository records
+        run: node tools/ai-control-room-check.js
