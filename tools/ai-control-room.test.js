@@ -147,19 +147,28 @@ assert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
 
+
 const { decodeTaskJson, collectScopedPatch, applyScopedPatch } = require("./ai-control-room-runner.js");
 const runnerTask = { ...acceptedEvent.task, worker: "claude", allowedPaths: ["allowed.md", "new.md"] };
 const encodedRunnerTask = Buffer.from(JSON.stringify(runnerTask), "utf8").toString("base64");
 assert.deepEqual(decodeTaskJson(encodedRunnerTask), runnerTask, "runner must decode validated task JSON");
 assert.throws(() => decodeTaskJson("not-base64-json"), /task JSON/i, "malformed runner task JSON must be rejected");
-const gitRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-scope-"));
 const git = require("node:child_process").execFileSync;
-git("git", ["init"], { cwd: gitRoot, stdio: "ignore" });
-git("git", ["config", "user.email", "control-room-test@example.invalid"], { cwd: gitRoot });
-git("git", ["config", "user.name", "Control Room Test"], { cwd: gitRoot });
-fs.writeFileSync(path.join(gitRoot, "allowed.md"), "before\n");
-git("git", ["add", "allowed.md"], { cwd: gitRoot });
-git("git", ["commit", "-m", "initial"], { cwd: gitRoot, stdio: "ignore" });
+function createGitRepo(directory, files) {
+  fs.mkdirSync(directory, { recursive: true });
+  git("git", ["init"], { cwd: directory, stdio: "ignore" });
+  git("git", ["config", "user.email", "control-room-test@example.invalid"], { cwd: directory });
+  git("git", ["config", "user.name", "Control Room Test"], { cwd: directory });
+  for (const [name, content] of Object.entries(files)) {
+    const target = path.join(directory, name);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, content);
+  }
+  git("git", ["add", "-A"], { cwd: directory });
+  git("git", ["commit", "-m", "initial"], { cwd: directory, stdio: "ignore" });
+}
+const gitRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-scope-"));
+createGitRepo(gitRoot, { "allowed.md": "before\n" });
 fs.writeFileSync(path.join(gitRoot, "allowed.md"), "after\n");
 fs.writeFileSync(path.join(gitRoot, "new.md"), "new file\n");
 const patchPath = path.join(gitRoot, "result.patch");
@@ -168,13 +177,27 @@ const packageResult = collectScopedPatch({ cwd: gitRoot, task: runnerTask, patch
 assert.equal(packageResult.ok, true, "changes inside the exact task allowlist should package");
 assert.match(fs.readFileSync(patchPath, "utf8"), /allowed\.md/);
 assert.match(fs.readFileSync(patchPath, "utf8"), /new\.md/);
+
+const destinationRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-apply-"));
+git("git", ["clone", gitRoot, destinationRoot], { stdio: "ignore" });
+const appliedResult = applyScopedPatch({ cwd: destinationRoot, task: runnerTask, patchPath });
+assert.equal(appliedResult.ok, true, "publisher must apply an allowlisted patch");
+assert.equal(fs.readFileSync(path.join(destinationRoot, "allowed.md"), "utf8"), "after\n");
+
+const maliciousRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-malicious-"));
+createGitRepo(maliciousRoot, { "allowed.md": "base\n" });
+const maliciousPatch = path.join(maliciousRoot, "outside.patch");
+fs.writeFileSync(maliciousPatch, "diff --git a/outside.md b/outside.md\nnew file mode 100644\n--- /dev/null\n+++ b/outside.md\n@@ -0,0 +1 @@\n+outside\n");
+const maliciousResult = applyScopedPatch({
+  cwd: maliciousRoot,
+  task: { ...runnerTask, allowedPaths: ["allowed.md"] },
+  patchPath: maliciousPatch
+});
+assert.equal(maliciousResult.ok, false, "publisher must reject patches that escape the task allowlist");
+assert.deepEqual(maliciousResult.unexpected, ["outside.md"]);
+
 const unexpectedRoot = fs.mkdtempSync(path.join(os.tmpdir(), "jj-runner-out-of-scope-"));
-git("git", ["init"], { cwd: unexpectedRoot, stdio: "ignore" });
-git("git", ["config", "user.email", "control-room-test@example.invalid"], { cwd: unexpectedRoot });
-git("git", ["config", "user.name", "Control Room Test"], { cwd: unexpectedRoot });
-fs.writeFileSync(path.join(unexpectedRoot, "allowed.md"), "base\n");
-git("git", ["add", "allowed.md"], { cwd: unexpectedRoot });
-git("git", ["commit", "-m", "initial"], { cwd: unexpectedRoot, stdio: "ignore" });
+createGitRepo(unexpectedRoot, { "allowed.md": "base\n" });
 fs.writeFileSync(path.join(unexpectedRoot, "outside.md"), "not allowed\n");
 const rejectedPackage = collectScopedPatch({
   cwd: unexpectedRoot,
@@ -185,7 +208,8 @@ const rejectedPackage = collectScopedPatch({
 assert.equal(rejectedPackage.ok, false, "out-of-scope changes must fail closed");
 assert.deepEqual(rejectedPackage.unexpected, ["outside.md"]);
 assert.equal(fs.existsSync(path.join(unexpectedRoot, "rejected.patch")), false, "rejected changes must not produce a patch");
-fs.rmSync(destinationRoot, { recursive: true, force: true });\nfs.rmSync(gitRoot, { recursive: true, force: true });
-fs.rmSync(unexpectedRoot, { recursive: true, force: true });
+for (const directory of [gitRoot, destinationRoot, maliciousRoot, unexpectedRoot]) {
+  fs.rmSync(directory, { recursive: true, force: true });
+}
 
 console.log("AI Control Room tests passed.");
