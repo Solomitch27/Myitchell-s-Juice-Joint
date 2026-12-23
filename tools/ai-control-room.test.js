@@ -126,7 +126,9 @@ assert.match(workflowText, /contents:\s*read/);
 assert.match(workflowText, /issues:\s*read/);
 assert.match(workflowText, /timeout-minutes:\s*5/);
 assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
-assert.doesNotMatch(workflowText, /pull_request_target|OPENAI_API_KEY|ANTHROPIC_API_KEY|secrets\./i);\nassert.match(workflowText, /Reject duplicate task IDs/);\nassert.match(workflowText, /search\.issuesAndPullRequests/);
+assert.doesNotMatch(workflowText, /pull_request_target|OPENAI_API_KEY|ANTHROPIC_API_KEY|secrets\./i);
+assert.match(workflowText, /Reject duplicate task IDs/);
+assert.match(workflowText, /search\.issuesAndPullRequests/);
 assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
 
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
