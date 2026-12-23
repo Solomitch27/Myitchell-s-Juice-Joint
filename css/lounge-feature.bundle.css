@@ -470,11 +470,6 @@ body{
  display:inline-block;width:25px;height:25px;font-size:0!important;
  background:url("../assets/optimized/luxury-casino-icon-grid.webp") 0 100%/300% 300% no-repeat;
 }
-#jj-sidebar .jj-nav-item[data-section="lounge"] .jj-nav-label:before{
- content:"";display:inline-block;width:24px;height:25px;margin-right:8px;vertical-align:middle;
- background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
- background-repeat:no-repeat;background-size:244px 81.3px;background-position:-82px -22px;
-}
 #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{
  display:block!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
  background-image:url("../assets/optimized/luxury-casino-icon-grid.webp")!important;
