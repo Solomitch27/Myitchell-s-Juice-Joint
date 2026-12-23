@@ -21,6 +21,19 @@ async function waitForBuild(){
  await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK,undefined,{timeout:30000});
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
+ await page.screenshot({path:"artifacts/lobby-desktop-1440x1000.png",fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ const mobileLobby=await page.evaluate(()=>{
+  const nav=document.querySelector("#jj-mobile-nav"),style=nav?getComputedStyle(nav):null,rect=nav?.getBoundingClientRect();
+  const labels=[...document.querySelectorAll("#jj-mobile-nav button small")].map(node=>node.textContent.trim());
+  return {viewport:window.innerWidth,documentWidth:document.documentElement.scrollWidth,navDisplay:style?.display,navRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height,bottom:rect.bottom}:null,labels};
+ });
+ report.mobileLobby=mobileLobby;
+ if(mobileLobby.navDisplay==="none"||!mobileLobby.navRect||mobileLobby.navRect.width===0||mobileLobby.navRect.height===0)report.errors.push("390px lobby: mobile dock is not visible");
+ if(mobileLobby.labels.length!==6||!mobileLobby.labels.includes("PROFILE"))report.errors.push("390px lobby: expected six bottom destinations including Profile, got "+JSON.stringify(mobileLobby.labels));
+ if(mobileLobby.documentWidth>mobileLobby.viewport+2)report.errors.push("390px lobby: horizontal overflow "+mobileLobby.documentWidth+"px > "+mobileLobby.viewport+"px");
+ await page.screenshot({path:"artifacts/lobby-mobile-390x844.png",fullPage:true});
+ await page.setViewportSize({width:1440,height:1000});
  for(const id of liveGames){
   const startErrors=errors.length;
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
