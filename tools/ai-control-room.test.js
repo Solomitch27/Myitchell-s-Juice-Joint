@@ -195,7 +195,7 @@ fs.rmSync(outputPath, { force: true });
 
 
 
-const { decodeTaskJson, collectScopedPatch, applyScopedPatch } = require("./ai-control-room-runner.js");
+const { decodeTaskJson, collectScopedPatch, applyScopedPatch, containsSecretLikeValue } = require("./ai-control-room-runner.js");
 const runnerTask = { ...acceptedEvent.task, worker: "claude", allowedPaths: ["allowed.md", "new.md"] };
 const encodedRunnerTask = Buffer.from(JSON.stringify(runnerTask), "utf8").toString("base64");
 assert.deepEqual(decodeTaskJson(encodedRunnerTask), runnerTask, "runner must decode validated task JSON");
@@ -203,6 +203,11 @@ assert.throws(() => decodeTaskJson("not-base64-json"), /task JSON/i, "malformed 
 assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, allowedPaths: ["../secrets.txt"] }), "utf8").toString("base64")), /task JSON/i);
 assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, issueNumber: 0 }), "utf8").toString("base64")), /task JSON/i);
 assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, baseRef: "feature/../../main" }), "utf8").toString("base64")), /task JSON/i);
+assert.equal(containsSecretLikeValue("sk-123456789012345678901234567890"), true);
+assert.equal(containsSecretLikeValue("ghp_123456789012345678901234567890"), true);
+assert.equal(containsSecretLikeValue("github_pat_123456789012345678901234567890"), true);
+assert.equal(containsSecretLikeValue("AKIA1234567890ABCDEF"), true);
+assert.equal(containsSecretLikeValue("ordinary source text and documentation"), false);
 const git = require("node:child_process").execFileSync;
 function createGitRepo(directory, files) {
   fs.mkdirSync(directory, { recursive: true });
