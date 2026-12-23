@@ -12,12 +12,12 @@ test.before(async () => {
 });
 
 class FairSessionDB {
-  constructor() {
-    this.session = {
+  constructor(withSession = true) {
+    this.session = withSession ? {
       id: 7, player_id: "player_test", server_seed: "server-seed",
       server_hash: "server-hash", client_seed: "client-seed",
       nonce: 0, active: 1, created_at: 1
-    };
+    } : null;
   }
   prepare(sql) {
     let args = [];
@@ -65,9 +65,9 @@ class FairSessionDB {
   }
 }
 
-async function request(db, path) {
+async function request(db, path, method = "POST") {
   return worker.fetch(new Request("https://example.test/api" + path, {
-    method: "POST", headers: { authorization: "Bearer " + "a".repeat(64) }
+    method, headers: { authorization: "Bearer " + "a".repeat(64) }
   }), { DB: db });
 }
 
@@ -88,4 +88,16 @@ test("concurrent seed rotations cannot leave multiple active sessions", async ()
   assert.deepEqual(statuses, [200, 409]);
   assert.equal(db.session.active, 1);
   assert.equal(db.session.nonce, 0);
+});
+
+test("concurrent first-session creation recovers the unique-index race", async () => {
+  const db = new FairSessionDB(false);
+  const responses = await Promise.all([
+    request(db, "/session", "GET"),
+    request(db, "/session", "GET")
+  ]);
+  assert.deepEqual(responses.map(r => r.status), [200, 200]);
+  const sessions = await Promise.all(responses.map(r => r.json()));
+  assert.equal(sessions[0].serverSeedHash, sessions[1].serverSeedHash);
+  assert.equal(db.session.active, 1);
 });
