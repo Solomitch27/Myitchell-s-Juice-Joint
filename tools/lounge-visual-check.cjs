@@ -90,6 +90,7 @@ async function inspect(browser, name, viewport, mobile) {
       sidebarLabels:[...document.querySelectorAll("#jj-sidebar .jj-nav-label")].map(el=>({text:el.textContent.trim(),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight})),
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
+      mobileNavTabs:[...document.querySelectorAll("#jj-mobile-nav > button.jj-mobile-tab")].map(button=>button.getAttribute("data-section")||button.getAttribute("data-drawer")),
       chatComposer:{tag:$("#jj-chat-compose textarea")?.tagName,rows:$("#jj-chat-compose textarea")?.rows},
       floorSimulation:{label:$("#jj-chat-tabs [data-chat-tab=ai]")?.textContent||$(".jj-chat-tabs [data-chat-tab=ai]")?.textContent,count:$("#jj-floor-roster-count")?.textContent||$(".jj-floor-roster-count")?.textContent,players:document.querySelectorAll("#jj-floor-roster .jj-floor-player").length},
       navEmblems:[...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),height:+el.getBoundingClientRect().height.toFixed(1),background:getComputedStyle(el).backgroundImage})),
@@ -102,6 +103,7 @@ async function inspect(browser, name, viewport, mobile) {
   });
   if (name === "tablet-landscape-1024" && (before.sidebar.rect.width < 190 || before.chat.rect.width < 230 || before.sidebarLabels.some(label=>label.clientWidth < 70))) report.errors.push(name + ": three-column tablet landscape rails are too narrow for readable navigation and chat.");
   if (name === "tablet-landscape-1024" && before.sidebarLabels.some(label=>label.scrollWidth>label.clientWidth+1)) report.errors.push(name + ": a tablet landscape sidebar label is clipped.");
+  if (["phone-390","tablet-portrait-768"].includes(name) && before.mobileNavTabs.length !== 6) report.errors.push(name + ": mobile dock must show all six emblems, including Profile.");
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "HOUSE SIMULATION") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
