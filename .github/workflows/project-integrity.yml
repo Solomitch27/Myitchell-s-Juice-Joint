@@ -37,7 +37,7 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
-      - name: Enforce zero-SVG policy and raster lobby heroes
+      - name: Enforce raster-only runtime art and raster lobby heroes
         run: |
           python3 - <<'PY'
           import re
@@ -45,9 +45,7 @@ jobs:
           from pathlib import Path
 
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
-          svg_assets = [path for path in tracked if path.lower().endswith(".svg")]
-          if svg_assets:
-              raise SystemExit("SVG assets remain in the repository:\n" + "\n".join(svg_assets))
+          svg_masters = [path for path in tracked if path.lower().endswith(".svg")]
 
           app_extensions = {".html", ".js", ".mjs", ".cjs", ".css"}
           app_files = [
@@ -75,7 +73,7 @@ jobs:
                   raise SystemExit(f"Lobby hero must be raster WebP, got: {url}")
               if not Path(asset).is_file():
                   raise SystemExit(f"Missing lobby hero asset: {asset}")
-          print(f"Zero-SVG policy passed: {len(svg_assets)} SVG assets and {len(references)} source references.")
+          print(f"Raster-only runtime policy passed: {len(svg_masters)} unreferenced source masters retained; {len(references)} active source references.")
           print("All six main lobby heroes are present raster WebP assets.")
           PY
       - name: Compile RTP reference simulator
