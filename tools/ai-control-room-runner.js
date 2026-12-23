@@ -10,7 +10,17 @@ function decodeTaskJson(encoded) {
     if (!task || !/^JJ-\d{8}-\d{3}$/.test(task.taskId) ||
         !["claude", "codex"].includes(task.worker) ||
         !/^feature\/[A-Za-z0-9._/-]{1,100}$/.test(task.baseRef) ||
-        !Array.isArray(task.allowedPaths) || task.allowedPaths.length < 1 || task.allowedPaths.length > 50) {
+        task.baseRef.includes("..") || task.baseRef.includes("//") || task.baseRef.endsWith("/") ||
+        !Number.isInteger(task.issueNumber) || task.issueNumber < 1 ||
+        typeof task.title !== "string" || task.title.length > 200 ||
+        typeof task.scope !== "string" || !task.scope.trim() || task.scope.length > 2000 ||
+        typeof task.acceptanceCriteria !== "string" || !task.acceptanceCriteria.trim() || task.acceptanceCriteria.length > 2000 ||
+        !Array.isArray(task.allowedPaths) || task.allowedPaths.length < 1 || task.allowedPaths.length > 50 ||
+        task.allowedPaths.some(filePath => typeof filePath !== "string" || filePath.length > 240 ||
+          filePath.startsWith("/") || filePath.includes("\\") || filePath === ".git" || filePath.startsWith(".git/") ||
+          filePath.split("/").some(part => !part || part === "." || part === "..") ||
+          Array.from(filePath).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) ||
+        new Set(task.allowedPaths).size !== task.allowedPaths.length) {
       throw new Error("invalid task fields");
     }
     return task;
