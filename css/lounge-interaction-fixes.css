@@ -94,7 +94,7 @@
 @media (min-width:1051px){
   #jj-app{
     grid-template-columns:200px minmax(0,1fr) 260px!important;
-    grid-template-rows:86px minmax(0,1fr) auto!important;
+    grid-template-rows:60px minmax(0,1fr) auto!important;
   }
   #jj-chat-panel{
     display:flex!important;
@@ -102,9 +102,9 @@
     grid-row:2!important;
     align-self:start!important;
     position:sticky!important;
-    top:86px!important;
+    top:60px!important;
     width:260px!important;
-    height:calc(100vh - 86px)!important;
+    height:calc(100vh - 60px)!important;
     min-height:0!important;
     margin:0!important;
     transform:none!important;
