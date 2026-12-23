@@ -29,7 +29,7 @@ function parseReview(raw) {
   }
   return value;
 }
-function buildReviewReport({ taskId, worker, reviewer, prUrl, changedPaths = [], review }) {
+function buildReviewReport({ taskId, worker, reviewer, prUrl, changedPaths = [], review, diffTruncated = false }) {
   if (!/^JJ-\d{8}-\d{3}$/.test(taskId || "")) throw new Error("task ID is invalid");
   if (!["claude", "codex"].includes(worker) || !["claude", "codex"].includes(reviewer) || worker === reviewer) {
     throw new Error("worker and independent reviewer must be different providers");
@@ -37,7 +37,10 @@ function buildReviewReport({ taskId, worker, reviewer, prUrl, changedPaths = [],
   if (!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+$/.test(prUrl || "")) {
     throw new Error("pull request URL is invalid");
   }
-  const parsed = typeof review === "string" ? parseReview(review) : review;
+  const parsedInput = typeof review === "string" ? parseReview(review) : review;
+  const parsed = diffTruncated
+    ? { ...parsedInput, verdict: "blocked", blockers: [...parsedInput.blockers, "The pull-request diff exceeded the review context limit and was truncated."] }
+    : parsedInput;
   const files = Array.isArray(changedPaths) ? changedPaths.slice(0, 50).map(file => "- " + tick + safe(file, 240) + tick).join("\n") : "";
   const findings = parsed.findings.length
     ? parsed.findings.map((item, index) => {
@@ -71,7 +74,8 @@ function main(env = process.env) {
   const decode = value => value ? JSON.parse(Buffer.from(value, "base64").toString("utf8")) : [];
   const report = buildReviewReport({
     taskId: env.TASK_ID, worker: env.WORKER, reviewer: env.REVIEWER, prUrl: env.PR_URL,
-    changedPaths: decode(env.CHANGED_PATHS_B64), review: env.REVIEW_JSON
+    changedPaths: decode(env.CHANGED_PATHS_B64), review: env.REVIEW_JSON,
+    diffTruncated: env.DIFF_TRUNCATED === "true"
   });
   process.stdout.write(report);
 }
