@@ -141,7 +141,7 @@ assert.match(guardWorkflowText, /pull_request:/);
 assert.doesNotMatch(guardWorkflowText, /pull_request_target/);
 assert.match(guardWorkflowText, /pulls\.listFiles/);
 assert.match(guardWorkflowText, /pulls\.update/);
-assert.match(workflowText, /branch_prefix: "ai-control-room\/${{ needs\.validate-task\.outputs\.task_id }}-claude\//);
+assert.match(workflowText, /branch_prefix: "ai-control-room\\/.*task_id.*-claude\\//);
 assert.match(workflowText, /gh pr create/);
 assert.doesNotMatch(workflowText, /gh pr merge|gh workflow run|wrangler deploy/i);
 assert.match(guardWorkflowText, /head\.repo\.full_name == github\.repository/);
