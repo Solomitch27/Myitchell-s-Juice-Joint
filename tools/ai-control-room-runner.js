@@ -4,10 +4,10 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const SECRET_PATTERNS = [
-  /\\bsk-[A-Za-z0-9_-]{20,}\\b/,
-  /\\bgh[pousr]_[A-Za-z0-9]{20,}\\b/,
-  /\\bgithub_pat_[A-Za-z0-9_]{20,}\\b/,
-  /\\bAKIA[0-9A-Z]{16}\\b/,
+  /\bsk-[A-Za-z0-9_-]{20,}\b/,
+  /\bgh[pousr]_[A-Za-z0-9]{20,}\b/,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
+  /\bAKIA[0-9A-Z]{16}\b/,
   /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
 ];
 
