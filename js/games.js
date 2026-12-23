@@ -26,7 +26,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "live",
     demo: true,
-    image: "assets/games/solos-stash.svg?v=20261221-artmatch1",
+    image: "assets/covers/solos-stash-cover.svg?v=20261223-art-audit1",
     chip: "assets/chips/solos-stash.svg?v=logo3",
     description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
     featured: true
@@ -40,7 +40,7 @@ window.JJ_GAMES = [
     cols: 3,
     status: "live",
     demo: true,
-    image: "assets/games/christmas-heist.svg?v=20261221-artmatch1",
+    image: "assets/optimized/neon-christmas-heist-slot-machine-1-.webp?v=20261223-art-audit1",
     chip: "assets/chips/christmas-heist.svg?v=logo3",
     description: "A cinematic North Pole vault job with loot symbols and a respin Hold & Win vault bonus.",
     featured: true
@@ -54,7 +54,7 @@ window.JJ_GAMES = [
     cols: 6,
     status: "live",
     demo: true,
-    image: "assets/games/bio-hazard.svg?v=20261221-artmatch1",
+    image: "assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=20261223-art-audit1",
     chip: "assets/chips/bio-hazard.svg?v=logo3",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
@@ -67,7 +67,7 @@ window.JJ_GAMES = [
     rows: 5,
     cols: 5,
     status: "coming-soon",
-    image: "assets/games/snowball-blitz.svg?v=20261221-artmatch1",
+    image: "assets/optimized/snowball-blitz-frostbound-fortune.webp?v=20261223-art-audit1",
     chip: "assets/chips/snowball-blitz.svg?v=logo3",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
@@ -79,7 +79,7 @@ window.JJ_GAMES = [
     type: "Blackjack",
     status: "live",
     demo: true,
-    image: "assets/games/midnight-blackjack.svg?v=20261221-artmatch1",
+    image: "assets/optimized/midnight-blackjack-emerald-casino-collection.webp?v=20261223-art-audit1",
     chip: "assets/chips/midnight-blackjack.svg?v=logo3",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: true
