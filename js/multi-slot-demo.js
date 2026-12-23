@@ -143,7 +143,7 @@
     const cols=active.spriteCols||4,rows=active.spriteRows||2;
     return active.spriteAtlas
       ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>'
-      : '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
+      : '<span class="jj-multi-symbol-label" role="img" aria-label="'+id+'">'+id.replace(/-/g," ")+'</span>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
