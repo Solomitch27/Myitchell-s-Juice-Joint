@@ -182,6 +182,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          EXISTING_PR_COUNT="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH_NAME" --state open --json number --jq length)"
+          if [ "$EXISTING_PR_COUNT" != "0" ] || git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+            echo "A task branch or open PR already exists; refusing to overwrite or duplicate it." >&2
+            exit 1
+          fi
           git commit -m "ai-control-room: $TASK_ID Claude task"
           git push origin "$BRANCH_NAME"
           PR_URL="$(gh pr create --base "$BASE_REF" --head "$BRANCH_NAME" --title "[$TASK_ID] Claude task" --body "Automated proposal for task $TASK_ID. Scope was checked against the task allowlist. No merge or deployment was performed. See issue #$ISSUE_NUMBER for the task record.")"
@@ -323,6 +328,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          EXISTING_PR_COUNT="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH_NAME" --state open --json number --jq length)"
+          if [ "$EXISTING_PR_COUNT" != "0" ] || git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+            echo "A task branch or open PR already exists; refusing to overwrite or duplicate it." >&2
+            exit 1
+          fi
           git commit -m "ai-control-room: $TASK_ID Codex task"
           git push origin "$BRANCH_NAME"
           PR_URL="$(gh pr create --base "$BASE_REF" --head "$BRANCH_NAME" --title "[$TASK_ID] Codex task" --body "Automated proposal for task $TASK_ID. Scope was checked against the task allowlist. No merge or deployment was performed. See issue #$ISSUE_NUMBER for the task record.")"
