@@ -74,6 +74,13 @@ assert.deepEqual(validateChangedPaths(validIssue.task.allowedPaths, ["index.html
 const codexIssue = parseTaskIssue({ title: "JJ-20261223-102: Add docs tests", body: issueBody.replaceAll("101", "102").replace("Worker: claude", "Worker: codex"), ...trustedMeta });
 assert.equal(codexIssue.ok, true, "Codex task should validate");
 assert.equal(codexIssue.task.worker, "codex");
+const manualIssue = parseTaskIssue({
+  title: "JJ-20261223-105: Free-mode task",
+  body: issueBody.replaceAll("101", "105").replace("Worker: claude", "Worker: manual"),
+  ...trustedMeta
+});
+assert.equal(manualIssue.ok, true, "manual task must validate without a provider runner");
+assert.equal(manualIssue.task.worker, "manual");
 const invalidCases = [
   [{ ...trustedMeta, actor: "random-user" }, "actor"],
   [{ ...trustedMeta, repository: "someone/else" }, "repository"],
@@ -122,6 +129,7 @@ assert.equal(validateIssueEvent({ ...validEvent, action: "edited" }, "Solomitch2
 assert.equal(validateIssueEvent({ ...validEvent, issue: { ...validEvent.issue, user: { login: "other-user" } } }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "non-owner issue must be rejected");
 
 const taskTemplate = fs.readFileSync(path.join(root, ".github", "ISSUE_TEMPLATE", "ai-control-room-task.md"), "utf8");
+assert.match(taskTemplate, /Worker:\\s*manual/, "task template should default to the no-cost manual worker");
 for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scope:", "Acceptance Criteria:"]) {
   assert.ok(taskTemplate.includes(field), "task issue template must include " + field);
 assert.match(taskTemplate, /Allowed Paths:\s*\n/, "task template must force an explicit file allowlist");
@@ -141,6 +149,9 @@ assert.match(workflowText, /timeout-minutes:\s*5/);
 assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
 assert.doesNotMatch(workflowText, /pull_request_target/i);
 assert.match(workflowText, /AI_CONTROL_ROOM_RUNNERS_ENABLED/);
+assert.match(workflowText, /Manual zero-cost mode/);
+assert.match(workflowText, /No API key or paid AI plan is required/);
+assert.doesNotMatch(workflowText, /Enable the runner only after the matching provider secret/);
 assert.ok(workflowText.includes("anthropics/claude-code-action/base-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23"));
 assert.ok(workflowText.includes("openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11"));
 assert.ok(workflowText.includes("actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"));
