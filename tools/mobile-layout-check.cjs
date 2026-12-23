@@ -118,6 +118,27 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  report.checks.push({name:"Solo's Stash cabinet, 20 original raster symbols and reachable close control on mobile",result:"PASS",state:solo});
  report.browserErrors=browserErrors;
  if(browserErrors.length)report.errors.push("Mobile browser errors: "+browserErrors.join(" | "));
+
+ // Exercise the portrait/landscape tablet boundary that previously had competing shell rules.
+ for(const width of [900,901,1023,1051]){
+  const bp=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+  await bp.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
+  await bp.waitForSelector("#jj-featured-games .jj-game-card",{timeout:30000});
+  const state=await bp.evaluate(()=>{
+   const app=document.querySelector("#jj-app"),sidebar=document.querySelector("#jj-sidebar"),chat=document.querySelector("#jj-chat-panel"),dock=document.querySelector("#jj-mobile-nav");
+   return {width:innerWidth,appDisplay:getComputedStyle(app).display,columns:getComputedStyle(app).gridTemplateColumns,
+    sidebarDisplay:getComputedStyle(sidebar).display,sidebarVisibility:getComputedStyle(sidebar).visibility,
+    chatDisplay:getComputedStyle(chat).display,chatVisibility:getComputedStyle(chat).visibility,
+    dockDisplay:getComputedStyle(dock).display,dockPosition:getComputedStyle(dock).position};
+  });
+  const portrait=width<=900;
+  if(portrait&&(state.appDisplay!=="block"||state.dockDisplay!=="flex"||state.sidebarVisibility!=="hidden"||state.chatVisibility!=="hidden"))
+   report.errors.push("Portrait tablet "+width+"px must use the drawer + bottom-dock layout: "+JSON.stringify(state));
+  if(!portrait&&(state.appDisplay!=="grid"||state.dockDisplay!=="none"||state.sidebarDisplay==="none"||state.chatDisplay==="none"))
+   report.errors.push("Landscape tablet/desktop "+width+"px must use the three-column layout: "+JSON.stringify(state));
+  report.checks.push({name:"Responsive shell at "+width+"px",result:report.errors.some(e=>e.includes(String(width)+"px"))?"FAIL":"PASS",state});
+  await bp.close();
+ }
  await page.close();
  await browser.close();
  fs.writeFileSync("artifacts/mobile-layout-report.json",JSON.stringify(report,null,2));
