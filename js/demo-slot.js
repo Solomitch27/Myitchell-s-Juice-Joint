@@ -61,7 +61,9 @@
     const root=$("jj-demo-reels");
     const frames=Array.isArray(steps)?steps:[];
     const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(!root||!frames.length||reduced){renderBoard(finalBoard);done();return;}
+    if(!root){done();return;}
+    if(reduced){renderBoard(finalBoard);done();return;}
+    if(!frames.length){animateBoard(finalBoard,done);return;}
     let index=0;
     function next(){
       if(index>=frames.length){renderBoard(finalBoard);done();return;}
