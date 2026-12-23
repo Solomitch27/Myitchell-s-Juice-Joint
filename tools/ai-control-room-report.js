@@ -70,7 +70,7 @@ function main(env = process.env) {
       prUrl: env.PR_URL,
       changedPaths: decodeList(env.CHANGED_PATHS_B64),
       verification: decodeList(env.VERIFICATION_B64),
-      blockers: decodeList(env.BLOCKERS_B64),
+      blockers: decodeList(env.BLOCKERS_B64).concat(env.BLOCKER ? [env.BLOCKER] : []),
       nextAction: env.NEXT_ACTION
     };
   }
