@@ -41,4 +41,53 @@ assert.deepEqual(validateControlRoom(unicodeRoot).errors, [], "Unicode and punct
 const missingRoot = fixture({ "README.md": "# AI Control Room\n" });
 assert.ok(validateControlRoom(missingRoot).errors.some(error => error.includes("INBOX.md")), "missing required files should be reported");
 for (const temp of [goodRoot, malformed, unicodeRoot, missingRoot]) fs.rmSync(temp, { recursive: true, force: true });
+
+const { parseTaskIssue } = require("./ai-control-room-issue.js");
+const issueBody = [
+  "<!-- AI_CONTROL_ROOM_TASK -->",
+  "Task ID: JJ-20261223-101",
+  "Worker: claude",
+  "Base Ref: feature/ai-control-room-foundation",
+  "Scope: Update only the Control Room documentation.",
+  "Acceptance Criteria: Add a concise operator guide.",
+  "<!-- /AI_CONTROL_ROOM_TASK -->"
+].join("\n");
+const trustedMeta = { actor: "Solomitch27", repository: "Solomitch27/Myitchell-s-Juice-Joint" };
+const validIssue = parseTaskIssue({ title: "JJ-20261223-101: Improve operator guide", body: issueBody, ...trustedMeta });
+assert.equal(validIssue.ok, true, "well-formed owner-authored Claude task should validate");
+assert.equal(validIssue.task.worker, "claude");
+assert.equal(validIssue.task.baseRef, "feature/ai-control-room-foundation");
+assert.match(validIssue.task.scope, /Control Room documentation/);
+const codexIssue = parseTaskIssue({ title: "JJ-20261223-102: Add docs tests", body: issueBody.replaceAll("101", "102").replace("Worker: claude", "Worker: codex"), ...trustedMeta });
+assert.equal(codexIssue.ok, true, "Codex task should validate");
+assert.equal(codexIssue.task.worker, "codex");
+const invalidCases = [
+  [{ ...trustedMeta, actor: "random-user" }, "actor"],
+  [{ ...trustedMeta, repository: "someone/else" }, "repository"],
+  [trustedMeta, "missing task metadata"],
+  [trustedMeta, "invalid task ID"],
+  [trustedMeta, "unsupported worker"],
+  [trustedMeta, "production base ref"],
+  [trustedMeta, "oversized body"],
+  [trustedMeta, "duplicate metadata"]
+];
+for (const [meta, kind] of invalidCases) {
+  let body = issueBody;
+  if (kind === "missing task metadata") body = "Just run this task please.";
+  if (kind === "invalid task ID") body = body.replace("JJ-20261223-101", "BAD-ID");
+  if (kind === "unsupported worker") body = body.replace("Worker: claude", "Worker: shell");
+  if (kind === "production base ref") body = body.replace("feature/ai-control-room-foundation", "main");
+  if (kind === "oversized body") body = body + "\n" + "x".repeat(20000);
+  if (kind === "duplicate metadata") body = body + "\n" + issueBody;
+  const result = parseTaskIssue({ title: "Test task", body, ...meta });
+  assert.equal(result.ok, false, kind + " must be rejected");
+  assert.ok(result.errors.length > 0, kind + " should return safe diagnostics");
+}
+const unicodeIssue = parseTaskIssue({
+  title: "JJ-20261223-103: Café review",
+  body: issueBody.replaceAll("101", "103").replace("Update only the Control Room documentation.", "Document the café workflow — don’t treat prose as commands."),
+  ...trustedMeta
+});
+assert.equal(unicodeIssue.ok, true, "Unicode scope prose should remain valid data");
+
 console.log("AI Control Room tests passed.");
