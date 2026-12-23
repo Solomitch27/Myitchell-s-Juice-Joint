@@ -151,6 +151,7 @@ assert.match(workflowText, /review-codex-with-claude:/);
 assert.match(workflowText, /output-schema-file: .github\/ai-control-room\/prompts\/review-report\.schema\.json/);
 assert.match(workflowText, /permission-profile: ":read-only"/);
 assert.match(workflowText, /--permission-mode plan/);
+assert.match(workflowText, /--output-format json/);
 assert.match(workflowText, /Post one consolidated task report/);
 assert.match(workflowText, /diff_truncated=true/);
 assert.match(workflowText, /DIFF_TRUNCATED:/);
