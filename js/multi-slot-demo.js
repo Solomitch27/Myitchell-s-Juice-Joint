@@ -20,7 +20,7 @@
       cols:5, rows:4, accent:"#10b981", glow:"#1c140d",
       cabinet:"assets/games/solos-stash.svg?v=reserve-cabinet1", art:"assets/symbols/solos-stash.svg?v=reserve-symbols1",
       symbols:["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"],
-      pay:{papers:3,grinder:4,ashtray:5,lighter:6,seal:8,bud:10,bullion:12,safe:15,reserve:20,wild:0,scatter:0},
+      pay:{papers:.05836,grinder:.06808,ashtray:.07785,lighter:.08762,seal:.10708,bud:.13629,bullion:.17522,safe:.23363,reserve:.31151,wild:0,scatter:0},
       min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,
       description:"Three or more matching reserve symbols anywhere pay. The emerald vault key SCATTER awards 10 Free Spins; each additional 3+ SCATTER retriggers 5. Gold WILD symbols expand to fill their reel and substitute for paying symbols."
     },
@@ -41,18 +41,6 @@
   function pick(cfg){
     if(cfg.id==="solos-stash"&&window.SOLO_STASH_ENGINE)return window.SOLO_STASH_ENGINE.randomSymbol();
     return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];
-  }
-  function expandSoloWilds(board,cfg){
-    if(cfg.id!=="solos-stash")return {board,wildCells:[],target:null};
-    const wildColumns=[];
-    for(let x=0;x<cfg.cols;x++)if(Array.from({length:cfg.rows},(_,y)=>board[y*cfg.cols+x]).includes("wild"))wildColumns.push(x);
-    if(!wildColumns.length)return {board,wildCells:[],target:null};
-    const counts={};
-    board.forEach(sym=>{if(sym!=="wild"&&sym!=="scatter")counts[sym]=(counts[sym]||0)+1;});
-    const target=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"crown";
-    const expanded=board.slice(),wildCells=[];
-    wildColumns.forEach(x=>{for(let y=0;y<cfg.rows;y++){const i=y*cfg.cols+x;expanded[i]="wild";wildCells.push(i);}});
-    return {board:expanded,wildCells,target};
   }
   function cells(cfg){return Array.from({length:cfg.cols*cfg.rows},()=>pick(cfg));}
   function clusters(board,cfg){
@@ -124,8 +112,8 @@
   }
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
-    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":sym==="scatter"?"FREE SPINS SCATTER":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
-    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. Gold WILD expands across its reel and substitutes for the most frequent paying symbol. Three SCATTER keys award 10 Free Spins; each 3+ SCATTER retriggers 5. Free Spins use the triggering wager and do not deduct credits.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
+    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":sym==="scatter"?"FREE SPINS SCATTER":Number(active.pay[sym]||0).toFixed(3)+"× / SYMBOL")+'</b></div>').join("");
+    const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay at the listed symbol multiplier times the match count (maximum five). Gold WILD expands across its reel and substitutes for the most frequent paying symbol. Three SCATTER keys award 10 Free Spins; each 3+ SCATTER retriggers 5. Free Spins use the triggering wager and do not deduct credits. Prototype math target: 96.5% estimated RTP; not certified.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
     const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
