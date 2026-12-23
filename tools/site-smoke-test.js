@@ -276,5 +276,5 @@ assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
 
 const sourceFiles=["index.html","js/app.js","js/games.js","js/navigation.js","js/lounge-chat.js","js/game-art.js","js/multi-slot-demo.js","css/style.css"];
-for(const path of sourceFiles){const source=read(path);assert.ok(!/\\.svg(?:[?#\"']|$)|<svg\\b|image\\/svg\\+xml|data:image\\/svg/i.test(source),"SVG reference or inline SVG remains in "+path);}
+for(const path of sourceFiles){const source=read(path).toLowerCase();assert.ok(!source.includes(".svg")&&!source.includes("<svg")&&!source.includes("image/svg+xml")&&!source.includes("data:image/svg"),"SVG reference or inline SVG remains in "+path);}
 console.log("Raster-only source check passed for the primary app shell and game UI.");
