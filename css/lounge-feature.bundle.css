@@ -219,8 +219,8 @@ body{
 
 /* Approved three-column shell: 200px rail / flexible floor / 260px chat. */
 @media(min-width:1051px){
-  #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:86px minmax(0,1fr)!important}
-  #jj-header{grid-column:1/4!important;grid-row:1!important;height:86px!important;min-height:86px!important}
+  #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:60px minmax(0,1fr)!important}
+  #jj-header{grid-column:1/4!important;grid-row:1!important;height:60px!important;min-height:60px!important}
   #jj-sidebar{grid-column:1!important;grid-row:2!important}
   #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
   #jj-chat-panel{display:block!important;grid-column:3!important;grid-row:2!important;min-width:0!important}
@@ -345,7 +345,7 @@ body{
 @media (min-width:1051px){
   #jj-app{
     grid-template-columns:200px minmax(0,1fr) 260px!important;
-    grid-template-rows:86px minmax(0,1fr) auto!important;
+    grid-template-rows:60px minmax(0,1fr) auto!important;
   }
   #jj-chat-panel{
     display:flex!important;
@@ -353,9 +353,9 @@ body{
     grid-row:2!important;
     align-self:start!important;
     position:sticky!important;
-    top:86px!important;
+    top:60px!important;
     width:260px!important;
-    height:calc(100vh - 86px)!important;
+    height:calc(100vh - 60px)!important;
     min-height:0!important;
     margin:0!important;
     transform:none!important;
@@ -485,8 +485,8 @@ body{
 #jj-mobile-nav .jj-mobile-tab{overflow:visible!important;min-width:0!important}
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
- #jj-app{grid-template-columns:200px minmax(0,1fr) 300px!important}
- #jj-chat-panel{width:300px!important;padding:14px!important;gap:12px!important}
+ #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important}
+ #jj-chat-panel{width:260px!important;padding:14px!important;gap:12px!important}
 }
 #jj-chat-panel{
  min-width:0!important;overflow:hidden!important;
