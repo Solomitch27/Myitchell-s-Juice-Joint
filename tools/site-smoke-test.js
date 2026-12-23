@@ -69,6 +69,7 @@ assert.ok(multi.includes("window.SOLO_STASH_ENGINE.evaluateBoard(board,wager)"),
 assert.ok(multi.includes("freeSpinWager=wager")&&multi.includes("isFreeSpin&&freeSpinWager>0?freeSpinWager"),"Solo's Stash Free Spins must retain the triggering wager");
 assert.ok(multi.includes("featureLocked")&&multi.includes("#jj-multi-ante"),"Solo's Stash must lock bet and ante controls during Free Spins");
 assert.ok(multi.includes("Free Spins are already running. Auto spins can resume after the feature.")&&multi.includes("[data-auto]"),"Solo's Stash must prevent auto-spin from interrupting Free Spins");
+assert.ok(multi.includes("freeSpinsRemaining>0&&!isFreeSpin")&&multi.includes("freeSpinsRemaining===0)spin()"),"Solo's Stash must guard direct and keyboard spins during Free Spins");
 
 const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
 for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);
