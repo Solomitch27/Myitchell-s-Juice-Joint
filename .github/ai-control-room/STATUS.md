@@ -1,25 +1,39 @@
 # AI Control Room Status
 
 - **Last updated:** 2026-12-23
-- **Stage:** 1 — shared coordination foundation complete; Stage 2 plan prepared for review.
-- **State:** Foundation and runner plan are isolated on the feature branch; nothing is merged or deployed.
+- **Stage:** Stage 2 runner automation and Stage 3 cross-assistant review are implemented in code; Stage 4 provider-backed demonstration is pending.
+- **State:** Isolated on the feature branch. Nothing is merged or deployed.
 - **Active branch:** `feature/ai-control-room-foundation`
-- **Completed task:** JJ-20261222-001 — Stage 1 foundation.
-- **Next task:** Review `docs/superpowers/plans/2026-12-23-ai-control-room-runners.md` before any Stage 2 implementation.
-- **Blockers:** Stage 2 needs plan approval and provider credentials configured privately by the user.
-- **API runners:** Not enabled; no model API calls are made by this branch.
-- **User approvals required:** All merges, deployments, production changes, live database changes, and wallet/balance changes.
+- **Active task:** JJ-20261223-001 — secure runners, independent review, and consolidated reporting.
+- **Provider execution:** Disabled by default. No OpenAI or Anthropic API calls have been made.
+- **Cross-review:** Claude proposals route to Codex review; Codex proposals route to Claude review. Review jobs are read-only and post one consolidated report to the originating task issue.
+- **Current blockers:** Feature branch must be reviewed and merged by the user before issue-triggered workflows are active. Provider secrets and spend limits must then be configured privately before the runner switch is enabled.
+- **User approvals required:** All merges, deployments, production changes, live database changes, and wallet/balance/reward changes.
 
-## Recent verified work
-- Seven shared coordination records and runner security guidance are present.
-- Deterministic validator and Node test suite are present.
-- GitHub Actions workflow uses `contents: read`, runs the test suite and validator, and contains no API secret configuration.
-- Latest completed foundation validation: [AI Control Room validation run #6](https://github.com/Solomitch27/Myitchell-s-Juice-Joint/actions/runs/51282250961) — **success**. A later documentation-only status update has a new validation run queued.
-- Compared with `audit/structure-cleanup-2026-12-22`: 14 files added; 0 modified; 0 deleted; no casino runtime files changed.
-- Stage 2 plan saved at `docs/superpowers/plans/2026-12-23-ai-control-room-runners.md`; no runner workflow or credential use is enabled.
+## Verified implementation
+
+- Owner-only GitHub Issue intake with strict task metadata validation and duplicate task-ID rejection.
+- Exact repository-relative file allowlists are checked before a runner patch can be published.
+- Claude and Codex run in separate bounded jobs; publisher jobs alone receive GitHub write permissions.
+- Claude output is packaged as a short-lived patch artifact; Codex returns a bounded unified diff.
+- Provider execution is gated by `AI_CONTROL_ROOM_RUNNERS_ENABLED=true`.
+- Independent opposite-provider review is read-only, uses a shared JSON schema, and is limited to a 180 KB diff context.
+- One consolidated task report includes the PR, changed files, independent review verdict, findings, evidence, blockers, and next action. A fallback blocked report is posted if review fails.
+- A workflow-run scope guard checks runner-created PRs because PR events created with `GITHUB_TOKEN` do not reliably start another workflow.
+- No merge, deployment, live database, wallet, balance, or reward action is automated.
+
+## Latest verification
+
+- **Workflow:** AI Control Room validation
+- **Run:** [#51287541958](https://github.com/Solomitch27/Myitchell-s-Juice-Joint/actions/runs/51287541958)
+- **Commit:** `5da89e9775770314048bbf7828a8044a6b54abf7`
+- **Result:** Success — Node test suite, workflow YAML parsing, and repository validator all passed.
+- **Limit:** This is static validation only. Provider execution and cross-review have not been exercised because credentials are not configured and the runner switch remains disabled.
 
 ## Next actions
-1. Review and approve the Stage 2 plan before implementation.
-2. If approved, configure provider credentials privately and set provider spend limits.
-3. Implement the two bounded task runners, then separately build Stage 3 automatic cross-assistant review and correction routing.
-4. Keep this branch isolated; do not merge or deploy without user approval.
+
+1. Review the isolated feature branch and its pull request.
+2. After user-approved merge, add `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` privately in GitHub Actions and configure provider spending limits.
+3. Enable `AI_CONTROL_ROOM_RUNNERS_ENABLED=true` only after both provider credentials are ready.
+4. Run one harmless documentation-only task and verify the complete assignment → execution → opposite-agent review → one-report flow.
+5. Stop for user approval. Do not merge or deploy the demonstration PR.
