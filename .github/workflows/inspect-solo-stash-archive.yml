@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pillow
       - name: Extract original artwork from committed source archive
         run: |
           python - <<'PY'
@@ -29,7 +33,7 @@ jobs:
                   raise SystemExit("Missing required original art: " + ", ".join(missing))
               (out / "cover.webp").write_bytes(z.read("solo-stash-cover.webp"))
               (out / "cabinet.webp").write_bytes(z.read("solo-stash-cabinet.webp"))
-              symbol_names = sorted(n for n in names if re.fullmatch(r"symbol-[a-z0-9-]+\\.webp", n))
+              symbol_names = sorted(n for n in names if n.startswith("symbol-") and n.endswith(".webp"))
               for name in symbol_names:
                   (symbols / name.removeprefix("symbol-")).write_bytes(z.read(name))
               for meta in ["README.txt", "manifest.json"]:
