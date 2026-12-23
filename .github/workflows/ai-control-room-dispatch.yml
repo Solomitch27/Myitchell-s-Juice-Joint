@@ -19,7 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      task_json: ${{ steps.validate.outputs.task_json }}\n      task_id: ${{ steps.validate.outputs.task_id }}\n      worker: ${{ steps.validate.outputs.worker }}\n      base_ref: ${{ steps.validate.outputs.base_ref }}\n      issue_number: ${{ steps.validate.outputs.issue_number }}\n      task_title_b64: ${{ steps.validate.outputs.task_title_b64 }}
+      task_json: ${{ steps.validate.outputs.task_json }}
+      task_id: ${{ steps.validate.outputs.task_id }}
+      worker: ${{ steps.validate.outputs.worker }}
+      base_ref: ${{ steps.validate.outputs.base_ref }}
+      issue_number: ${{ steps.validate.outputs.issue_number }}
+      task_title_b64: ${{ steps.validate.outputs.task_title_b64 }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,4 +37,20 @@ jobs:
         env:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: node tools/ai-control-room-dispatch.js\n      - name: Reject duplicate task IDs\n        uses: actions/github-script@v7\n        env:\n          TASK_ID: ${{ steps.validate.outputs.task_id }}\n          CURRENT_ISSUE: ${{ github.event.issue.number }}\n        with:\n          script: |\n            const query = `repo:${context.repo.owner}/${context.repo.repo} is:issue "${process.env.TASK_ID}" in:body`;\n            const { data } = await github.rest.search.issuesAndPullRequests({ q: query, per_page: 100 });\n            const current = Number(process.env.CURRENT_ISSUE);\n            const duplicates = data.items.filter(item => item.number !== current);\n            if (data.total_count > 100 || duplicates.length) {\n              core.setFailed("Task ID is already registered or the duplicate check exceeded its safe result limit.");\n            } else {\n              core.notice("Task ID is unique among indexed repository issues.");\n            }
+        run: node tools/ai-control-room-dispatch.js
+      - name: Reject duplicate task IDs
+        uses: actions/github-script@v7
+        env:
+          TASK_ID: ${{ steps.validate.outputs.task_id }}
+          CURRENT_ISSUE: ${{ github.event.issue.number }}
+        with:
+          script: |
+            const query = `repo:${context.repo.owner}/${context.repo.repo} is:issue "${process.env.TASK_ID}" in:body`;
+            const { data } = await github.rest.search.issuesAndPullRequests({ q: query, per_page: 100 });
+            const current = Number(process.env.CURRENT_ISSUE);
+            const duplicates = data.items.filter(item => item.number !== current);
+            if (data.total_count > 100 || duplicates.length) {
+              core.setFailed("Task ID is already registered or the duplicate check exceeded its safe result limit.");
+            } else {
+              core.notice("Task ID is unique among indexed repository issues.");
+            }
