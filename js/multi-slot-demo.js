@@ -280,7 +280,7 @@
     busy=true;if(!isFreeSpin){wagered+=wager;w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();}
     else {freeSpinsRemaining=Math.max(0,freeSpinsRemaining-1);say("FREE SPINS • "+(freeSpinsRemaining+1)+" REMAINING");}
     sync();playSound("spin");
-    let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false;
+    let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false,roundScatters=null;
     const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;if(active.id==="solos-stash"&&freeSpinsRemaining===0)freeSpinWager=0;sync();
       if(active.id==="solos-stash"&&freeSpinsRemaining>0){
         say("FREE SPINS • "+freeSpinsRemaining+" REMAINING");
@@ -294,6 +294,7 @@
         if(active.id==="solos-stash"){
           if(!window.SOLO_STASH_ENGINE)throw new Error("Solo's Stash math engine did not load.");
           const result=window.SOLO_STASH_ENGINE.evaluateBoard(board,wager);
+          roundScatters=result.scatters;
           board=result.board;
           if(result.wildCells.length){
             expandedWildUsed=true;
@@ -316,7 +317,7 @@
         if(round<20){const before=board.slice(),nextBoard=tumble(board,active,groups);replaySteps.push({board:before,hits:hits.slice(),nextBoard:nextBoard.slice(),win:cascadeWin});board=nextBoard;draw(board);$("#jj-multi-reels")?.classList.add("jj-tumble-drop");setTimeout(()=>{$("#jj-multi-reels")?.classList.remove("jj-tumble-drop");settle();},turbo?140:360);return;}
       }
       if(active.id==="solos-stash"){
-        const scatters=board.filter(sym=>sym==="scatter").length;
+        const scatters=roundScatters===null?board.filter(sym=>sym==="scatter").length:roundScatters;
         if(scatters>=3){
           const awarded=isFreeSpin?active.retriggerAward:active.freeSpinsAward;
           if(!isFreeSpin&&freeSpinsRemaining===0)freeSpinWager=wager;
