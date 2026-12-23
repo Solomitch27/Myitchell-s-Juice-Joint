@@ -4351,3 +4351,19 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 @media(prefers-reduced-motion:reduce){
  #jj-app *{scroll-behavior:auto!important}
 }
+
+
+/* SOLO'S STASH — emerald reserve cabinet integration */
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;opacity:.62}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art[hidden]{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-head,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-reel-wrap,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-controls,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-foot,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-note{position:relative;z-index:2}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap{background:linear-gradient(145deg,#071b13ed,#050907f2);border-color:#b88a48;box-shadow:inset 0 0 34px #000,0 0 18px #10b98125}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell{background:linear-gradient(145deg,#24382d,#0b110e 70%);border-color:#98713f}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-spin{background:linear-gradient(180deg,#f5d48e,#b87b32 58%,#573315);border-color:#ffdf9a;color:#1a1008}
+@media(max-width:650px){#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art{opacity:.25}#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-head{padding-top:2px}}
