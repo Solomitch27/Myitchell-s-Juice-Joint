@@ -27,6 +27,19 @@ test("three or more SCATTER keys award ten Free Spins",()=>{
   assert.equal(result.scatters,3);
   assert.equal(result.freeSpinsAward,10);
 });
+test("SCATTER keys are excluded from ordinary symbol payouts",()=>{
+  const board=["scatter","scatter","scatter","scatter","scatter","papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","papers","grinder","ashtray","lighter","seal","bud"];
+  const result=Engine.evaluateBoard(board,1);
+  assert.equal(result.freeSpinsAward,10);
+  assert.equal(result.wins.some(win=>win.symbol==="scatter"),false);
+});
+test("generated round payouts always respect the 500x cap",()=>{
+  const random=Engine.createRng(500);
+  for(let i=0;i<10000;i++){
+    const result=Engine.evaluateBoard(Engine.createBoard(random),1);
+    assert.ok(result.payout<=Engine.MAX_WIN);
+  }
+});
 test("the seeded one-million-spin audit is repeatable and near the 96.5% prototype target",()=>{
   const first=Engine.simulate({spins:1000000,seed:20261223,bet:1});
   const second=Engine.simulate({spins:1000000,seed:20261223,bet:1});
