@@ -1,6 +1,6 @@
 /* BLOCK 1 — responsive floor repair and readable type.
    Loaded last so earlier legacy media queries cannot undo the layout. */
-@media (min-width:761px) and (max-width:1023px){
+@media (min-width:761px) and (max-width:900px){
   html body #jj-app{display:block!important;min-height:100vh!important;padding-bottom:0!important}
   html body #jj-main{width:100%!important;max-width:100%!important;min-width:0!important;padding:18px 20px 112px!important}
   html body #jj-mobile-nav{
