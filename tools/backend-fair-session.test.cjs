@@ -12,7 +12,10 @@ test.before(async () => {
 });
 
 class FairSessionDB {
-  constructor(withSession = true) {
+  constructor(withSession = true, synchronizeRotations = false) {
+    this.synchronizeRotations = synchronizeRotations;
+    this.rotationArrivals = 0;
+    this.rotationGate = new Promise(resolve => { this.releaseRotationGate = resolve; });
     this.session = withSession ? {
       id: 7, player_id: "player_test", server_seed: "server-seed",
       server_hash: "server-hash", client_seed: "client-seed",
@@ -45,6 +48,11 @@ class FairSessionDB {
           return { meta: { changes: changed ? 1 : 0 } };
         }
         if (sql.includes("UPDATE fair_sessions SET active=0,revealed_seed=")) {
+          if (this.db.synchronizeRotations) {
+            this.db.rotationArrivals++;
+            if (this.db.rotationArrivals === 2) this.db.releaseRotationGate();
+            await this.db.rotationGate;
+          }
           const [seed, id] = args;
           const changed = this.db.session && this.db.session.id === id &&
             this.db.session.active === 1;
@@ -82,7 +90,7 @@ test("concurrent fairness rounds consume a nonce at most once", async () => {
 });
 
 test("concurrent seed rotations cannot leave multiple active sessions", async () => {
-  const db = new FairSessionDB();
+  const db = new FairSessionDB(true, true);
   const responses = await Promise.all([request(db, "/seed/rotate"), request(db, "/seed/rotate")]);
   const statuses = responses.map(r => r.status).sort();
   assert.deepEqual(statuses, [200, 409]);
