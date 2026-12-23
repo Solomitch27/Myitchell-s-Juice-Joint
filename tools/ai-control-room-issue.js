@@ -58,7 +58,7 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   for (const filePath of allowedPaths) {
     if (filePath.length > 240 || filePath.startsWith("/") || filePath.includes("\\") ||
         filePath.split("/").some(part => !part || part === "." || part === "..") ||
-        !/^[A-Za-z0-9._/-]+$/.test(filePath) || filePath === ".git" || filePath.startsWith(".git/")) {
+        /[\\u0000-\\u001F\\u007F]/.test(filePath) || filePath === ".git" || filePath.startsWith(".git/")) {
       errors.push("Allowed Paths: unsafe repository-relative path " + filePath);
     }
   }
