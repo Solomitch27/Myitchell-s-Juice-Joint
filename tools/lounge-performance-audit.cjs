@@ -72,12 +72,9 @@ async function profile(browser, name, viewport, mobile) {
             stats.styleRules++;
             const selector = rule.selectorText.replace(/\s+/g, " ").trim();
             selectorCounts.set(selector, (selectorCounts.get(selector) || 0) + 1);
-            for (let i = 0; i < rule.style.length; i++) {
-              if (rule.style.getPropertyPriority(rule.style[i]) === "important") {
-                importantDeclarationCount++;
-                stats.importantDeclarations++;
-              }
-            }
+            const importantCount = (rule.cssText.match(/!important/gi) || []).length;
+            importantDeclarationCount += importantCount;
+            stats.importantDeclarations += importantCount;
           }
           if (rule.cssRules) {
             try { visit(rule.cssRules, stats); } catch (_) {}
