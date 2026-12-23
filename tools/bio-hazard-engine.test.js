@@ -92,3 +92,13 @@ test("Bio Hazard replaces all card ranks with the nine custom lab pay symbols", 
     assert.equal(Object.hasOwn(Engine.CONFIG.pay, rank), false);
   }
 });
+
+test("custom symbol probabilities retain the calibrated total and four high-pay slots", () => {
+  const weights = Engine.CONFIG.weights;
+  const high = ["radioactiveBarrel","hazmatSuit","mutantSkull","containmentCore"];
+  const low = ["testTube","petriDish","hazardTape","syringe","gasMaskFilter"];
+  assert.equal(high.reduce((sum,id)=>sum+weights[id],0), 0.675);
+  assert.ok(Math.abs(low.reduce((sum,id)=>sum+weights[id],0)-0.28899085307753)<1e-12);
+  assert.ok(Math.abs(Object.values(weights).reduce((sum,n)=>sum+n,0)+Engine.CONFIG.wildChance+Engine.CONFIG.scatterChance+Engine.CONFIG.multiplierChance-1)<1e-12);
+  assert.equal(new Set(high.map(id=>Engine.CONFIG.pay[id].join(","))).size, 4);
+});
