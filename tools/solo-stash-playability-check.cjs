@@ -31,7 +31,7 @@ let browser;
  for(const word of ["EXPANDING WILD","VAULT KEY SCATTER","SCATTER keys award 10 Free Spins","96.5% estimated RTP"])if(!paytable.includes(word))throw new Error("Paytable missing required rule: "+word);
  await page.locator("#jj-multi-paytable").click();
  const before=await page.evaluate(()=>({balance:window.JJ_WALLET.getBalance(),wagered:window.JJ_WALLET.getTotalWagered()}));
- await page.evaluate(()=>{window.__soloOldRandom=Math.random;window.__soloRandomCalls=0;Math.random=()=>{const n=window.__soloRandomCalls++;return n<3||(n>=20&&n<23)?.999:.5;};});
+ await page.evaluate(()=>{window.__soloOldRandom=Math.random;window.__soloRandomCalls=0;Math.random=()=>{const n=window.__soloRandomCalls++;return n<3||(n>=80&&n<83)?.999:.5;};});
  await page.locator("#jj-multi-spin").click();
  await page.waitForFunction(()=>{const b=document.querySelector("#jj-multi-free-spins");return b&&!b.hidden&&b.textContent.includes("10");},undefined,{timeout:10000});
  const lock=await page.evaluate(()=>({betUp:document.querySelector("#jj-multi-up").disabled,betDown:document.querySelector("#jj-multi-down").disabled,max:document.querySelector("#jj-multi-max").disabled,ante:document.querySelector("#jj-multi-ante").disabled,spin:document.querySelector("#jj-multi-spin").disabled,auto:document.querySelector(".jj-couch-auto").disabled,close:document.querySelector("[data-multi-close]").disabled,reset:document.querySelector("#jj-multi-reset").disabled}));
