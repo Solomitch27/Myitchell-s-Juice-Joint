@@ -240,9 +240,9 @@ body{
   #jj-header{height:60px!important;min-height:60px!important}
   #jj-sidebar,#jj-chat-panel{position:fixed!important;top:60px!important}
   #jj-sidebar{left:0!important;transform:translateX(-105%)!important}
-  #jj-sidebar.jj-drawer-open{transform:translateX(0)!important}
+  
   #jj-chat-panel{right:0!important;transform:translateX(105%)!important}
-  #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}
+  
   #jj-main{padding-bottom:94px!important}
   #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
@@ -887,7 +887,7 @@ body{
   html body #jj-footer{padding-bottom:88px!important}
 }
 @media (min-width:1024px){
-  html body #jj-mobile-nav{display:none!important}
+  
 }
 /* More legible game-card copy without flattening the illustrated art. */
 html body #jj-main #jj-featured-games .jj-game-info h3,
