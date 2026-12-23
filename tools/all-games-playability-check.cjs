@@ -21,6 +21,16 @@ async function waitForBuild(){
  await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK,undefined,{timeout:30000});
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
+ const heroImages=page.locator(".jj-game-art > img");
+ for(let i=0;i<await heroImages.count();i++){
+  const image=heroImages.nth(i);
+  await image.scrollIntoViewIfNeeded();
+  try{await image.evaluate(img=>img.decode());}catch{}
+ }
+ const lobbyArt=await page.evaluate(()=>[...document.querySelectorAll(".jj-game-art > img")].map(img=>({game:img.closest(".jj-game-card")?.dataset.game,src:img.getAttribute("src"),loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth,height:img.naturalHeight})));
+ report.lobbyArt=lobbyArt;
+ if(lobbyArt.length<6||lobbyArt.some(image=>!image.loaded))report.errors.push("One or more lobby hero images failed to decode: "+JSON.stringify(lobbyArt.filter(image=>!image.loaded)));
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:"artifacts/lobby-desktop-1440x1000.png",fullPage:true});
  await page.setViewportSize({width:390,height:844});
  const mobileLobby=await page.evaluate(()=>{
