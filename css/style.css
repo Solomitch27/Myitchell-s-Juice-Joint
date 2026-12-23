@@ -1623,7 +1623,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-window[data-game="bio-hazard-1000"]{--game-accent:#a7f45b;--game-glow:#193b16;background:radial-gradient(ellipse at 50% 0%,#35571d,#090d09 68%)}
 .jj-multi-window[data-game="bio-hazard-1000"]:after{background-image:url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=art2")}
 .jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/optimized/neon-christmas-heist-slot-machine-1-.webp?v=art2")}
-@media(max-width:650px){.jj-multi-cell:before{inset:1px}.jj-multi-cell svg{width:96%;height:96%}}
+@media(max-width:650px){.jj-multi-cell:before{inset:1px}}
 
 
 /* MOBILE BETTING + AUTO-SPIN CONTROLS */
