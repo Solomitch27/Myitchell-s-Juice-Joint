@@ -326,4 +326,42 @@ const redactedReport = buildTaskReport({
 assert.doesNotMatch(redactedReport, /sk-123456789012345678901234567890|ghp_123456789012345678901234567890/);
 assert.match(redactedReport, /\[REDACTED\]/);
 
+
+const { parseReview, buildReviewReport } = require("./ai-control-room-review-report.js");
+const validReviewJson = JSON.stringify({
+  summary: "The proposal meets the task scope.",
+  findings: [],
+  verification: ["Reviewed the supplied diff only; no tests were executed."],
+  blockers: [],
+  verdict: "approve"
+});
+assert.equal(parseReview(validReviewJson).verdict, "approve");
+const consolidated = buildReviewReport({
+  taskId: "JJ-20261223-101",
+  worker: "claude",
+  reviewer: "codex",
+  prUrl: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint/pull/42",
+  changedPaths: ["docs/AI_CONTROL_ROOM_SPEC.md"],
+  review: validReviewJson
+});
+assert.match(consolidated, /consolidated task report/);
+assert.match(consolidated, /Independent reviewer:\*\* codex/);
+assert.match(consolidated, /Review verdict:\*\* \*\*APPROVE/);
+assert.throws(() => parseReview("{not-json}"), /valid JSON/);
+assert.throws(() => buildReviewReport({
+  taskId: "JJ-20261223-101", worker: "claude", reviewer: "claude",
+  prUrl: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint/pull/42",
+  review: validReviewJson
+}), /different providers/);
+const redactedReview = buildReviewReport({
+  taskId: "JJ-20261223-101", worker: "codex", reviewer: "claude",
+  prUrl: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint/pull/43",
+  review: JSON.stringify({
+    summary: "Token sk-123456789012345678901234567890 must not leak.",
+    findings: [], verification: [], blockers: [], verdict: "blocked"
+  })
+});
+assert.doesNotMatch(redactedReview, /sk-123456789012345678901234567890/);
+assert.match(redactedReview, /\[REDACTED\]/);
+
 console.log("AI Control Room tests passed.");
