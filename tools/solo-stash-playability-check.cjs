@@ -17,8 +17,8 @@ let browser;
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
  await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden&&root.querySelector(".jj-multi-window")?.dataset.game==="solos-stash";},undefined,{timeout:10000});
  await page.waitForFunction(()=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===20,undefined,{timeout:10000});
- const desktopLayout=await page.evaluate(()=>{const spin=document.querySelector("#jj-multi-spin").getBoundingClientRect(),row=document.querySelector(".jj-auto-row");return{spinBottom:spin.bottom,viewport:innerHeight,autoRowHidden:row.hidden};});
- if(desktopLayout.spinBottom>desktopLayout.viewport+1||!desktopLayout.autoRowHidden)throw new Error("Desktop controls are below the initial viewport or auto-spin choices are unexpectedly open: "+JSON.stringify(desktopLayout));
+ const desktopLayout=await page.evaluate(()=>{const spin=document.querySelector("#jj-multi-spin").getBoundingClientRect(),stop=document.querySelector("#jj-auto-stop").getBoundingClientRect(),row=document.querySelector(".jj-auto-row");return{spinBottom:spin.bottom,stopBottom:stop.bottom,viewport:innerHeight,autoRowHidden:row.hidden};});
+ if(desktopLayout.spinBottom>desktopLayout.viewport+1||desktopLayout.stopBottom>desktopLayout.viewport+1||!desktopLayout.autoRowHidden)throw new Error("Desktop controls are below the initial viewport or auto-spin choices are unexpectedly open: "+JSON.stringify(desktopLayout));
 
  const assetProbe=await page.evaluate(async()=>{const response=await fetch("assets/games/solos-stash.svg?v=reserve-cabinet1");return{ok:response.ok,status:response.status,type:response.headers.get("content-type"),sample:(await response.text()).slice(0,120)};});
  if(!assetProbe.ok)throw new Error("Solo cabinet asset request failed: "+JSON.stringify(assetProbe));
