@@ -8,6 +8,10 @@ on:
       - ".github/ai-control-room/**"
       - "tools/ai-control-room-check.js"
       - "tools/ai-control-room.test.js"
+      - "tools/ai-control-room-issue.js"
+      - "tools/ai-control-room-dispatch.js"
+      - ".github/workflows/ai-control-room-dispatch.yml"
+      - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/ai-control-room-check.yml"
   pull_request:
     paths:
