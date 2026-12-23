@@ -7,8 +7,9 @@ on:
       - "*.png"
       - "*.jpg"
       - "*.jpeg"
-      - "assets/chips/*.svg"
+      - "assets/chips/**.svg"
       - "tools/convert-chip-emblems.cjs"
+      - ".github/workflows/optimize-artwork.yml"
 permissions:
   contents: write
 concurrency:
