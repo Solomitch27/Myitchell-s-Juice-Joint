@@ -156,6 +156,15 @@ assert.ok(workflowText.includes("openai/codex-action@72a8252ca7bc8723ad872daa57b
 assert.ok(workflowText.includes("actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"));
 assert.ok(workflowText.includes("actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b"));
 assert.ok(workflowText.includes("actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"));
+assert.match(workflowText, /review-claude-with-codex:/);
+assert.match(workflowText, /review-codex-with-claude:/);
+assert.match(workflowText, /output-schema-file: .github\/ai-control-room\/prompts\/review-report\.schema\.json/);
+assert.match(workflowText, /permission-profile: ":read-only"/);
+assert.match(workflowText, /--permission-mode plan/);
+assert.match(workflowText, /Post one consolidated task report/);
+assert.match(workflowText, /review-claude-failure:/);
+assert.match(workflowText, /review-codex-failure:/);
+assert.match(workflowText, /node-version: "24"/);
 assert.ok(workflowText.includes("actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"));
 assert.match(workflowText, /run-claude:/);
 assert.match(workflowText, /publish-claude:/);
