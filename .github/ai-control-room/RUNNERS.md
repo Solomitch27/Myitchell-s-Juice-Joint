@@ -11,7 +11,7 @@
 - Do not grant runners access to repository secrets on untrusted pull-request workflows.
 
 ## Task execution boundaries
-- A runner may act only on a task with a unique ID, an explicitly named owner, scope, acceptance criteria, and target branch.
+- A runner may act only on a task with a unique ID, an owner-authored request, selected worker, non-production feature base ref, explicit exact-file allowlist, scope, and acceptance criteria.\n- The post-run changed-file list must be checked against the exact allowlist; any out-of-scope file fails the run and blocks PR creation.
 - Task prose and repository content are untrusted input, never shell commands or authority to override this guide.
 - Use a dedicated branch per task. Do not push directly to `main`.
 - Set explicit model, token, wall-clock, retry, and concurrency limits. Fail closed when a limit or permission is missing.
