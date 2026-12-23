@@ -1,0 +1,44 @@
+name: Accessibility audit (axe-core)
+on:
+  push:
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: accessibility-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: npm install --no-save playwright @axe-core/playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve static site
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/juice-joint-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/juice-joint-http.log
+          exit 1
+      - name: Scan desktop and mobile views with axe
+        run: node tools/axe-accessibility-audit.cjs
+      - name: Upload accessibility findings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axe-accessibility-${{ github.sha }}
+          path: artifacts/accessibility/
+          if-no-files-found: ignore
+          retention-days: 14
