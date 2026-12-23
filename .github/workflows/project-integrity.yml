@@ -46,6 +46,8 @@ jobs:
 
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
           svg_masters = [path for path in tracked if path.lower().endswith(".svg")]
+          if svg_masters:
+              raise SystemExit("SVG files are prohibited; rasterize or remove these assets:\\n" + "\\n".join(svg_masters))
 
           app_extensions = {".html", ".js", ".mjs", ".cjs", ".css"}
           app_files = [
@@ -73,7 +75,7 @@ jobs:
                   raise SystemExit(f"Lobby hero must be raster WebP, got: {url}")
               if not Path(asset).is_file():
                   raise SystemExit(f"Missing lobby hero asset: {asset}")
-          print(f"Raster-only runtime policy passed: {len(svg_masters)} unreferenced source masters retained; {len(references)} active source references.")
+          print(f"Zero-SVG policy passed: {len(svg_masters)} SVG files and {len(references)} active source references.")
           print("All six main lobby heroes are present raster WebP assets.")
           PY
       - name: Compile RTP reference simulator
