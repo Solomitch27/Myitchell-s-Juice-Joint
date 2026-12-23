@@ -46,7 +46,7 @@ Seed: `20261223`; sample: 1,000,000 paid rounds at 1-credit wager.
 | Total estimated RTP | **96.4864%** |
 | Scatter trigger rate | 0.3193% |
 | Paid-spin hit rate | 99.9839% |
-| Free Spins awarded | 31,930 |
+| Free Spins awarded | 32,510 |
 | 50×+ results (paid and free rounds) | 207 |
 | Largest observed paid-round win | 73.1367× |
 
