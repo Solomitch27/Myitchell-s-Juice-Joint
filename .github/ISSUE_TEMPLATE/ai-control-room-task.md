@@ -10,7 +10,7 @@ Describe the requested outcome and relevant context above the metadata block.
 Task ID: JJ-YYYYMMDD-###
 Worker: claude
 Base Ref: feature/ai-control-room-foundation
-Allowed Paths: docs/example.md;tools/example.js
+Allowed Paths:
 Scope: Describe exactly what files and behavior may change.
 Acceptance Criteria: List the observable conditions that must be met.
 <!-- /AI_CONTROL_ROOM_TASK -->
