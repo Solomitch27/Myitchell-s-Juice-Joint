@@ -2245,8 +2245,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* COUCH LOCK — original 3D PNG sprite atlas */
 #jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:var(--sprite-w,400%) var(--sprite-h,200%);background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
-#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell .jj-multi-symbol-art{background-image:url("../assets/optimized/solo-stash-symbol-atlas.webp")}
-#jj-multi-cabinet .jj-multi-window[data-game="christmas-heist"] .jj-multi-cell .jj-multi-symbol-art{background-image:url("../assets/optimized/christmas-heist-symbol-atlas.webp")}
+
+
 #jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-art{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
@@ -2513,7 +2513,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
@@ -3144,7 +3144,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
+  background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas8");
   background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
@@ -4101,7 +4101,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 #jj-sidebar{background:linear-gradient(180deg,#19151a,#111015)!important;border-right:1px solid #4b392d!important}
 #jj-chat-panel{background:linear-gradient(180deg,#19151b,#111015)!important;border-left:1px solid #4b392d!important}
 #jj-main{background:transparent}
-#jj-lounge-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;padding:clamp(20px,3vw,42px);height:clamp(220px,22vw,310px)!important;min-height:220px!important;max-height:310px!important;border:1px solid #92643a!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(14,11,13,.83) 44%,rgba(12,10,13,.18) 100%),url('../assets/lounge/midnight-lounge-hero.svg') center/cover no-repeat,radial-gradient(ellipse at 75% 30%,#614027,#151116 70%)!important;box-shadow:0 18px 42px #0008,inset 0 1px #fff2;margin:0 0 20px!important}
+#jj-lounge-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;padding:clamp(20px,3vw,42px);height:clamp(220px,22vw,310px)!important;min-height:220px!important;max-height:310px!important;border:1px solid #92643a!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(14,11,13,.83) 44%,rgba(12,10,13,.18) 100%),url('../assets/optimized/moody-luxurious-speakeasy-lounge.webp') center/cover no-repeat,radial-gradient(ellipse at 75% 30%,#614027,#151116 70%)!important;box-shadow:0 18px 42px #0008,inset 0 1px #fff2;margin:0 0 20px!important}
 #jj-lounge-banner:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#100d12a8,transparent 55%);pointer-events:none}
 .jj-hero-copy{position:relative;z-index:1;max-width:650px}
 .jj-hero-eyebrow{display:block;color:#e8a45e;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:12px}
@@ -4407,3 +4407,8 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 @media(prefers-reduced-motion:reduce){
  #jj-app *{scroll-behavior:auto!important}
 }
+
+/* Raster symbol artwork and accessible no-art fallback */
+#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-image{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #000d)}
+#jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-image{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
+#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-label{display:grid;place-items:center;width:100%;height:100%;padding:3px;color:#f6e5c5;font:900 clamp(8px,1.1vw,14px)/1.1 Georgia,serif;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;text-shadow:0 2px 5px #000}
