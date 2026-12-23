@@ -39,12 +39,7 @@
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   function pick(cfg){
-    if(cfg.id==="solos-stash"){
-      if(Math.random()<.045)return "wild";
-      if(Math.random()<.018)return "scatter";
-      const paying=cfg.symbols.filter(sym=>sym!=="wild"&&sym!=="scatter");
-      return paying[Math.floor(Math.random()*paying.length)];
-    }
+    if(cfg.id==="solos-stash"&&window.SOLO_STASH_ENGINE)return window.SOLO_STASH_ENGINE.randomSymbol();
     return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];
   }
   function expandSoloWilds(board,cfg){
@@ -302,21 +297,23 @@
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
-        let wildTarget=null;
         if(active.id==="solos-stash"){
-          const expanded=expandSoloWilds(board,active);
-          board=expanded.board;wildTarget=expanded.target;
-          if(expanded.wildCells.length){
-            expandedWildUsed=true;allHits.push(...expanded.wildCells);draw(board,expanded.wildCells);
-            say("EXPANDING WILD! "+expanded.wildCells.length+" GOLD WILD POSITIONS • "+String(wildTarget).toUpperCase()+" SUBSTITUTIONS");
+          if(!window.SOLO_STASH_ENGINE)throw new Error("Solo's Stash math engine did not load.");
+          const result=window.SOLO_STASH_ENGINE.evaluateBoard(board,wager);
+          board=result.board;
+          if(result.wildCells.length){
+            expandedWildUsed=true;
+            say("EXPANDING WILD! "+result.wildCells.length+" GOLD WILD POSITIONS • "+String(result.target||"RESERVE").toUpperCase()+" SUBSTITUTIONS");
           }
+          total+=result.payout;
+          allHits.push(...result.hits);
+          if(result.hits.length)draw(board,result.hits);
+        }else{
+          const counts={};board.forEach((s,i)=>{if(s!=="wild"&&s!=="scatter")(counts[s]??=[]).push(i);});
+          Object.entries(counts).forEach(([sym,idx])=>{
+            if(idx.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(idx.length,5);allHits.push(...idx);}
+          });
         }
-        const counts={};board.forEach((s,i)=>{if(s!=="wild"&&s!=="scatter")(counts[s]??=[]).push(i);});
-        Object.entries(counts).forEach(([sym,idx])=>{
-          const wilds=active.id==="solos-stash"&&sym===wildTarget?board.map((s,i)=>s==="wild"?i:-1).filter(i=>i>=0):[];
-          const matched=idx.concat(wilds);
-          if(matched.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(matched.length,5);allHits.push(...matched);}
-        });
       }else if(groups.length){
         const hits=groups.flatMap(g=>g.cells);allHits.push(...hits);
         const cascadeWin=groups.reduce((sum,g)=>sum+clusterPayout(g,wager,active),0);total+=cascadeWin;
