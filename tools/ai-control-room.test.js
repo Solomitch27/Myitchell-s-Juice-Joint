@@ -43,6 +43,7 @@ assert.ok(validateControlRoom(missingRoot).errors.some(error => error.includes("
 for (const temp of [goodRoot, malformed, unicodeRoot, missingRoot]) fs.rmSync(temp, { recursive: true, force: true });
 
 
+
 const { parseTaskIssue, validateChangedPaths } = require("./ai-control-room-issue.js");
 const issueBody = [
   "<!-- AI_CONTROL_ROOM_TASK -->",
@@ -60,7 +61,16 @@ assert.equal(validIssue.ok, true, "well-formed owner-authored Claude task should
 assert.equal(validIssue.task.worker, "claude");
 assert.equal(validIssue.task.baseRef, "feature/ai-control-room-foundation");
 assert.match(validIssue.task.scope, /Control Room documentation/);
-assert.deepEqual(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md", "tools/ai-control-room-issue.js"]);\nconst unicodePathIssue = parseTaskIssue({ title: "JJ-20261223-104: Art asset docs", body: issueBody.replace("docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js", "assets/Myitchell’s Logo.png"), ...trustedMeta });\nassert.equal(unicodePathIssue.ok, true, "safe Unicode and spaced repository paths should be accepted");\nassert.equal(validateChangedPaths(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md"]).ok, true);\nassert.deepEqual(validateChangedPaths(validIssue.task.allowedPaths, ["index.html"]).unexpected, ["index.html"]);
+assert.deepEqual(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md", "tools/ai-control-room-issue.js"]);
+const unicodePathIssue = parseTaskIssue({
+  title: "JJ-20261223-104: Art asset docs",
+  body: issueBody.replace("docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js", "assets/Myitchell’s Logo.png"),
+  ...trustedMeta
+});
+assert.equal(unicodePathIssue.ok, true, "safe Unicode and spaced repository paths should be accepted");
+assert.equal(validateChangedPaths(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md"]).ok, true);
+assert.deepEqual(validateChangedPaths(validIssue.task.allowedPaths, ["index.html"]).unexpected, ["index.html"]);
+
 const codexIssue = parseTaskIssue({ title: "JJ-20261223-102: Add docs tests", body: issueBody.replaceAll("101", "102").replace("Worker: claude", "Worker: codex"), ...trustedMeta });
 assert.equal(codexIssue.ok, true, "Codex task should validate");
 assert.equal(codexIssue.task.worker, "codex");
