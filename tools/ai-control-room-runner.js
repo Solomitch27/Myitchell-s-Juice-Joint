@@ -59,6 +59,21 @@ function collectScopedPatch({ cwd, task, patchPath, metadataPath }) {
   return { ok: true, changedPaths };
 }
 
+function applyScopedPatch({ cwd, task, patchPath }) {
+  if (!cwd || !task || !Array.isArray(task.allowedPaths) || !patchPath) {
+    throw new Error("patch application arguments are incomplete");
+  }
+  const applied = spawnSync("git", ["apply", "--index", patchPath], { cwd, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
+  if (applied.error || applied.status !== 0) {
+    return { ok: false, unexpected: [], reason: "patch could not be applied cleanly" };
+  }
+  const changedPaths = runGit(cwd, ["diff", "--cached", "--name-only", "-z", "HEAD"]).split("\\0").filter(Boolean);
+  const allowed = new Set(task.allowedPaths);
+  const unexpected = changedPaths.filter(filePath => !allowed.has(filePath));
+  if (unexpected.length) return { ok: false, unexpected, reason: "patch changes files outside the task allowlist" };
+  return { ok: true, changedPaths };
+}
+
 function main(env = process.env) {
   const task = decodeTaskJson(env.TASK_JSON);
   const result = collectScopedPatch({
@@ -76,5 +91,5 @@ function main(env = process.env) {
   process.stdout.write("Scoped patch packaged for task " + task.taskId + " (" + result.changedPaths.length + " files).\n");
 }
 
-module.exports = { decodeTaskJson, collectScopedPatch };
+module.exports = { decodeTaskJson, collectScopedPatch, applyScopedPatch };
 if (require.main === module) main();
