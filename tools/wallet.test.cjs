@@ -44,7 +44,7 @@ test("legacy wallet and Bonus Hunt migrate once without changing either source s
     { id: "saved-1", gameId: "bio-hazard-1000", gameTitle: "Bio Hazard 1000", betSize: 2, buyCost: 200, spinsAwarded: 15, status: "QUEUED" },
     { gameId: "couch-lock", gameTitle: "Couch Lock", betSize: 5 }
   ]);
-  const { wallet, localStorage } = createWallet({
+  const { wallet, localStorage, context } = createWallet({
     nyx1000_v2: walletSave,
     nyx_saved_bonuses_v1: huntSave,
     jj_demo_balance: "999",
@@ -75,6 +75,17 @@ test("legacy wallet and Bonus Hunt migrate once without changing either source s
   const backup = JSON.parse(localStorage.getItem("jj_legacy_import_backup_v1"));
   assert.equal(backup.values.jj_demo_balance, "999");
   assert.equal(backup.values.jj_demo_vault, "12");
+  const storageApi = context.NyxStorage;
+  assert.equal(storageApi.getWallet().balance, 12345.67);
+  const saved = storageApi.saveWallet({ ...storageApi.getWallet(), balance: 13000, vaultBalance: 900 });
+  assert.equal(saved.balance, 13000);
+  assert.equal(wallet.getBalance(), 13000);
+  assert.equal(wallet.getVault(), 900);
+  const savedBonuses = storageApi.saveBonuses([{ gameId: "bio-hazard-1000", gameTitle: "Bio Hazard 1000", betSize: 2 }]);
+  assert.equal(savedBonuses.length, 1);
+  assert.equal(storageApi.getBonuses()[0].gameTitle, "Bio Hazard 1000");
+  assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
+  assert.equal(localStorage.getItem("nyx_saved_bonuses_v1"), huntSave);
 });
 
 test("legacy migration is idempotent and never reimports over later wallet changes", () => {
