@@ -56,9 +56,9 @@ jobs:
             }
 
   runners-disabled:
-    name: Report validated task waiting for runner enablement
+    name: Confirm no-cost manual task intake
     needs: validate-task
-    if: needs.validate-task.result == 'success' && vars.AI_CONTROL_ROOM_RUNNERS_ENABLED != 'true'
+    if: needs.validate-task.result == 'success' && (needs.validate-task.outputs.worker == 'manual' || vars.AI_CONTROL_ROOM_RUNNERS_ENABLED != 'true')
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -75,7 +75,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: Number(process.env.ISSUE_NUMBER),
-              body: `AI Control Room accepted task ${process.env.TASK_ID} for ${process.env.WORKER}. The runner is currently disabled. No model API was called. Enable the runner only after the matching provider secret and spend limit are configured.`
+              body: process.env.WORKER === "manual" ? `AI Control Room accepted task ${process.env.TASK_ID} in **manual zero-cost mode**. No model API was called, no provider secret is needed, and no paid AI plan is required. The task is now recorded in this issue. ChatGPT can pick it up through the connected GitHub integration when the user asks to continue; Claude can optionally review it manually in its free chat. This issue does not trigger automatic model execution.` : `AI Control Room accepted task ${process.env.TASK_ID} for ${process.env.WORKER}. The paid API runner is disabled, so no model API was called. This task remains recorded for manual handling; no provider secret or paid plan is required for the manual workflow.`
             });
 
   run-claude:
