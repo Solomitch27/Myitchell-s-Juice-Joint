@@ -19,17 +19,21 @@ for(const [id,path] of rasterGameArt){
   assert.ok(fs.existsSync(path),"missing raster lobby artwork for "+id+": "+path);
   assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
-const walkFiles=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
-  if(entry.name===".git"||entry.name==="node_modules")return [];
-  const full=dir+"/"+entry.name;
-  return entry.isDirectory()?walkFiles(full):[full];
-});
-const repositoryFiles=walkFiles(".");
-const svgFiles=repositoryFiles.filter(path=>/\.svg$/i.test(path));
-assert.deepEqual(svgFiles,[],"repository must contain zero SVG assets");
-const sourceFiles=repositoryFiles.filter(path=>/\.(?:html|js|css|cjs)$/i.test(path)&&!path.endsWith("tools/site-smoke-test.js"));
-const svgReferences=sourceFiles.flatMap(path=>[...read(path).matchAll(/\.svg\b|<svg\b|image\/svg\+xml|data:image\/svg/ig)].map(match=>path+": "+match[0]));
-assert.deepEqual(svgReferences,[],"site source must contain zero SVG references");
+const gameChipArt=[
+  ["couch-lock","assets/chips/couch-lock.svg"],
+  ["solos-stash","assets/chips/solos-stash.svg"],
+  ["christmas-heist","assets/chips/christmas-heist.svg"],
+  ["bio-hazard-1000","assets/chips/bio-hazard.svg"],
+  ["snowball-blitz","assets/chips/snowball-blitz.svg"],
+  ["midnight-blackjack","assets/chips/midnight-blackjack.svg"]
+];
+for(const [id,path] of gameChipArt){
+  assert.ok(fs.existsSync(path),"missing original dedicated chip emblem for "+id+": "+path);
+  assert.ok(games.includes(path),"game registry must use its dedicated chip emblem for "+id);
+}
+const registryImages=[...games.matchAll(/image:\s*"([^"]+)"/g)].map(match=>match[1].split("?")[0]);
+assert.equal(registryImages.length,6,"the six-game registry must declare exactly six lobby hero images");
+assert.ok(registryImages.every(path=>/\.webp$/i.test(path)),"all six main lobby hero images must be raster WebP; small chip/brand/source SVGs are intentionally allowed");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 4×2 raster atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
