@@ -60,8 +60,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await sidebarToggle.click();
  await page.waitForFunction(()=>{
   const el=document.querySelector("#jj-sidebar"),r=el?.getBoundingClientRect();
-  const toggle=document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
-  return !!el?.classList.contains("jj-drawer-open")&&toggle?.getAttribute("aria-expanded")==="true"&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
+  return !!el?.classList.contains("jj-drawer-open")&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
  },undefined,{timeout:7000});
  const sidebarRect=await page.locator("#jj-sidebar").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(sidebarRect.width<=0||sidebarRect.left< -2||sidebarRect.right>392)report.errors.push("Sidebar drawer is outside/clipped from viewport: "+JSON.stringify(sidebarRect));
@@ -74,7 +73,8 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await chatToggle.click();
  await page.waitForFunction(()=>{
   const el=document.querySelector("#jj-chat-panel"),r=el?.getBoundingClientRect();
-  return !!el?.classList.contains("jj-drawer-open")&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
+  const toggle=document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
+  return !!el?.classList.contains("jj-drawer-open")&&toggle?.getAttribute("aria-expanded")==="true"&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
  },undefined,{timeout:7000});
  const chatRect=await page.locator("#jj-chat-panel").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(chatRect.width<=0||chatRect.left< -2||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped from viewport: "+JSON.stringify(chatRect));
