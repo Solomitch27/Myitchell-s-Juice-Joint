@@ -115,12 +115,17 @@ async function profile(browser, name, viewport, mobile) {
     const sourceCascade = await (async () => {
       const exactRuleCounts = new Map();
       const exactRuleRecords = new Map();
+      const sourceSelectorRecords = new Map();
       const unreadableSources = [];
       function visitSource(rules, source, context = []) {
         for (const rule of rules) {
           if (rule.selectorText && rule.style) {
             const selector = rule.selectorText.replace(/\s+/g, " ").trim();
             const declarations = rule.style.cssText.replace(/\s+/g, " ").trim();
+            const selectorRecord = sourceSelectorRecords.get(selector) || { selector, count: 0, rules: [] };
+            selectorRecord.count++;
+            selectorRecord.rules.push({ context: context.join(" && "), declarations, source });
+            sourceSelectorRecords.set(selector, selectorRecord);
             const signature = context.join(" && ") + "|" + selector + "|" + declarations;
             exactRuleCounts.set(signature, (exactRuleCounts.get(signature) || 0) + 1);
             const record = exactRuleRecords.get(signature) || { context: context.join(" && "), selector, declarations, sources: [] };
@@ -168,6 +173,7 @@ async function profile(browser, name, viewport, mobile) {
         duplicateExactRuleCount: [...exactRuleCounts.values()].filter(count => count > 1).length,
         repeatedExactRuleInstances: [...exactRuleCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
         duplicateExactRuleExamples: [...exactRuleRecords.values()].filter(record => record.sources.length > 1).slice(0, 40),
+        duplicateSelectorExamples: [...sourceSelectorRecords.values()].filter(record => record.count > 1).sort((a,b) => b.count - a.count).slice(0, 60),
         unreadableSources
       };
     })();
