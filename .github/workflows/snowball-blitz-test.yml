@@ -1,0 +1,55 @@
+name: Snowball Blitz engine and browser verification
+on:
+  push:
+    branches: [feature/ai-control-room-foundation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: snowball-blitz-verification
+  cancel-in-progress: true
+jobs:
+  snowball-blitz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: \${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check Snowball Blitz engine, shared slot UI and tests
+        run: |
+          node --check js/snowball-blitz-engine.js
+          node --check js/multi-slot-demo.js
+          node --check tools/snowball-blitz-engine.test.js
+          node --check tools/snowball-blitz-visual-check.cjs
+      - name: Run deterministic Snowball Blitz engine tests
+        run: node --test tools/snowball-blitz-engine.test.js
+      - name: Run full repository regression checks
+        run: node tools/site-smoke-test.js
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve the development branch locally
+        run: |
+          python3 -m http.server 8000 > /tmp/snowball-blitz-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/snowball-blitz-http.log
+          exit 1
+      - name: Test Snowball Blitz on mobile and desktop, including Free Spins
+        run: node tools/snowball-blitz-visual-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:8000/
+      - name: Upload browser screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snowball-blitz-visual-qa-\${{ github.sha }}
+          path: artifacts/
+          retention-days: 7
