@@ -136,7 +136,7 @@ const outputLine = fs.readFileSync(outputPath, "utf8").trim();
 assert.match(outputLine, /^task_json=[A-Za-z0-9+/=]+$/);
 const decodedTask = JSON.parse(Buffer.from(outputLine.slice("task_json=".length), "base64").toString("utf8"));
 assert.equal(decodedTask.taskId, acceptedEvent.task.taskId);
-assert.equal(decodedTask.issueNumber, 41);
+assert.equal(decodedTask.issueNumber, 41);\nassert.match(outputLine, /worker=claude/);\nassert.match(outputLine, /base_ref=feature\\/ai-control-room-foundation/);\nassert.match(outputLine, /issue_number=41/);
 assert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
