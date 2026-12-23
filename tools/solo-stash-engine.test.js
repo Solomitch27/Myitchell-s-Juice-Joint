@@ -46,6 +46,7 @@ test("the seeded one-million-spin audit is repeatable and near the 96.5% prototy
   assert.deepEqual(first,second);
   assert.ok(first.rtp>=.955&&first.rtp<=.975,"simulated RTP was "+(first.rtp*100).toFixed(4)+"%");
   assert.ok(first.triggerRate>0&&first.freeSpinsAwarded>0);
+  assert.ok(first.freeHitRate>0&&first.freeHitRate<=1,"Free Spin hit rate must use the full awarded-spin denominator");
   assert.ok(first.recentHits50x>0,"the math model must produce occasional 50x+ hits");
   assert.ok(first.paidMaxMultiplier>=50);
   assert.equal(first.wagered,1000000);
