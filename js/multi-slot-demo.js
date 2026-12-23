@@ -17,8 +17,8 @@
     },
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
-      cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
-      art:"assets/symbols/solos-stash.svg",
+      cols:5, rows:4, accent:"#10b981", glow:"#1c140d",
+      cabinet:"assets/games/solos-stash.svg?v=reserve-cabinet1", art:"assets/symbols/solos-stash.svg?v=reserve-symbols1",
       symbols:["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"],
       pay:{papers:3,grinder:4,ashtray:5,lighter:6,seal:8,bud:10,bullion:12,safe:15,reserve:20,wild:0,scatter:0},
       min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,
@@ -129,7 +129,7 @@
   }
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
-    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
+    const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":sym==="scatter"?"FREE SPINS SCATTER":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
     const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. Gold WILD expands across its reel and substitutes for the most frequent paying symbol. Three SCATTER keys award 10 Free Spins; each 3+ SCATTER retriggers 5. Free Spins use the triggering wager and do not deduct credits.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
     const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
@@ -222,8 +222,8 @@
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
     if(cabinetFrame){
-      cabinetFrame.hidden=id!=="couch-lock"||!active.cabinet;
-      if(id==="couch-lock"&&active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
+      cabinetFrame.hidden=!active.cabinet;
+      if(active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
     }
 
     win.dataset.game=id;
