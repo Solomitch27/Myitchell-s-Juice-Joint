@@ -100,7 +100,7 @@ async function inspect(browser, name, viewport, mobile) {
       gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.getAttribute("src")||i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
-  if (name === "tablet-landscape-1024" && (before.sidebar.rect.width < 165 || before.chat.rect.width < 230)) report.errors.push(name + ": three-column tablet landscape rails are too narrow for readable navigation and chat.");
+  if (name === "tablet-landscape-1024" && (before.sidebar.rect.width < 190 || before.chat.rect.width < 230 || before.sidebarLabels.some(label=>label.clientWidth < 70))) report.errors.push(name + ": three-column tablet landscape rails are too narrow for readable navigation and chat.");
   if (name === "tablet-landscape-1024" && before.sidebarLabels.some(label=>label.scrollWidth>label.clientWidth+1)) report.errors.push(name + ": a tablet landscape sidebar label is clipped.");
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "HOUSE SIMULATION") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
