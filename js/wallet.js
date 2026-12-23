@@ -370,7 +370,7 @@ window.NyxStorage = {
   },
   saveWallet(nextWallet) {
     if (!nextWallet || typeof nextWallet !== "object" || Array.isArray(nextWallet)) throw new TypeError("A wallet object is required.");
-    const current = this.getWallet(), next = { ...current, ...nextWallet };
+    const current = this.getWallet(), next = { ...current, ...nextWallet, stats: { ...(current.stats || {}), ...(nextWallet.stats || {}) } };
     delete next.pinHash;
     const numericFields = [
       ["balance", "jj_demo_balance"], ["vaultBalance", "jj_demo_vault"],
