@@ -242,29 +242,23 @@
   }
   function runGiftHoldFeature(seed,wager,done){
     const panel=$("#jj-bonus-stage");if(!panel){done(0);return;}
-    const coins=Array(active.cols*active.rows).fill(null);
-    const values=[1,2,3,5,8,10,15,20];
-    const value=()=>values[Math.floor(Math.random()*values.length)];
-    seed.forEach(i=>{coins[i]=value();});
-    let respins=3,round=0;
+    const engine=window.CHRISTMAS_HEIST_ENGINE;
+    if(!engine){done(0);say("CHRISTMAS HEIST ENGINE FAILED TO LOAD.");return;}
+    let state=engine.startHold(seed),round=0;
     panel.hidden=false;
     const paint=()=>{
-      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+coins.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span class="jj-bonus-symbol">'+symbolMarkup("gift")+'</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+coins.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
+      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+state.values.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span class="jj-bonus-symbol">'+symbolMarkup("gift")+'</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+state.values.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
     };
     paint();
     const step=()=>{
       setTimeout(()=>{
-        let landed=0;
-        coins.forEach((v,i)=>{
-          if(v===null&&Math.random()<.19){coins[i]=value();landed++;}
-        });
-        round++;
-        respins=landed?3:respins-1;
+        state=engine.respin(state);
+        round=state.round;
         paint();
-        say(landed?'BONUS RESPIN '+round+' • '+landed+' NEW LOOT LOCKED':'BONUS RESPIN '+round+' • NO NEW LOOT');
-        if(respins>0)step();
+        say(state.landed?'BONUS RESPIN '+round+' • '+state.landed+' NEW LOOT LOCKED':'BONUS RESPIN '+round+' • NO NEW LOOT');
+        if(state.respins>0)step();
         else{
-          const award=coins.reduce((sum,v)=>sum+(v||0),0)*wager;
+          const award=engine.payout(state,wager);
           panel.hidden=true;panel.innerHTML='';
           done(award);
         }
@@ -304,10 +298,9 @@
           allHits.push(...result.hits);
           if(result.hits.length)draw(board,result.hits);
         }else{
-          const counts={};board.forEach((s,i)=>{if(s!=="wild"&&s!=="scatter")(counts[s]??=[]).push(i);});
-          Object.entries(counts).forEach(([sym,idx])=>{
-            if(idx.length>=active.min){const mult=active.pay[sym]||1;total+=wager*mult*Math.min(idx.length,5);allHits.push(...idx);}
-          });
+          if(!window.CHRISTMAS_HEIST_ENGINE)throw new Error("Christmas Heist math engine did not load.");
+          const result=window.CHRISTMAS_HEIST_ENGINE.evaluateBoard(board,wager);
+          total+=result.payout;allHits.push(...result.hits);
         }
       }else if(groups.length){
         const hits=groups.flatMap(g=>g.cells);allHits.push(...hits);
@@ -327,8 +320,8 @@
         if(scatters>0&&scatters<3)say(scatters+" SCATTER KEY"+(scatters===1?"":"S")+" • "+(3-scatters)+" MORE TO UNLOCK FREE SPINS");
       }
       if(active.id==="christmas-heist"&&!bonusPlayed){
-        const gifts=board.map((sym,i)=>sym==="gift"?i:-1).filter(i=>i>=0);
-        if(gifts.length>=4){bonusPlayed=true;say("BONUS TRIGGERED • "+gifts.length+" GIFT COINS • HOLD & WIN");runGiftHoldFeature(gifts,wager,award=>{total+=award;finishRound();});return;}
+        const result=window.CHRISTMAS_HEIST_ENGINE.evaluateBoard(board,wager);
+        if(result.bonusTriggered){bonusPlayed=true;say("BONUS TRIGGERED • "+result.giftCount+" GIFT COINS • HOLD & WIN");runGiftHoldFeature(result.giftPositions,wager,award=>{total+=award;finishRound();});return;}
       }
       finishRound();
     };
