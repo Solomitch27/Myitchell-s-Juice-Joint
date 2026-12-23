@@ -37,21 +37,45 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
-      - name: Enforce raster lobby hero policy
+      - name: Enforce zero-SVG policy and raster lobby heroes
         run: |
           python3 - <<'PY'
           import re
+          import subprocess
           from pathlib import Path
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          svg_assets = [path for path in tracked if path.lower().endswith(".svg")]
+          if svg_assets:
+              raise SystemExit("SVG assets remain in the repository:\n" + "\n".join(svg_assets))
+
+          app_extensions = {".html", ".js", ".mjs", ".cjs", ".css"}
+          app_files = [
+              path for path in tracked
+              if (path == "index.html" or path.startswith(("js/", "css/", "backend/")))
+              and Path(path).suffix.lower() in app_extensions
+          ]
+          markers = (".svg", "<svg", "image/svg+xml", "data:image/svg")
+          references = []
+          for path in app_files:
+              source = Path(path).read_text(encoding="utf-8", errors="ignore").lower()
+              found = [marker for marker in markers if marker in source]
+              if found:
+                  references.append(f"{path}: {', '.join(found)}")
+          if references:
+              raise SystemExit("SVG markup or references remain in app source:\n" + "\n".join(references))
+
           source = Path("js/games.js").read_text()
-          heroes = re.findall(r'image:\s*"([^"]+)"', source)
+          heroes = re.findall(r'image:\\s*"([^"]+)"', source)
           if len(heroes) != 6:
               raise SystemExit(f"Expected six lobby hero images, found {len(heroes)}")
           for url in heroes:
-              path = url.split("?", 1)[0]
-              if not path.lower().endswith(".webp"):
+              asset = url.split("?", 1)[0]
+              if not asset.lower().endswith(".webp"):
                   raise SystemExit(f"Lobby hero must be raster WebP, got: {url}")
-              if not Path(path).is_file():
-                  raise SystemExit(f"Missing lobby hero asset: {path}")
+              if not Path(asset).is_file():
+                  raise SystemExit(f"Missing lobby hero asset: {asset}")
+          print(f"Zero-SVG policy passed: {len(svg_assets)} SVG assets and {len(references)} source references.")
           print("All six main lobby heroes are present raster WebP assets.")
           PY
       - name: Compile RTP reference simulator
