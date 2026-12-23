@@ -92,10 +92,6 @@
 
 /* Responsive shell corrections verified against the live 390px and 1440px captures. */
 @media (min-width:1051px){
-  #jj-app{
-    grid-template-columns:200px minmax(0,1fr) 260px!important;
-    grid-template-rows:60px minmax(0,1fr) auto!important;
-  }
   #jj-chat-panel{
     display:flex!important;
     grid-column:3!important;
