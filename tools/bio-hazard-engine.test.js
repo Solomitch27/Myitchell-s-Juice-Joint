@@ -80,3 +80,15 @@ test("tumble records each cascade board and its winning cells", () => {
     assert.equal(step.nextBoard.length, 5);
   }
 });
+
+test("Bio Hazard replaces all card ranks with the nine custom lab pay symbols", () => {
+  const expected = ["radioactiveBarrel","hazmatSuit","mutantSkull","containmentCore","testTube","petriDish","hazardTape","syringe","gasMaskFilter"];
+  for (const id of expected) {
+    assert.ok(Engine.CONFIG.weights[id] > 0, id+" has a configured weight");
+    assert.ok(Array.isArray(Engine.CONFIG.pay[id]), id+" has a paytable");
+  }
+  for (const rank of ["A","K","Q","J","10"]) {
+    assert.equal(Object.hasOwn(Engine.CONFIG.weights, rank), false);
+    assert.equal(Object.hasOwn(Engine.CONFIG.pay, rank), false);
+  }
+});
