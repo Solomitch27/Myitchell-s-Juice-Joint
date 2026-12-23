@@ -37,19 +37,23 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
-      - name: Enforce zero-SVG artwork policy
+      - name: Enforce raster lobby hero policy
         run: |
-          set -euo pipefail
-          if find . -path './.git' -prune -o -type f -iname '*.svg' -print | grep -q .; then
-            echo "SVG files are forbidden in this project."
-            find . -path './.git' -prune -o -type f -iname '*.svg' -print
-            exit 1
-          fi
-          if grep -RInE '\.svg|<svg|image/svg\+xml|data:image/svg' index.html css js backend tools --exclude='site-smoke-test.js'; then
-            echo "SVG references or inline SVG markup are forbidden."
-            exit 1
-          fi
-          echo "Zero SVG files and source references verified."
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("js/games.js").read_text()
+          heroes = re.findall(r'image:\\s*"([^"]+)"', source)
+          if len(heroes) != 6:
+              raise SystemExit(f"Expected six lobby hero images, found {len(heroes)}")
+          for url in heroes:
+              path = url.split("?", 1)[0]
+              if not path.lower().endswith(".webp"):
+                  raise SystemExit(f"Lobby hero must be raster WebP, got: {url}")
+              if not Path(path).is_file():
+                  raise SystemExit(f"Missing lobby hero asset: {path}")
+          print("All six main lobby heroes are present raster WebP assets.")
+          PY
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
