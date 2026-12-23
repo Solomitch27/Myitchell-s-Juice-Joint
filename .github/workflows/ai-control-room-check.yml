@@ -46,6 +46,7 @@ jobs:
       - name: Run control-room tests
         run: node tools/ai-control-room.test.js
       - name: Validate workflow YAML syntax
-        run: ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").each { |file| YAML.load_file(file, aliases: true); puts "Valid YAML: #{file}" }'
+        run: |
+          ruby -e 'require "yaml"; Dir.glob(".github/workflows/*.yml").each { |file| YAML.parse_file(file); puts "Parsed: #{file}" }'
       - name: Validate repository records
         run: node tools/ai-control-room-check.js
