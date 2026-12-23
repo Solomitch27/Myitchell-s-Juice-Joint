@@ -32,7 +32,7 @@ If the switch is off, a valid task issue receives a waiting-state comment and no
 - Claude runs in a separate job and opens a reviewable PR. Its PR branch includes the task ID.
 - Codex runs read-only and returns a unified patch. A separate publisher job applies the patch only after exact-path validation, then opens a reviewable PR.
 - The pull-request scope guard resolves the source task issue and closes a runner PR if any changed file falls outside the exact allowlist.
-- Runner output must include task ID, model identity, branch/PR, changed files, verification commands, results, and a concise handoff.
+- Both providers use the same normalized report format: task ID, model identity, state, branch/PR, changed files, verification, blockers, and next action. Secret-like strings are redacted before the report is written.
 - No runner can merge, deploy, publish, or change live database, wallet, balance, or reward behavior.
 
 ## Review and approval
