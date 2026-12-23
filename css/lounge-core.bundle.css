@@ -4318,398 +4318,6 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
  #jj-app *{scroll-behavior:auto!important}
 }
 
-/* SOURCE: css/lounge-refresh.css */
-/* THE MIDNIGHT LOUNGE — CONSOLIDATED RESPONSIVE DESIGN SYSTEM
-   One intentional layer over the legacy stylesheet. Game engines and wallet logic stay untouched. */
-:root{
- --jj-bg:#09090b;--jj-panel:#151218;--jj-panel-2:#1c1720;--jj-line:rgba(205,158,103,.22);
- --jj-line-hot:rgba(231,164,94,.48);--jj-orange:#f0782b;--jj-amber:#e6ad62;
- --jj-green:#79bd78;--jj-green-deep:#183b2a;--jj-text:#f4eee7;--jj-muted:#a99da2;
- --jj-shadow:0 18px 48px rgba(0,0,0,.36);
-}
-*{box-sizing:border-box}
-html{min-height:100%;background:var(--jj-bg);scroll-behavior:smooth}
-body{
- margin:0;color:var(--jj-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
- background:radial-gradient(ellipse at 50% -12%,rgba(113,57,103,.15),transparent 43%),
- linear-gradient(rgba(8,8,10,.94),rgba(8,8,10,.985)),
- url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp") center top/cover fixed;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
-#jj-app{
- width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
- display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
- grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
- background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
-}
-#jj-header{
- grid-column:1/-1!important;grid-row:1!important;position:sticky!important;top:0;z-index:80;
- height:72px!important;min-height:72px!important;padding:0 22px!important;display:flex!important;
- flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;
- background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
- box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
-}
-#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 226px;max-width:226px;min-width:0}
-#jj-header .jj-brand img{display:block;width:100%;max-width:226px;height:54px;object-fit:contain}
-#jj-header .jj-header-search{
- display:flex;align-items:center;gap:9px;flex:1 1 250px;max-width:440px;min-width:140px;height:41px;
- margin:0;padding:0 13px;border:1px solid rgba(202,157,104,.22);border-radius:10px;
- background:#171319;color:#d6c8b7
-}
-#jj-header .jj-header-search>span{font-size:19px;color:#dba76d}
-#jj-header .jj-header-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:13px}
-#jj-header .jj-header-search input::placeholder{color:#82767d}
-#jj-top-nav{display:none!important}
-#jj-header .jj-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
-#jj-header .jj-wallet-display{
- min-width:154px;padding:7px 12px;border:1px solid rgba(111,183,120,.48);border-radius:10px;
- background:linear-gradient(135deg,#1b3c2b,#102319 82%);
- box-shadow:inset 0 1px rgba(220,255,218,.08),0 0 22px rgba(61,139,82,.12)
-}
-#jj-header .jj-wallet-display span{display:block;color:#b7d5b6!important;font-size:9px;letter-spacing:1.15px}
-#jj-header .jj-wallet-display strong{display:block;margin-top:2px;color:#baf0a8!important;font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}
-#jj-header .jj-header-wallet{
- min-height:39px;padding:0 14px!important;border:1px solid #9b6033!important;border-radius:9px!important;
- background:linear-gradient(135deg,#a84f22,#713419)!important;color:#fff0df!important;font-size:10px;letter-spacing:.8px
-}
-#jj-header .jj-header-icon,#jj-header .jj-avatar-button{
- display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0!important;
- border:1px solid var(--jj-line)!important;border-radius:10px!important;background:#1c171e!important;color:#e9c18b!important
-}
-#jj-header .jj-header-icon:hover,#jj-header .jj-avatar-button:hover{border-color:var(--jj-amber)!important;background:#30201d!important}
-#jj-sidebar{
- grid-column:1!important;grid-row:2!important;position:sticky!important;top:72px!important;
- display:flex!important;flex-direction:column!important;width:auto;height:calc(100vh - 72px)!important;min-height:580px;
- overflow-y:auto;padding:23px 13px 16px!important;
- background:linear-gradient(180deg,rgba(22,18,23,.98),rgba(13,12,16,.98))!important;
- border-right:1px solid var(--jj-line)!important
-}
-.jj-sidebar-heading{margin:0 0 18px 8px!important;color:var(--jj-amber)!important;font-size:10px!important;letter-spacing:2.7px!important}
-#jj-sidebar nav{display:flex!important;flex-direction:column!important;gap:5px!important}
-#jj-sidebar nav button.jj-nav-item{
- display:flex!important;align-items:center;gap:12px;width:100%;min-height:44px;padding:9px 11px!important;
- border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;
- color:#c5b9ba!important;font-size:12px!important;font-weight:750!important;text-align:left
-}
-#jj-sidebar nav button.jj-nav-item .jj-nav-mark{
- display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border:1px solid rgba(211,157,95,.2);
- border-radius:8px;background:rgba(197,126,62,.08);color:#e5ad68;font-size:14px
-}
-#jj-sidebar nav button.jj-nav-item:hover{color:#fff!important;background:rgba(116,67,43,.19)!important;border-color:rgba(208,146,81,.28)!important}
-#jj-sidebar nav button.jj-nav-item.active{
- color:#ffe2bd!important;background:linear-gradient(100deg,rgba(120,65,37,.34),rgba(42,29,31,.62))!important;
- border-color:rgba(223,155,85,.5)!important;box-shadow:inset 3px 0 0 var(--jj-orange),0 5px 18px rgba(0,0,0,.16)
-}
-.jj-drop-countdown{
- margin-top:auto!important;padding:14px!important;border:1px solid rgba(220,151,76,.3)!important;border-radius:12px!important;
- background:linear-gradient(145deg,rgba(63,38,28,.8),rgba(23,17,22,.95))!important
-}
-.jj-drop-countdown span{color:#e9ad67!important;font-size:9px;letter-spacing:1px}
-.jj-drop-countdown strong{display:block;margin:7px 0 3px;color:#f5e8d9;font-size:13px}
-.jj-drop-countdown b{color:#aee39c;font-size:18px;font-variant-numeric:tabular-nums}
-#jj-main{
- grid-column:2!important;grid-row:2!important;min-width:0!important;padding:20px clamp(16px,2vw,30px) 34px!important;
- overflow-x:clip;background:transparent!important
-}
-#jj-lounge-banner{
- position:relative;isolation:isolate;display:flex;align-items:center;min-height:265px!important;
- height:clamp(245px,21vw,320px)!important;max-height:320px!important;margin:0 0 22px!important;
- padding:clamp(24px,3vw,44px)!important;overflow:hidden;border:1px solid rgba(219,154,86,.55)!important;
- border-radius:18px!important;background:
- linear-gradient(90deg,rgba(8,7,9,.9) 0%,rgba(8,7,9,.66) 42%,rgba(8,7,9,.12) 100%),
- linear-gradient(0deg,rgba(8,7,9,.35),transparent 48%),
- url("../assets/optimized/welcome-to-the-juice-joint.webp") center/cover no-repeat!important;
- box-shadow:var(--jj-shadow),inset 0 1px rgba(255,225,183,.1)
-}
-.jj-hero-copy{position:relative;z-index:3;max-width:min(650px,78%)!important}
-.jj-hero-eyebrow{color:#efad66!important;font-size:10px!important;font-weight:900;letter-spacing:2px!important}
-.jj-hero-copy h1{max-width:620px;margin:12px 0 10px!important;color:#fff3e6!important;font:700 clamp(30px,3.4vw,49px)/1.04 Georgia,serif!important;letter-spacing:.4px}
-.jj-hero-copy h1 em{color:#f1a04e!important;font-style:normal;text-shadow:0 2px 18px rgba(240,120,43,.22)}
-.jj-hero-copy p{max-width:490px;color:#d4c2b5!important;font-size:13px!important;line-height:1.65!important}
-.jj-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.jj-hero-cta,.jj-hero-secondary{
- display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 17px!important;
- border-radius:9px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.8px;
- transition:transform .18s,border-color .18s,filter .18s
-}
-.jj-hero-cta{border:1px solid #ffb36b!important;background:linear-gradient(120deg,#ed792c,#a94c20)!important;color:#fff8ed!important;box-shadow:0 7px 22px rgba(201,86,35,.22)}
-.jj-hero-secondary{border:1px solid rgba(217,165,112,.42)!important;background:rgba(25,20,26,.78)!important;color:#f1d9bd!important}
-.jj-hero-cta:hover,.jj-hero-secondary:hover{transform:translateY(-2px);filter:brightness(1.1)}
-.jj-hero-stamp{border-color:rgba(225,162,92,.55)!important;background:rgba(17,13,18,.72)!important;box-shadow:0 0 30px rgba(216,128,57,.12)}
-.jj-lobby-tools{
- display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px!important;padding:11px 13px!important;
- border:1px solid var(--jj-line)!important;border-radius:13px!important;background:rgba(20,17,22,.9)!important;
- box-shadow:0 8px 24px rgba(0,0,0,.16)
-}
-.jj-lobby-search{
- display:flex;align-items:center;gap:9px;flex:1 1 220px;max-width:360px;min-height:39px;padding:0 11px;
- border:1px solid rgba(200,153,98,.2);border-radius:9px;background:#100e12;color:#dca66c
-}
-.jj-lobby-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:12px}
-.jj-lobby-search input::placeholder{color:#82767d}
-.jj-category-tabs{display:flex;align-items:center;gap:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.jj-category-tabs::-webkit-scrollbar{display:none}
-.jj-category-tabs button{
- flex:0 0 auto;min-height:34px;padding:0 11px!important;border:1px solid transparent!important;border-radius:8px!important;
- background:transparent!important;color:#aa9ca0!important;font-size:9px!important;font-weight:900;letter-spacing:.65px;white-space:nowrap
-}
-.jj-category-tabs button:hover,.jj-category-tabs button.active{border-color:rgba(225,156,86,.43)!important;background:rgba(120,67,40,.24)!important;color:#ffe0b5!important}
-.jj-floor-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 14px}
-.jj-floor-heading>div>span{color:#d69a5a;font-size:9px;font-weight:900;letter-spacing:1.8px}
-.jj-floor-heading h1{margin:5px 0 0;color:#f7eee5;font:700 clamp(19px,2vw,25px) Georgia,serif;letter-spacing:.7px}
-.jj-view-all{border:0;background:transparent;color:#e9ad6b;font-size:10px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
-#jj-featured-games{
- display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:11px!important;margin:0 0 23px!important
-}
-#jj-featured-games .jj-game-card{
- position:relative;display:flex;flex-direction:column;min-width:0;height:auto!important;overflow:hidden;
- border:1px solid rgba(198,153,103,.3)!important;border-radius:13px!important;
- background:linear-gradient(155deg,#211a21,#121015 72%)!important;
- box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .2s,border-color .2s,box-shadow .2s
-}
-#jj-featured-games .jj-game-card:hover{transform:translateY(-3px);border-color:rgba(234,164,91,.68)!important;box-shadow:0 16px 34px rgba(0,0,0,.36),0 0 22px rgba(215,126,57,.1)}
-#jj-featured-games .jj-game-art{
- position:relative!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1.6/1;
- border:0!important;border-bottom:1px solid rgba(220,153,83,.24)!important;background:#100d12!important;overflow:hidden
-}
-#jj-featured-games .jj-game-art>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;transition:transform .35s ease;filter:saturate(1.08)}
-#jj-featured-games .jj-game-card:hover .jj-game-art>img{transform:scale(1.045)}
-#jj-featured-games .jj-game-status{
- display:block!important;position:absolute;top:8px;left:8px;z-index:4;padding:5px 7px!important;
- border:1px solid rgba(224,162,97,.45)!important;border-radius:6px!important;background:rgba(13,12,14,.88)!important;
- color:#f4c184!important;font-size:8px!important;letter-spacing:.7px
-}
-#jj-featured-games .jj-game-chip,#jj-featured-games .jj-art-caption{display:none!important}
-#jj-featured-games .jj-game-info{display:block!important;min-width:0;padding:10px 11px 11px!important;background:linear-gradient(180deg,rgba(30,24,29,.98),rgba(17,15,19,.99))}
-#jj-featured-games .jj-game-info h3{margin:0 0 6px!important;color:#f5eee8!important;font:700 13px/1.2 Georgia,serif!important}
-#jj-featured-games .jj-game-type{display:block;color:#dba363!important;font-size:8px!important;font-weight:900;letter-spacing:.45px;line-height:1.4}
-#jj-featured-games .jj-game-description{margin:6px 0 8px!important;color:#a99da2!important;font-size:9px!important;line-height:1.4}
-#jj-featured-games .jj-card-actions{display:flex;align-items:center;gap:5px}
-#jj-featured-games .jj-card-actions .jj-game-button{
- flex:1;min-width:0;min-height:33px!important;margin-top:3px!important;padding:0 7px!important;
- border:1px solid rgba(220,151,77,.56)!important;border-radius:8px!important;
- background:linear-gradient(110deg,#5a351f,#32221d)!important;color:#f6d2a0!important;font-size:8px!important;font-weight:900;letter-spacing:.45px
-}
-#jj-featured-games .jj-game-button:hover:not(:disabled){background:linear-gradient(110deg,#864a26,#51301e)!important;color:#fff!important}
-#jj-featured-games .jj-card-actions .jj-icon-action{
- display:grid;place-items:center;flex:0 0 29px;width:29px;height:31px;padding:0;border:1px solid rgba(201,154,101,.24);
- border-radius:8px;background:rgba(10,9,12,.62);color:#e8bb7d
-}
-#jj-featured-games .jj-card-actions .jj-icon-action.queued{border-color:#8fc98c;background:rgba(40,92,53,.24);color:#b8e9ad}
-#jj-featured-games .jj-game-card[hidden]{display:none!important}
-.jj-compact-feature-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:20px 0 22px!important;align-items:stretch}
-.jj-compact-feature{
- position:relative;min-width:0;overflow:hidden;padding:15px!important;border:1px solid var(--jj-line)!important;border-radius:12px!important;
- background:linear-gradient(145deg,rgba(31,25,31,.97),rgba(17,15,19,.97))!important;box-shadow:0 8px 22px rgba(0,0,0,.16)
-}
-.jj-compact-feature::after{content:"";position:absolute;right:-30px;bottom:-48px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(221,143,65,.1),transparent 68%);pointer-events:none}
-.jj-compact-feature>span{display:block;color:#d9a365!important;font-size:9px!important;font-weight:900;letter-spacing:1px}
-.jj-compact-feature>strong{display:block;margin:9px 0;color:#f6eee5!important;font-size:18px!important;font-variant-numeric:tabular-nums}
-.jj-compact-wallet{border-color:rgba(106,178,117,.4)!important;background:linear-gradient(145deg,rgba(27,61,42,.92),rgba(16,31,24,.97))!important}
-.jj-compact-wallet>strong{color:#b8eda9!important}
-.jj-compact-feature button{position:relative;z-index:1;min-height:31px;margin:6px 5px 0 0;padding:0 9px!important;border:1px solid rgba(218,155,91,.28)!important;border-radius:7px!important;background:rgba(12,11,14,.5)!important;color:#e9c18e!important;font-size:8px!important;font-weight:900}
-.jj-compact-feature p{color:#aa9da3;font-size:10px}
-.jj-compact-progress{height:5px;margin:9px 0;border-radius:9px;background:#342c31;overflow:hidden}
-.jj-compact-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e47731,#f0bd72)}
-.jj-lounge-signoff{display:flex;flex-direction:column;align-items:center;gap:7px;margin:24px 0 8px;padding:18px;border-top:1px solid rgba(201,153,99,.18);text-align:center}
-.jj-lounge-signoff span{color:#dba05e;font-size:9px;letter-spacing:2px;font-weight:900}
-.jj-lounge-signoff strong{color:#e8d7c3;font:700 15px Georgia,serif;letter-spacing:1px}
-.jj-lounge-signoff p{margin:0;color:#887d82;font-size:9px}
-#jj-chat-panel{
- grid-column:3!important;grid-row:2!important;position:sticky!important;top:72px!important;
- display:flex!important;flex-direction:column!important;width:auto!important;height:calc(100vh - 72px)!important;min-height:580px!important;
- padding:13px!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(23,19,25,.98),rgba(13,12,16,.98))!important;
- border-left:1px solid var(--jj-line)!important
-}
-.jj-chat-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important;flex:0 0 auto;margin-bottom:12px!important;padding:4px!important;border:1px solid rgba(200,153,98,.16);border-radius:10px;background:#100e12}
-.jj-chat-tabs button{min-height:34px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#aa9ca2!important;font-size:9px!important;font-weight:900;letter-spacing:.8px}
-.jj-chat-tabs button.active{background:linear-gradient(110deg,#5a351f,#2b2020)!important;color:#ffddb0!important;border-color:rgba(219,157,93,.3)!important}
-.jj-chat-feed{flex:1 1 auto;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;gap:9px!important;padding:2px 1px 12px!important;color:#cbbdb5!important;font-size:11px!important}
-.jj-chat-feed p{padding:10px!important;border:1px solid rgba(196,150,103,.17)!important;border-radius:10px!important;background:rgba(27,22,29,.9)!important;line-height:1.55}
-.jj-chat-feed .jj-chat-welcome{background:linear-gradient(135deg,rgba(87,48,31,.28),rgba(35,25,34,.8))!important}
-.jj-chat-feed b{color:#f2c88f!important}.jj-chat-feed .jj-chat-user{color:#b9e6a9!important}.jj-chat-feed .jj-chat-bot{color:#d9b1ec!important}
-.jj-rain-promo{flex:0 0 auto!important;display:grid!important;gap:5px!important;margin:10px 0!important;padding:13px!important;border:1px solid rgba(224,153,78,.5)!important;border-radius:11px!important;background:linear-gradient(120deg,#4c2d1d,#241a20)!important;color:#ffe3bd!important;text-align:left}
-.jj-rain-promo strong{color:#aee3a2!important;font-size:16px}.jj-rain-promo small{color:#bca28c!important;font-size:8px;letter-spacing:1px}
-.jj-chat-compose{display:flex!important;gap:7px!important;flex:0 0 auto!important;padding-top:10px!important;border-top:1px solid rgba(197,150,100,.16)}
-.jj-chat-compose input{flex:1;min-width:0;height:39px;padding:0 11px;border:1px solid rgba(199,153,103,.25);border-radius:9px;background:#100e12;color:#fff;font-size:11px}
-.jj-chat-compose button{width:40px;height:39px;border:1px solid #a86135;border-radius:9px;background:linear-gradient(130deg,#d96b2b,#873b20);color:#fff}
-#jj-footer{grid-column:1/-1!important;grid-row:3!important;margin:0!important;padding:14px 20px!important;border-top:1px solid var(--jj-line)!important;background:#0d0b0f!important;color:#8f8589!important;text-align:center}
-#jj-footer p{margin:3px 0!important;font-size:9px!important}
-.jj-drawer-toggle,#jj-mobile-nav{display:none!important}
-
-/* Interior screens inherit the lounge's materials without pretending preview modules are live. */
-.jj-page-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--jj-line)}
-.jj-page-top>div>span{color:#dca15f;font-size:9px;font-weight:900;letter-spacing:1.6px}
-.jj-page-top h1{margin:5px 0 0;color:#f5ede4;font:700 clamp(22px,2.5vw,32px)/1.1 Georgia,serif}
-.jj-back-casino{min-height:36px;padding:0 12px;border:1px solid var(--jj-line-hot);border-radius:8px;background:#211a20;color:#edc28e;font-size:9px;font-weight:900}
-.jj-panel,.jj-feature-panel,.jj-cage-counter,.jj-cage-window,.jj-activity-panel,.jj-vault-hero{border-color:var(--jj-line)!important;border-radius:13px!important;box-shadow:0 10px 28px rgba(0,0,0,.17)}
-.jj-cage-counter{background:linear-gradient(135deg,#251a1c,#151218)!important}
-.jj-cage-window{background:linear-gradient(145deg,#1d1820,#121015)!important}
-.jj-cage-action,.jj-primary-action{background:linear-gradient(110deg,#e8782e,#a94b20)!important;border-color:#f2a25b!important;color:#fff7ed!important}
-.jj-inline-status{color:#b8e5a9}
-.jj-recent-hit-row,.jj-replay-row{border-bottom:1px solid var(--jj-line)}
-.jj-recent-hit-row b,.jj-replay-row>b{color:#b8e5a9}
-.jj-positive,.positive{color:#9bd58e!important}
-.jj-negative,.negative{color:#ed8b75!important}
-.jj-feature-panel input,.jj-cage-window input{max-width:100%;background:#100e12;color:#fff;border:1px solid var(--jj-line);border-radius:8px;padding:11px}
-.jj-table-scroll{max-width:100%;overflow-x:auto}
-.jj-table-scroll table{width:100%;border-collapse:collapse;min-width:560px}
-.jj-table-scroll th,.jj-table-scroll td{padding:10px;border-bottom:1px solid var(--jj-line);text-align:left;font-size:11px}
-
-/* Wide desktop: the six original games are the visual anchor. */
-@media(min-width:1440px){
- #jj-app{grid-template-columns:238px minmax(0,1fr) 310px!important}
- #jj-header .jj-brand{flex-basis:238px;max-width:238px}
- #jj-header .jj-brand img{max-width:238px}
- #jj-featured-games{gap:13px!important}
- #jj-featured-games .jj-game-info{padding:12px 13px!important}
- #jj-featured-games .jj-game-info h3{font-size:14px!important}
- #jj-featured-games .jj-game-description{font-size:10px!important}
-}
-@media(max-width:1439px) and (min-width:1024px){
- #jj-app{grid-template-columns:196px minmax(0,1fr) 270px!important}
- #jj-header{padding-inline:14px!important;gap:10px!important}
- #jj-header .jj-brand{flex-basis:190px;max-width:190px}
- #jj-header .jj-brand img{max-width:190px}
- #jj-header .jj-wallet-display{min-width:130px}
- #jj-header .jj-header-icon{width:34px;min-width:34px}
- #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
- #jj-featured-games .jj-game-art{aspect-ratio:16/10}
- .jj-compact-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .jj-compact-feature:last-child{grid-column:1/-1}
-}
-@media(max-width:1023px){
- #jj-app{display:block!important;min-height:100vh;padding-bottom:78px!important}
- #jj-header{height:64px!important;min-height:64px!important;padding:0 12px!important;gap:9px!important}
- #jj-header .jj-brand{flex:0 0 145px;max-width:145px}
- #jj-header .jj-brand img{max-width:145px;height:42px}
- #jj-header .jj-header-search{flex:1 1 auto;min-width:70px;height:36px;padding-inline:9px}
- #jj-header .jj-header-actions{gap:5px}
- #jj-header .jj-wallet-display{min-width:112px;padding:5px 8px}
- #jj-header .jj-wallet-display strong{font-size:14px}
- #jj-header .jj-header-wallet,#jj-header .jj-header-icon,#jj-header .jj-avatar-button{display:none!important}
- .jj-drawer-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;padding:0!important;border:1px solid var(--jj-line-hot)!important;border-radius:9px!important;background:#21191d!important;color:#f4c68f!important}
- #jj-sidebar{
-  display:flex!important;position:fixed!important;z-index:1003!important;top:64px!important;bottom:0!important;left:0!important;
-  width:min(84vw,310px)!important;height:auto!important;min-height:0!important;transform:translateX(-110%);
-  transition:transform .22s ease;box-shadow:15px 0 42px rgba(0,0,0,.55);visibility:hidden;pointer-events:none
- }
- #jj-sidebar.jj-drawer-open{transform:translateX(0)!important;visibility:visible;pointer-events:auto}
- #jj-chat-panel{
-  display:flex!important;position:fixed!important;z-index:1003!important;top:64px!important;right:0!important;bottom:0!important;
-  width:min(88vw,350px)!important;height:auto!important;min-height:0!important;transform:translateX(110%);
-  transition:transform .22s ease;box-shadow:-15px 0 42px rgba(0,0,0,.55);visibility:hidden;pointer-events:none
- }
- #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important;visibility:visible;pointer-events:auto}
- #jj-app:has(#jj-sidebar.jj-drawer-open)::after,#jj-app:has(#jj-chat-panel.jj-drawer-open)::after{
-  content:"";position:fixed;inset:64px 0 0;z-index:1002;background:rgba(4,3,5,.68);backdrop-filter:blur(2px);pointer-events:auto
- }
- #jj-main{padding:16px 16px 28px!important}
- #jj-lounge-banner{height:245px!important;min-height:220px!important;max-height:245px!important}
- #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
- #jj-mobile-nav{
-  position:fixed!important;z-index:1001!important;left:0;right:0;bottom:0;display:flex!important;justify-content:space-around;gap:5px;
-  padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid rgba(220,153,86,.38);
-  background:rgba(17,14,18,.98);box-shadow:0 -10px 30px rgba(0,0,0,.42);backdrop-filter:blur(18px)
- }
- #jj-mobile-nav .jj-mobile-tab{
-  display:flex;flex:1;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  padding:4px 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a99ca1
- }
- #jj-mobile-nav .jj-mobile-tab span{font-size:17px;line-height:1;color:#e7ad6c}
- #jj-mobile-nav .jj-mobile-tab small{font-size:8px;line-height:1.1;font-weight:900;letter-spacing:.55px}
- #jj-mobile-nav .jj-mobile-tab.active{border-color:rgba(225,156,86,.38);background:linear-gradient(180deg,rgba(99,57,35,.45),rgba(42,29,31,.72));color:#ffe2bc}
- #jj-footer{padding-bottom:88px!important}
-}
-@media(max-width:700px){
- #jj-header{padding-inline:8px!important;gap:6px!important}
- #jj-header .jj-brand{flex-basis:108px;max-width:108px}
- #jj-header .jj-brand img{max-width:108px;height:36px}
- #jj-header .jj-header-search{min-width:42px;max-width:none;height:34px;padding-inline:7px}
- #jj-header .jj-header-search span{font-size:13px}
- #jj-header .jj-header-search input{font-size:10px}
- #jj-header .jj-wallet-display{min-width:0;padding:5px 7px!important}
- #jj-header .jj-wallet-display span{font-size:7px!important;letter-spacing:.6px}
- #jj-header .jj-wallet-display strong{font-size:11px!important}
- #jj-header .jj-drawer-toggle{width:29px;height:30px;flex-basis:29px;font-size:12px}
- #jj-main{padding:11px 10px 22px!important}
- #jj-lounge-banner{min-height:190px!important;height:205px!important;max-height:205px!important;padding:17px!important;border-radius:13px!important;margin-bottom:14px!important;background-position:58% center!important}
- .jj-hero-copy{max-width:100%!important}
- .jj-hero-copy h1{max-width:350px;font-size:clamp(24px,7.5vw,34px)!important;margin:9px 0 7px!important}
- .jj-hero-copy p{max-width:300px;font-size:10px!important;line-height:1.45!important;margin:0 0 10px!important}
- .jj-hero-eyebrow{font-size:7px!important;letter-spacing:1px!important}
- .jj-hero-stamp{display:none!important}
- .jj-hero-cta,.jj-hero-secondary{min-height:35px;padding-inline:10px!important;font-size:8px!important}
- .jj-lobby-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:17px!important;padding:9px!important}
- .jj-lobby-search{max-width:none;min-height:36px;flex-basis:auto}
- .jj-category-tabs{width:100%;padding-bottom:2px}
- .jj-category-tabs button{min-height:32px;padding-inline:10px!important;font-size:8px!important}
- .jj-floor-heading{margin-bottom:11px}
- .jj-floor-heading h1{font-size:19px}
- .jj-floor-heading>div>span{font-size:7px;letter-spacing:1px}
- #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- #jj-featured-games .jj-game-card{border-radius:10px!important}
- #jj-featured-games .jj-game-art{aspect-ratio:1.45/1}
- #jj-featured-games .jj-game-info{padding:9px!important}
- #jj-featured-games .jj-game-info h3{font-size:13px!important}
- #jj-featured-games .jj-game-type{font-size:7px!important}
- #jj-featured-games .jj-game-description{font-size:9px!important;line-height:1.35!important;margin:5px 0 7px!important}
- #jj-featured-games .jj-game-button{min-height:31px!important;font-size:8px!important}
- .jj-compact-feature-row{grid-template-columns:1fr!important;gap:9px!important;margin-top:15px!important}
- .jj-compact-feature{padding:12px!important}
- .jj-compact-feature:last-child{grid-column:auto}
- .jj-compact-feature>strong{font-size:16px!important}
- .jj-lounge-signoff{padding:14px 5px;margin-top:14px}
- .jj-lounge-signoff strong{font-size:12px}
- .jj-page-top{align-items:flex-start}
- .jj-page-top h1{font-size:23px}
- .jj-back-casino{font-size:8px;padding-inline:8px}
-}
-@media(max-width:380px){
- #jj-header .jj-brand{flex-basis:88px;max-width:88px}
- #jj-header .jj-brand img{max-width:88px;height:32px}
- #jj-header .jj-header-search{flex-basis:50px}
- #jj-header .jj-header-search input{font-size:9px}
- #jj-header .jj-wallet-display strong{font-size:10px!important}
- #jj-featured-games{gap:7px!important}
- #jj-featured-games .jj-game-info{padding:8px!important}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-
-/* MOBILE HEADER POLISH — one drawer trigger; the bottom Lounge tab opens chat. */
-@media(max-width:700px){
- #jj-header{flex-wrap:nowrap!important;justify-content:flex-start!important}
- #jj-header .jj-sidebar-toggle{display:inline-flex!important;flex:0 0 30px!important;width:30px!important}
- #jj-header .jj-chat-toggle{display:none!important}
- #jj-header .jj-header-actions{flex:0 0 auto!important;margin-left:auto!important;min-width:0!important}
- #jj-header .jj-wallet-display{white-space:nowrap!important}
- #jj-header .jj-brand{flex:0 0 112px!important;max-width:112px!important}
- #jj-header .jj-brand img{max-width:112px!important}
-}
-@media(max-width:380px){
- #jj-header .jj-brand{flex-basis:94px!important;max-width:94px!important}
- #jj-header .jj-brand img{max-width:94px!important}
-}
-
-/* Neo-lobby refinement: give original game art room to breathe. */
-@media(min-width:1440px){
- #jj-featured-games{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
- #jj-featured-games .jj-game-art{aspect-ratio:1.6/1}
-}
-@media(min-width:1024px) and (max-width:1439px){
- #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
- #jj-featured-games .jj-game-art{aspect-ratio:1.6/1}
-}
-@media(max-width:1023px){
- #jj-header .jj-chat-toggle{display:none!important;visibility:hidden!important}
- #jj-header .jj-sidebar-toggle{display:inline-flex!important;visibility:visible!important}
- #jj-header .jj-header-actions{min-width:0!important}
- #jj-header .jj-wallet-display{flex:0 0 auto!important}
-}
-
-
 /* SOURCE: css/approved-vision-pass.css */
 /* APPROVED JUICE JOINT VISUAL PASS — 2026-12-21
    Preserve the uploaded original artwork; responsive layout refinements only. */
@@ -5498,3 +5106,415 @@ body{
 .jj-vip-tier strong{font-size:15px}
 .jj-vip-tier.current .jj-vip-emblem{filter:drop-shadow(0 0 10px #d9a65377)}
 @media(max-width:600px){.jj-vip-identity{gap:12px}.jj-vip-hero-emblem{width:112px;height:76px}.jj-vip-tier .jj-vip-emblem{width:84px;height:57px}}
+
+/* SOURCE: css/lounge-refresh.css */
+/* THE MIDNIGHT LOUNGE — CONSOLIDATED RESPONSIVE DESIGN SYSTEM
+   One intentional layer over the legacy stylesheet. Game engines and wallet logic stay untouched. */
+:root{
+ --jj-bg:#09090b;--jj-panel:#151218;--jj-panel-2:#1c1720;--jj-line:rgba(205,158,103,.22);
+ --jj-line-hot:rgba(231,164,94,.48);--jj-orange:#f0782b;--jj-amber:#e6ad62;
+ --jj-green:#79bd78;--jj-green-deep:#183b2a;--jj-text:#f4eee7;--jj-muted:#a99da2;
+ --jj-shadow:0 18px 48px rgba(0,0,0,.36);
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--jj-bg);scroll-behavior:smooth}
+body{
+ margin:0;color:var(--jj-text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 50% -12%,rgba(113,57,103,.15),transparent 43%),
+ linear-gradient(rgba(8,8,10,.94),rgba(8,8,10,.985)),
+ url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp") center top/cover fixed;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
+#jj-app{
+ width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
+ display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
+ grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
+ background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
+}
+#jj-header{
+ grid-column:1/-1!important;grid-row:1!important;position:sticky!important;top:0;z-index:80;
+ height:72px!important;min-height:72px!important;padding:0 22px!important;display:flex!important;
+ flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;
+ background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
+ box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
+}
+#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 226px;max-width:226px;min-width:0}
+#jj-header .jj-brand img{display:block;width:100%;max-width:226px;height:54px;object-fit:contain}
+#jj-header .jj-header-search{
+ display:flex;align-items:center;gap:9px;flex:1 1 250px;max-width:440px;min-width:140px;height:41px;
+ margin:0;padding:0 13px;border:1px solid rgba(202,157,104,.22);border-radius:10px;
+ background:#171319;color:#d6c8b7
+}
+#jj-header .jj-header-search>span{font-size:19px;color:#dba76d}
+#jj-header .jj-header-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:13px}
+#jj-header .jj-header-search input::placeholder{color:#82767d}
+#jj-top-nav{display:none!important}
+#jj-header .jj-header-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+#jj-header .jj-wallet-display{
+ min-width:154px;padding:7px 12px;border:1px solid rgba(111,183,120,.48);border-radius:10px;
+ background:linear-gradient(135deg,#1b3c2b,#102319 82%);
+ box-shadow:inset 0 1px rgba(220,255,218,.08),0 0 22px rgba(61,139,82,.12)
+}
+#jj-header .jj-wallet-display span{display:block;color:#b7d5b6!important;font-size:9px;letter-spacing:1.15px}
+#jj-header .jj-wallet-display strong{display:block;margin-top:2px;color:#baf0a8!important;font-size:17px;font-weight:850;font-variant-numeric:tabular-nums}
+#jj-header .jj-header-wallet{
+ min-height:39px;padding:0 14px!important;border:1px solid #9b6033!important;border-radius:9px!important;
+ background:linear-gradient(135deg,#a84f22,#713419)!important;color:#fff0df!important;font-size:10px;letter-spacing:.8px
+}
+#jj-header .jj-header-icon,#jj-header .jj-avatar-button{
+ display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0!important;
+ border:1px solid var(--jj-line)!important;border-radius:10px!important;background:#1c171e!important;color:#e9c18b!important
+}
+#jj-header .jj-header-icon:hover,#jj-header .jj-avatar-button:hover{border-color:var(--jj-amber)!important;background:#30201d!important}
+#jj-sidebar{
+ grid-column:1!important;grid-row:2!important;position:sticky!important;top:72px!important;
+ display:flex!important;flex-direction:column!important;width:auto;height:calc(100vh - 72px)!important;min-height:580px;
+ overflow-y:auto;padding:23px 13px 16px!important;
+ background:linear-gradient(180deg,rgba(22,18,23,.98),rgba(13,12,16,.98))!important;
+ border-right:1px solid var(--jj-line)!important
+}
+.jj-sidebar-heading{margin:0 0 18px 8px!important;color:var(--jj-amber)!important;font-size:10px!important;letter-spacing:2.7px!important}
+#jj-sidebar nav{display:flex!important;flex-direction:column!important;gap:5px!important}
+#jj-sidebar nav button.jj-nav-item{
+ display:flex!important;align-items:center;gap:12px;width:100%;min-height:44px;padding:9px 11px!important;
+ border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;
+ color:#c5b9ba!important;font-size:12px!important;font-weight:750!important;text-align:left
+}
+#jj-sidebar nav button.jj-nav-item .jj-nav-mark{
+ display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border:1px solid rgba(211,157,95,.2);
+ border-radius:8px;background:rgba(197,126,62,.08);color:#e5ad68;font-size:14px
+}
+#jj-sidebar nav button.jj-nav-item:hover{color:#fff!important;background:rgba(116,67,43,.19)!important;border-color:rgba(208,146,81,.28)!important}
+#jj-sidebar nav button.jj-nav-item.active{
+ color:#ffe2bd!important;background:linear-gradient(100deg,rgba(120,65,37,.34),rgba(42,29,31,.62))!important;
+ border-color:rgba(223,155,85,.5)!important;box-shadow:inset 3px 0 0 var(--jj-orange),0 5px 18px rgba(0,0,0,.16)
+}
+.jj-drop-countdown{
+ margin-top:auto!important;padding:14px!important;border:1px solid rgba(220,151,76,.3)!important;border-radius:12px!important;
+ background:linear-gradient(145deg,rgba(63,38,28,.8),rgba(23,17,22,.95))!important
+}
+.jj-drop-countdown span{color:#e9ad67!important;font-size:9px;letter-spacing:1px}
+.jj-drop-countdown strong{display:block;margin:7px 0 3px;color:#f5e8d9;font-size:13px}
+.jj-drop-countdown b{color:#aee39c;font-size:18px;font-variant-numeric:tabular-nums}
+#jj-main{
+ grid-column:2!important;grid-row:2!important;min-width:0!important;padding:20px clamp(16px,2vw,30px) 34px!important;
+ overflow-x:clip;background:transparent!important
+}
+#jj-lounge-banner{
+ position:relative;isolation:isolate;display:flex;align-items:center;min-height:265px!important;
+ height:clamp(245px,21vw,320px)!important;max-height:320px!important;margin:0 0 22px!important;
+ padding:clamp(24px,3vw,44px)!important;overflow:hidden;border:1px solid rgba(219,154,86,.55)!important;
+ border-radius:18px!important;background:
+ linear-gradient(90deg,rgba(8,7,9,.9) 0%,rgba(8,7,9,.66) 42%,rgba(8,7,9,.12) 100%),
+ linear-gradient(0deg,rgba(8,7,9,.35),transparent 48%),
+ url("../assets/optimized/welcome-to-the-juice-joint.webp") center/cover no-repeat!important;
+ box-shadow:var(--jj-shadow),inset 0 1px rgba(255,225,183,.1)
+}
+.jj-hero-copy{position:relative;z-index:3;max-width:min(650px,78%)!important}
+.jj-hero-eyebrow{color:#efad66!important;font-size:10px!important;font-weight:900;letter-spacing:2px!important}
+.jj-hero-copy h1{max-width:620px;margin:12px 0 10px!important;color:#fff3e6!important;font:700 clamp(30px,3.4vw,49px)/1.04 Georgia,serif!important;letter-spacing:.4px}
+.jj-hero-copy h1 em{color:#f1a04e!important;font-style:normal;text-shadow:0 2px 18px rgba(240,120,43,.22)}
+.jj-hero-copy p{max-width:490px;color:#d4c2b5!important;font-size:13px!important;line-height:1.65!important}
+.jj-hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jj-hero-cta,.jj-hero-secondary{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 17px!important;
+ border-radius:9px!important;font-size:10px!important;font-weight:900!important;letter-spacing:.8px;
+ transition:transform .18s,border-color .18s,filter .18s
+}
+.jj-hero-cta{border:1px solid #ffb36b!important;background:linear-gradient(120deg,#ed792c,#a94c20)!important;color:#fff8ed!important;box-shadow:0 7px 22px rgba(201,86,35,.22)}
+.jj-hero-secondary{border:1px solid rgba(217,165,112,.42)!important;background:rgba(25,20,26,.78)!important;color:#f1d9bd!important}
+.jj-hero-cta:hover,.jj-hero-secondary:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.jj-hero-stamp{border-color:rgba(225,162,92,.55)!important;background:rgba(17,13,18,.72)!important;box-shadow:0 0 30px rgba(216,128,57,.12)}
+.jj-lobby-tools{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px!important;padding:11px 13px!important;
+ border:1px solid var(--jj-line)!important;border-radius:13px!important;background:rgba(20,17,22,.9)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.16)
+}
+.jj-lobby-search{
+ display:flex;align-items:center;gap:9px;flex:1 1 220px;max-width:360px;min-height:39px;padding:0 11px;
+ border:1px solid rgba(200,153,98,.2);border-radius:9px;background:#100e12;color:#dca66c
+}
+.jj-lobby-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font-size:12px}
+.jj-lobby-search input::placeholder{color:#82767d}
+.jj-category-tabs{display:flex;align-items:center;gap:5px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.jj-category-tabs::-webkit-scrollbar{display:none}
+.jj-category-tabs button{
+ flex:0 0 auto;min-height:34px;padding:0 11px!important;border:1px solid transparent!important;border-radius:8px!important;
+ background:transparent!important;color:#aa9ca0!important;font-size:9px!important;font-weight:900;letter-spacing:.65px;white-space:nowrap
+}
+.jj-category-tabs button:hover,.jj-category-tabs button.active{border-color:rgba(225,156,86,.43)!important;background:rgba(120,67,40,.24)!important;color:#ffe0b5!important}
+.jj-floor-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 14px}
+.jj-floor-heading>div>span{color:#d69a5a;font-size:9px;font-weight:900;letter-spacing:1.8px}
+.jj-floor-heading h1{margin:5px 0 0;color:#f7eee5;font:700 clamp(19px,2vw,25px) Georgia,serif;letter-spacing:.7px}
+.jj-view-all{border:0;background:transparent;color:#e9ad6b;font-size:10px;font-weight:900;letter-spacing:.8px;white-space:nowrap}
+#jj-featured-games{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:11px!important;margin:0 0 23px!important
+}
+#jj-featured-games .jj-game-card{
+ position:relative;display:flex;flex-direction:column;min-width:0;height:auto!important;overflow:hidden;
+ border:1px solid rgba(198,153,103,.3)!important;border-radius:13px!important;
+ background:linear-gradient(155deg,#211a21,#121015 72%)!important;
+ box-shadow:0 8px 24px rgba(0,0,0,.22);transition:transform .2s,border-color .2s,box-shadow .2s
+}
+#jj-featured-games .jj-game-card:hover{transform:translateY(-3px);border-color:rgba(234,164,91,.68)!important;box-shadow:0 16px 34px rgba(0,0,0,.36),0 0 22px rgba(215,126,57,.1)}
+#jj-featured-games .jj-game-art{
+ position:relative!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1.6/1;
+ border:0!important;border-bottom:1px solid rgba(220,153,83,.24)!important;background:#100d12!important;overflow:hidden
+}
+#jj-featured-games .jj-game-art>img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;transition:transform .35s ease;filter:saturate(1.08)}
+#jj-featured-games .jj-game-card:hover .jj-game-art>img{transform:scale(1.045)}
+#jj-featured-games .jj-game-status{
+ display:block!important;position:absolute;top:8px;left:8px;z-index:4;padding:5px 7px!important;
+ border:1px solid rgba(224,162,97,.45)!important;border-radius:6px!important;background:rgba(13,12,14,.88)!important;
+ color:#f4c184!important;font-size:8px!important;letter-spacing:.7px
+}
+#jj-featured-games .jj-game-chip,#jj-featured-games .jj-art-caption{display:none!important}
+#jj-featured-games .jj-game-info{display:block!important;min-width:0;padding:10px 11px 11px!important;background:linear-gradient(180deg,rgba(30,24,29,.98),rgba(17,15,19,.99))}
+#jj-featured-games .jj-game-info h3{margin:0 0 6px!important;color:#f5eee8!important;font:700 13px/1.2 Georgia,serif!important}
+#jj-featured-games .jj-game-type{display:block;color:#dba363!important;font-size:8px!important;font-weight:900;letter-spacing:.45px;line-height:1.4}
+#jj-featured-games .jj-game-description{margin:6px 0 8px!important;color:#a99da2!important;font-size:9px!important;line-height:1.4}
+#jj-featured-games .jj-card-actions{display:flex;align-items:center;gap:5px}
+#jj-featured-games .jj-card-actions .jj-game-button{
+ flex:1;min-width:0;min-height:33px!important;margin-top:3px!important;padding:0 7px!important;
+ border:1px solid rgba(220,151,77,.56)!important;border-radius:8px!important;
+ background:linear-gradient(110deg,#5a351f,#32221d)!important;color:#f6d2a0!important;font-size:8px!important;font-weight:900;letter-spacing:.45px
+}
+#jj-featured-games .jj-game-button:hover:not(:disabled){background:linear-gradient(110deg,#864a26,#51301e)!important;color:#fff!important}
+#jj-featured-games .jj-card-actions .jj-icon-action{
+ display:grid;place-items:center;flex:0 0 29px;width:29px;height:31px;padding:0;border:1px solid rgba(201,154,101,.24);
+ border-radius:8px;background:rgba(10,9,12,.62);color:#e8bb7d
+}
+#jj-featured-games .jj-card-actions .jj-icon-action.queued{border-color:#8fc98c;background:rgba(40,92,53,.24);color:#b8e9ad}
+#jj-featured-games .jj-game-card[hidden]{display:none!important}
+.jj-compact-feature-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:20px 0 22px!important;align-items:stretch}
+.jj-compact-feature{
+ position:relative;min-width:0;overflow:hidden;padding:15px!important;border:1px solid var(--jj-line)!important;border-radius:12px!important;
+ background:linear-gradient(145deg,rgba(31,25,31,.97),rgba(17,15,19,.97))!important;box-shadow:0 8px 22px rgba(0,0,0,.16)
+}
+.jj-compact-feature::after{content:"";position:absolute;right:-30px;bottom:-48px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(221,143,65,.1),transparent 68%);pointer-events:none}
+.jj-compact-feature>span{display:block;color:#d9a365!important;font-size:9px!important;font-weight:900;letter-spacing:1px}
+.jj-compact-feature>strong{display:block;margin:9px 0;color:#f6eee5!important;font-size:18px!important;font-variant-numeric:tabular-nums}
+.jj-compact-wallet{border-color:rgba(106,178,117,.4)!important;background:linear-gradient(145deg,rgba(27,61,42,.92),rgba(16,31,24,.97))!important}
+.jj-compact-wallet>strong{color:#b8eda9!important}
+.jj-compact-feature button{position:relative;z-index:1;min-height:31px;margin:6px 5px 0 0;padding:0 9px!important;border:1px solid rgba(218,155,91,.28)!important;border-radius:7px!important;background:rgba(12,11,14,.5)!important;color:#e9c18e!important;font-size:8px!important;font-weight:900}
+.jj-compact-feature p{color:#aa9da3;font-size:10px}
+.jj-compact-progress{height:5px;margin:9px 0;border-radius:9px;background:#342c31;overflow:hidden}
+.jj-compact-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#e47731,#f0bd72)}
+.jj-lounge-signoff{display:flex;flex-direction:column;align-items:center;gap:7px;margin:24px 0 8px;padding:18px;border-top:1px solid rgba(201,153,99,.18);text-align:center}
+.jj-lounge-signoff span{color:#dba05e;font-size:9px;letter-spacing:2px;font-weight:900}
+.jj-lounge-signoff strong{color:#e8d7c3;font:700 15px Georgia,serif;letter-spacing:1px}
+.jj-lounge-signoff p{margin:0;color:#887d82;font-size:9px}
+#jj-chat-panel{
+ grid-column:3!important;grid-row:2!important;position:sticky!important;top:72px!important;
+ display:flex!important;flex-direction:column!important;width:auto!important;height:calc(100vh - 72px)!important;min-height:580px!important;
+ padding:13px!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(23,19,25,.98),rgba(13,12,16,.98))!important;
+ border-left:1px solid var(--jj-line)!important
+}
+.jj-chat-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:5px!important;flex:0 0 auto;margin-bottom:12px!important;padding:4px!important;border:1px solid rgba(200,153,98,.16);border-radius:10px;background:#100e12}
+.jj-chat-tabs button{min-height:34px!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:#aa9ca2!important;font-size:9px!important;font-weight:900;letter-spacing:.8px}
+.jj-chat-tabs button.active{background:linear-gradient(110deg,#5a351f,#2b2020)!important;color:#ffddb0!important;border-color:rgba(219,157,93,.3)!important}
+.jj-chat-feed{flex:1 1 auto;min-height:0!important;overflow-y:auto;overscroll-behavior:contain;gap:9px!important;padding:2px 1px 12px!important;color:#cbbdb5!important;font-size:11px!important}
+.jj-chat-feed p{padding:10px!important;border:1px solid rgba(196,150,103,.17)!important;border-radius:10px!important;background:rgba(27,22,29,.9)!important;line-height:1.55}
+.jj-chat-feed .jj-chat-welcome{background:linear-gradient(135deg,rgba(87,48,31,.28),rgba(35,25,34,.8))!important}
+.jj-chat-feed b{color:#f2c88f!important}.jj-chat-feed .jj-chat-user{color:#b9e6a9!important}.jj-chat-feed .jj-chat-bot{color:#d9b1ec!important}
+.jj-rain-promo{flex:0 0 auto!important;display:grid!important;gap:5px!important;margin:10px 0!important;padding:13px!important;border:1px solid rgba(224,153,78,.5)!important;border-radius:11px!important;background:linear-gradient(120deg,#4c2d1d,#241a20)!important;color:#ffe3bd!important;text-align:left}
+.jj-rain-promo strong{color:#aee3a2!important;font-size:16px}.jj-rain-promo small{color:#bca28c!important;font-size:8px;letter-spacing:1px}
+.jj-chat-compose{display:flex!important;gap:7px!important;flex:0 0 auto!important;padding-top:10px!important;border-top:1px solid rgba(197,150,100,.16)}
+.jj-chat-compose input{flex:1;min-width:0;height:39px;padding:0 11px;border:1px solid rgba(199,153,103,.25);border-radius:9px;background:#100e12;color:#fff;font-size:11px}
+.jj-chat-compose button{width:40px;height:39px;border:1px solid #a86135;border-radius:9px;background:linear-gradient(130deg,#d96b2b,#873b20);color:#fff}
+#jj-footer{grid-column:1/-1!important;grid-row:3!important;margin:0!important;padding:14px 20px!important;border-top:1px solid var(--jj-line)!important;background:#0d0b0f!important;color:#8f8589!important;text-align:center}
+#jj-footer p{margin:3px 0!important;font-size:9px!important}
+.jj-drawer-toggle,#jj-mobile-nav{display:none!important}
+
+/* Interior screens inherit the lounge's materials without pretending preview modules are live. */
+.jj-page-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 20px;padding-bottom:14px;border-bottom:1px solid var(--jj-line)}
+.jj-page-top>div>span{color:#dca15f;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.jj-page-top h1{margin:5px 0 0;color:#f5ede4;font:700 clamp(22px,2.5vw,32px)/1.1 Georgia,serif}
+.jj-back-casino{min-height:36px;padding:0 12px;border:1px solid var(--jj-line-hot);border-radius:8px;background:#211a20;color:#edc28e;font-size:9px;font-weight:900}
+.jj-panel,.jj-feature-panel,.jj-cage-counter,.jj-cage-window,.jj-activity-panel,.jj-vault-hero{border-color:var(--jj-line)!important;border-radius:13px!important;box-shadow:0 10px 28px rgba(0,0,0,.17)}
+.jj-cage-counter{background:linear-gradient(135deg,#251a1c,#151218)!important}
+.jj-cage-window{background:linear-gradient(145deg,#1d1820,#121015)!important}
+.jj-cage-action,.jj-primary-action{background:linear-gradient(110deg,#e8782e,#a94b20)!important;border-color:#f2a25b!important;color:#fff7ed!important}
+.jj-inline-status{color:#b8e5a9}
+.jj-recent-hit-row,.jj-replay-row{border-bottom:1px solid var(--jj-line)}
+.jj-recent-hit-row b,.jj-replay-row>b{color:#b8e5a9}
+.jj-positive,.positive{color:#9bd58e!important}
+.jj-negative,.negative{color:#ed8b75!important}
+.jj-feature-panel input,.jj-cage-window input{max-width:100%;background:#100e12;color:#fff;border:1px solid var(--jj-line);border-radius:8px;padding:11px}
+.jj-table-scroll{max-width:100%;overflow-x:auto}
+.jj-table-scroll table{width:100%;border-collapse:collapse;min-width:560px}
+.jj-table-scroll th,.jj-table-scroll td{padding:10px;border-bottom:1px solid var(--jj-line);text-align:left;font-size:11px}
+
+/* Wide desktop: the six original games are the visual anchor. */
+@media(min-width:1440px){
+ #jj-app{grid-template-columns:238px minmax(0,1fr) 310px!important}
+ #jj-header .jj-brand{flex-basis:238px;max-width:238px}
+ #jj-header .jj-brand img{max-width:238px}
+ #jj-featured-games{gap:13px!important}
+ #jj-featured-games .jj-game-info{padding:12px 13px!important}
+ #jj-featured-games .jj-game-info h3{font-size:14px!important}
+ #jj-featured-games .jj-game-description{font-size:10px!important}
+}
+@media(max-width:1439px) and (min-width:1024px){
+ #jj-app{grid-template-columns:196px minmax(0,1fr) 270px!important}
+ #jj-header{padding-inline:14px!important;gap:10px!important}
+ #jj-header .jj-brand{flex-basis:190px;max-width:190px}
+ #jj-header .jj-brand img{max-width:190px}
+ #jj-header .jj-wallet-display{min-width:130px}
+ #jj-header .jj-header-icon{width:34px;min-width:34px}
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:16/10}
+ .jj-compact-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .jj-compact-feature:last-child{grid-column:1/-1}
+}
+@media(max-width:1023px){
+ #jj-app{display:block!important;min-height:100vh;padding-bottom:78px!important}
+ #jj-header{height:64px!important;min-height:64px!important;padding:0 12px!important;gap:9px!important}
+ #jj-header .jj-brand{flex:0 0 145px;max-width:145px}
+ #jj-header .jj-brand img{max-width:145px;height:42px}
+ #jj-header .jj-header-search{flex:1 1 auto;min-width:70px;height:36px;padding-inline:9px}
+ #jj-header .jj-header-actions{gap:5px}
+ #jj-header .jj-wallet-display{min-width:112px;padding:5px 8px}
+ #jj-header .jj-wallet-display strong{font-size:14px}
+ #jj-header .jj-header-wallet,#jj-header .jj-header-icon,#jj-header .jj-avatar-button{display:none!important}
+ .jj-drawer-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;padding:0!important;border:1px solid var(--jj-line-hot)!important;border-radius:9px!important;background:#21191d!important;color:#f4c68f!important}
+ #jj-sidebar{
+  display:flex!important;position:fixed!important;z-index:1003!important;top:64px!important;bottom:0!important;left:0!important;
+  width:min(84vw,310px)!important;height:auto!important;min-height:0!important;transform:translateX(-110%);
+  transition:transform .22s ease;box-shadow:15px 0 42px rgba(0,0,0,.55);visibility:hidden;pointer-events:none
+ }
+ #jj-sidebar.jj-drawer-open{transform:translateX(0)!important;visibility:visible;pointer-events:auto}
+ #jj-chat-panel{
+  display:flex!important;position:fixed!important;z-index:1003!important;top:64px!important;right:0!important;bottom:0!important;
+  width:min(88vw,350px)!important;height:auto!important;min-height:0!important;transform:translateX(110%);
+  transition:transform .22s ease;box-shadow:-15px 0 42px rgba(0,0,0,.55);visibility:hidden;pointer-events:none
+ }
+ #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important;visibility:visible;pointer-events:auto}
+ #jj-app:has(#jj-sidebar.jj-drawer-open)::after,#jj-app:has(#jj-chat-panel.jj-drawer-open)::after{
+  content:"";position:fixed;inset:64px 0 0;z-index:1002;background:rgba(4,3,5,.68);backdrop-filter:blur(2px);pointer-events:auto
+ }
+ #jj-main{padding:16px 16px 28px!important}
+ #jj-lounge-banner{height:245px!important;min-height:220px!important;max-height:245px!important}
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #jj-mobile-nav{
+  position:fixed!important;z-index:1001!important;left:0;right:0;bottom:0;display:flex!important;justify-content:space-around;gap:5px;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid rgba(220,153,86,.38);
+  background:rgba(17,14,18,.98);box-shadow:0 -10px 30px rgba(0,0,0,.42);backdrop-filter:blur(18px)
+ }
+ #jj-mobile-nav .jj-mobile-tab{
+  display:flex;flex:1;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:4px 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a99ca1
+ }
+ #jj-mobile-nav .jj-mobile-tab span{font-size:17px;line-height:1;color:#e7ad6c}
+ #jj-mobile-nav .jj-mobile-tab small{font-size:8px;line-height:1.1;font-weight:900;letter-spacing:.55px}
+ #jj-mobile-nav{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+  justify-content:space-around!important;position:fixed!important;top:auto!important;right:0!important;bottom:0!important;left:0!important;
+  transform:none!important;margin:0!important;width:100vw!important;max-width:100vw!important;
+  height:72px!important;min-height:72px!important;max-height:72px!important;box-sizing:border-box!important;
+  gap:4px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;
+  overflow:hidden!important;z-index:1201!important
+ }
+ #jj-mobile-nav>.jj-mobile-tab{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;
+  justify-content:center!important;gap:2px!important;width:auto!important;min-width:0!important;max-width:none!important;
+  height:60px!important;min-height:60px!important;margin:0!important;padding:2px 0!important
+ }
+ #jj-mobile-nav .jj-mobile-emblem{display:block!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
+ #jj-mobile-nav .jj-mobile-tab small{display:block!important;font-size:7px!important;line-height:1.1!important;letter-spacing:.25px!important}
+ #jj-featured-games{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ #jj-featured-games>.jj-game-card:nth-child(3){grid-column:1/-1!important;width:calc(50% - 5px)!important;justify-self:center!important}
+ #jj-casino-lobby{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+ #jj-main{padding-bottom:104px!important}
+ #jj-footer{padding-bottom:88px!important}
+
+ #jj-mobile-nav .jj-mobile-tab.active{border-color:rgba(225,156,86,.38);background:linear-gradient(180deg,rgba(99,57,35,.45),rgba(42,29,31,.72));color:#ffe2bc}
+ #jj-footer{padding-bottom:88px!important}
+}
+@media(max-width:700px){
+ #jj-header{padding-inline:8px!important;gap:6px!important}
+ #jj-header .jj-brand{flex-basis:108px;max-width:108px}
+ #jj-header .jj-brand img{max-width:108px;height:36px}
+ #jj-header .jj-header-search{min-width:42px;max-width:none;height:34px;padding-inline:7px}
+ #jj-header .jj-header-search span{font-size:13px}
+ #jj-header .jj-header-search input{font-size:10px}
+ #jj-header .jj-wallet-display{min-width:0;padding:5px 7px!important}
+ #jj-header .jj-wallet-display span{font-size:7px!important;letter-spacing:.6px}
+ #jj-header .jj-wallet-display strong{font-size:11px!important}
+ #jj-header .jj-drawer-toggle{width:29px;height:30px;flex-basis:29px;font-size:12px}
+ #jj-main{padding:11px 10px 22px!important}
+ #jj-lounge-banner{min-height:190px!important;height:205px!important;max-height:205px!important;padding:17px!important;border-radius:13px!important;margin-bottom:14px!important;background-position:58% center!important}
+ .jj-hero-copy{max-width:100%!important}
+ .jj-hero-copy h1{max-width:350px;font-size:clamp(24px,7.5vw,34px)!important;margin:9px 0 7px!important}
+ .jj-hero-copy p{max-width:300px;font-size:10px!important;line-height:1.45!important;margin:0 0 10px!important}
+ .jj-hero-eyebrow{font-size:7px!important;letter-spacing:1px!important}
+ .jj-hero-stamp{display:none!important}
+ .jj-hero-cta,.jj-hero-secondary{min-height:35px;padding-inline:10px!important;font-size:8px!important}
+ .jj-lobby-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:17px!important;padding:9px!important}
+ .jj-lobby-search{max-width:none;min-height:36px;flex-basis:auto}
+ .jj-category-tabs{width:100%;padding-bottom:2px}
+ .jj-category-tabs button{min-height:32px;padding-inline:10px!important;font-size:8px!important}
+ .jj-floor-heading{margin-bottom:11px}
+ .jj-floor-heading h1{font-size:19px}
+ .jj-floor-heading>div>span{font-size:7px;letter-spacing:1px}
+ #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #jj-featured-games .jj-game-card{border-radius:10px!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:1.45/1}
+ #jj-featured-games .jj-game-info{padding:9px!important}
+ #jj-featured-games .jj-game-info h3{font-size:13px!important}
+ #jj-featured-games .jj-game-type{font-size:7px!important}
+ #jj-featured-games .jj-game-description{font-size:9px!important;line-height:1.35!important;margin:5px 0 7px!important}
+ #jj-featured-games .jj-game-button{min-height:31px!important;font-size:8px!important}
+ .jj-compact-feature-row{grid-template-columns:1fr!important;gap:9px!important;margin-top:15px!important}
+ .jj-compact-feature{padding:12px!important}
+ .jj-compact-feature:last-child{grid-column:auto}
+ .jj-compact-feature>strong{font-size:16px!important}
+ .jj-lounge-signoff{padding:14px 5px;margin-top:14px}
+ .jj-lounge-signoff strong{font-size:12px}
+ .jj-page-top{align-items:flex-start}
+ .jj-page-top h1{font-size:23px}
+ .jj-back-casino{font-size:8px;padding-inline:8px}
+}
+@media(max-width:380px){
+ #jj-header .jj-brand{flex-basis:88px;max-width:88px}
+ #jj-header .jj-brand img{max-width:88px;height:32px}
+ #jj-header .jj-header-search{flex-basis:50px}
+ #jj-header .jj-header-search input{font-size:9px}
+ #jj-header .jj-wallet-display strong{font-size:10px!important}
+ #jj-featured-games{gap:7px!important}
+ #jj-featured-games .jj-game-info{padding:8px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+/* MOBILE HEADER POLISH — one drawer trigger; the bottom Lounge tab opens chat. */
+@media(max-width:700px){
+ #jj-header{flex-wrap:nowrap!important;justify-content:flex-start!important}
+ #jj-header .jj-sidebar-toggle{display:inline-flex!important;flex:0 0 30px!important;width:30px!important}
+ #jj-header .jj-chat-toggle{display:none!important}
+ #jj-header .jj-header-actions{flex:0 0 auto!important;margin-left:auto!important;min-width:0!important}
+ #jj-header .jj-wallet-display{white-space:nowrap!important}
+ #jj-header .jj-brand{flex:0 0 112px!important;max-width:112px!important}
+ #jj-header .jj-brand img{max-width:112px!important}
+}
+@media(max-width:380px){
+ #jj-header .jj-brand{flex-basis:94px!important;max-width:94px!important}
+ #jj-header .jj-brand img{max-width:94px!important}
+}
+
+/* Neo-lobby refinement: give original game art room to breathe. */
+@media(min-width:1440px){
+ #jj-featured-games{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:1.6/1}
+}
+@media(min-width:1024px) and (max-width:1439px){
+ #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px!important}
+ #jj-featured-games .jj-game-art{aspect-ratio:1.6/1}
+}
+@media(max-width:1023px){
+ #jj-header .jj-chat-toggle{display:none!important;visibility:hidden!important}
+ #jj-header .jj-sidebar-toggle{display:inline-flex!important;visibility:visible!important}
+ #jj-header .jj-header-actions{min-width:0!important}
+ #jj-header .jj-wallet-display{flex:0 0 auto!important}
+}
