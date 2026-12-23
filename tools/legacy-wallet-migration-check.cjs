@@ -51,6 +51,10 @@ const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
     assert.equal(migrated.backup.values.jj_demo_balance, "777", "pre-existing demo balance must be backed up");
     assert.equal(migrated.snapshot.pinHash, undefined, "legacy PIN hash must not be copied into the new wallet");
 
+    const ageAccept = page.locator("[data-jj-age-accept]");
+    if (await ageAccept.count()) await ageAccept.click();
+    await page.waitForSelector(".jj-age-gate", { state: "detached" });
+
     await page.locator('#jj-header .jj-header-icon[data-section="vip"]').click();
     await page.getByText("GOLD", { exact: true }).first().waitFor();
     const vipText = await page.locator("#jj-main").innerText();
