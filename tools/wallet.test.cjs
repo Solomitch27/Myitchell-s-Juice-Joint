@@ -56,10 +56,13 @@ test("legacy wallet and Bonus Hunt migrate once without changing either source s
   assert.equal(wallet.getVault(), 800.25);
   assert.equal(wallet.getVipXP(), 16000);
   assert.equal(wallet.getVipTier(), "Gold");
-  assert.equal(Number(localStorage.getItem("jj_demo_total_wagered")), 18000);
+  wallet.record("BET", 5, "migration XP regression");
+  assert.equal(wallet.getVipXP(), 16005);
+  assert.equal(Number(localStorage.getItem("jj_demo_total_wagered")), 18005);
   assert.equal(Number(localStorage.getItem("jj_demo_rakeback_available")), 44.5);
   assert.equal(Number(localStorage.getItem("jj_demo_daily_reloads_remaining")), 3);
   assert.equal(Number(localStorage.getItem("jj_tab_debt")), 125.25);
+  assert.equal(localStorage.getItem("jj_demo_tab_loan_active"), "1");
   assert.equal(Number(localStorage.getItem("jj_demo_legacy_raffle_tickets")), 17);
   assert.deepEqual(JSON.parse(localStorage.getItem("jj_bonus_hunt")), ["solos-stash", "bio-hazard-1000", "couch-lock"]);
   assert.equal(wallet.getLegacyBonusRecords().length, 2);
