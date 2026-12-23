@@ -72,7 +72,9 @@ async function inspect(browser, name, viewport, mobile) {
   if (wideLayout) {
     if (before.appDisplay !== "grid") report.errors.push(name + ": desktop shell is not a CSS grid");
     if (!(before.sidebar && before.main && before.chat && before.sidebar.x < before.main.x && before.main.x < before.chat.x)) report.errors.push(name + ": desktop rails are missing or out of order");
-    if (!before.header || before.header.height < 56 || before.header.height > 90) report.errors.push(name + ": desktop header height is outside the compact range");
+    if (!before.header || Math.abs(before.header.height - (viewport.width >= 1051 ? 60 : 76)) > 2) report.errors.push(name + ": header height does not match the 60px desktop / 76px tablet-landscape shell");
+    if (viewport.width >= 1051 && (!before.sidebar || Math.abs(before.sidebar.width - 200) > 2)) report.errors.push(name + ": desktop sidebar must be 200px wide");
+    if (viewport.width >= 1051 && (!before.chat || Math.abs(before.chat.width - 260) > 2)) report.errors.push(name + ": desktop chat rail must be 260px wide");
     if (before.mobileNav && before.mobileNav.display !== "none") report.errors.push(name + ": mobile navigation should be hidden on wide layouts");
   } else {
     if (!before.mobileNav || before.mobileNav.display === "none" || before.mobileNav.visibility === "hidden") report.errors.push(name + ": compact bottom navigation is not visible");
