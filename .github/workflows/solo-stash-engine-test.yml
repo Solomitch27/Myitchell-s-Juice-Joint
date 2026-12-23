@@ -21,6 +21,7 @@ on:
       - "index.html"
       - "tools/solo-stash-engine.test.js"
       - "tools/solo-stash-rtp-audit.js"
+      - "tools/solo-stash-playability-check.cjs"
       - "tools/site-smoke-test.js"
       - ".github/workflows/solo-stash-engine-test.yml"
 permissions:
