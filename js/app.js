@@ -282,10 +282,10 @@ function compactHomeFeatures(){
 }
 function setDrawer(name,open){
  const mobile=window.matchMedia("(max-width:900px)").matches;
- const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
+ const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),buttons=document.querySelectorAll('[data-drawer="'+name+'"]');
  if(!el)return;
  if(open){const other=$(name==="sidebar"?"#jj-chat-panel":"#jj-sidebar");other?.classList.remove("jj-drawer-open");other?.setAttribute("aria-hidden",String(mobile));if(other)other.inert=mobile;}
- el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(mobile&&!open));el.inert=mobile&&!open;if(button)button.setAttribute("aria-expanded",String(open));
+ el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(mobile&&!open));el.inert=mobile&&!open;buttons.forEach(button=>button.setAttribute("aria-expanded",String(open)));
  let backdrop=$("#jj-drawer-backdrop");
  if(!backdrop){backdrop=document.createElement("button");backdrop.type="button";backdrop.id="jj-drawer-backdrop";backdrop.setAttribute("aria-label","Close navigation panel");backdrop.hidden=true;backdrop.addEventListener("click",()=>{setDrawer("sidebar",false);setDrawer("chat",false);});document.body.appendChild(backdrop);}
  const anyOpen=mobile&&!!document.querySelector("#jj-sidebar.jj-drawer-open,#jj-chat-panel.jj-drawer-open");backdrop.hidden=!anyOpen;
