@@ -63,6 +63,7 @@ async function profile(browser, name, viewport, mobile) {
     const cssCascade = (() => {
       const selectorCounts = new Map();
       const exactRuleCounts = new Map();
+      const exactRuleRecords = new Map();
       const sheets = [];
       let styleRuleCount = 0;
       let importantDeclarationCount = 0;
@@ -76,6 +77,9 @@ async function profile(browser, name, viewport, mobile) {
             const declarations = rule.style.cssText.replace(/\s+/g, " ").trim();
             const signature = context.join(" && ") + "|" + selector + "|" + declarations;
             exactRuleCounts.set(signature, (exactRuleCounts.get(signature) || 0) + 1);
+            const record = exactRuleRecords.get(signature) || { context: context.join(" && "), selector, declarations, sheets: [] };
+            record.sheets.push(stats.href);
+            exactRuleRecords.set(signature, record);
             const importantCount = (rule.cssText.match(/!important/gi) || []).length;
             importantDeclarationCount += importantCount;
             stats.importantDeclarations += importantCount;
@@ -98,6 +102,7 @@ async function profile(browser, name, viewport, mobile) {
         repeatedSelectorInstances: [...selectorCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
         duplicateExactRuleCount: [...exactRuleCounts.values()].filter(count => count > 1).length,
         repeatedExactRuleInstances: [...exactRuleCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
+        duplicateExactRuleExamples: [...exactRuleRecords.values()].filter(record => record.sheets.length > 1).slice(0, 40),
         sheets
       };
     })();
