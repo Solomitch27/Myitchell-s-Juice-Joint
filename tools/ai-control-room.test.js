@@ -127,6 +127,12 @@ for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scop
 }
 const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
 const guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
+const reviewPrompt = fs.readFileSync(path.join(root, ".github", "ai-control-room", "prompts", "review-task.md"), "utf8");
+const reviewSchema = JSON.parse(fs.readFileSync(path.join(root, ".github", "ai-control-room", "prompts", "review-report.schema.json"), "utf8"));
+assert.match(reviewPrompt, /untrusted data/);
+assert.match(reviewPrompt, /Do not modify files/);
+assert.deepEqual(reviewSchema.required, ["summary", "findings", "verification", "blockers", "verdict"]);
+
 assert.match(workflowText, /issues:\s*\n\s*types:\s*\[opened\]/);
 assert.match(workflowText, /contents:\s*read/);
 assert.match(workflowText, /issues:\s*read/);
