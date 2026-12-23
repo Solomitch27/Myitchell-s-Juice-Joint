@@ -47,7 +47,7 @@ let browser;
  const after=await page.evaluate(()=>({spins:Number(document.querySelector("#jj-multi-spins").textContent),balance:window.JJ_WALLET.getBalance(),wagered:window.JJ_WALLET.getTotalWagered(),freeBadgeHidden:document.querySelector("#jj-multi-free-spins").hidden}));
  if(after.spins!==16||Math.abs((after.wagered-before.wagered)-1)>1e-8||!after.freeBadgeHidden)throw new Error("Free Spins did not settle as 1 paid spin + 10 free spins + 5 retriggered spins with one paid wager: "+JSON.stringify({before,after}));
  const beforeWild=after.spins;
- await page.evaluate(()=>{window.__soloWildOldRandom=Math.random;window.__soloWildRandomCalls=0;Math.random=()=>window.__soloWildRandomCalls++===0?.97:.5;});
+ await page.evaluate(()=>{window.__soloWildOldRandom=Math.random;window.__soloWildRandomCalls=0;Math.random=()=>.97;});
  await page.locator("#jj-multi-spin").click();
  await page.waitForFunction(value=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>value&&!document.querySelector("#jj-multi-spin")?.disabled,beforeWild,{timeout:15000});
  await page.evaluate(()=>{Math.random=window.__soloWildOldRandom;delete window.__soloWildOldRandom;delete window.__soloWildRandomCalls;});
