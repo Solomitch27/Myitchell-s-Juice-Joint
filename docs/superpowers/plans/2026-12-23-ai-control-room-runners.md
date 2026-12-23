@@ -6,7 +6,7 @@
 
 **Architecture:** GitHub Issues are the task trigger and durable request record. A small dispatcher validates a machine-readable task envelope and routes only to the selected provider runner; Claude Code GitHub Actions and Codex CLI `codex exec` run in isolated GitHub-hosted jobs. Both runners write to task-specific branches and return evidence to the same issue. This stage does not yet automate the cross-assistant review/correction loop; that is Stage 3.
 
-**Tech Stack:** GitHub Actions, Node.js 22, GitHub Issues/PRs, Claude Code GitHub Action, OpenAI Codex CLI, repository/environment secrets.
+**Tech Stack:** GitHub Actions, Node.js 24 for provider jobs (Node.js 22 for the lightweight validator), GitHub Issues/PRs, Claude Code GitHub Action, OpenAI Codex CLI, repository/environment secrets.
 
 **Spec:** `docs/AI_CONTROL_ROOM_SPEC.md`
 
