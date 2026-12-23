@@ -289,6 +289,7 @@ jobs:
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           fetch-depth: 0
+          persist-credentials: false
       - name: Set up Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
