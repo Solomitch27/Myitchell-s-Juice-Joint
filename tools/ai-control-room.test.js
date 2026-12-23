@@ -42,12 +42,14 @@ const missingRoot = fixture({ "README.md": "# AI Control Room\n" });
 assert.ok(validateControlRoom(missingRoot).errors.some(error => error.includes("INBOX.md")), "missing required files should be reported");
 for (const temp of [goodRoot, malformed, unicodeRoot, missingRoot]) fs.rmSync(temp, { recursive: true, force: true });
 
+
 const { parseTaskIssue } = require("./ai-control-room-issue.js");
 const issueBody = [
   "<!-- AI_CONTROL_ROOM_TASK -->",
   "Task ID: JJ-20261223-101",
   "Worker: claude",
-  "Base Ref: feature/ai-control-room-foundation",\n  "Allowed Paths: docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js",
+  "Base Ref: feature/ai-control-room-foundation",
+  "Allowed Paths: docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js",
   "Scope: Update only the Control Room documentation.",
   "Acceptance Criteria: Add a concise operator guide.",
   "<!-- /AI_CONTROL_ROOM_TASK -->"
@@ -57,7 +59,8 @@ const validIssue = parseTaskIssue({ title: "JJ-20261223-101: Improve operator gu
 assert.equal(validIssue.ok, true, "well-formed owner-authored Claude task should validate");
 assert.equal(validIssue.task.worker, "claude");
 assert.equal(validIssue.task.baseRef, "feature/ai-control-room-foundation");
-assert.match(validIssue.task.scope, /Control Room documentation/);\nassert.deepEqual(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md", "tools/ai-control-room-issue.js"]);
+assert.match(validIssue.task.scope, /Control Room documentation/);
+assert.deepEqual(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md", "tools/ai-control-room-issue.js"]);
 const codexIssue = parseTaskIssue({ title: "JJ-20261223-102: Add docs tests", body: issueBody.replaceAll("101", "102").replace("Worker: claude", "Worker: codex"), ...trustedMeta });
 assert.equal(codexIssue.ok, true, "Codex task should validate");
 assert.equal(codexIssue.task.worker, "codex");
@@ -67,7 +70,8 @@ const invalidCases = [
   [trustedMeta, "missing task metadata"],
   [trustedMeta, "invalid task ID"],
   [trustedMeta, "unsupported worker"],
-  [trustedMeta, "production base ref"],\n  [trustedMeta, "unsafe path"],
+  [trustedMeta, "production base ref"],
+  [trustedMeta, "unsafe path"],
   [trustedMeta, "oversized body"],
   [trustedMeta, "duplicate metadata"]
 ];
@@ -76,7 +80,8 @@ for (const [meta, kind] of invalidCases) {
   if (kind === "missing task metadata") body = "Just run this task please.";
   if (kind === "invalid task ID") body = body.replace("JJ-20261223-101", "BAD-ID");
   if (kind === "unsupported worker") body = body.replace("Worker: claude", "Worker: shell");
-  if (kind === "production base ref") body = body.replace("feature/ai-control-room-foundation", "main");\n  if (kind === "unsafe path") body = body.replace("docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js", "../secrets.txt");
+  if (kind === "production base ref") body = body.replace("feature/ai-control-room-foundation", "main");
+  if (kind === "unsafe path") body = body.replace("docs/AI_CONTROL_ROOM_SPEC.md;tools/ai-control-room-issue.js", "../secrets.txt");
   if (kind === "oversized body") body = body + "\n" + "x".repeat(20000);
   if (kind === "duplicate metadata") body = body + "\n" + issueBody;
   const result = parseTaskIssue({ title: "Test task", body, ...meta });
@@ -90,8 +95,7 @@ const unicodeIssue = parseTaskIssue({
 });
 assert.equal(unicodeIssue.ok, true, "Unicode scope prose should remain valid data");
 
-
-const { validateIssueEvent } = require("./ai-control-room-dispatch.js");
+const { validateIssueEvent, writeTaskOutput } = require("./ai-control-room-dispatch.js");
 const validEvent = {
   action: "opened",
   issue: {
@@ -115,15 +119,15 @@ assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
 assert.doesNotMatch(workflowText, /pull_request_target|OPENAI_API_KEY|ANTHROPIC_API_KEY|secrets\./i);
 assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
 
-
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
-require("./ai-control-room-dispatch.js").writeTaskOutput(outputPath, acceptedEvent.task);
+writeTaskOutput(outputPath, acceptedEvent.task);
 const outputLine = fs.readFileSync(outputPath, "utf8").trim();
 assert.match(outputLine, /^task_json=[A-Za-z0-9+/=]+$/);
 const decodedTask = JSON.parse(Buffer.from(outputLine.slice("task_json=".length), "base64").toString("utf8"));
 assert.equal(decodedTask.taskId, acceptedEvent.task.taskId);
-assert.equal(decodedTask.issueNumber, 41);\nassert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);\nassert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
+assert.equal(decodedTask.issueNumber, 41);
+assert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
 console.log("AI Control Room tests passed.");
