@@ -6,6 +6,10 @@ on:
       - feature/ai-control-room-foundation
     paths:
       - .github/workflows/import-solo-stash-artwork.yml
+  pull_request:
+    branches:
+      - main
+    types: [synchronize]
   workflow_dispatch:
 
 permissions:
