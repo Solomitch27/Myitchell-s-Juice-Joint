@@ -69,7 +69,7 @@ window.JJ_GAMES = [
     status: "live",
     image: "assets/games/snowball-blitz.svg?v=20261221-artmatch1",
     chip: "assets/chips/snowball-blitz.svg?v=logo3",
-    description: "Three Snowflake scatters award 10 Free Spins. Blizzard WILD expands across a reel and doubles qualifying wins. 500× maximum win; virtual credits only.",
+    description: "Three Snowflake scatters award 10 Free Spins. Blizzard WILD expands across a reel and doubles qualifying wins. Virtual credits only; prototype math is simulation-tested, not certified.",
     featured: true
   },
   {

@@ -1,0 +1,10 @@
+"use strict";
+const fs=require("node:fs");
+const Engine=require("../js/snowball-blitz-engine.js");
+fs.mkdirSync("artifacts",{recursive:true});
+const report=Engine.simulate(1000000,20261223);
+report.auditType="seeded one-million-paid-round engineering simulation";
+report.certified=false;
+fs.writeFileSync("artifacts/snowball-blitz-rtp-audit.json",JSON.stringify(report,null,2));
+console.log(JSON.stringify(report,null,2));
+if(!Number.isFinite(report.rtpPercent)||report.rtpPercent<95||report.rtpPercent>98)process.exit(1);

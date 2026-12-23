@@ -24,9 +24,12 @@ jobs:
           node --check js/snowball-blitz-engine.js
           node --check js/multi-slot-demo.js
           node --check tools/snowball-blitz-engine.test.js
+          node --check tools/snowball-blitz-rtp-audit.js
           node --check tools/snowball-blitz-visual-check.cjs
       - name: Run deterministic Snowball Blitz engine tests
         run: node --test tools/snowball-blitz-engine.test.js
+      - name: Run seeded one-million-round RTP diagnostic
+        run: node tools/snowball-blitz-rtp-audit.js
       - name: Run full repository regression checks
         run: node tools/site-smoke-test.js
       - name: Install Playwright and Chromium

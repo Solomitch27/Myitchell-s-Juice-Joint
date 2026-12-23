@@ -5,7 +5,7 @@
  const COLS=5,ROWS=3,MAX_WIN=500,FREE_SPINS=10,RETRIGGER_SPINS=5;
  const SYMBOLS=Object.freeze(["snowflake","snowman","crystal","mountain","crate","scarf","snowball","blizzard"]);
  const WEIGHTS=Object.freeze({snowflake:.06,snowman:.14,crystal:.14,mountain:.14,crate:.14,scarf:.14,snowball:.14,blizzard:.10});
- const PAY=Object.freeze({snowman:.20,crystal:.25,mountain:.35,crate:.45,scarf:.65,snowball:.90});
+ const PAY=Object.freeze({snowman:.0815,crystal:.1013,mountain:.1421,crate:.1828,scarf:.2633,snowball:.3646});
  const PAYING=Object.freeze(["snowman","crystal","mountain","crate","scarf","snowball"]);
  function assertBoard(board){if(!Array.isArray(board)||board.length!==15||board.some(s=>!SYMBOLS.includes(s)))throw new TypeError("Snowball Blitz board must contain 15 valid symbols.");}
  function createRng(seed){let state=seed>>>0;return function(){state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
@@ -18,7 +18,7 @@
   const wildReels=[...new Set(wildPositions.map(i=>i%COLS))];
   for(const col of wildReels)for(let row=0;row<ROWS;row++){const index=row*COLS+col;if(resolved[index]!=="snowflake")resolved[index]=target;}
   const finalCounts={},hits=[];resolved.forEach((s,i)=>{if(PAYING.includes(s))(finalCounts[s]??=[]).push(i);});
-  let basePayout=0;for(const [symbol,positions] of Object.entries(finalCounts)){if(positions.length>=3){basePayout+=wager*PAY[symbol]*Math.min(positions.length,5);hits.push(...positions);}}
+  let basePayout=0;for(const [symbol,positions] of Object.entries(finalCounts)){if(positions.length>=3){basePayout+=wager*PAY[symbol];hits.push(...positions);}}
   const multiplier=wildReels.length?2:1,payout=Math.min(wager*MAX_WIN,basePayout*multiplier);
   return{board:resolved,payout,basePayout,multiplier,hits:[...new Set(hits)],scatterCount,wildPositions,wildReels,target,bonusTriggered:scatterCount>=3,freeSpinsAward:scatterCount>=3?FREE_SPINS:0};
  }
