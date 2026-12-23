@@ -79,7 +79,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  const chatRect=await page.locator("#jj-chat-panel").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(chatRect.width<=0||chatRect.left< -2||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped from viewport: "+JSON.stringify(chatRect));
  await page.screenshot({path:"artifacts/mobile-chat-drawer-390x844.png",fullPage:false});
- await page.locator("#jj-drawer-backdrop").click({position:{x:20,y:300}});
+ await page.locator("#jj-drawer-backdrop").click({position:{x:8,y:300}});
  await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open")&&document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]')?.getAttribute("aria-expanded")==="false",undefined,{timeout:5000});
  report.checks.push({name:"Chat drawer open/close and viewport bounds",result:"PASS",rect:chatRect});
 
