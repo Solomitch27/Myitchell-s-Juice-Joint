@@ -29,7 +29,8 @@
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
-      spriteAtlas:false,
+      art:"assets/optimized/christmas-heist-symbol-atlas.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
       spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
