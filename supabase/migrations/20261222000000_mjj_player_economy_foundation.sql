@@ -249,4 +249,4 @@ revoke all on all tables in schema public from anon;
 grant select on public.player_profiles,public.player_wallets,public.wallet_transactions,public.vip_tiers,public.player_vip,public.rakeback_accounts,public.rakeback_transactions,public.spin_sessions,public.spin_events to authenticated;
 grant update on public.player_profiles to authenticated;
 grant select,insert,update,delete on public.bonus_hunts to authenticated;
-grant all on all tables in schema public to service_role;
+grant all on public.player_profiles,public.player_wallets,public.wallet_transactions,public.vip_tiers,public.player_vip,public.rakeback_accounts,public.rakeback_transactions,public.bonus_hunts,public.spin_sessions,public.spin_events to service_role;
