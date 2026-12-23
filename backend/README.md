@@ -84,3 +84,18 @@ Until trusted game settlement and live D1 integration tests pass, keep the conne
 
 
 The repository's browser workflow also opens every currently playable cabinet against the checked-out source, verifies the shared audio controls, and exercises the Blackjack deal/action flow. These are local-demo UI tests; they do not replace live D1 account, settlement, or concurrency tests.
+
+## Legacy browser wallet and Bonus Hunt import
+
+The frontend now performs a one-time, local-browser import from `nyx1000_v2` and `nyx_saved_bonuses_v1` before the lounge UI loads. The import is versioned by `jj_legacy_migration_v1` and is idempotent.
+
+- The two `nyx_*` source keys are read-only. The importer never rewrites or deletes them.
+- Existing `jj_*` destination values are captured in `jj_legacy_import_backup_v1` before the imported wallet is made active.
+- Play Balance and Vault are copied into the current local demo wallet. VIP XP and lifetime wagered totals are imported separately; the VIP tier is derived from the saved XP thresholds.
+- Legacy rakeback, weekly/monthly claim timestamps, daily reload counters/reset time, Tab state/debt, raffle ticket count, gamer tag, and lifetime stats are preserved in the new local namespace. Historical raffle tickets and reward balances are not promoted to server-verified or claimable rewards.
+- Full saved Bonus Hunt records are copied to `jj_saved_bonus_records_v1`; their game IDs are merged into the current `jj_bonus_hunt` list.
+- The old `pinHash` is intentionally not copied into the new account system because its hash format and security properties are unknown. The original source save remains untouched; shared-account authentication must be established through the protected server account flow.
+- `window.NyxStorage` is a compatibility facade for existing cabinets. Its `getWallet`, `saveWallet`, `getBonuses`, and `saveBonuses` methods operate on the new `jj_*` namespace and do not write back to the legacy keys.
+- The old daily-reload counter is retained for review rather than automatically applied to the current Cage rule, whose one-per-rolling-24-hour behavior is different.
+
+This is a browser-local data import, not a server account migration. It does not move balances between devices or into D1. A future authenticated server migration must be a separately reviewed, player-verified process and must not trust browser-submitted balances.
