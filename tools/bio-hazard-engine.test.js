@@ -66,3 +66,17 @@ test("RTP simulation totals use the same capped returns that paid spins award", 
   assert.equal(result.totalReturn, result.baseReturn + result.scatterReturn + result.bonusReturn);
   assert.equal(result.rtp, result.totalReturn / result.wagered);
 });
+
+test("tumble records each cascade board and its winning cells", () => {
+  const result = Engine.tumble(() => 0, 1, Engine.CONFIG.baseScale, 10000);
+  assert.ok(Array.isArray(result.steps));
+  assert.equal(result.steps.length, result.cascades);
+  assert.ok(result.steps.length > 0);
+  for (const step of result.steps) {
+    assert.equal(step.board.length, 5);
+    assert.equal(step.board.every(row => row.length === 6), true);
+    assert.ok(Array.isArray(step.wins));
+    assert.ok(step.wins.length >= 8);
+    assert.equal(step.nextBoard.length, 5);
+  }
+});
