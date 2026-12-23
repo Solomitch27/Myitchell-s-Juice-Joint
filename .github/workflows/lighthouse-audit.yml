@@ -40,7 +40,7 @@ jobs:
           for path in glob.glob(".lighthouseci/*.json"):
               try:
                   data=json.load(open(path))
-                  result=data.get("lighthouseResult", {})
+                  result=data.get("lighthouseResult", data)
                   cats=result.get("categories", {})
                   audits=result.get("audits", {})
                   score=lambda key: round((cats.get(key, {}).get("score") or 0)*100)
