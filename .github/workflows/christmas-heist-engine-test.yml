@@ -23,10 +23,10 @@ jobs:
         run: |
           node --check js/christmas-heist-engine.js
           node --check js/multi-slot-demo.js
-          node --check tools/christmas-heist-engine.test.js
+          node --check tools/christmas-heist-engine.test.js\n          node --check tools/christmas-heist-rtp-audit.js
       - name: Run deterministic Hold & Win engine tests
         run: node --test tools/christmas-heist-engine.test.js
-      - name: Run repository regression checks
+      - name: Run seeded one-million-round Christmas Heist RTP audit\n        run: node tools/christmas-heist-rtp-audit.js\n      - name: Run repository regression checks
         run: node tools/site-smoke-test.js
       - name: Install Playwright and Chromium
         run: |

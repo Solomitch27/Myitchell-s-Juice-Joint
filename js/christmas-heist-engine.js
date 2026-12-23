@@ -2,8 +2,8 @@
 "use strict";
 const COLS=5,ROWS=3,MAX_WIN=1000,RESPINS=3,LAND_CHANCE=.19;
 const SYMBOLS=Object.freeze(["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"]);
-const PAY=Object.freeze({santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3});
-const VALUES=Object.freeze([1,2,3,5,8,10,15,20]);
+const PAY=Object.freeze({santa:0.2196,gift:0.1464,reindeer:0.11712,sled:0.10248,key:0.08784,diamond:0.0732,ledger:0.05856,dynamite:0.04392});
+const VALUES=Object.freeze([0.01,0.02,0.03,0.05,0.08,0.10,0.15,0.20]);
 function assertBoard(board){if(!Array.isArray(board)||board.length!==15||board.some(s=>!SYMBOLS.includes(s)))throw new TypeError("Christmas Heist board must contain 15 valid symbols.");}
 function evaluateBoard(board,wager=1){assertBoard(board);if(!Number.isFinite(wager)||wager<0)throw new RangeError("Wager must be non-negative and finite.");const counts={},hits=[];board.forEach((s,i)=>(counts[s]??=[]).push(i));let payout=0;for(const [s,p] of Object.entries(counts))if(p.length>=3){payout+=wager*PAY[s]*Math.min(p.length,5);hits.push(...p);}const gifts=counts.gift||[];return{payout:Math.min(wager*MAX_WIN,payout),hits:[...new Set(hits)],giftPositions:gifts,giftCount:gifts.length,bonusTriggered:gifts.length>=4};}
 function createRng(seed){let state=seed>>>0;return function(){state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
