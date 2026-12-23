@@ -7,6 +7,9 @@ const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js")
 const css=read("css/style.css"),index=read("index.html");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
+assert.ok(index.includes('id="jj-lounge-banner"')&&index.includes('WELCOME TO THE <em>MIDNIGHT LOUNGE</em>'),"initial HTML must contain the complete lounge hero before JavaScript runs");
+assert.ok(index.includes('id="jj-featured-games"')&&index.includes('id="jj-casino-lobby"')&&index.includes('id="jj-compact-home-features"'),"initial HTML must contain the complete lobby hydration targets");
+assert.ok(app.includes('const compact=$("#jj-compact-home-features");if(compact)compact.outerHTML=compactHomeFeatures();renderCasino();applyFilters();'),"startup must hydrate the initial lobby shell instead of rebuilding it");
 const rasterGameArt=[
   ["couch-lock","assets/optimized/neon-couch-lock-lounge.webp"],
   ["solos-stash","assets/games/solo-stash/cover.webp"],
