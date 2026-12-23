@@ -18,15 +18,20 @@
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
-      art:"assets/symbols/solos-stash.svg",
-      symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
-      pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3,wild:0},
+      cabinet:"assets/optimized/solo-stash-cabinet.webp",
+      art:"assets/optimized/solo-stash-symbol-atlas.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:3,
+      spriteIndices:{ashtray:0,bud:1,bullion:2,grinder:3,lighter:4,"private-stash":5,"reserve-jar":6,"rolling-papers":7,safe:8,"scatter-key":9,wild:10},
+      symbols:["ashtray","bud","bullion","grinder","lighter","private-stash","reserve-jar","rolling-papers","safe","scatter-key","wild"],
+      pay:{ashtray:3,bud:4,bullion:12,grinder:5,lighter:6,"private-stash":8,"reserve-jar":10,"rolling-papers":3,safe:15,"scatter-key":0,wild:0},
       min:3, cluster:false, description:"Three or more matching symbols anywhere pay. A gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol on the board."
     },
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
-      art:"assets/symbols/christmas-heist.svg",
+      art:"assets/optimized/christmas-heist-symbol-atlas.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
@@ -52,7 +57,7 @@
     if(!wildColumns.length)return {board,wildCells:[],target:null};
     const counts={};
     board.forEach(sym=>{if(sym!=="wild")counts[sym]=(counts[sym]||0)+1;});
-    const target=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"crown";
+    const target=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]||"safe";
     const expanded=board.slice(),wildCells=[];
     wildColumns.forEach(x=>{for(let y=0;y<cfg.rows;y++){const i=y*cfg.cols+x;expanded[i]="wild";wildCells.push(i);}});
     return {board:expanded,wildCells,target};
@@ -100,7 +105,7 @@
     const frame=document.createElement("img");
     frame.className="jj-couch-cabinet-art";frame.alt="";frame.setAttribute("aria-hidden","true");frame.hidden=true;frame.decoding="async";
     const gameWindow=root.querySelector(".jj-multi-window");
-    gameWindow.insertBefore(frame,gameWindow.firstChild);
+    const soloStage=document.createElement("div");soloStage.className="jj-solo-cabinet-stage";gameWindow.insertBefore(soloStage,gameWindow.firstChild);soloStage.appendChild(frame);
     const screenMask=document.createElement("div");screenMask.className="jj-couch-screen-mask";screenMask.setAttribute("aria-hidden","true");
     const sideMarks=document.createElement("div");sideMarks.className="jj-couch-side-markings";sideMarks.setAttribute("aria-hidden","true");
     sideMarks.innerHTML='<span>7 × 7<br>CLUSTERS</span><span>20<br>MAX TUMBLES</span>';
@@ -134,9 +139,10 @@
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
-    const index=active.symbols.indexOf(id);
+    const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
+    const cols=active.spriteCols||4,rows=active.spriteRows||2;
     return active.spriteAtlas
-      ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
+      ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>'
       : '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
   }
   function draw(list,hits=[]){
@@ -219,9 +225,12 @@
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
-    if(cabinetFrame){
-      cabinetFrame.hidden=id!=="couch-lock"||!active.cabinet;
-      if(id==="couch-lock"&&active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
+    const soloStage=win.querySelector(".jj-solo-cabinet-stage");
+    const reelWrap=win.querySelector(".jj-multi-reel-wrap");
+    if(cabinetFrame){cabinetFrame.hidden=!active.cabinet;if(active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;}
+    if(soloStage&&reelWrap){
+      if(id==="solos-stash"){soloStage.appendChild(reelWrap);}
+      else if(reelWrap.parentElement!==win){const walletRow=win.querySelector(".jj-multi-wallet");walletRow?.after(reelWrap);}
     }
 
     win.dataset.game=id;
