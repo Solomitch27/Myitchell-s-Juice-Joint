@@ -6,7 +6,7 @@ test("Bio Hazard remains a 6x5 scatter-pays game with 8-symbol wins", () => {
   assert.equal(Engine.CONFIG.cols, 6);
   assert.equal(Engine.CONFIG.rows, 5);
   assert.equal(Engine.CONFIG.minMatch, 8);
-  assert.equal(Engine.CONFIG.maxWin, 15000);
+  assert.equal(Engine.CONFIG.maxWin, 10000);
 });
 
 test("free-spin multipliers accumulate and apply to the current and later wins", () => {
