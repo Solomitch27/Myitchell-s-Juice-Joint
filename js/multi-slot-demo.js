@@ -247,7 +247,7 @@
     let state=engine.startHold(seed),round=0;
     panel.hidden=false;
     const paint=()=>{
-      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+state.values.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span class="jj-bonus-symbol">'+symbolMarkup("gift")+'</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+state.values.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
+      panel.innerHTML='<div class="jj-bonus-top"><small>NORTH POLE VAULT • BONUS FEATURE</small><h3>HOLD &amp; WIN</h3><p>LOCK THE LOOT • NEW GIFTS RESET THE RESPINS</p><strong>'+state.respins+' RESPINS LEFT</strong></div><div class="jj-bonus-grid">'+state.values.map((v,i)=>'<div class="jj-bonus-cell'+(v!==null?' locked':'')+'">'+(v!==null?'<span class="jj-bonus-symbol">'+symbolMarkup("gift")+'</span><b>'+v+'×</b>':'<span>—</span>')+'</div>').join('')+'</div><div class="jj-bonus-total">LOCKED LOOT <b>'+state.values.filter(v=>v!==null).reduce((a,b)=>a+b,0)+'× BET</b></div>';
     };
     paint();
     const step=()=>{
