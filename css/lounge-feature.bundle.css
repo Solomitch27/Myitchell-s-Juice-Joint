@@ -343,10 +343,6 @@ body{
 
 /* Responsive shell corrections verified against the live 390px and 1440px captures. */
 @media (min-width:1051px){
-  #jj-app{
-    grid-template-columns:200px minmax(0,1fr) 260px!important;
-    grid-template-rows:60px minmax(0,1fr) auto!important;
-  }
   #jj-chat-panel{
     display:flex!important;
     grid-column:3!important;
@@ -485,8 +481,7 @@ body{
 #jj-mobile-nav .jj-mobile-tab{overflow:visible!important;min-width:0!important}
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
- #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important}
- #jj-chat-panel{width:260px!important;padding:14px!important;gap:12px!important}
+ #jj-chat-panel{padding:14px!important;gap:12px!important}
 }
 #jj-chat-panel{
  min-width:0!important;overflow:hidden!important;
