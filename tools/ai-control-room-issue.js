@@ -46,7 +46,7 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   const acceptanceCriteria = values.get("Acceptance Criteria") || "";
 
   if (taskId && !/^JJ-\d{8}-\d{3}$/.test(taskId)) errors.push("Task ID: must match JJ-YYYYMMDD-###");
-  if (worker && !["claude", "codex"].includes(worker)) errors.push("Worker: must be claude or codex");
+  if (worker && !["manual", "claude", "codex"].includes(worker)) errors.push("Worker: must be manual, claude, or codex");
   if (baseRef && (!/^feature\/[A-Za-z0-9._/-]{1,100}$/.test(baseRef) || baseRef.includes("..") || baseRef.endsWith("/") || baseRef.includes("//"))) {
     errors.push("Base Ref: must be a safe feature/* branch; production refs are not allowed");
   }
