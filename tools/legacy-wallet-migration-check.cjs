@@ -51,7 +51,7 @@ const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
     assert.equal(migrated.backup.values.jj_demo_balance, "777", "pre-existing demo balance must be backed up");
     assert.equal(migrated.snapshot.pinHash, undefined, "legacy PIN hash must not be copied into the new wallet");
 
-    await page.locator('[data-section="vip"]').first().click();
+    await page.locator('#jj-header .jj-header-icon[data-section="vip"]').click();
     await page.getByText("GOLD", { exact: true }).first().waitFor();
     const vipText = await page.locator("#jj-main").innerText();
     assert.match(vipText, /16,000\.00 saved local VIP XP/);
@@ -59,7 +59,7 @@ const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
     assert.match(vipText, /Saved raffle tickets: 17/);
     assert.match(vipText, /Legacy spins: 900/);
 
-    await page.locator('[data-section="bonus-hunt"]').first().click();
+    await page.locator('#jj-header .jj-header-icon[data-section="bonus-hunt"]').click();
     const promoText = await page.locator("#jj-main").innerText();
     assert.match(promoText, /SAVED BONUS RECORDS/);
     assert.match(promoText, /Bio Hazard 1000/);
