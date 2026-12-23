@@ -7,6 +7,8 @@ const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js")
 const css=read("css/style.css"),index=read("index.html");
 const soloSymbols=read("assets/symbols/solos-stash.svg"),soloCabinet=read("assets/games/solos-stash.svg"),soloCover=read("assets/covers/solos-stash-cover.svg");
 const soloEngine=read("js/solo-stash-engine.js");
+const snowballEngine=read("js/snowball-blitz-engine.js");
+const snowballArt=read("assets/symbols/snowball-blitz.svg");
 const linkedStylesheets=[...index.matchAll(/<link\b[^>]*href=["']([^"']+\.css)(?:\?[^"']*)?["'][^>]*>/gi)].map(match=>match[1]);
 for(const stylesheet of linkedStylesheets){
   assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
@@ -63,6 +65,12 @@ assert.ok(demo.includes("animateCascades(result.baseSteps,result.board"),"Bio Ha
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
 assert.ok(index.includes("js/solo-stash-engine.js")&&index.indexOf("js/solo-stash-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Solo's Stash math engine must load before the multi-slot UI");
+assert.ok(index.includes("js/snowball-blitz-engine.js")&&index.indexOf("js/snowball-blitz-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Snowball Blitz math engine must load before the shared slot UI");
+assert.ok(snowballEngine.includes("function evaluateBoard")&&snowballEngine.includes("function simulate")&&snowballEngine.includes("RETRIGGER_SPINS"),"Snowball Blitz must use a separately tested engine with deterministic simulation and retriggers");
+assert.ok(multi.includes("window.SNOWBALL_BLITZ_ENGINE.evaluateBoard")&&multi.includes("snowball-blitz")&&multi.includes("snowflake"),"Snowball Blitz UI must use its tested math engine and scatter feature");
+assert.ok(snowballArt.includes('id="snowflake"')&&snowballArt.includes('id="blizzard"')&&snowballArt.includes('id="snowball"'),"Snowball Blitz must use custom winter symbol artwork");
+assert.ok(games.includes('id: "snowball-blitz"')&&games.includes("rows: 3,\n    cols: 5")&&games.includes('status: "live"'),"Snowball Blitz must be registered as a live 5x3 game after verification");
+assert.ok(fs.existsSync("tools/snowball-blitz-engine.test.js")&&fs.existsSync("tools/snowball-blitz-visual-check.cjs"),"Snowball Blitz engine and browser QA tests must exist");
 assert.ok(soloEngine.includes("function evaluateBoard")&&soloEngine.includes("function simulate"),"Solo's Stash must use its tested math engine");
 assert.ok(soloEngine.includes("papers:.235")&&soloEngine.includes("scatter:.015"),"Solo's Stash must use calibrated weighted symbol probabilities");
 assert.ok(multi.includes("window.SOLO_STASH_ENGINE.evaluateBoard(board,wager)"),"Solo's Stash UI must resolve wins through the math engine");

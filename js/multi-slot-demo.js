@@ -31,6 +31,15 @@
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
+    },
+    "snowball-blitz": {
+      title:"SNOWBALL BLITZ", subtitle:"5 × 3 • FROSTFALL MULTIPLIERS",
+      cols:5, rows:3, accent:"#8bdcf7", glow:"#173d5a",
+      art:"assets/symbols/snowball-blitz.svg",
+      symbols:["snowflake","snowman","crystal","mountain","crate","scarf","snowball","blizzard"],
+      pay:{snowman:.20,crystal:.25,mountain:.35,crate:.45,scarf:.65,snowball:.90},
+      min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,
+      description:"Three or more matching winter symbols anywhere pay. Three Snowflake scatters award 10 Free Spins; three or more during the feature retrigger 5. Blizzard WILD expands across its full reel and doubles a qualifying win. Maximum win 500×."
     }
   };
   let active=null, bet=1, busy=false, spins=0, wagered=0, won=0, bestWin=0, ante=false, turbo=false, soundEnabled=false, audioContext=null, autoLeft=0, autoTimer=null, replayTimer=null, returnFocus=null, previousOverflow="", freeSpinsRemaining=0, freeSpinWager=0;
@@ -40,6 +49,7 @@
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   function pick(cfg){
     if(cfg.id==="solos-stash"&&window.SOLO_STASH_ENGINE)return window.SOLO_STASH_ENGINE.randomSymbol();
+    if(cfg.id==="snowball-blitz"&&window.SNOWBALL_BLITZ_ENGINE)return window.SNOWBALL_BLITZ_ENGINE.randomSymbol();
     return cfg.symbols[Math.floor(Math.random()*cfg.symbols.length)];
   }
   function cells(cfg){return Array.from({length:cfg.cols*cfg.rows},()=>pick(cfg));}
@@ -116,7 +126,7 @@
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+symbolNames[sym]+'</span><b>'+(sym==="wild"?"EXPANDS ONE FULL REEL":sym==="scatter"?"3+ AWARD FREE SPINS":Number(active.pay[sym]||0).toFixed(3)+"× / MATCHED SYMBOL")+'</b></div>').join("");
     const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay at the listed symbol multiplier times the match count (maximum five). Gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol. Three SCATTER keys award 10 Free Spins; each 3+ SCATTER retriggers 5. Free Spins use the triggering wager and do not deduct credits. Prototype math target: 96.5% estimated RTP; not certified.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
-    const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
+    const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×","snowball-blitz":"500×"};
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
@@ -179,11 +189,11 @@
       });
     }catch(error){console.warn("Game audio unavailable",error);}
   }
-  function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);const freeBadge=$("#jj-multi-free-spins");if(freeBadge){freeBadge.hidden=active?.id!=="solos-stash"||freeSpinsRemaining<1;freeBadge.textContent="FREE SPINS: "+freeSpinsRemaining;}$("#jj-multi-spin").disabled=busy||freeSpinsRemaining>0||w.getBalance()<bet*(ante?1.25:1);const featureLocked=active?.id==="solos-stash"&&freeSpinsRemaining>0;["#jj-multi-down","#jj-multi-up","#jj-multi-max","#jj-multi-ante"].forEach(selector=>{const control=$(selector);if(control)control.disabled=busy||featureLocked;});[".jj-couch-auto","[data-auto]"].forEach(selector=>{$("#jj-multi-cabinet")?.querySelectorAll(selector).forEach(control=>control.disabled=busy||featureLocked);});$("#jj-multi-reset").disabled=busy||featureLocked;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy||featureLocked);}
+  function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);const freeBadge=$("#jj-multi-free-spins");if(freeBadge){freeBadge.hidden=!["solos-stash","snowball-blitz"].includes(active?.id)||freeSpinsRemaining<1;freeBadge.textContent="FREE SPINS: "+freeSpinsRemaining;}$("#jj-multi-spin").disabled=busy||freeSpinsRemaining>0||w.getBalance()<bet*(ante?1.25:1);const featureLocked=["solos-stash","snowball-blitz"].includes(active?.id)&&freeSpinsRemaining>0;["#jj-multi-down","#jj-multi-up","#jj-multi-max","#jj-multi-ante"].forEach(selector=>{const control=$(selector);if(control)control.disabled=busy||featureLocked;});[".jj-couch-auto","[data-auto]"].forEach(selector=>{$("#jj-multi-cabinet")?.querySelectorAll(selector).forEach(control=>control.disabled=busy||featureLocked);});$("#jj-multi-reset").disabled=busy||featureLocked;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy||featureLocked);}
   let autoRunning=false;
   function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){
-    if(active?.id==="solos-stash"&&freeSpinsRemaining>0){say("Free Spins are already running. Auto spins can resume after the feature.");return;}
+    if(["solos-stash","snowball-blitz"].includes(active?.id)&&freeSpinsRemaining>0){say("Free Spins are already running. Auto spins can resume after the feature.");return;}
     const rounds=n===Infinity?"infinite":String(n);
     if(!window.confirm("Start "+rounds+" "+active.title+" auto spins? You can stop at any time."))return;
     stopAuto();autoRunning=true;autoLeft=n;say(n===Infinity?"INFINITE AUTO SPIN RUNNING":"AUTO SPIN: "+n+" ROUNDS");autoNext();
@@ -222,7 +232,7 @@
     $("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));const audioIcon=root.querySelector(".jj-couch-audio");if(audioIcon){audioIcon.textContent=soundEnabled?"♫":"♪";audioIcon.setAttribute("aria-pressed",String(soundEnabled));}const autoRow=root.querySelector(".jj-auto-row"),autoButton=root.querySelector(".jj-couch-auto");if(autoRow)autoRow.hidden=true;if(autoButton){autoButton.textContent="AUTO";autoButton.setAttribute("aria-expanded","false");}stopAuto();$("#jj-multi-pay-panel").hidden=true;$("#jj-multi-paytable").textContent="PAYTABLE / RULES";$("#jj-multi-paytable").setAttribute("aria-expanded","false");draw(cells(active));sync();say(id==="couch-lock"?"READY":id==="solos-stash"?"THE PRIVATE RESERVE IS OPEN • GOOD LUCK.":active.description);
     document.body.classList.add("jj-game-open");root.querySelector("[data-multi-close]").focus();
   }
-  function close(){if(busy||(active?.id==="solos-stash"&&freeSpinsRemaining>0)){say("LET THE CURRENT SPIN OR FREE SPINS FEATURE FINISH BEFORE LEAVING.");return;}stopAuto();if(replayTimer){clearTimeout(replayTimer);replayTimer=null;}const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
+  function close(){if(busy||(["solos-stash","snowball-blitz"].includes(active?.id)&&freeSpinsRemaining>0)){say("LET THE CURRENT SPIN OR FREE SPINS FEATURE FINISH BEFORE LEAVING.");return;}stopAuto();if(replayTimer){clearTimeout(replayTimer);replayTimer=null;}const root=$("#jj-multi-cabinet");if(root)root.hidden=true;document.body.classList.remove("jj-game-open");document.body.style.overflow=previousOverflow;if(returnFocus&&returnFocus.isConnected)returnFocus.focus();returnFocus=null;}
   function replay(replayId){
     const item=window.JJ_WALLET?.getReplays?.().find(x=>x.id===replayId);
     if(!item||busy||!CONFIG[item.gameId])return false;
@@ -268,15 +278,15 @@
   }
   function spin(onComplete,isFreeSpin=false){
     if(!active||busy)return;
-    if(active.id==="solos-stash"&&freeSpinsRemaining>0&&!isFreeSpin){say("Free Spins are already running.");return;}
+    if(["solos-stash","snowball-blitz"].includes(active.id)&&freeSpinsRemaining>0&&!isFreeSpin){say("Free Spins are already running.");return;}
     const w=window.JJ_WALLET,wager=isFreeSpin&&freeSpinWager>0?freeSpinWager:bet*(ante?1.25:1);
     if(!w||(!isFreeSpin&&w.getBalance()<wager)){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;if(!isFreeSpin){wagered+=wager;w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();}
     else {freeSpinsRemaining=Math.max(0,freeSpinsRemaining-1);say("FREE SPINS • "+(freeSpinsRemaining+1)+" REMAINING");}
     sync();playSound("spin");
     let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false,roundScatters=null;
-    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;if(active.id==="solos-stash"&&freeSpinsRemaining===0)freeSpinWager=0;sync();
-      if(active.id==="solos-stash"&&freeSpinsRemaining>0){
+    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000,"snowball-blitz":500};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":active.id==="snowball-blitz"&&isFreeSpin?"FREE SPIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;if(["solos-stash","snowball-blitz"].includes(active.id)&&freeSpinsRemaining===0)freeSpinWager=0;sync();
+      if(["solos-stash","snowball-blitz"].includes(active.id)&&freeSpinsRemaining>0){
         say("FREE SPINS • "+freeSpinsRemaining+" REMAINING");
         setTimeout(()=>spin(onComplete,true),turbo?320:760);
         return;
@@ -285,7 +295,13 @@
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
-        if(active.id==="solos-stash"){
+        if(active.id==="snowball-blitz"){
+          if(!window.SNOWBALL_BLITZ_ENGINE)throw new Error("Snowball Blitz math engine did not load.");
+          const result=window.SNOWBALL_BLITZ_ENGINE.evaluateBoard(board,wager);
+          roundScatters=result.scatterCount;board=result.board;total+=result.payout;allHits.push(...result.hits);
+          if(result.wildReels.length){expandedWildUsed=true;say("BLIZZARD WILD • "+result.wildReels.length+" REEL"+(result.wildReels.length===1?"":"S")+" EXPANDED • "+result.multiplier+"× WIN");}
+          if(result.hits.length)draw(board,result.hits);
+        }else if(active.id==="solos-stash"){
           if(!window.SOLO_STASH_ENGINE)throw new Error("Solo's Stash math engine did not load.");
           const result=window.SOLO_STASH_ENGINE.evaluateBoard(board,wager);
           roundScatters=result.scatters;
@@ -308,6 +324,11 @@
         draw(board,hits);round++;
         say("TUMBLE "+round+" • "+groups.length+" CLUSTER"+(groups.length===1?"":"S")+" • "+money(total));
         if(round<20){const before=board.slice(),nextBoard=tumble(board,active,groups);replaySteps.push({board:before,hits:hits.slice(),nextBoard:nextBoard.slice(),win:cascadeWin});board=nextBoard;draw(board);$("#jj-multi-reels")?.classList.add("jj-tumble-drop");setTimeout(()=>{$("#jj-multi-reels")?.classList.remove("jj-tumble-drop");settle();},turbo?140:360);return;}
+      }
+      if(active.id==="snowball-blitz"){
+        const scatters=roundScatters===null?board.filter(sym=>sym==="snowflake").length:roundScatters;
+        if(scatters>=3){const awarded=isFreeSpin?active.retriggerAward:active.freeSpinsAward;if(!isFreeSpin&&freeSpinsRemaining===0)freeSpinWager=wager;freeSpinsRemaining+=awarded;say("SNOWFLAKE STORM • "+awarded+" FREE SPINS "+(isFreeSpin?"RETRIGGERED":"AWARDED"));}
+        if(scatters>0&&scatters<3)say(scatters+" SNOWFLAKE SCATTER"+(scatters===1?"":"S")+" • "+(3-scatters)+" MORE TO TRIGGER FREE SPINS");
       }
       if(active.id==="solos-stash"){
         const scatters=roundScatters===null?board.filter(sym=>sym==="scatter").length:roundScatters;

@@ -64,12 +64,12 @@ window.JJ_GAMES = [
     name: "Snowball Blitz",
     category: "Slots",
     type: "5×3 • FREE SPINS • MAX 500×",
-    rows: 5,
+    rows: 3,
     cols: 5,
-    status: "coming-soon",
+    status: "live",
     image: "assets/games/snowball-blitz.svg?v=20261221-artmatch1",
     chip: "assets/chips/snowball-blitz.svg?v=logo3",
-    description: "A winter storm of expanding features and virtual-credit multipliers.",
+    description: "Three Snowflake scatters award 10 Free Spins. Blizzard WILD expands across a reel and doubles qualifying wins. 500× maximum win; virtual credits only.",
     featured: true
   },
   {
