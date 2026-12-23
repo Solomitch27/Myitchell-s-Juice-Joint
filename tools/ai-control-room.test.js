@@ -121,6 +121,10 @@ assert.equal(acceptedEvent.task.issueNumber, 41);
 assert.equal(validateIssueEvent({ ...validEvent, action: "edited" }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "edited issue events must not re-dispatch");
 assert.equal(validateIssueEvent({ ...validEvent, issue: { ...validEvent.issue, user: { login: "other-user" } } }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "non-owner issue must be rejected");
 
+const taskTemplate = fs.readFileSync(path.join(root, ".github", "ISSUE_TEMPLATE", "ai-control-room-task.md"), "utf8");
+for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scope:", "Acceptance Criteria:"]) {
+  assert.ok(taskTemplate.includes(field), "task issue template must include " + field);
+}
 const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
 const guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
 assert.match(workflowText, /issues:\s*\n\s*types:\s*\[opened\]/);
