@@ -52,4 +52,30 @@ function buildTaskReport(input = {}) {
   ].join("\n");
 }
 
+function main(env = process.env) {
+  let input;
+  if (env.REPORT_JSON_B64) {
+    try {
+      input = JSON.parse(Buffer.from(env.REPORT_JSON_B64, "base64").toString("utf8"));
+    } catch {
+      throw new Error("report payload is invalid");
+    }
+  } else {
+    const decodeList = value => value ? JSON.parse(Buffer.from(value, "base64").toString("utf8")) : [];
+    input = {
+      taskId: env.TASK_ID,
+      worker: env.WORKER,
+      state: env.REPORT_STATE,
+      branch: env.BRANCH_NAME,
+      prUrl: env.PR_URL,
+      changedPaths: decodeList(env.CHANGED_PATHS_B64),
+      verification: decodeList(env.VERIFICATION_B64),
+      blockers: decodeList(env.BLOCKERS_B64),
+      nextAction: env.NEXT_ACTION
+    };
+  }
+  process.stdout.write(buildTaskReport(input));
+}
+
 module.exports = { buildTaskReport, safeText, VALID_STATES };
+if (require.main === module) main();
