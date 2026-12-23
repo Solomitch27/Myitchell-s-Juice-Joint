@@ -21,14 +21,14 @@ window.JJ_GAMES = [
     id: "solos-stash",
     name: "Solo's Stash",
     category: "Slots",
-    type: "5×4 • EXPANDING WILDS • MAX 500×",
+    type: "5×4 • FREE SPINS • EXPANDING WILDS • MAX 500×",
     rows: 4,
     cols: 5,
     status: "live",
     demo: true,
     image: "assets/covers/solos-stash-cover.svg?v=reserve-cover1",
     chip: "assets/chips/solos-stash.svg?v=logo3",
-    description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
+    description: "An emerald private reserve vault with 11 custom symbols, expanding gold WILDS, and Scatter-key Free Spins.",
     featured: true
   },
   {
