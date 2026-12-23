@@ -42,7 +42,7 @@ async function profile(browser, name, viewport, mobile) {
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForTimeout(1200);
 
-  const runtime = await page.evaluate(() => {
+  const runtime = await page.evaluate(async () => {
     const resources = performance.getEntriesByType("resource");
     const byType = {};
     for (const item of resources) {
@@ -106,6 +106,65 @@ async function profile(browser, name, viewport, mobile) {
         sheets
       };
     })();
+    const sourceCascade = await (async () => {
+      const exactRuleCounts = new Map();
+      const exactRuleRecords = new Map();
+      const unreadableSources = [];
+      function visitSource(rules, source, context = []) {
+        for (const rule of rules) {
+          if (rule.selectorText && rule.style) {
+            const selector = rule.selectorText.replace(/\s+/g, " ").trim();
+            const declarations = rule.style.cssText.replace(/\s+/g, " ").trim();
+            const signature = context.join(" && ") + "|" + selector + "|" + declarations;
+            exactRuleCounts.set(signature, (exactRuleCounts.get(signature) || 0) + 1);
+            const record = exactRuleRecords.get(signature) || { context: context.join(" && "), selector, declarations, sources: [] };
+            record.sources.push(source);
+            exactRuleRecords.set(signature, record);
+          }
+          if (rule.cssRules) {
+            const condition = rule.conditionText || rule.name || rule.cssText.slice(0, rule.cssText.indexOf("{")).trim();
+            try { visitSource(rule.cssRules, source, condition ? context.concat(condition) : context); } catch (_) {}
+          }
+        }
+      }
+      function parseSource(source, text) {
+        try {
+          const parsed = new CSSStyleSheet();
+          parsed.replaceSync(text);
+          visitSource(parsed.cssRules, source, []);
+        } catch (error) {
+          unreadableSources.push({ source, error: error.message });
+        }
+      }
+      for (const sheet of document.styleSheets) {
+        if (sheet.href) {
+          try {
+            const text = await fetch(sheet.href).then(response => {
+              if (!response.ok) throw new Error("HTTP " + response.status);
+              return response.text();
+            });
+            const markers = [...text.matchAll(/\/\*\s*SOURCE:\s*([^*]+?)\s*\*\//g)];
+            if (markers.length) {
+              for (let i = 0; i < markers.length; i++) {
+                const start = markers[i].index + markers[i][0].length;
+                const end = markers[i + 1]?.index ?? text.length;
+                parseSource(markers[i][1].trim(), text.slice(start, end));
+              }
+            } else parseSource(sheet.href, text);
+          } catch (error) {
+            unreadableSources.push({ source: sheet.href, error: error.message });
+          }
+        } else if (sheet.ownerNode?.textContent) {
+          parseSource("inline", sheet.ownerNode.textContent);
+        }
+      }
+      return {
+        duplicateExactRuleCount: [...exactRuleCounts.values()].filter(count => count > 1).length,
+        repeatedExactRuleInstances: [...exactRuleCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
+        duplicateExactRuleExamples: [...exactRuleRecords.values()].filter(record => record.sources.length > 1).slice(0, 40),
+        unreadableSources
+      };
+    })();
     return {
       resources: { count: resources.length, totalTransferBytes: resources.reduce((n,x)=>n+(x.transferSize||0),0), byType },
       spriteAssetCheck: {
@@ -119,6 +178,7 @@ async function profile(browser, name, viewport, mobile) {
       scripts: { count: js.length, transferBytes: js.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(js.reduce((n,x)=>n+x.duration,0)) },
       stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
       cssCascade,
+      sourceCascade,
       images: { count: images.length, loaded: images.filter(x=>x.complete&&x.naturalWidth>0).length, failed: images.filter(x=>x.complete&&x.naturalWidth===0).length, records: images },
       expensivePaintNodes: expensive,
       resourceDetails: resources.map(x => ({ name: x.name, initiatorType: x.initiatorType, transferBytes: x.transferSize || 0, decodedBodyBytes: x.decodedBodySize || 0, durationMs: Math.round(x.duration), startTimeMs: Math.round(x.startTime), responseEndMs: Math.round(x.responseEnd) })).sort((a,b) => b.transferBytes-a.transferBytes),
@@ -143,7 +203,7 @@ async function profile(browser, name, viewport, mobile) {
     if (profile.runtime.spriteAssetCheck.legacyPngRequests > 0) report.errors.push(`${profile.name}: legacy 2 MB PNG sprite was requested`);
     if (profile.runtime.spriteAssetCheck.optimizedWebpRequests < 1) report.errors.push(`${profile.name}: optimized emblem sprite was not requested`);
     if (profile.runtime.deferredAuthCheck.authModuleRequests > 0 || profile.runtime.deferredAuthCheck.authClientInitialized) report.errors.push(`${profile.name}: Supabase Auth SDK loaded before the account UI was opened`);
-    if (profile.runtime.cssCascade.duplicateExactRuleCount > 0) report.errors.push(`${profile.name}: exact duplicate CSS rule blocks remain in the delivered stylesheets`);
+    if (profile.runtime.sourceCascade.duplicateExactRuleCount > 0) report.errors.push(`${profile.name}: exact duplicate CSS rules remain across source sections`);
   }
   if (report.errors.length || report.profiles.some(x => x.pageErrors.length || x.failedRequests.length)) process.exit(1);
 })().catch(error => {
