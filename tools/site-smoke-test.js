@@ -5,6 +5,7 @@ const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const css=read("css/style.css"),index=read("index.html");
+const soloSymbols=read("assets/symbols/solos-stash.svg"),soloCabinet=read("assets/games/solos-stash.svg"),soloCover=read("assets/covers/solos-stash-cover.svg");
 const linkedStylesheets=[...index.matchAll(/<link\b[^>]*href=["']([^"']+\.css)(?:\?[^"']*)?["'][^>]*>/gi)].map(match=>match[1]);
 for(const stylesheet of linkedStylesheets){
   assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
@@ -60,6 +61,16 @@ assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use t
 assert.ok(demo.includes("animateCascades(result.baseSteps,result.board"),"Bio Hazard paid spins must replay their recorded cascade frames and final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
+const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
+for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);
+assert.ok(!soloSymbols.includes('id="crown"')&&!soloSymbols.includes('id="seven"')&&!soloSymbols.includes('id="dice"'),"Solo's Stash must not fall back to generic casino filler symbols");
+assert.ok(multi.includes('freeSpinsAward:10')&&multi.includes('retriggerAward:5'),"Solo's Stash Scatter must award and retrigger Free Spins");
+assert.ok(multi.includes('freeSpinsRemaining+=awarded'),"Solo's Stash must bank Scatter Free Spins");
+assert.ok(multi.includes('if(!isFreeSpin){wagered+=wager;w.balance-=wager;'),"Solo's Stash Free Spins must not deduct another wager");
+assert.ok(multi.includes('"solos-stash":500'),"Solo's Stash maximum win cap must remain 500x");
+assert.ok(games.includes('assets/covers/solos-stash-cover.svg?v=reserve-cover1'),"Solo's Stash lobby card must use the square emerald reserve cover");
+assert.ok(soloCabinet.includes("SOLO'S STASH")&&soloCabinet.includes("SCATTER KEY"),"Solo's Stash cabinet artwork must identify the game and Scatter feature");
+assert.ok(soloCover.includes("SOLO'S STASH")&&soloCover.includes("PRIVATE RESERVE"),"Solo's Stash cover artwork must identify the private reserve");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
 assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reels\{[^}]*aspect-ratio:1;/.test(css),"Couch Lock 7x7 reel grid must be square");
