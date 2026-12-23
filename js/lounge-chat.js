@@ -42,7 +42,7 @@
   return n;
  }
  async function refreshPresence(){
-  if(presenceBusy||!window.JJ_API?.configured)return;
+  if(presenceBusy||document.visibilityState!=="visible"||!window.JJ_API?.configured)return;
   presenceBusy=true;
   try{
    await window.JJ_API.presence();
@@ -54,7 +54,7 @@
   finally{presenceBusy=false;}
  }
  async function refresh(){
-  if(busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
+  if(busy||document.visibilityState!=="visible"||!window.JJ_API?.configured||!("#jj-live-chat"))return;
   busy=true;
   try{
    const data=await window.JJ_API.chat();
