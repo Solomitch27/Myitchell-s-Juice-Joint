@@ -125,7 +125,6 @@ const taskTemplate = fs.readFileSync(path.join(root, ".github", "ISSUE_TEMPLATE"
 for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scope:", "Acceptance Criteria:"]) {
   assert.ok(taskTemplate.includes(field), "task issue template must include " + field);
 }
-const { decodeTaskJson } = require("./ai-control-room-runner.js");
 const validRunnerTask = {
   taskId: "JJ-20261223-101",
   worker: "claude",
