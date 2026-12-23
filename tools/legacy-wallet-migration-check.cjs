@@ -58,7 +58,7 @@ const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
     await page.locator('#jj-header .jj-header-icon[data-section="vip"]').click();
     await page.getByText("GOLD", { exact: true }).first().waitFor();
     const vipText = await page.locator("#jj-main").innerText();
-    assert.match(vipText, /16,000\.00 saved local VIP XP/);
+    assert.match(vipText, /16,000 XP saved on this browser/);
     assert.match(vipText, /Saved rakeback: \$44\.50/);
     assert.match(vipText, /Saved raffle tickets: 17/);
     assert.match(vipText, /Legacy spins: 900/);
