@@ -151,6 +151,11 @@ assert.match(workflowText, /gh pr create/);
 assert.doesNotMatch(workflowText, /gh pr merge|gh workflow run|wrangler deploy/i);
 assert.match(guardWorkflowText, /head\.repo\.full_name == github\.repository/);
 assert.match(guardWorkflowText, /state: "closed"/);
+assert.match(guardWorkflowText, /workflow_run:/);
+assert.match(guardWorkflowText, /AI Control Room task intake and routing/);
+assert.ok(guardWorkflowText.includes('pr.head.ref.startsWith("ai-control-room/")'));
+assert.match(guardWorkflowText, /pulls\.listFiles/);
+assert.match(guardWorkflowText, /issues\.listComments/);
 
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
