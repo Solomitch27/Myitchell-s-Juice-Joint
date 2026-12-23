@@ -12,7 +12,7 @@ This folder is the shared, durable workspace for work on Myitchell’s Juice Joi
 
 ## Zero-cost operating mode
 
-This is the safe mode for the current setup. It requires no model API keys, no paid AI plan, and no provider runner activation. New task issues should use `Worker: manual` by default. GitHub validates the task and posts a confirmation; the issue becomes the durable task record. When the user asks ChatGPT to continue, ChatGPT retrieves the issue through the connected GitHub integration and performs the work in this conversation. Claude can optionally review manually in its free consumer chat.
+This is the safe mode for the current setup. It requires no model API keys, no paid AI plan, and no provider runner activation. New task issues should use `Worker: manual` by default. The issue is the durable task record. **Current activation limitation:** the issue-dispatch workflow exists only on this feature branch; GitHub does not trigger an `issues` workflow until that workflow is present on the repository default branch. Therefore automatic issue validation/confirmation has not been activated or demonstrated. Until a small bootstrap workflow is separately approved and added to the default branch, ChatGPT can manually retrieve the issue through the connected GitHub integration and perform the work in this conversation. Claude can optionally review manually in its free consumer chat.
 
 1. The user gives ChatGPT the task in the existing conversation.
 2. ChatGPT uses the connected GitHub integration to inspect the repository, record task decisions, and make scoped changes on an isolated feature branch.
