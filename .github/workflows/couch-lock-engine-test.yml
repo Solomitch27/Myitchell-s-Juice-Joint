@@ -1,0 +1,43 @@
+name: Couch Lock engine and RTP verification
+
+on:
+  push:
+    branches: [feature/ai-control-room-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: couch-lock-engine-verification
+  cancel-in-progress: true
+
+jobs:
+  couch-lock-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out development branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check game engine and audit
+        run: |
+          node --check js/couch-lock-engine.js
+          node --check tools/couch-lock-engine.test.js
+          node --check tools/couch-lock-rtp-audit.js
+      - name: Run Couch Lock deterministic engine tests
+        run: node --test tools/couch-lock-engine.test.js
+      - name: Run seeded one-million-round RTP audit
+        run: node tools/couch-lock-rtp-audit.js 1000000
+      - name: Run repository regression smoke checks
+        run: node tools/site-smoke-test.js
+      - name: Upload RTP audit report
+        if: always()
+        run: |
+          mkdir -p artifacts
+          node tools/couch-lock-rtp-audit.js 1000000 > artifacts/couch-lock-rtp-audit.json
