@@ -124,7 +124,8 @@ body{
 #jj-compact-feature-row .jj-compact-feature{background-color:rgba(17,13,16,.86)!important;background-image:linear-gradient(135deg,rgba(18,14,17,.82),rgba(8,7,9,.88))!important}
 #jj-compact-feature-row .jj-compact-wallet{background-image:linear-gradient(110deg,rgba(10,30,20,.88),rgba(12,18,15,.76))!important}
 #jj-lounge-banner{background-image:linear-gradient(90deg,rgba(5,4,6,.10),rgba(5,4,6,.03)),url("../assets/optimized/welcome-to-the-juice-joint.webp")!important;background-size:cover!important;background-position:center 48%!important}
-#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy h1,#jj-lounge-banner .jj-hero-copy>p{display:none!important}
+#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy>p{display:none!important}
+#jj-lounge-banner .jj-hero-copy h1{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 #jj-lounge-banner .jj-hero-copy{left:24px!important;bottom:18px!important}
 #jj-featured-games .jj-game-art>img{object-fit:contain!important;object-position:center!important;background:rgba(5,4,6,.3)!important}
 @media(max-width:760px){
