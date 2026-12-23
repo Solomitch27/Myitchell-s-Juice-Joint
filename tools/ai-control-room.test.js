@@ -174,6 +174,8 @@ assert.match(guardWorkflowText, /AI Control Room task intake and routing/);
 assert.ok(guardWorkflowText.includes('pr.head.ref.startsWith("ai-control-room/")'));
 assert.match(guardWorkflowText, /pulls\.listFiles/);
 assert.match(guardWorkflowText, /issues\.listComments/);
+assert.match(guardWorkflowText, /AI Control Room blocked task PR/);
+assert.match(guardWorkflowText, /taskIssueNumber/);
 
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
