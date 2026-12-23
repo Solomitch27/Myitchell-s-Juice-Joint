@@ -37,16 +37,19 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
-      - name: Validate all SVG artwork
+      - name: Enforce zero-SVG artwork policy
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree
-          files = list(Path("assets").rglob("*.svg"))
-          for file in files:
-              ElementTree.parse(file)
-          print(f"Validated {len(files)} SVG assets.")
-          PY
+          set -euo pipefail
+          if find . -path './.git' -prune -o -type f -iname '*.svg' -print | grep -q .; then
+            echo "SVG files are forbidden in this project."
+            find . -path './.git' -prune -o -type f -iname '*.svg' -print
+            exit 1
+          fi
+          if grep -RInE '\\.svg([?#"'"'"'[:space:])]|<svg([[:space:]>])|image/svg\\+xml|data:image/svg' index.html css js backend tools --exclude='site-smoke-test.js'; then
+            echo "SVG references or inline SVG markup are forbidden."
+            exit 1
+          fi
+          echo "Zero SVG files and source references verified."
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
