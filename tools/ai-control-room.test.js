@@ -115,4 +115,15 @@ assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
 assert.doesNotMatch(workflowText, /pull_request_target|OPENAI_API_KEY|ANTHROPIC_API_KEY|secrets\./i);
 assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
 
+
+const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
+fs.writeFileSync(outputPath, "");
+require("./ai-control-room-dispatch.js").writeTaskOutput(outputPath, acceptedEvent.task);
+const outputLine = fs.readFileSync(outputPath, "utf8").trim();
+assert.match(outputLine, /^task_json=[A-Za-z0-9+/=]+$/);
+const decodedTask = JSON.parse(Buffer.from(outputLine.slice("task_json=".length), "base64").toString("utf8"));
+assert.equal(decodedTask.taskId, acceptedEvent.task.taskId);
+assert.equal(decodedTask.issueNumber, 41);
+fs.rmSync(outputPath, { force: true });
+
 console.log("AI Control Room tests passed.");
