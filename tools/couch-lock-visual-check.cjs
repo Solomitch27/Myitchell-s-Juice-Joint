@@ -134,8 +134,8 @@ async function inspectDevice(browser, name, options) {
   if (name === "mobile" && (before.betAdjusters.down.width < 60 || before.betAdjusters.up.width < 60 || before.betAdjusters.down.position !== "static" || before.betAdjusters.up.position !== "static")) {
     report.errors.push(name + ": mobile bet decrease/increase buttons are not full-size grid controls");
   }
-  if (before.cabinetFrame.mascotPresent || before.cabinetFrame.headerBackground.includes("couch-lock-bulldog.svg")) {
-    report.errors.push(name + ": legacy SVG dog is still rendered in the Couch Lock game header");
+  if (before.cabinetFrame.mascotPresent || before.cabinetFrame.headerBackground.includes("couch-lock-bulldog")) {
+    report.errors.push(name + ": legacy mascot is still rendered in the Couch Lock game header");
   }
   if (before.atlas.width !== 384 || before.atlas.height !== 192) {
     report.errors.push(name + ": sprite atlas dimensions were " + before.atlas.width + "×" + before.atlas.height);
