@@ -47,7 +47,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  const sidebarRect=await page.locator("#jj-sidebar").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(sidebarRect.width<=0||sidebarRect.left< -2||sidebarRect.right>392)report.errors.push("Sidebar drawer is outside/clipped from viewport: "+JSON.stringify(sidebarRect));
  await page.screenshot({path:"artifacts/mobile-sidebar-drawer-390x844.png",fullPage:false});
- await sidebarToggle.click();
+ await page.locator("#jj-drawer-backdrop").click();
  await page.waitForFunction(()=>!document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
  report.checks.push({name:"Sidebar drawer open/close and viewport bounds",result:"PASS",rect:sidebarRect});
 
@@ -57,7 +57,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  const chatRect=await page.locator("#jj-chat-panel").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(chatRect.width<=0||chatRect.left< -2||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped from viewport: "+JSON.stringify(chatRect));
  await page.screenshot({path:"artifacts/mobile-chat-drawer-390x844.png",fullPage:false});
- await chatToggle.click();
+ await page.locator("#jj-drawer-backdrop").click();
  await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
  report.checks.push({name:"Chat drawer open/close and viewport bounds",result:"PASS",rect:chatRect});
 
