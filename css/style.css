@@ -13,15 +13,9 @@
   --jj-radius: 9px;
 }
 
-* {
-  box-sizing: border-box;
-}
 
-html {
-  min-height: 100%;
-  background: var(--jj-bg);
-  scroll-behavior: smooth;
-}
+
+
 
 body {
   margin: 0;
@@ -30,13 +24,9 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-button, input {
-  font: inherit;
-}
 
-button {
-  cursor: pointer;
-}
+
+
 
 a {
   color: inherit;
@@ -206,13 +196,9 @@ a {
 
   
 
-  #jj-sidebar {
-    grid-column: 1;
-  }
+  
 
-  #jj-main {
-    grid-column: 2;
-  }
+  
 }
 
 @media (max-width: 650px) {
@@ -227,13 +213,9 @@ a {
     padding: 0 12px;
   }
 
-  #jj-sidebar {
-    display: none;
-  }
+  
 
-  #jj-main {
-    padding: 12px;
-  }
+  
 
   .jj-game-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -509,9 +491,7 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  #jj-chat-panel {
-    display: none;
-  }
+  
 }
 
 @media (max-width: 650px) {
@@ -574,9 +554,7 @@ a {
   gap: 16px;
 }
 
-#jj-featured-games .jj-game-card {
-  min-width: 0;
-}
+
 
 #jj-casino-lobby .jj-game-grid {
   display: grid;
@@ -1186,9 +1164,7 @@ a {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  #jj-casino-lobby {
-    padding: 12px;
-  }
+  
   #jj-chat-panel {
     display: block;
     width: auto;
@@ -1991,13 +1967,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   #jj-header .jj-wallet-display strong{font-size:clamp(11px,3.5vw,15px);white-space:nowrap}
   #jj-header #jj-vault-button{flex:0 1 auto;min-width:0;padding:7px 8px;font-size:9px;white-space:nowrap}
   #jj-header #jj-vault-button strong{font-size:11px}
-  #jj-header #jj-profile-button{display:none!important}
+  
   #jj-sidebar{display:block!important;order:2;width:100%;min-width:0;padding:7px 9px 5px!important;border-right:0;border-bottom:1px solid #49382d}
   #jj-sidebar .jj-sidebar-heading{display:none}
   #jj-sidebar nav{display:flex!important;flex-direction:row!important;gap:7px;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 1px 7px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
   #jj-sidebar nav button.jj-nav-item{flex:0 0 auto;width:auto;min-width:76px;min-height:40px;padding:9px 11px;font-size:10px;white-space:nowrap;scroll-snap-align:start}
   #jj-main{order:3;width:100%;min-width:0;padding:12px!important}
-  #jj-chat-panel{display:none!important}
+  
   #jj-hero{padding:18px 15px;margin-bottom:18px}
   #jj-hero h1{font-size:clamp(23px,7vw,34px);line-height:1.08;overflow-wrap:anywhere}
   #jj-featured-games,#jj-casino-lobby .jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
@@ -2507,7 +2483,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
