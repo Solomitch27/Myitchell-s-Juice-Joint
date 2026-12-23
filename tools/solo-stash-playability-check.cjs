@@ -17,6 +17,8 @@ let browser;
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
  await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden&&root.querySelector(".jj-multi-window")?.dataset.game==="solos-stash";},undefined,{timeout:10000});
  await page.waitForFunction(()=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===20,undefined,{timeout:10000});
+ const assetProbe=await page.evaluate(async()=>{const response=await fetch("assets/games/solos-stash.svg?v=reserve-cabinet1");return{ok:response.ok,status:response.status,type:response.headers.get("content-type"),sample:(await response.text()).slice(0,120)};});
+ if(!assetProbe.ok)throw new Error("Solo cabinet asset request failed: "+JSON.stringify(assetProbe));
  await page.waitForFunction(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return !!img&&img.complete&&img.naturalWidth>0;},undefined,{timeout:10000});
  const cabinet=await page.evaluate(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return{src:img?.getAttribute("src"),loaded:!!img?.complete&&img.naturalWidth>0,width:img?.naturalWidth,height:img?.naturalHeight};});
  if(!cabinet.loaded)throw new Error("Solo's Stash cabinet artwork failed to load: "+JSON.stringify(cabinet));
