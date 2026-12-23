@@ -51,7 +51,8 @@ test("legacy wallet and Bonus Hunt migrate once without changing either source s
     jj_demo_vault: "12",
     jj_bonus_hunt: JSON.stringify(["solos-stash"])
   });
-  assert.equal(wallet.legacyStorageDetected, true);
+  assert.equal(wallet.legacyStorageDetected, false);
+  assert.equal(wallet.getLegacyMigrationStatus().imported, true);
   assert.equal(wallet.getBalance(), 12345.67);
   assert.equal(wallet.getVault(), 800.25);
   assert.equal(wallet.getVipXP(), 16000);
