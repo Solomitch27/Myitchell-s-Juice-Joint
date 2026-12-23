@@ -90,4 +90,29 @@ const unicodeIssue = parseTaskIssue({
 });
 assert.equal(unicodeIssue.ok, true, "Unicode scope prose should remain valid data");
 
+
+const { validateIssueEvent } = require("./ai-control-room-dispatch.js");
+const validEvent = {
+  action: "opened",
+  issue: {
+    number: 41,
+    title: "JJ-20261223-101: Improve operator guide",
+    body: issueBody,
+    user: { login: "Solomitch27" }
+  }
+};
+const acceptedEvent = validateIssueEvent(validEvent, "Solomitch27/Myitchell-s-Juice-Joint");
+assert.equal(acceptedEvent.ok, true, "owner-opened valid issue should be accepted");
+assert.equal(acceptedEvent.task.issueNumber, 41);
+assert.equal(validateIssueEvent({ ...validEvent, action: "edited" }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "edited issue events must not re-dispatch");
+assert.equal(validateIssueEvent({ ...validEvent, issue: { ...validEvent.issue, user: { login: "other-user" } } }, "Solomitch27/Myitchell-s-Juice-Joint").ok, false, "non-owner issue must be rejected");
+const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
+assert.match(workflowText, /issues:\s*\n\s*types:\s*\[opened\]/);
+assert.match(workflowText, /contents:\s*read/);
+assert.match(workflowText, /issues:\s*read/);
+assert.match(workflowText, /timeout-minutes:\s*5/);
+assert.match(workflowText, /issue\.user\.login == 'Solomitch27'/);
+assert.doesNotMatch(workflowText, /pull_request_target|OPENAI_API_KEY|ANTHROPIC_API_KEY|secrets\./i);
+assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
+
 console.log("AI Control Room tests passed.");
