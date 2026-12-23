@@ -6,12 +6,16 @@ on:
       - "feature/ai-control-room-foundation"
     paths:
       - "js/bio-hazard-engine.js"
+      - "js/demo-slot.js"
+      - "css/style.css"
       - "tools/bio-hazard-engine.test.js"
       - "tools/bio-hazard-rtp-audit.js"
       - ".github/workflows/bio-hazard-engine-test.yml"
   pull_request:
     paths:
       - "js/bio-hazard-engine.js"
+      - "js/demo-slot.js"
+      - "css/style.css"
       - "tools/bio-hazard-engine.test.js"
       - ".github/workflows/bio-hazard-engine-test.yml"
 
@@ -32,5 +36,7 @@ jobs:
           node-version: "22"
       - name: Run Bio Hazard engine tests
         run: node --test tools/bio-hazard-engine.test.js
+      - name: Check browser slot script syntax
+        run: node --check js/demo-slot.js
       - name: Run seeded RTP audit
         run: node tools/bio-hazard-rtp-audit.js
