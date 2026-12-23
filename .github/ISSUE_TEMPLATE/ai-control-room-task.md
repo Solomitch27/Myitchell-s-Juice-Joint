@@ -2,7 +2,6 @@
 name: AI Control Room task
 about: Submit a scoped task for a Claude or Codex runner
 title: "JJ-YYYYMMDD-###: Short task description"
-labels: ["ai-control-room"]
 ---
 
 Describe the requested outcome and relevant context above the metadata block.
