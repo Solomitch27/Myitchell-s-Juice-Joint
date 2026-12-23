@@ -35,7 +35,7 @@
     "snowball-blitz": {
       title:"SNOWBALL BLITZ", subtitle:"5 × 3 • FROSTFALL MULTIPLIERS",
       cols:5, rows:3, accent:"#8bdcf7", glow:"#173d5a",
-      art:"assets/symbols/snowball-blitz.svg",
+      cabinet:"assets/optimized/snowball-blitz-enchanted-ice-slot-frame-1-.webp", art:"assets/symbols/snowball-blitz.svg",
       symbols:["snowflake","snowman","crystal","mountain","crate","scarf","snowball","blizzard"],
       pay:{snowman:.0815,crystal:.1013,mountain:.1421,crate:.1828,scarf:.2633,snowball:.3646},
       min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,

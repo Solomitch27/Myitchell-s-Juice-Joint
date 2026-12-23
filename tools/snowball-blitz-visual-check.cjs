@@ -8,8 +8,8 @@ async function inspect(browser,name,viewport){
  const page=await context.newPage(),pageErrors=[];page.on("pageerror",e=>pageErrors.push(e.message));
  const url=new URL(site);url.searchParams.set("snowball-blitz-check",Date.now().toString());
  await page.goto(url.toString(),{waitUntil:"domcontentloaded",timeout:60000});
- await page.waitForSelector('#jj-featured-games [data-launch="snowball-blitz"]',{timeout:30000});
- await page.locator('#jj-featured-games [data-launch="snowball-blitz"]').first().click();
+ await page.waitForSelector('#jj-casino-lobby [data-launch="snowball-blitz"]',{timeout:30000});
+ await page.locator('#jj-casino-lobby [data-launch="snowball-blitz"]').first().click();
  await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden;},{timeout:15000});
  const before=await page.evaluate(()=>{
   const root=document.querySelector("#jj-multi-cabinet"),modal=root.querySelector(".jj-multi-window"),board=root.querySelector("#jj-multi-reels");

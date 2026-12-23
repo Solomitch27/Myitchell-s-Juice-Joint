@@ -68,6 +68,8 @@ assert.ok(index.includes("js/solo-stash-engine.js")&&index.indexOf("js/solo-stas
 assert.ok(index.includes("js/snowball-blitz-engine.js")&&index.indexOf("js/snowball-blitz-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Snowball Blitz math engine must load before the shared slot UI");
 assert.ok(snowballEngine.includes("function evaluateBoard")&&snowballEngine.includes("function simulate")&&snowballEngine.includes("RETRIGGER_SPINS"),"Snowball Blitz must use a separately tested engine with deterministic simulation and retriggers");
 assert.ok(multi.includes("window.SNOWBALL_BLITZ_ENGINE.evaluateBoard")&&multi.includes("snowball-blitz")&&multi.includes("snowflake"),"Snowball Blitz UI must use its tested math engine and scatter feature");
+assert.ok(multi.includes("snowball-blitz-enchanted-ice-slot-frame-1-.webp")&&css.includes(".jj-multi-window[data-game=\"snowball-blitz\"] .jj-couch-cabinet-art"),"Snowball Blitz must use the supplied enchanted-ice cabinet artwork");
+assert.ok(fs.existsSync("assets/optimized/snowball-blitz-frostbound-fortune.webp"),"Snowball Blitz original Frostbound Fortune art must remain in the release assets");
 assert.ok(snowballArt.includes('id="snowflake"')&&snowballArt.includes('id="blizzard"')&&snowballArt.includes('id="snowball"'),"Snowball Blitz must use custom winter symbol artwork");
 assert.ok(games.includes('id: "snowball-blitz"')&&games.includes("rows: 3,\n    cols: 5")&&games.includes('status: "live"'),"Snowball Blitz must be registered as a live 5x3 game after verification");
 assert.ok(fs.existsSync("tools/snowball-blitz-engine.test.js")&&fs.existsSync("tools/snowball-blitz-visual-check.cjs"),"Snowball Blitz engine and browser QA tests must exist");
