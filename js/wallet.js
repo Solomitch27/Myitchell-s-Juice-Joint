@@ -82,7 +82,7 @@ const legacyMigration = (() => {
       result.vipTier = xp === null ? null : vipTierFor(xp);
     }
 
-    if (rawBonuses !== null) {
+    if (rawBonuses !== null && rawBonuses !== "") {
       let parsedBonuses;
       try { parsedBonuses = JSON.parse(rawBonuses); }
       catch { throw new Error("The saved Bonus Hunt file is not valid JSON. Its original value was preserved."); }
