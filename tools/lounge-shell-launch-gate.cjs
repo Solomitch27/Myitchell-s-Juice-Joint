@@ -40,6 +40,7 @@ async function inspect(browser, name, viewport, mobile) {
     });
     const navTabs = [...document.querySelectorAll("#jj-mobile-nav .jj-mobile-tab")].map(node => node.dataset.section || node.dataset.drawer || node.textContent.trim());
     const navEmblems = [...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(node => [...node.classList].find(name => name.startsWith("emblem-")) || "missing");
+    const navEmblemImages = [...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(node => getComputedStyle(node).backgroundImage);
     const nav = document.querySelector("#jj-mobile-nav");
     return {
       viewport: { width: innerWidth, height: innerHeight, documentWidth: document.documentElement.scrollWidth },
@@ -56,8 +57,9 @@ async function inspect(browser, name, viewport, mobile) {
       }),
       navTabs,
       navEmblems,
+      navEmblemImages,
       expectedMobileNavOrder: JSON.stringify(navTabs) === JSON.stringify(["casino", "cage", "chat", "recent-hits", "pitboss", "profile"]),
-      expectedMobileEmblems: ["emblem-lobby", "emblem-cage", "emblem-lounge", "emblem-hits", "emblem-activity", "emblem-profile"].every(name => navEmblems.includes(name))
+      expectedMobileEmblems: ["emblem-lobby", "emblem-cage", "emblem-lounge", "emblem-hits", "emblem-activity", "emblem-profile"].every(name => navEmblems.includes(name)) && navEmblemImages.every(url => url.includes("opulent-gold-and-purple-casino-icons.webp"))
     };
   }, expectedGames);
 
@@ -106,6 +108,16 @@ async function inspect(browser, name, viewport, mobile) {
       await page.keyboard.press("Escape");
       await page.waitForFunction(() => !document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"), null, { timeout: 5000 });
     } else report.errors.push(name + ": accessible chat drawer toggle is missing");
+
+    const profileTab = page.locator('#jj-mobile-nav [data-section="profile"]').first();
+    if (await profileTab.count()) {
+      await profileTab.click();
+      await page.waitForFunction(() => document.querySelector("#jj-main h1")?.textContent.includes("MY PROFILE"), null, { timeout: 10000 });
+      const profilePageVisible = await page.locator("#jj-main h1").textContent();
+      if (!profilePageVisible.includes("MY PROFILE")) report.errors.push(name + ": Profile dock item did not open the profile page");
+      await page.locator(".jj-back-casino").click();
+      await page.waitForSelector("#jj-featured-games .jj-game-card");
+    } else report.errors.push(name + ": Profile dock item is missing");
   }
 
   report.viewports.push({ name, metrics: before, pageErrors });
