@@ -9,57 +9,111 @@ const xpText=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+"
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino",pendingVaultTransfer=null,featuredMode="house";
-function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
-function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();const initial=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+initial+'</span>';b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
-function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function hashLocalPin(pin,salt){const bytes=new TextEncoder().encode(pin),joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest('SHA-256',joined);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
-function profilePage(){
- const p=profileData();let session=null;try{session=JSON.parse(localStorage.getItem("jj_account_session")||"null");}catch{}
- const active=!!(session?.token&&session?.expiresAt>Date.now());
- page("MY PROFILE","GAMER TAG • SHARED ACCOUNT",'<section class="jj-feature-panel jj-profile-panel"><div class="jj-profile-intro"><span>YOUR LOUNGE ID</span><h2>'+(active?"WELCOME BACK, @"+escapeText(p?.username||"PLAYER"):"CREATE OR SIGN IN")+'</h2><p>Use the same Gamer Tag and four-digit PIN on another device to access this account. Your PIN is verified by the server and is never stored in this page.</p></div><form id="jj-profile-form" autocomplete="off"><label for="jj-profile-username">GAMER TAG</label><input id="jj-profile-username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" required value="'+escapeText(p?.username||"")+'" placeholder="3–20 letters, numbers or underscores"><label for="jj-profile-pin">4-DIGIT PIN</label><input id="jj-profile-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" required placeholder="Your private 4-digit PIN"><div class="jj-profile-actions"><button class="jj-primary-action" id="jj-account-register" type="button">CREATE ACCOUNT</button><button class="jj-primary-action" id="jj-account-login" type="button">SIGN IN</button>'+(active?'<button class="jj-text-action" id="jj-account-logout" type="button">SIGN OUT</button>':"")+'</div><p id="jj-profile-status" class="jj-inline-status" role="status" aria-live="polite">'+(active?"ACCOUNT SESSION ACTIVE ON THIS DEVICE.":"Connect the protected account API to enable cross-device accounts.")+'</p></form>'+(active?'<section class="jj-feature-panel jj-pin-change"><h3>ACCOUNT SECURITY</h3><p>Change your four-digit PIN. Other signed-in devices will be signed out.</p><label for="jj-pin-current">CURRENT PIN</label><input id="jj-pin-current" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password"><label for="jj-pin-new">NEW PIN</label><input id="jj-pin-new" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"><button class="jj-primary-action" id="jj-account-change-pin" type="button">CHANGE PIN & SIGN OUT OTHER DEVICES</button><p id="jj-pin-change-status" class="jj-inline-status" role="status" aria-live="polite"></p></section>':'')+'<p class="jj-profile-note">Security note: a four-digit PIN has only 10,000 combinations. Server lockouts slow guessing, but do not reuse a banking or email PIN. There is no self-service recovery yet; losing the PIN may mean losing access. Virtual credits only.</p><div id="jj-account-summary" class="jj-account-summary"></div>'+(active?'<section class="jj-feature-panel jj-account-history"><h3>SERVER ACCOUNT ACTIVITY</h3><p>Verified server wallet operations and settled rounds only. Local demo spins are not included.</p><div id="jj-server-history" class="jj-server-history" aria-live="polite">Loading server ledger…</div></section>':'')+'</section>');
- const status=$("#jj-profile-status"),form=$("#jj-profile-form"),tag=$("#jj-profile-username"),pin=$("#jj-profile-pin");
-
- async function loadServerHistory(){
-  const target=$("#jj-server-history");if(!target)return;
-  if(!window.JJ_API?.configured){target.textContent="Server history is unavailable until the account API is connected.";return;}
-  target.textContent="Loading verified server activity…";
-  try{
-   const result=await window.JJ_API.walletHistory(),rows=result.transactions||[];
-   if(!rows.length){target.textContent="No server wallet operations or settled game rounds have been recorded yet.";return;}
-   target.innerHTML='<div class="jj-server-history-list">'+rows.map(t=>{
-    const amount=Number(t.amountCents||0)/100,positive=amount>=0,when=new Date(t.createdAt);
-    const detail=t.kind==="GAME ROUND"?"Wager "+money(Number(t.wagerCents||0)/100)+" · Payout "+money(Number(t.payoutCents||0)/100)+" · nonce "+t.nonce:String(t.status||"").toUpperCase()+(t.referenceId?" · "+t.referenceId:"");
-    return '<article class="jj-server-history-row"><div><strong>'+escapeText(t.kind==="GAME ROUND"?t.type:t.type.replace(/_/g," "))+'</strong><small>'+escapeText(detail)+' · '+(Number.isFinite(when.getTime())?when.toLocaleString():"Date unavailable")+'</small></div><b class="'+(positive?"positive":"negative")+'">'+(positive?"+":"−")+money(Math.abs(amount))+'</b></article>';
-   }).join("")+'</div>';
-  }catch(err){target.textContent="Server history unavailable: "+(err.message||"connection error");}
- }
- async function connect(mode){
-  if(!form.reportValidity())return;
-  if(!window.JJ_API?.configured){status.textContent="Account server not configured. Deploy the Worker and set JJ_API_BASE first.";return;}
-  const buttons=form.querySelectorAll("button");buttons.forEach(x=>x.disabled=true);status.textContent=mode==="register"?"Creating your shared account…":"Signing in securely…";
-  try{
-   const result=mode==="register"?await window.JJ_API.accountRegister(tag.value.trim(),pin.value):await window.JJ_API.accountLogin(tag.value.trim(),pin.value);
-   localStorage.setItem("jj_account_session",JSON.stringify({token:result.token,expiresAt:result.expiresAt}));
-   localStorage.setItem("jj_local_profile",JSON.stringify({username:result.player.gamerTag,accountId:result.player.id,createdAt:new Date().toISOString()}));
-   pin.value="";profileButton();status.textContent="SIGNED IN · "+result.player.gamerTag+" · shared account connected.";
-   const w=await window.JJ_API.wallet();const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";
-   if(!$("#jj-server-history")&&summary){const panel=document.createElement("section");panel.className="jj-feature-panel jj-account-history";panel.innerHTML='<h3>SERVER ACCOUNT ACTIVITY</h3><p>Verified server wallet operations and settled rounds only. Local demo spins are not included.</p><div id="jj-server-history" class="jj-server-history" aria-live="polite">Loading server ledger…</div>';summary.after(panel);}
-   await loadServerHistory();if(!$("#jj-account-logout")){const out=document.createElement("button");out.type="button";out.id="jj-account-logout";out.className="jj-text-action";out.textContent="SIGN OUT";form.querySelector(".jj-profile-actions").append(out);out.onclick=logout;}
-  }catch(err){status.textContent="Account action failed: "+(err.message||"server unavailable");}
-  finally{buttons.forEach(x=>x.disabled=false);}
- }
- async function logout(){try{await window.JJ_API?.accountLogout?.();}catch{}try{localStorage.removeItem("jj_account_session");}catch{}status.textContent="Signed out on this device. Your server account remains saved.";const summary=$("#jj-account-summary");if(summary)summary.textContent="";}
- $("#jj-account-register").onclick=()=>connect("register");$("#jj-account-login").onclick=()=>connect("login");$("#jj-account-logout")?.addEventListener("click",logout);
- const changeButton=$("#jj-account-change-pin");
- if(changeButton)changeButton.onclick=async()=>{
-  const current=$("#jj-pin-current").value,newPin=$("#jj-pin-new").value,pinStatus=$("#jj-pin-change-status");
-  if(!/^\d{4}$/.test(current)||!/^\d{4}$/.test(newPin)||current===newPin){pinStatus.textContent="Enter your current PIN and a different four-digit PIN.";return;}
-  changeButton.disabled=true;pinStatus.textContent="Updating PIN and revoking other device sessions…";
-  try{await window.JJ_API.changePin(current,newPin);$("#jj-pin-current").value="";$("#jj-pin-new").value="";pinStatus.textContent="PIN CHANGED · other devices must sign in again. Keep this device signed in."; }
-  catch(err){pinStatus.textContent="PIN NOT CHANGED · "+(err.message||"server unavailable");}
-  finally{changeButton.disabled=false;}
+function profileButton(){
+ const button=$("#jj-profile-button");if(!button)return;
+ const show=account=>{
+  const tag=account?.gamerTag||"";
+  const initial=tag?tag.charAt(0).toUpperCase():"S";
+  button.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+escapeText(initial)+'</span>';
+  button.title=tag?"Open account for @"+tag:"Create or sign in to your lounge account";
  };
- if(active&&window.JJ_API?.configured){window.JJ_API.wallet().then(w=>{const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";}).catch(e=>{status.textContent="Account token needs sign-in again: "+e.message;});loadServerHistory();}
+ show(null);
+ const auth=window.JJ_AUTH;if(!auth)return;
+ auth.getSession().then(session=>session?auth.getAccount():null).then(show).catch(()=>show(null));
+}
+function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function profilePage(){
+ page("MY PROFILE","GAMER TAG • SECURE ACCOUNT",
+ '<section class="jj-feature-panel jj-profile-panel">'+
+ '<div class="jj-profile-intro"><span>YOUR LOUNGE ID</span><h2 id="jj-account-heading">CREATE OR SIGN IN</h2>'+
+ '<p>Your Gamer Tag is public. Your email and password are private and are used to secure your account across devices.</p></div>'+
+ '<form id="jj-profile-form" autocomplete="on">'+
+ '<label for="jj-profile-tag">GAMER TAG</label><input id="jj-profile-tag" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" autocomplete="nickname" placeholder="3–20 letters, numbers or underscores">'+
+ '<label for="jj-profile-email">EMAIL ADDRESS</label><input id="jj-profile-email" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">'+
+ '<label for="jj-profile-password">PASSWORD</label><input id="jj-profile-password" type="password" minlength="10" autocomplete="current-password" required placeholder="At least 10 characters">'+
+ '<div id="jj-password-confirm-wrap"><label for="jj-profile-confirm">CONFIRM PASSWORD</label><input id="jj-profile-confirm" type="password" minlength="10" autocomplete="new-password" placeholder="Enter password again"></div>'+
+ '<div class="jj-profile-actions"><button class="jj-primary-action" id="jj-account-register" type="button">CREATE ACCOUNT</button>'+
+ '<button class="jj-primary-action" id="jj-account-login" type="button">SIGN IN</button>'+
+ '<button class="jj-text-action" id="jj-account-reset" type="button">FORGOT PASSWORD?</button>'+
+ '<button class="jj-primary-action" id="jj-account-password-update" type="button" hidden>UPDATE PASSWORD</button>'+
+ '<button class="jj-text-action" id="jj-account-logout" type="button" hidden>SIGN OUT</button></div>'+
+ '<p id="jj-profile-status" class="jj-inline-status" role="status" aria-live="polite">Create an account with your email, password and Gamer Tag, or sign in.</p></form>'+
+ '<div id="jj-account-summary" class="jj-account-summary"></div>'+
+ '<p class="jj-profile-note">Use a unique password of at least 10 characters. Passwords are handled by Supabase Auth and are never saved in this page or sent in lounge chat. Existing four-digit PINs are not converted automatically. Virtual credits only; no cash value.</p>'+
+ '</section>');
+ const auth=window.JJ_AUTH,form=$("#jj-profile-form"),tag=$("#jj-profile-tag"),email=$("#jj-profile-email"),
+ password=$("#jj-profile-password"),confirm=$("#jj-profile-confirm"),confirmWrap=$("#jj-password-confirm-wrap"),
+ status=$("#jj-profile-status"),summary=$("#jj-account-summary");
+ const register=$("#jj-account-register"),login=$("#jj-account-login"),reset=$("#jj-account-reset"),
+ update=$("#jj-account-password-update"),logout=$("#jj-account-logout"),heading=$("#jj-account-heading");
+ if(!auth){status.textContent="Account service is still loading. Refresh this page and try again.";return;}
+ let signedIn=false;
+ function busy(value){form.querySelectorAll("button,input").forEach(el=>{el.disabled=!!value;});}
+ function setAccount(account){
+  signedIn=!!account;
+  heading.textContent=signedIn?"WELCOME BACK, @"+account.gamerTag:"CREATE OR SIGN IN";
+  if(signedIn){
+   tag.value=account.gamerTag||"";tag.readOnly=true;
+   register.hidden=true;login.hidden=true;reset.hidden=true;update.hidden=false;logout.hidden=false;
+   confirmWrap.hidden=true;password.value="";password.placeholder="Enter a new password (10+ characters)";
+   password.autocomplete="new-password";$("#jj-profile-password").previousElementSibling.textContent="NEW PASSWORD";
+   const w=account.wallet||{};
+   summary.textContent="SUPABASE ACCOUNT WALLET · "+money(Number(w.balance||0))+" · VAULT "+money(Number(w.vault_balance||0))+". The game cabinets still use separate local demo credits; these balances are not yet connected to game wagers or payouts.";
+  }else{
+   tag.readOnly=false;register.hidden=false;login.hidden=false;reset.hidden=false;update.hidden=true;logout.hidden=true;
+   confirmWrap.hidden=false;password.placeholder="At least 10 characters";password.autocomplete="current-password";
+   $("#jj-profile-password").previousElementSibling.textContent="PASSWORD";summary.textContent="";
+  }
+ }
+ async function run(action,successText){
+  busy(true);
+  try{await action();if(successText)status.textContent=successText;}
+  catch(error){status.textContent="ACCOUNT NOT UPDATED · "+(error?.message||"Please try again.");}
+  finally{busy(false);}
+ }
+ async function loadSession(){
+  try{
+   const session=await auth.getSession();
+   if(session){const account=await auth.getAccount();setAccount(account);status.textContent="Your secure account is signed in on this device.";}
+   else setAccount(null);
+  }catch(error){setAccount(null);status.textContent="Account details could not be loaded: "+(error?.message||"connection error");}
+ }
+ register.onclick=()=>run(async()=>{
+  const gamerTag=tag.value.trim(),mail=email.value.trim(),pass=password.value;
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(gamerTag))throw new Error("Gamer Tag must be 3–20 letters, numbers or underscores.");
+  if(!form.reportValidity())throw new Error("Check the email and password fields.");
+  if(pass!==confirm.value)throw new Error("The passwords do not match.");
+  const result=await auth.signUp({email:mail,password:pass,gamerTag});
+  password.value="";confirm.value="";
+  if(result.needsEmailConfirmation){
+   status.textContent="ACCOUNT CREATED · Check your email and confirm the address before signing in. If the email does not arrive, check spam.";
+  }else{
+   const account=await auth.getAccount();setAccount(account);status.textContent="ACCOUNT CREATED · Welcome to the Midnight Lounge, @"+(account?.gamerTag||gamerTag)+".";
+   profileButton();
+  }
+ },"");
+ login.onclick=()=>run(async()=>{
+  if(!form.reportValidity())throw new Error("Enter your email and password.");
+  const result=await auth.signIn({email:email.value.trim(),password:password.value});
+  password.value="";setAccount(result.account);status.textContent="SIGNED IN · Welcome back, @"+result.account.gamerTag+".";
+  profileButton();
+ },"");
+ reset.onclick=()=>run(async()=>{
+  const mail=email.value.trim();if(!mail)throw new Error("Enter your email address first.");
+  await auth.sendPasswordReset(mail);
+  status.textContent="If the address is registered, a password-reset email will be sent. Check your inbox and spam folder.";
+ },"");
+ update.onclick=()=>run(async()=>{
+  const pass=password.value;if(pass.length<10)throw new Error("New password must be at least 10 characters.");
+  await auth.updatePassword(pass);password.value="";
+  status.textContent="PASSWORD UPDATED · Your account password has been changed.";
+ },"");
+ logout.onclick=()=>run(async()=>{
+  await auth.signOut();password.value="";confirm.value="";setAccount(null);
+  status.textContent="SIGNED OUT · Your account remains saved. Sign in again whenever you return.";
+  profileButton();
+ },"");
+ loadSession();
 }
 function updateWallet(){
  if(!wallet)return;
