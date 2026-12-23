@@ -14,16 +14,23 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await page.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
  await page.waitForFunction(()=>window.JJ_GAMES&&document.querySelector("#jj-mobile-nav .jj-mobile-tab"),undefined,{timeout:30000});
  await page.waitForFunction(()=>document.querySelectorAll("#jj-mobile-nav .jj-mobile-tab").length===6,undefined,{timeout:10000});
- // The lobby registry is synchronous, but hero artwork is lazy-loaded. Wait for
- // every visible lobby image to settle and decode before judging the render.
- await page.waitForFunction(()=>{
-  const images=[...document.querySelectorAll("#jj-featured-games .jj-game-art img,#jj-casino-lobby .jj-game-art img")];
-  return images.length>0&&images.every(image=>image.complete);
- },undefined,{timeout:30000});
- await page.evaluate(async()=>{
-  const images=[...document.querySelectorAll("#jj-featured-games .jj-game-art img,#jj-casino-lobby .jj-game-art img")];
-  await Promise.all(images.map(image=>image.decode().catch(()=>undefined)));
- });
+ // The lobby registry is synchronous, but card art is lazy-loaded. Exercise
+ // each card in the viewport so the audit measures rendered artwork, not a
+ // race against loading=lazy on cards below the fold.
+ const lobbyImages=page.locator("#jj-featured-games .jj-game-art img,#jj-casino-lobby .jj-game-art img");
+ for(let i=0;i<await lobbyImages.count();i++){
+  const image=lobbyImages.nth(i);
+  await image.scrollIntoViewIfNeeded();
+  await image.evaluate(async img=>{
+   if(!img.complete)await new Promise(resolve=>{
+    img.addEventListener("load",resolve,{once:true});
+    img.addEventListener("error",resolve,{once:true});
+   });
+   await img.decode().catch(()=>undefined);
+  });
+ }
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.waitForTimeout(150);
  const shell=await page.evaluate(()=>{
   const rect=el=>{const r=el?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height,top:r.top,right:r.right,bottom:r.bottom,left:r.left}:null};
   const nav=document.querySelector("#jj-mobile-nav"),featured=document.querySelector("#jj-featured-games"),grid=document.querySelector("#jj-casino-lobby");
