@@ -2,7 +2,7 @@ name: Project integrity
 
 on:
   push:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
   pull_request:
     branches: [main]
 
