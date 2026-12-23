@@ -20,13 +20,13 @@ for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snow
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
   if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
-assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
-assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
-assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
-assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
-assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
+assert.ok(fs.existsSync("assets/symbols/bio-hazard-symbol-atlas.webp"),"new Bio Hazard 12-symbol 4×3 atlas must exist");
+assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the custom sprite atlas");
+assert.ok(demo.includes("testTube:1")&&demo.includes("gasMaskFilter:5")&&demo.includes("containmentCore:9")&&demo.includes("scatter:11"),"Bio Hazard sprite map must cover all 12 custom atlas symbols");
+assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)*50"),"Bio Hazard atlas coordinates must use four columns and three rows");
+assert.ok(css.includes("background-size:400% 300%"),"Bio Hazard sprites must use the new 4×3 atlas geometry");
 assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
-assert.ok(css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("bio-hazard-symbol-atlas.webp")&&!css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use only the new custom art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
