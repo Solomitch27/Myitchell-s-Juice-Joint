@@ -1,0 +1,184 @@
+[
+  {
+    "file": "solo-stash-cover.webp",
+    "crop": [
+      16,
+      18,
+      470,
+      508
+    ],
+    "dimensions": [
+      454,
+      490
+    ],
+    "role": "cover"
+  },
+  {
+    "file": "solo-stash-cabinet.webp",
+    "crop": [
+      480,
+      0,
+      1536,
+      515
+    ],
+    "dimensions": [
+      1056,
+      515
+    ],
+    "role": "cabinet"
+  },
+  {
+    "file": "symbol-rolling-papers.webp",
+    "crop": [
+      20,
+      520,
+      330,
+      745
+    ],
+    "dimensions": [
+      310,
+      225
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-grinder.webp",
+    "crop": [
+      330,
+      520,
+      620,
+      745
+    ],
+    "dimensions": [
+      290,
+      225
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-ashtray.webp",
+    "crop": [
+      620,
+      515,
+      915,
+      745
+    ],
+    "dimensions": [
+      295,
+      230
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-lighter.webp",
+    "crop": [
+      915,
+      515,
+      1135,
+      745
+    ],
+    "dimensions": [
+      220,
+      230
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-private-stash.webp",
+    "crop": [
+      1135,
+      515,
+      1475,
+      745
+    ],
+    "dimensions": [
+      340,
+      230
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-bud.webp",
+    "crop": [
+      15,
+      740,
+      270,
+      1018
+    ],
+    "dimensions": [
+      255,
+      278
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-bullion.webp",
+    "crop": [
+      250,
+      740,
+      530,
+      1018
+    ],
+    "dimensions": [
+      280,
+      278
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-safe.webp",
+    "crop": [
+      525,
+      735,
+      805,
+      1018
+    ],
+    "dimensions": [
+      280,
+      283
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-reserve-jar.webp",
+    "crop": [
+      800,
+      720,
+      1035,
+      1018
+    ],
+    "dimensions": [
+      235,
+      298
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-wild.webp",
+    "crop": [
+      1020,
+      725,
+      1310,
+      1024
+    ],
+    "dimensions": [
+      290,
+      299
+    ],
+    "role": "symbol"
+  },
+  {
+    "file": "symbol-scatter-key.webp",
+    "crop": [
+      1290,
+      715,
+      1536,
+      1024
+    ],
+    "dimensions": [
+      246,
+      309
+    ],
+    "role": "symbol"
+  }
+]
