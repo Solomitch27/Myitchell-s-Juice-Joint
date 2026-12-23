@@ -19,10 +19,17 @@ for(const [id,path] of rasterGameArt){
   assert.ok(fs.existsSync(path),"missing raster lobby artwork for "+id+": "+path);
   assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
-const gameChipArt=rasterGameArt;
-for(const [id,path] of gameChipArt){
-  assert.ok(fs.existsSync(path),"missing raster game chip artwork for "+id+": "+path);
-  assert.ok(games.includes(path),"game registry must use raster chip artwork for "+id);
+const rasterChipArt=[
+  ["couch-lock","assets/chips/couch-lock.webp"],
+  ["solos-stash","assets/chips/solos-stash.webp"],
+  ["christmas-heist","assets/chips/christmas-heist.webp"],
+  ["bio-hazard-1000","assets/chips/bio-hazard.webp"],
+  ["snowball-blitz","assets/chips/snowball-blitz.webp"],
+  ["midnight-blackjack","assets/chips/midnight-blackjack.webp"]
+];
+for(const [id,path] of rasterChipArt){
+  assert.ok(fs.existsSync(path),"missing dedicated raster chip emblem for "+id+": "+path);
+  assert.ok(games.includes(path),"game registry must use its dedicated raster chip emblem for "+id);
 }
 const registryImages=[...games.matchAll(/image:\s*"([^"]+)"/g)].map(match=>match[1].split("?")[0]);
 assert.equal(registryImages.length,6,"the six-game registry must declare exactly six lobby hero images");
