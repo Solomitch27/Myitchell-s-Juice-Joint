@@ -2515,7 +2515,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-symbol-atlas.webp?v=20261223");background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
@@ -3092,7 +3092,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
+  background-image:url("../assets/symbols/bio-hazard-symbol-atlas.webp?v=20261223");
   background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
