@@ -76,7 +76,7 @@
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
  #jj-app{grid-template-columns:200px minmax(0,1fr) 300px!important}
- #jj-chat-panel{width:300px!important;padding:14px!important;gap:12px!important}
+ #jj-chat-panel{width:260px!important;padding:14px!important;gap:12px!important}
 }
 #jj-chat-panel{
  min-width:0!important;overflow:hidden!important;
