@@ -123,7 +123,7 @@ const outputLine = fs.readFileSync(outputPath, "utf8").trim();
 assert.match(outputLine, /^task_json=[A-Za-z0-9+/=]+$/);
 const decodedTask = JSON.parse(Buffer.from(outputLine.slice("task_json=".length), "base64").toString("utf8"));
 assert.equal(decodedTask.taskId, acceptedEvent.task.taskId);
-assert.equal(decodedTask.issueNumber, 41);\nassert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
+assert.equal(decodedTask.issueNumber, 41);\nassert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);\nassert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
 console.log("AI Control Room tests passed.");
