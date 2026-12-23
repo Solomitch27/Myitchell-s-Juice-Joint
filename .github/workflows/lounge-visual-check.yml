@@ -2,7 +2,7 @@ name: Midnight Lounge responsive visual QA
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'perf/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
