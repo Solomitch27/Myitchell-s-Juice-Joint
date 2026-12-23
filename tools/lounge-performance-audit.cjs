@@ -61,7 +61,11 @@ async function profile(browser, name, viewport, mobile) {
     const js = resources.filter(x => /script|\.js(?:\?|$)/i.test(x.name));
     const css = resources.filter(x => /\.css(?:\?|$)/i.test(x.name));
     return {
-      resources: { count: resources.length, byType },
+      resources: { count: resources.length, totalTransferBytes: resources.reduce((n,x)=>n+(x.transferSize||0),0), byType },
+      spriteAssetCheck: {
+        legacyPngRequests: resources.filter(x => decodeURIComponent(x.name).includes("Opulent Gold and Purple Casino Icons.png")).length,
+        optimizedWebpRequests: resources.filter(x => x.name.includes("opulent-gold-and-purple-casino-icons.webp")).length
+      },
       scripts: { count: js.length, transferBytes: js.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(js.reduce((n,x)=>n+x.duration,0)) },
       stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
       images: { count: images.length, loaded: images.filter(x=>x.complete&&x.naturalWidth>0).length, failed: images.filter(x=>x.complete&&x.naturalWidth===0).length, records: images },
@@ -84,6 +88,10 @@ async function profile(browser, name, viewport, mobile) {
   } finally { await browser.close(); }
   fs.writeFileSync("artifacts/lounge-performance-baseline.json", JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
+  for (const profile of report.profiles) {
+    if (profile.runtime.spriteAssetCheck.legacyPngRequests > 0) report.errors.push(`${profile.name}: legacy 2 MB PNG sprite was requested`);
+    if (profile.runtime.spriteAssetCheck.optimizedWebpRequests < 1) report.errors.push(`${profile.name}: optimized emblem sprite was not requested`);
+  }
   if (report.errors.length || report.profiles.some(x => x.pageErrors.length || x.failedRequests.length)) process.exit(1);
 })().catch(error => {
   report.errors.push(error.stack || error.message);
