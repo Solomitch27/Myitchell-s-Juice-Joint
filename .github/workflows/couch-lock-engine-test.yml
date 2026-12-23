@@ -41,6 +41,23 @@ jobs:
         run: |
           mkdir -p artifacts
           node tools/couch-lock-rtp-audit.js 1000000 > artifacts/couch-lock-rtp-audit.json
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve the development branch locally
+        run: |
+          python3 -m http.server 8000 > /tmp/couch-lock-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/couch-lock-http.log
+          exit 1
+      - name: Check local development-branch game on mobile and desktop
+        run: node tools/couch-lock-visual-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:8000/
       - name: Upload RTP audit report
         if: always()
         uses: actions/upload-artifact@v4
