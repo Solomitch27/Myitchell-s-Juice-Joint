@@ -142,7 +142,7 @@
     const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
     const cols=active.spriteCols||4,rows=active.spriteRows||2;
     if(active.spriteAtlas)return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
-    if(active.symbolPath)return '<img class="jj-multi-symbol-image" src="'+active.symbolPath+id+'.webp" alt="'+id.replace(/-/g," ")+'" loading="eager" decoding="async">';
+    if(active.symbolPath)return '<img class="jj-multi-symbol-image" src="'+active.symbolPath+id+'.webp" width="180" height="180" alt="'+id.replace(/-/g," ")+'" loading="eager" decoding="async">';
     return '<span class="jj-multi-symbol-label" role="img" aria-label="'+id+'">'+id.replace(/-/g," ")+'</span>';
   }
   function draw(list,hits=[]){
