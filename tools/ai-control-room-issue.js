@@ -54,12 +54,12 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   if (baseRef && (!/^feature\/[A-Za-z0-9._/-]{1,100}$/.test(baseRef) || baseRef.includes("..") || baseRef.endsWith("/") || baseRef.includes("//"))) {
     errors.push("Base Ref: must be a safe feature/* branch; production refs are not allowed");
   }
-  if (!allowedPaths.length) errors.push("Allowed Paths: provide at least one exact repository-relative file path");
+  if (allowedPaths.length > 50) errors.push("Allowed Paths: no more than 50 exact paths may be listed");\n  if (!allowedPaths.length) errors.push("Allowed Paths: provide at least one exact repository-relative file path");
   for (const filePath of allowedPaths) {
     if (filePath.length > 240 || filePath.startsWith("/") || filePath.includes("\\") ||
         filePath.split("/").some(part => !part || part === "." || part === "..") ||
         Array.from(filePath).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || filePath === ".git" || filePath.startsWith(".git/")) {
-      errors.push("Allowed Paths: unsafe repository-relative path " + filePath);
+      errors.push("Allowed Paths: contains an unsafe repository-relative path");
     }
   }
   if (new Set(allowedPaths).size !== allowedPaths.length) errors.push("Allowed Paths: duplicate paths are not allowed");
