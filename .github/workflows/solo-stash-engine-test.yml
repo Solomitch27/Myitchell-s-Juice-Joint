@@ -19,6 +19,7 @@ on:
       - "js/games.js"
       - "index.html"
       - "tools/solo-stash-engine.test.js"
+      - "tools/solo-stash-rtp-audit.js"
       - "tools/site-smoke-test.js"
       - ".github/workflows/solo-stash-engine-test.yml"
 permissions:
