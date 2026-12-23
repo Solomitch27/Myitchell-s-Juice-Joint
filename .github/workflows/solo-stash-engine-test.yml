@@ -9,6 +9,7 @@ on:
       - "js/games.js"
       - "index.html"
       - "tools/solo-stash-engine.test.js"
+      - "tools/solo-stash-rtp-audit.js"
       - "tools/site-smoke-test.js"
       - ".github/workflows/solo-stash-engine-test.yml"
   pull_request:
@@ -36,6 +37,8 @@ jobs:
           node-version: "22"
       - name: Run deterministic math tests and seeded one-million-spin RTP audit
         run: node --test tools/solo-stash-engine.test.js
+      - name: Print seeded RTP audit summary
+        run: node tools/solo-stash-rtp-audit.js
       - name: Check Solo's Stash browser scripts
         run: |
           node --check js/solo-stash-engine.js
