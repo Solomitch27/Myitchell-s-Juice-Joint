@@ -1,1 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".45" stop-color="#d8a34d"/><stop offset="1" stop-color="#68401b"/></linearGradient><linearGradient id="w" x2="1" y2="1"><stop stop-color="#50301d"/><stop offset="1" stop-color="#100b08"/></linearGradient><radialGradient id="e"><stop stop-color="#1d9c68"/><stop offset="1" stop-color="#031b13"/></radialGradient><filter id="s"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="1200" height="650" fill="#09080b"/><rect x="20" y="20" width="1160" height="610" rx="30" fill="url(#w)" stroke="url(#g)" stroke-width="18"/><rect x="45" y="45" width="1110" height="560" rx="20" fill="none" stroke="#f0cf8b" stroke-opacity=".35" stroke-width="3"/><ellipse cx="600" cy="325" rx="460" ry="270" fill="#d99a3b" opacity=".16" filter="url(#s)"/><text x="600" y="100" text-anchor="middle" fill="#f4d89c" font-family="Georgia,serif" font-size="22" letter-spacing="9">SOLO'S PRIVATE RESERVE</text><text x="600" y="170" text-anchor="middle" fill="#fff0c2" font-family="Georgia,serif" font-size="64" font-weight="bold" letter-spacing="4">SOLO'S STASH</text><rect x="210" y="205" width="780" height="330" rx="24" fill="#070907" stroke="url(#g)" stroke-width="15"/><rect x="232" y="226" width="736" height="288" rx="12" fill="url(#e)" stroke="#e7bd70" stroke-width="4"/><g fill="#d6aa60"><circle cx="250" cy="245" r="7"/><circle cx="950" cy="245" r="7"/><circle cx="250" cy="495" r="7"/><circle cx="950" cy="495" r="7"/></g><g fill="none" stroke="#e8c477" stroke-width="5"><path d="M280 285h640M280 455h640"/></g><g transform="translate(600 370)"><circle r="102" fill="#062318" stroke="url(#g)" stroke-width="8"/><circle r="78" fill="none" stroke="#e6c17a" stroke-width="3"/><path d="M0-52v70m0 0-24-24m24 24 24-24M-40 42h80" stroke="#f2d48d" stroke-width="9" fill="none" stroke-linecap="round"/><text x="0" y="92" text-anchor="middle" fill="#f9e4b2" font-size="15" font-weight="bold" letter-spacing="4">SCATTER KEY</text></g><g fill="url(#g)" stroke="#fff0c2" stroke-width="3"><path d="M95 275q-35 0-35 40v65q0 40 35 40h50V275Z"/><path d="M1105 275q35 0 35 40v65q0 40-35 40h-50V275Z"/></g><text x="600" y="580" text-anchor="middle" fill="#e9c98e" font-size="17" letter-spacing="6">EXPANDING WILDS • FREE SPINS • THE MIDNIGHT LOUNGE</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff2c8"/><stop offset=".42" stop-color="#d8aa5d"/><stop offset="1" stop-color="#70451f"/></linearGradient>
+ <linearGradient id="walnut" x2="1" y2="1"><stop stop-color="#5a3821"/><stop offset=".45" stop-color="#25170f"/><stop offset="1" stop-color="#0b0807"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#35b47b" stop-opacity=".85"/><stop offset=".48" stop-color="#0b5036" stop-opacity=".95"/><stop offset="1" stop-color="#041c13"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#1b9c65" stop-opacity=".42"/><stop offset="1" stop-color="#07100b" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1200" height="650" fill="#08090b"/>
+<rect x="20" y="20" width="1160" height="610" rx="30" fill="url(#walnut)" stroke="url(#gold)" stroke-width="18"/>
+<rect x="45" y="45" width="1110" height="560" rx="20" fill="none" stroke="#f2d69a" stroke-opacity=".28" stroke-width="3"/>
+<ellipse cx="600" cy="365" rx="470" ry="270" fill="url(#glow)" filter="url(#soft)"/>
+<rect x="340" y="78" width="520" height="86" rx="14" fill="url(#walnut)" stroke="url(#gold)" stroke-width="8"/>
+<rect x="360" y="94" width="480" height="54" rx="8" fill="#10100d" stroke="#c99b55" stroke-opacity=".6" stroke-width="2"/>
+<path d="M385 121h430" stroke="#d6ac69" stroke-opacity=".22" stroke-width="2"/>
+<g transform="translate(600 121)" fill="none" stroke="url(#gold)" stroke-width="4"><path d="M-34 0h68M0-22v44"/><circle r="15"/></g>
+<rect x="202" y="194" width="796" height="350" rx="25" fill="#080c09" stroke="url(#gold)" stroke-width="17"/>
+<rect x="224" y="216" width="752" height="306" rx="13" fill="#07150e" stroke="#d9b36f" stroke-width="4"/>
+<rect x="238" y="230" width="724" height="278" rx="8" fill="url(#glow)" opacity=".5"/>
+<g fill="none" stroke="#d5a75f" stroke-width="4" opacity=".75">
+ <path d="M265 250h670M265 492h670"/>
+ <path d="M260 245v-12m680 12v-12M260 495v12m680-12v12"/>
+</g>
+<g transform="translate(105 310)">
+ <path d="M-38 0h76l-7 150q-31 20-62 0Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="-34" y="-22" width="68" height="29" rx="6" fill="url(#gold)" stroke="#fff0c2" stroke-width="3"/>
+ <path d="M-27 44h54v58h-54Z" fill="#081a12" stroke="#d5a75f" stroke-width="3"/>
+ <path d="M-18 64q18-30 36 0q-18 34-36 0" fill="#2d9b65" stroke="#d8c17e" stroke-width="2"/>
+ <path d="M-44 158h88" stroke="#d5a75f" stroke-width="5"/>
+ <circle cy="176" r="7" fill="#e5c27b"/>
+</g>
+<g transform="translate(1095 310)">
+ <path d="M-38 0h76l-7 150q-31 20-62 0Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="-34" y="-22" width="68" height="29" rx="6" fill="url(#gold)" stroke="#fff0c2" stroke-width="3"/>
+ <path d="M-27 44h54v58h-54Z" fill="#081a12" stroke="#d5a75f" stroke-width="3"/>
+ <path d="M-18 64q18-30 36 0q-18 34-36 0" fill="#2d9b65" stroke="#d8c17e" stroke-width="2"/>
+ <path d="M-44 158h88" stroke="#d5a75f" stroke-width="5"/>
+ <circle cy="176" r="7" fill="#e5c27b"/>
+</g>
+<g fill="url(#gold)" opacity=".9">
+ <circle cx="92" cy="100" r="8"/><circle cx="1108" cy="100" r="8"/>
+ <circle cx="92" cy="560" r="8"/><circle cx="1108" cy="560" r="8"/>
+</g>
+<path d="M70 205v280M1130 205v280" stroke="#b98542" stroke-opacity=".45" stroke-width="5"/>
+<path d="M88 215v260M1112 215v260" stroke="#f1d28d" stroke-opacity=".15" stroke-width="2"/>
+</svg>
