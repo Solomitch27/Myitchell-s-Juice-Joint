@@ -128,6 +128,9 @@ const legacyMigration = (() => {
     localStorage.setItem(LEGACY_MIGRATION_KEY, JSON.stringify(marker));
     result.imported = true;
   } catch (error) {
+    result.walletImported = false;
+    result.bonusesImported = false;
+    result.imported = false;
     result.error = error && error.message ? error.message : "Legacy migration could not be completed.";
   }
   return result;
