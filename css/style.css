@@ -4068,11 +4068,11 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 #jj-featured-games .jj-game-card:hover{transform:translateY(-4px)!important;border-color:#c28a4b!important;box-shadow:0 14px 28px #0008,0 0 18px #d88b3a20!important}
 #jj-featured-games .jj-game-art{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;border:0!important;overflow:hidden!important;background:#171319!important}
 #jj-featured-games .jj-game-art>img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;transition:transform .35s ease!important}
-#jj-featured-games .jj-game-card:hover .jj-game-art>img{transform:scale(1.045)}
+
 #jj-featured-games .jj-game-art:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#151116a8);pointer-events:none}
 #jj-featured-games .jj-game-status{display:block!important;z-index:3;top:9px;left:9px;padding:5px 7px;font-size:8px}
 #jj-featured-games .jj-game-chip{display:none!important}
-#jj-featured-games .jj-art-caption{display:none!important}
+
 #jj-featured-games .jj-game-info{display:flex!important;flex-direction:column;gap:6px!important;padding:12px 13px 13px!important}
 #jj-featured-games .jj-game-info h3{font:900 17px Georgia,serif!important;color:#f7ead8!important;margin:0!important;white-space:normal!important}
 #jj-featured-games .jj-game-type{display:block!important;color:#e2a55e!important;font-size:9px!important;font-weight:900;letter-spacing:.7px}
