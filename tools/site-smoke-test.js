@@ -80,7 +80,7 @@ assert.ok(multi.includes('freeSpinsRemaining+=awarded'),"Solo's Stash must bank 
 assert.ok(multi.includes('if(!isFreeSpin){wagered+=wager;w.balance-=wager;'),"Solo's Stash Free Spins must not deduct another wager");
 assert.ok(multi.includes('"solos-stash":500'),"Solo's Stash maximum win cap must remain 500x");
 assert.ok(games.includes('assets/covers/solos-stash-cover.svg?v=reserve-cover1'),"Solo's Stash lobby card must use the square emerald reserve cover");
-assert.ok(soloCabinet.includes("SOLO'S STASH")&&soloCabinet.includes("SCATTER KEY"),"Solo's Stash cabinet artwork must identify the game and Scatter feature");
+assert.ok(soloCabinet.includes('viewBox="0 0 1200 650"')&&soloCabinet.includes('id="glass"')&&soloCabinet.includes('width="796"'),"Solo's Stash cabinet must provide a clean framed reel window and emerald reserve accents");
 assert.ok(soloCover.includes("SOLO'S STASH")&&soloCover.includes("PRIVATE RESERVE"),"Solo's Stash cover artwork must identify the private reserve");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
