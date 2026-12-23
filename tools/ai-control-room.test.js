@@ -226,4 +226,17 @@ const runnerPrompt = fs.readFileSync(path.join(root, ".github", "ai-control-room
 assert.match(runnerPrompt, /exact repository-relative file paths listed in `allowedPaths`/);
 assert.match(runnerPrompt, /Do not merge, deploy, or change production systems/);
 
+
+const { decodeCodexPatch, writeCodexPatch } = require("./ai-control-room-publish.js");
+const rawDiff = "diff --git a/allowed.md b/allowed.md\n--- a/allowed.md\n+++ b/allowed.md\n@@ -1 +1 @@\n-before\n+after\n";
+assert.equal(decodeCodexPatch(rawDiff), rawDiff, "raw Codex unified diff should be accepted");
+assert.equal(decodeCodexPatch("```diff\n" + rawDiff + "```"), rawDiff, "fenced Codex diff should be normalized");
+assert.throws(() => decodeCodexPatch("I made the requested changes."), /unified diff/i);
+assert.throws(() => decodeCodexPatch("diff --git " + "x".repeat(160000)), /size limit/i);
+const codexPatchPath = path.join(os.tmpdir(), "jj-codex-patch-" + process.pid + ".patch");
+writeCodexPatch(rawDiff, codexPatchPath);
+assert.equal(fs.readFileSync(codexPatchPath, "utf8"), rawDiff);
+assert.equal(fs.statSync(codexPatchPath).mode & 0o777, 0o600);
+fs.rmSync(codexPatchPath, { force: true });
+
 console.log("AI Control Room tests passed.");
