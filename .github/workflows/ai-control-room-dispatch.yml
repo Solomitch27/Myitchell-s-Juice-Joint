@@ -537,7 +537,7 @@ jobs:
           BRANCH_NAME: ${{ needs.publish-claude.outputs.branch_name }}
           PR_URL: ${{ needs.publish-claude.outputs.pr_url }}
           CHANGED_PATHS_B64: ${{ needs.publish-claude.outputs.changed_paths_b64 }}
-          BLOCKERS_B64: ${{ toJSON(format('Independent Codex review ended with state: {0}.', needs.review-claude-with-codex.result)) }}
+          BLOCKER: Independent Codex review did not complete successfully.
           NEXT_ACTION: Inspect the reviewer job logs and rerun the review before considering merge.
         run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-report.js)"
 
@@ -570,6 +570,6 @@ jobs:
           BRANCH_NAME: ${{ needs.publish-codex.outputs.branch_name }}
           PR_URL: ${{ needs.publish-codex.outputs.pr_url }}
           CHANGED_PATHS_B64: ${{ needs.publish-codex.outputs.changed_paths_b64 }}
-          BLOCKERS_B64: ${{ toJSON(format('Independent Claude review ended with state: {0}.', needs.review-codex-with-claude.result)) }}
+          BLOCKER: Independent Claude review did not complete successfully.
           NEXT_ACTION: Inspect the reviewer job logs and rerun the review before considering merge.
         run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-report.js)"
