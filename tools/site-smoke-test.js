@@ -78,7 +78,7 @@ assert.ok(multi.includes("freeSpinWager=wager")&&multi.includes("isFreeSpin&&fre
 assert.ok(multi.includes("featureLocked")&&multi.includes("#jj-multi-ante"),"Solo's Stash must lock bet and ante controls during Free Spins");
 assert.ok(multi.includes("Free Spins are already running. Auto spins can resume after the feature.")&&multi.includes("[data-auto]"),"Solo's Stash must prevent auto-spin from interrupting Free Spins");
 assert.ok(multi.includes("freeSpinsRemaining>0&&!isFreeSpin")&&multi.includes("freeSpinsRemaining===0)spin()"),"Solo's Stash must guard direct and keyboard spins during Free Spins");
-assert.ok(multi.includes('active?.id==="solos-stash"&&freeSpinsRemaining>0)){say("LET THE CURRENT SPIN OR FREE SPINS FEATURE FINISH BEFORE LEAVING.")'),"Solo's Stash must keep its cabinet open until Free Spins settle");
+assert.ok(multi.includes('["solos-stash","snowball-blitz"].includes(active?.id)&&freeSpinsRemaining>0')&&multi.includes("LET THE CURRENT SPIN OR FREE SPINS FEATURE FINISH BEFORE LEAVING."),"Solo's Stash and Snowball Blitz must keep their cabinets open until Free Spins settle");
 
 const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
 for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);

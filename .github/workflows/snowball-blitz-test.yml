@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -50,6 +50,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: snowball-blitz-visual-qa-\${{ github.sha }}
+          name: snowball-blitz-visual-qa-${{ github.sha }}
           path: artifacts/
           retention-days: 7
