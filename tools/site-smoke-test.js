@@ -131,7 +131,7 @@ assert.ok(css.includes("assets/lounge/midnight-lounge-hero.svg")&&css.includes("
 assert.ok(css.includes("#jj-mobile-nav{position:fixed!important")&&css.includes("bottom:0;display:flex!important")&&css.includes("#jj-top-nav{display:flex!important"),"desktop top navigation and persistent mobile bottom navigation must be visible");
 assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important")&&css.includes("#jj-featured-games .jj-game-info{display:flex!important"),"game cards must show artwork, title, details and actions instead of tiny cropped squares");
 
-assert.ok(app.includes("accountRegister")&&app.includes("accountLogin")&&read("js/lounge-api.js").includes("/account/register"),"Gamer Tag account registration and login must use the server API");
+assert.ok(app.includes("auth.signUp")&&app.includes("auth.signIn")&&read("js/supabase-auth.js").includes("signUp({ email, password, gamerTag })"),"Gamer Tag account registration and login must use Supabase email/password auth");
 assert.ok(read("backend/worker.js").includes("/events/code/claim")&&read("backend/worker.js").includes("/events/rain/claim")&&read("backend/worker.js").includes("/events/bounty/award"),"server-side stream event claims and awards must exist");
 console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
