@@ -89,6 +89,11 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
 
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
  await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet"),win=root?.querySelector(".jj-multi-window");return !!root&&!root.hidden&&win?.dataset.game==="solos-stash";},undefined,{timeout:10000});
+ await page.waitForFunction(()=>{
+  const root=document.querySelector("#jj-multi-cabinet"),imgs=[...(root?.querySelectorAll(".jj-multi-symbol-image")||[])],cabinet=root?.querySelector(".jj-solo-cabinet-stage img");
+  return imgs.length===20&&imgs.every(img=>img.complete&&img.naturalWidth>0)&&!!cabinet&&cabinet.complete&&cabinet.naturalWidth>0;
+ },undefined,{timeout:10000});
+ await page.locator("#jj-multi-cabinet .jj-multi-symbol-image").evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
  const solo=await page.evaluate(()=>{
   const root=document.querySelector("#jj-multi-cabinet"),win=root?.querySelector(".jj-multi-window"),close=root?.querySelector("[data-multi-close]");
   const w=win?.getBoundingClientRect(),b=close?.getBoundingClientRect(),cabinet=root?.querySelector(".jj-solo-cabinet-stage img");
