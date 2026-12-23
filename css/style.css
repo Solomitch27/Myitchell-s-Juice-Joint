@@ -1381,10 +1381,10 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 }
 
 
-/* ILLUSTRATED SYMBOL REELS — ORIGINAL SVG ART */
+/* RASTER SYMBOL REELS — SPRITE ATLAS AND INDIVIDUAL WEBP ART */
 .jj-multi-cell{padding:5px;overflow:hidden}
-.jj-multi-cell svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;filter:drop-shadow(0 5px 5px #0009)}
-.jj-multi-cell.hit svg{filter:drop-shadow(0 0 9px #f6d48a)}
+
+
 .jj-multi-cell.hit{outline:2px solid #f6d48a;outline-offset:-2px}
 .jj-multi-window{contain:layout paint style}
 .jj-multi-reels{contain:layout paint}
@@ -1398,10 +1398,10 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 @media(prefers-reduced-motion:reduce){
   .jj-multi-cell,.jj-multi-cell.hit{animation:none!important}
 }
-/* BIO HAZARD VECTOR REELS — LIGHTWEIGHT MOBILE CABINET */
+/* BIO HAZARD REEL GRID — LIGHTWEIGHT MOBILE CABINET */
 #jj-demo-reels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:8px}
 #jj-demo-reels .jj-reel-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid #526c42;border-radius:9px;background:radial-gradient(circle at 50% 25%,#263d2a,#0b120d 78%);box-shadow:inset 0 0 12px rgba(120,190,65,.12)}
-#jj-demo-reels .jj-reel-cell svg{width:82%;height:82%;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.65))}
+
 #jj-demo-reels .jj-reel-cell.hit{border-color:#d7ff77;background:#314b27;box-shadow:0 0 12px rgba(167,238,84,.4)}
 @media(max-width:520px){#jj-demo-reels{gap:3px;padding:5px}#jj-demo-reels .jj-reel-cell{border-radius:5px}}
 @media(prefers-reduced-motion:reduce){#jj-demo-reels *{animation:none!important;transition:none!important}}
@@ -1569,7 +1569,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-reel-wrap{position:relative;padding:clamp(9px,1.5vw,18px);border:1px solid color-mix(in srgb,var(--game-accent) 70%,#35251b);border-radius:13px;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--game-accent) 24%,#151018),#07070a 70%);box-shadow:inset 0 0 40px #000,0 8px 25px #000a}
 .jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:clamp(3px,.65vw,8px);max-width:930px;margin:auto}
 .jj-multi-cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:4px;border:1px solid #77634a;border-radius:8px;background:linear-gradient(145deg,#383039,#15131a 55%,#08080b);box-shadow:inset 0 1px #fff2,0 4px 8px #0009;transition:transform .16s,border-color .16s,filter .16s}
-.jj-multi-cell svg{width:100%;height:100%;filter:drop-shadow(0 3px 3px #000b)}
+
 .jj-multi-cell.hit{border-color:#ffe19a;filter:brightness(1.45);transform:scale(1.035);box-shadow:0 0 17px var(--game-accent),inset 0 0 14px #fff4}
 .jj-multi-message{min-height:43px;display:grid;place-items:center;text-align:center;color:#ffe0aa;font:700 clamp(13px,2vw,18px) Georgia,serif;text-shadow:0 0 12px #f90a}
 .jj-multi-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;padding:8px}
@@ -1618,7 +1618,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-cell{position:relative;overflow:hidden;padding:clamp(2px,.45vw,6px);border:1px solid #b99563;background:linear-gradient(145deg,#4a3b35 0%,#211b20 34%,#09090d 100%);box-shadow:inset 0 1px 0 #fff4,inset 0 -8px 14px #0009,0 4px 9px #000b}
 .jj-multi-cell:before{content:"";position:absolute;z-index:1;inset:2px;border:1px solid #fff1;border-radius:5px;pointer-events:none;background:linear-gradient(135deg,#fff2,transparent 28%,transparent 70%,#e6b45a12)}
 .jj-multi-cell:after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 10%,var(--game-accent),transparent 72%);opacity:.13}
-.jj-multi-cell svg{position:relative;z-index:2;width:94%;height:94%;filter:drop-shadow(0 4px 3px #000e) drop-shadow(0 0 5px color-mix(in srgb,var(--game-accent) 35%,transparent))}
+
 .jj-multi-cell.hit{border-color:#fff0bd;background:linear-gradient(145deg,#80623a,#35261c 45%,#111);box-shadow:0 0 22px var(--game-accent),inset 0 0 18px #ffe6a766}
 .jj-multi-window[data-game="bio-hazard-1000"]{--game-accent:#a7f45b;--game-glow:#193b16;background:radial-gradient(ellipse at 50% 0%,#35571d,#090d09 68%)}
 .jj-multi-window[data-game="bio-hazard-1000"]:after{background-image:url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=art2")}
@@ -1757,7 +1757,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-window,.jj-demo-window{border:1px solid #a77a49!important;box-shadow:inset 0 1px 0 #fff2,inset 0 0 40px #0008,0 18px 48px #000b!important}
 .jj-multi-window:after,.jj-demo-window:after{opacity:.18;filter:saturate(1.4) contrast(1.15)}
 .jj-multi-cell{border-color:#c39a64;border-radius:7px;box-shadow:inset 0 1px 0 #fff5,inset 0 -9px 15px #000b,0 4px 10px #000b}
-.jj-multi-cell svg{filter:drop-shadow(0 5px 4px #000e) drop-shadow(0 0 7px color-mix(in srgb,var(--game-accent) 48%,transparent))}
+
 .jj-demo-window button,.jj-multi-window button{touch-action:manipulation}
 @media(max-width:650px){.jj-game-chip{width:54px;height:54px}.jj-game-art{min-height:150px}}
 @media(prefers-reduced-motion:reduce){.jj-game-card,.jj-game-art img{transition:none!important}.jj-game-card:hover{transform:none}}
@@ -2033,9 +2033,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* BIO HAZARD ART RECOVERY — remove the broken atlas dependency and render dedicated reel symbols. */
 #jj-demo-cabinet .jj-reel-cell{background-image:radial-gradient(circle at 50% 20%,#263d2a,#071008 78%)!important;background-size:auto!important;background-position:center!important;display:grid;place-items:center;padding:3px}
-#jj-demo-cabinet .jj-reel-cell svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;filter:drop-shadow(0 3px 5px #000d) drop-shadow(0 0 5px #75ce4b55)}
-#jj-demo-cabinet .jj-reel-cell.wild svg{filter:drop-shadow(0 0 9px #a7ed69aa)}
-#jj-demo-cabinet .jj-reel-cell.scatter svg{filter:drop-shadow(0 0 10px #9dff59aa)}
+
+
+
 #jj-demo-cabinet .jj-cabinet-head{background:linear-gradient(90deg,rgba(4,10,6,.96),rgba(9,25,12,.68) 48%,rgba(4,10,6,.94)),url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png") center 34%/cover no-repeat;border-radius:10px;box-shadow:inset 0 0 55px #071008}
 #jj-demo-cabinet .jj-cabinet-title{padding:12px 14px;text-shadow:0 2px 8px #000}
 @media(max-width:600px){#jj-demo-cabinet .jj-reel-cell{padding:1px}#jj-demo-cabinet .jj-cabinet-head{background-position:58% 32%}}
@@ -2125,9 +2125,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
     radial-gradient(circle at 50% 30%,#3a5540,#17231a 65%,#090d0a);
   box-shadow:inset 0 1px #ffffff24,inset 0 -8px 16px #0008,0 2px 5px #0009;
 }
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell svg{
-  width:92%;height:92%;filter:drop-shadow(0 4px 4px #000c) drop-shadow(0 0 7px #8bd46b33);
-}
+
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell.hit{
   outline:2px solid #e4f7a7;
   box-shadow:inset 0 0 20px #a5e46b55,0 0 16px #9bdf64aa;
@@ -2324,7 +2322,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 .jj-bonus-cell{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #76545a;border-radius:8px;background:linear-gradient(145deg,#23191d,#100d12);color:#806d6a}
 .jj-bonus-cell.locked{border-color:#e2b45e;background:radial-gradient(circle at 50% 30%,#60452b,#1d1516 75%);box-shadow:inset 0 0 14px #f5c86c22,0 0 10px #e7ae4b33;animation:jj-bonus-lock .35s ease}
 .jj-bonus-symbol{display:block;width:58%;height:58%;min-height:24px}
-.jj-bonus-symbol svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 4px #000)}
+
 .jj-bonus-cell b{color:#ffe2a0;font-size:clamp(11px,2vw,17px);text-shadow:0 2px 4px #000}
 .jj-bonus-total{text-align:center;color:#d9c2a4;font-size:10px;letter-spacing:1.5px}
 .jj-bonus-total b{margin-left:8px;color:#ffe0a0;font-size:15px}
@@ -2513,7 +2511,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 @media(max-width:560px){#jj-demo-cabinet .jj-demo-controls #jj-demo-buy{min-height:48px}}
 
 
-/* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
+/* Bio Hazard symbol art: local WebP atlas plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
 #jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
 
