@@ -1,13 +1,14 @@
 # AI Control Room Status
 
 - **Last updated:** 2026-12-23
-- **Stage:** Stage 2 runner automation and Stage 3 cross-assistant review are implemented in code; Stage 4 provider-backed demonstration is pending.
+- **Stage:** Shared task records and API-backed runner automation are implemented in code; zero-cost operating instructions are documented. Live provider execution and cross-review have not been demonstrated.
 - **State:** Isolated on the feature branch. Nothing is merged or deployed.
 - **Active branch:** `feature/ai-control-room-foundation`
 - **Active task:** JJ-20261223-001 — secure runners, independent review, and consolidated reporting.
 - **Provider execution:** Disabled by default. No OpenAI or Anthropic API calls have been made.
-- **Cross-review:** Claude proposals route to Codex review; Codex proposals route to Claude review. Review jobs are read-only and post one consolidated report to the originating task issue.
-- **Current blockers:** Feature branch must be reviewed and merged by the user before issue-triggered workflows are active. Provider secrets and spend limits must then be configured privately before the runner switch is enabled.
+- **Zero-cost mode:** ChatGPT operates through the connected GitHub integration and reports in the existing conversation. Claude can provide an optional manual second opinion in its consumer chat; that is not automatic.
+- **Cross-review:** The workflow code routes Claude proposals to Codex review and Codex proposals to Claude review, but this has not run because provider credentials are not configured and the runner switch is off.
+- **Current blocker:** There is no supported zero-cost way for GitHub Actions to invoke both free consumer chat accounts. Fully automatic two-model execution requires separately supported provider/API access and may incur usage charges.
 - **User approvals required:** All merges, deployments, production changes, live database changes, and wallet/balance/reward changes.
 
 ## Verified implementation
@@ -22,18 +23,18 @@
 - A workflow-run scope guard checks runner-created PRs because PR events created with `GITHUB_TOKEN` do not reliably start another workflow.
 - No merge, deployment, live database, wallet, balance, or reward action is automated.
 
-## Latest verification
+## Latest verification before this documentation update
 
 - **Workflow:** AI Control Room validation
-- **Run:** [#51289153665](https://github.com/Solomitch27/Myitchell-s-Juice-Joint/actions/runs/51289153665)
-- **Verified code commit:** `ab79fe5807676229e0223592dc6e61b3e08de310`
+- **Run:** [#51289273587](https://github.com/Solomitch27/Myitchell-s-Juice-Joint/actions/runs/51289273587)
+- **Verified code commit:** `f3e41d457a2fc5ce28f5225d43bd784477006500`
 - **Result:** Success — Node test suite, workflow YAML parsing, and repository validator all passed.
-- **Limit:** This is static validation only. Provider execution and cross-review have not been exercised because credentials are not configured and the runner switch remains disabled.
+- **Limit:** This is static validation only. Provider execution and cross-review have not been exercised.
 
 ## Next actions
 
-1. Review the isolated feature branch and its pull request.
-2. After user-approved merge, add `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` privately in GitHub Actions and configure provider spending limits.
-3. Enable `AI_CONTROL_ROOM_RUNNERS_ENABLED=true` only after both provider credentials are ready.
-4. Run one harmless documentation-only task and verify the complete assignment → execution → opposite-agent review → one-report flow.
-5. Stop for user approval. Do not merge or deploy the demonstration PR.
+1. Keep provider runners disabled while using the zero-cost mode.
+2. Use ChatGPT in this conversation for repository work; keep changes isolated and provide evidence in the consolidated report here.
+3. Use Claude only when a manual second opinion is worth the extra step; do not treat it as an automated dependency.
+4. Consider API-backed runners only if the user explicitly chooses to accept provider usage charges and has configured private credentials and spending limits.
+5. Stop for user approval before any merge or deployment.
