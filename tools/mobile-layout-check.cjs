@@ -95,13 +95,14 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
    close:b?{left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height}:null,
    gridCells:root?.querySelectorAll(".jj-multi-reels .jj-multi-cell").length||0,
    loadedSymbols:imgs.filter(x=>x.complete&&x.naturalWidth>0).length,totalSymbols:imgs.length,
+   symbolBoxes:imgs.slice(0,3).map(img=>{const r=img.getBoundingClientRect(),cell=img.closest(".jj-multi-cell")?.getBoundingClientRect();return {width:r.width,height:r.height,cellWidth:cell?.width||0,cellHeight:cell?.height||0,objectFit:getComputedStyle(img).objectFit};}),
    cabinetLoaded:!!cabinet&&cabinet.complete&&cabinet.naturalWidth>0
   };
  });
  if(solo.viewport.documentWidth>392)report.errors.push("Solo cabinet causes horizontal mobile overflow: "+JSON.stringify(solo.viewport));
  if(!solo.window||solo.window.width>392||solo.window.height>solo.viewport.height+2||solo.window.left< -2||solo.window.right>392)report.errors.push("Solo cabinet does not fit mobile viewport: "+JSON.stringify(solo.window));
  if(!solo.close||solo.close.width<=0||solo.close.height<=0||solo.close.left<0||solo.close.right>392||solo.close.top<0||solo.close.bottom>solo.viewport.height)report.errors.push("Solo close control is not tappable within mobile viewport: "+JSON.stringify(solo.close));
- if(solo.gridCells!==20||solo.loadedSymbols!==solo.totalSymbols||solo.totalSymbols!==20||!solo.cabinetLoaded)report.errors.push("Solo mobile cabinet art/reel geometry failed: "+JSON.stringify(solo));
+ if(solo.gridCells!==20||solo.loadedSymbols!==solo.totalSymbols||solo.totalSymbols!==20||!solo.cabinetLoaded||solo.symbolBoxes.some(b=>b.objectFit!=="contain"||b.width<b.cellWidth*.8||b.height<b.cellHeight*.8))report.errors.push("Solo mobile cabinet art/reel geometry failed: "+JSON.stringify(solo));
  await page.screenshot({path:"artifacts/mobile-solo-stash-390x844.png",fullPage:false});
  await page.locator("#jj-multi-cabinet [data-multi-close]").click();
  await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
