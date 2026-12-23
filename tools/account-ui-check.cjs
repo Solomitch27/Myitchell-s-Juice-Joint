@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 
 const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
+let authModuleRequests = 0;
 const authStub = [
   "let activeSession = null;",
   "const testAccount = { id: '00000000-0000-4000-8000-000000000001', gamerTag: 'LaunchTester', displayName: 'LaunchTester', wallet: { balance: 10000, vault_balance: 0, currency_code: 'SC' } };",
@@ -24,17 +25,25 @@ const authStub = [
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     page.on("pageerror", error => errors.push(error.message));
-    await page.route("**/js/supabase-auth.js*", route => route.fulfill({
-      status: 200,
-      contentType: "text/javascript",
-      body: authStub
-    }));
+    await page.route("**/js/supabase-auth.js*", route => {
+      authModuleRequests++;
+      return route.fulfill({
+        status: 200,
+        contentType: "text/javascript",
+        body: authStub
+      });
+    });
     await page.goto(site, { waitUntil: "domcontentloaded" });
     const ageAcknowledgment = page.locator("[data-jj-age-accept]");
     await ageAcknowledgment.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     if (await ageAcknowledgment.isVisible()) await ageAcknowledgment.click();
     await page.waitForSelector("#jj-profile-button");
+    await page.waitForTimeout(150);
+    assert.equal(authModuleRequests, 0, "Supabase Auth must stay unloaded on the initial lobby.");
+    assert.equal(await page.evaluate(() => !!window.JJ_AUTH), false, "Auth client must not initialize before Profile is opened.");
     await page.locator("#jj-profile-button").click();
+    await page.waitForFunction(() => !!window.JJ_AUTH, undefined, { timeout: 5000 });
+    assert.equal(authModuleRequests, 1, "Opening Profile should load the auth module once.");
     await page.waitForSelector("#jj-profile-form");
 
     assert.equal(await page.locator("#jj-profile-pin").count(), 0, "legacy PIN input must not exist");
