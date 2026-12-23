@@ -45,7 +45,7 @@ function main(env = process.env) {
     });
     const output = [
       "branch_name=" + result.branchName,
-      "changed_paths_b64=" + Buffer.from(JSON.stringify(result.changedPaths), "utf8").toString("base64")
+      "changed_paths_b64=" + Buffer.from(JSON.stringify(result.changedPaths), "utf8").toString("base64"),\n      "verification_b64=" + Buffer.from(JSON.stringify(["Patch applied; exact changed-file allowlist verified."]), "utf8").toString("base64")
     ];
     if (env.GITHUB_OUTPUT) fs.appendFileSync(env.GITHUB_OUTPUT, output.join("\n") + "\n", { encoding: "utf8", mode: 0o600 });
     process.stdout.write("Validated patch for " + result.task.taskId + " (" + result.changedPaths.length + " files).\n");
