@@ -157,5 +157,5 @@ body{
  background:linear-gradient(145deg,rgba(10,8,12,.32),rgba(4,4,6,.55))!important;
 }
 @media(max-width:760px){
- #jj-main{background-attachment:scroll!important;background-position:center top!important;background-size:auto 100vh!important}
+ 
 }
