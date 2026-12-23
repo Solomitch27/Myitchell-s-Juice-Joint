@@ -152,6 +152,8 @@ assert.match(workflowText, /output-schema-file: .github\/ai-control-room\/prompt
 assert.match(workflowText, /permission-profile: ":read-only"/);
 assert.match(workflowText, /--permission-mode plan/);
 assert.match(workflowText, /Post one consolidated task report/);
+assert.match(workflowText, /diff_truncated=true/);
+assert.match(workflowText, /DIFF_TRUNCATED:/);
 assert.match(workflowText, /review-claude-failure:/);
 assert.match(workflowText, /review-codex-failure:/);
 assert.match(workflowText, /node-version: "24"/);
@@ -370,6 +372,17 @@ const consolidated = buildReviewReport({
 assert.match(consolidated, /consolidated task report/);
 assert.match(consolidated, /Independent reviewer:\*\* codex/);
 assert.match(consolidated, /Review verdict:\*\* \*\*APPROVE/);
+const truncatedReport = buildReviewReport({
+  taskId: "JJ-20261223-101",
+  worker: "claude",
+  reviewer: "codex",
+  prUrl: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint/pull/42",
+  changedPaths: [],
+  review: validReviewJson,
+  diffTruncated: true
+});
+assert.match(truncatedReport, /Review verdict:\*\* \*\*BLOCKED/);
+assert.match(truncatedReport, /diff exceeded the review context limit/);
 assert.throws(() => parseReview("{not-json}"), /valid JSON/);
 assert.throws(() => buildReviewReport({
   taskId: "JJ-20261223-101", worker: "claude", reviewer: "claude",
