@@ -2586,8 +2586,9 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-side-markings,
 #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-quick-tools{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head{
-  display:flex!important;position:absolute;z-index:12;top:7px;right:7px;min-height:0;
-  margin:0;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;
+  display:flex!important;position:sticky;top:0;z-index:20;min-height:34px;
+  justify-content:flex-end;align-items:center;margin:0 0 -34px;padding:4px 8px;
+  border:0;background:none;box-shadow:none;pointer-events:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head>div{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-close{
@@ -2631,6 +2632,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 @media(max-width:700px){
   #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]{width:calc(100vw - 12px);max-height:calc(100dvh - 10px);padding:6px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head{min-height:30px;margin-bottom:-30px;padding:3px 6px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-close{min-height:30px;padding:6px 8px;font-size:9px}
   #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-solo-cabinet-stage{margin-bottom:6px}
   #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-wallet{margin:6px 2px;padding:7px 9px}
   #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls{padding:7px;margin:6px 2px 0;gap:5px}
