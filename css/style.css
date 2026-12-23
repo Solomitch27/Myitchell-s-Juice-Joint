@@ -2478,6 +2478,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;animation:none!important;background-color:#050a08;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center;background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
 #jj-demo-reels .jj-reel-cell .jj-multiplier-value{z-index:2}
 #jj-demo-reels .jj-reel-cell.hit{animation:none!important;filter:none!important;transform:none!important}
+#jj-demo-reels .jj-reel-cell.jj-cascade-hit{animation:jj-bio-cascade-flash 250ms ease-in-out both!important}
+#jj-demo-reels.jj-cascade-drop .jj-reel-cell{animation:jj-bio-cascade-drop 200ms ease-out both!important}
+@keyframes jj-bio-cascade-flash{0%,100%{filter:brightness(1);transform:scale(1)}45%{filter:brightness(2.1) drop-shadow(0 0 12px #a7ff54);transform:scale(.94)}}
+@keyframes jj-bio-cascade-drop{from{opacity:.25;transform:translateY(-10%)}to{opacity:1;transform:translateY(0)}}
 .jj-cabinet-window{position:relative;isolation:isolate}
 .jj-cabinet-window>*{position:relative;z-index:1}
 @media(max-width:650px){
