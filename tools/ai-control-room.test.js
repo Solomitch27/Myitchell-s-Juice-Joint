@@ -262,4 +262,45 @@ assert.equal(fs.readFileSync(codexPatchPath, "utf8"), rawDiff);
 assert.equal(fs.statSync(codexPatchPath).mode & 0o777, 0o600);
 fs.rmSync(codexPatchPath, { force: true });
 
+
+const { buildTaskReport } = require("./ai-control-room-report.js");
+const successReport = buildTaskReport({
+  taskId: "JJ-20261223-101",
+  worker: "codex",
+  state: "in_review",
+  branch: "ai-control-room/JJ-20261223-101-codex",
+  prUrl: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint/pull/42",
+  changedPaths: ["docs/AI_CONTROL_ROOM_SPEC.md"],
+  verification: ["node tools/ai-control-room.test.js — passed"],
+  blockers: [],
+  nextAction: "User review of the pull request."
+});
+assert.match(successReport, /JJ-20261223-101/);
+assert.match(successReport, /in_review/);
+assert.match(successReport, /pull\/42/);
+assert.match(successReport, /docs\/AI_CONTROL_ROOM_SPEC\.md/);
+const blockedReport = buildTaskReport({
+  taskId: "JJ-20261223-102",
+  worker: "claude",
+  state: "blocked",
+  branch: "",
+  prUrl: "",
+  changedPaths: [],
+  verification: [],
+  blockers: ["Provider credentials are not configured."],
+  nextAction: "Configure the provider secret privately."
+});
+assert.match(blockedReport, /No pull request created/);
+assert.match(blockedReport, /Provider credentials are not configured/);
+const redactedReport = buildTaskReport({
+  taskId: "JJ-20261223-103",
+  worker: "codex",
+  state: "failed",
+  verification: ["key sk-123456789012345678901234567890 was not printed"],
+  blockers: ["token ghp_123456789012345678901234567890"],
+  nextAction: "Rotate if exposed."
+});
+assert.doesNotMatch(redactedReport, /sk-123456789012345678901234567890|ghp_123456789012345678901234567890/);
+assert.match(redactedReport, /\[REDACTED\]/);
+
 console.log("AI Control Room tests passed.");
