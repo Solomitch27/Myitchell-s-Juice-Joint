@@ -3,21 +3,21 @@
 Audit date: 2026-12-23  
 Audited ref: `feature/ai-control-room-foundation`
 
-This is a filename/reference audit of the repository tree. It does not claim that every image has been visually inspected. Original uploads are preserved; do not delete or rename source files until their contents and references have been checked.
+This is a filename, reference, and visual-content audit of the repository assets reviewed in this pass. Original source files are preserved. No source artwork was deleted, moved, or renamed.
 
-## Original uploaded raster artwork at repository root
+## Confirmed root-level slot artwork
 
-| Source file | Likely subject | Current use / status |
-|---|---|---|
-| `Neon Biohazard Slot Machine Interface(1).png` | Bio Hazard cabinet / interface concept | Source artwork present; optimized copy exists. Current Bio Hazard cabinet is still primarily rendered by the in-game DOM/CSS rather than this full screenshot. |
-| `Neon Biohazard Slot Symbol Atlas.png` | Bio Hazard symbol sheet | Source artwork present; optimized copy exists. The game uses the dedicated cropped WebP sprite atlas in `assets/symbols/bio-hazard-symbol-atlas.webp`. |
-| `Neon Christmas Heist Slot Machine(1).png` | Christmas Heist cabinet / game concept | Source artwork present; optimized copy exists. Not currently wired as the live cabinet art; current symbol rendering uses `assets/symbols/christmas-heist.svg`. |
-| `Neon Couch Lock Lounge.png` | Couch Lock lounge / cabinet concept | Source artwork present; optimized copy exists. Current game uses a separate external cabinet image and local symbol atlas; confirm the concept image before replacing either. |
-| `Neon Winter Slot Symbol Showcase(1).png` | Winter / Snowball symbol showcase | Source artwork present; optimized copy exists. Not currently wired into Snowball Blitz gameplay. |
-| `Snowball Blitz_ Enchanted Ice Slot Frame(1).png` | Snowball Blitz cabinet/frame | Source artwork present; optimized copy exists. Not currently wired into the game registry/cabinet. |
-| `Snowball Blitz_ Frostbound Fortune.png` | Snowball Blitz game scene / key art | Source artwork present; optimized copy exists. Not currently wired into the game registry. |
-| `1000022160.webp` | Unclassified | Needs visual identification before assigning a game or renaming. |
-| `1000022162.webp` | Unclassified | Needs visual identification before assigning a game or renaming. |
+| Source file | Visually confirmed contents | Recommended role | Current integration |
+|---|---|---|---|
+| `Neon Biohazard Slot Machine Interface(1).png` | Bio Hazard cabinet/interface concept | Visual direction reference for Bio Hazard 1000 | Source and optimized copy present; live cabinet remains DOM/CSS-rendered. |
+| `Neon Biohazard Slot Symbol Atlas.png` | Bio Hazard symbol sheet | Source for toxic lab symbols | Dedicated cropped WebP atlas is integrated at `assets/symbols/bio-hazard-symbol-atlas.webp`. |
+| `Neon Christmas Heist Slot Machine(1).png` | Christmas Heist cabinet/game concept | Cabinet and layout reference | Source and optimized copy present; not wired as live cabinet art. |
+| `1000022160.webp` | Christmas Heist symbol sheet: Santa wild, vault-door scatter, jeweled gift sack, elf, reindeer, sleigh, blueprint, treasure vault, key, naughty-list book, and dynamite | **Christmas Heist symbol source**; crop individual transparent symbols if needed | Newly visually identified. Not yet integrated as a sprite atlas. Preserve the full sheet as source. |
+| `1000022162.webp` | Full Christmas Heist game-screen concept showing the title, jackpot banner, 5-column symbol presentation, and bottom controls | **Christmas Heist full-screen visual reference / concept** | Newly visually identified. It is a flattened mockup with baked-in text, amounts, and controls; do not use it as a live interactive game screen or background. |
+| `Neon Couch Lock Lounge.png` | Premium dark leather lounge / couch hero with gold COUCH LOCK lettering and green cannabis accents | Couch Lock lobby/cabinet hero reference | Source and optimized copy present. It is environmental/title art, not a symbol sheet. |
+| `Neon Winter Slot Symbol Showcase(1).png` | Winter-themed slot symbol showcase | Snowball Blitz symbol source/reference | Source and optimized copy present; not wired into gameplay. |
+| `Snowball Blitz_ Enchanted Ice Slot Frame(1).png` | Snowball Blitz cabinet/frame | Snowball Blitz cabinet frame | Source and optimized copy present; not wired into game registry/cabinet. |
+| `Snowball Blitz_ Frostbound Fortune.png` | Full Snowball Blitz game concept with ice queen, winter symbols, and embedded controls | Snowball Blitz visual reference / concept | Optimized copy present; not wired into game registry. Flattened concept only, not a live interactive screen. |
 
 ## Lounge / brand / shared artwork
 
@@ -39,12 +39,14 @@ This is a filename/reference audit of the repository tree. It does not claim tha
 - Local cover art currently exists for Christmas Heist and Solo's Stash.
 - Local lounge hero, logo, icons, and mascot assets also exist under `assets/`.
 
-## Findings / safe next steps
+## Findings and safe next steps
 
-1. There is more slot artwork in the repository than is currently connected to the game UI. Christmas Heist and Snowball Blitz have especially clear unused raster concept art.
-2. The root-level source names are untidy (spaces, punctuation, and `(1)` suffixes), but the optimized WebP copies already use normalized kebab-case names. The current optimizer intentionally reads root-level PNG/JPEG source files, so blindly moving or renaming those originals would break its input discovery.
-3. Keep the original source files unchanged for now. Use the normalized `assets/optimized/` copies for runtime references, and add explicit semantic filenames only when the exact artwork is identified and its game-specific role is approved.
-4. Before wiring a concept image into a slot, inspect the image itself and compare it with the target cabinet/layout. A full-screen concept screenshot should not automatically become a symbol atlas or a CSS background.
-5. Snowball Blitz is currently marked `coming-soon` in `js/games.js`; the presence of art does not mean its game engine or gameplay is complete.
+1. **Christmas Heist has a substantial, previously unclassified art set.** The two numeric WebP files are not random assets: one is a dedicated symbol sheet and the other is a full-screen game concept. The symbol sheet is the stronger candidate for actual gameplay integration; the flattened concept is a visual reference only.
+2. **Snowball Blitz also has a coherent art package**: a cabinet frame, a symbol showcase, and a full-screen game concept. It is marked `coming-soon` in `js/games.js`; artwork availability does not mean its game engine or gameplay is complete.
+3. **Couch Lock's neon lounge image is a hero/environment image**, not a reel-symbol sheet. Keep it distinct from the cabinet and symbol atlas already in use.
+4. Root-level source names contain spaces, punctuation, and numeric suffixes. The optimizer may depend on root-level PNG/JPEG discovery, so do not rename or move original uploads. Runtime assets should use normalized optimized copies or explicitly named derived assets.
+5. Do not wire a flattened game-screen screenshot into an interactive game. Rebuild the live interface with DOM/CSS and use the image only as a visual reference; crop individual symbols from symbol sheets when needed.
+6. Next integration candidates, in order: (a) inspect/crop the Christmas Heist sheet into individual symbol assets and compare against its current SVG symbols; (b) compare the Snowball Blitz frame/showcase against its intended cabinet and symbol layout; (c) decide whether the Couch Lock hero belongs on its lobby card, cabinet intro, or game background.
+7. The inventory is intentionally conservative: it records confirmed visual content and integration status without replacing existing art or assuming that every concept should be used at runtime.
 
-No source art was deleted, renamed, or replaced during this audit.
+No source artwork was deleted, renamed, moved, or replaced during this audit.
