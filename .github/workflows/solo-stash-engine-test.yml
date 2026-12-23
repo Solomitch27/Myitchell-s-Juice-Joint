@@ -10,6 +10,7 @@ on:
       - "index.html"
       - "tools/solo-stash-engine.test.js"
       - "tools/solo-stash-rtp-audit.js"
+      - "tools/solo-stash-playability-check.cjs"
       - "tools/site-smoke-test.js"
       - ".github/workflows/solo-stash-engine-test.yml"
   pull_request:
@@ -48,3 +49,15 @@ jobs:
           node --check tools/site-smoke-test.js
       - name: Run full repository smoke checks
         run: node tools/site-smoke-test.js
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve branch build and run desktop/mobile game checks
+        run: |
+          nohup python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/solo-stash-http.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          SITE_URL=http://127.0.0.1:4173/ node tools/solo-stash-playability-check.cjs
