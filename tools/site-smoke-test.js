@@ -57,7 +57,7 @@ assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"
 assert.ok(index.includes("js/app.js?"),"Cage cashier assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
-assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
+assert.ok(demo.includes("animateCascades(result.baseSteps,result.board"),"Bio Hazard paid spins must replay their recorded cascade frames and final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
