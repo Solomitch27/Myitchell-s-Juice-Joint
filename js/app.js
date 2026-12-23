@@ -105,7 +105,7 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"]];
+ const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"],["profile","profile","PROFILE"]];
  bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" '+(target==="lounge"?'data-drawer="chat"':'data-section="'+target+'"')+' class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+(target==="lounge"?"Open lounge chat":label)+'" aria-expanded="'+(target==="lounge"?"false":"")+'" aria-current="'+(current===target?"page":"false")+'"><span class="jj-mobile-emblem emblem-'+mark+'" aria-hidden="true"></span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
