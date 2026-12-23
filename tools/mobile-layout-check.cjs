@@ -131,11 +131,15 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
     chatDisplay:getComputedStyle(chat).display,chatVisibility:getComputedStyle(chat).visibility,
     dockDisplay:getComputedStyle(dock).display,dockPosition:getComputedStyle(dock).position};
   });
-  const portrait=width<=900;
+  const portrait=width<=900,tracks=state.columns.split(/\\s+/).map(parseFloat);
   if(portrait&&(state.appDisplay!=="block"||state.dockDisplay!=="flex"||state.sidebarVisibility!=="hidden"||state.chatVisibility!=="hidden"))
    report.errors.push("Portrait tablet "+width+"px must use the drawer + bottom-dock layout: "+JSON.stringify(state));
   if(!portrait&&(state.appDisplay!=="grid"||state.dockDisplay!=="none"||state.sidebarDisplay==="none"||state.chatDisplay==="none"))
    report.errors.push("Landscape tablet/desktop "+width+"px must use the three-column layout: "+JSON.stringify(state));
+  if(width>=901&&width<=1023&&Math.abs(tracks[2]-205)>2)
+   report.errors.push("Landscape tablet "+width+"px chat rail should be 205px: "+JSON.stringify(state));
+  if(width>=1051&&(Math.abs(tracks[0]-200)>2||Math.abs(tracks[2]-260)>2))
+   report.errors.push("Desktop "+width+"px shell should use a 200px navigation rail and 260px chat rail: "+JSON.stringify(state));
   report.checks.push({name:"Responsive shell at "+width+"px",result:report.errors.some(e=>e.includes(String(width)+"px"))?"FAIL":"PASS",state});
   await bp.close();
  }
