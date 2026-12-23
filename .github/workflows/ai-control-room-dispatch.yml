@@ -507,3 +507,69 @@ jobs:
           CHANGED_PATHS_B64: ${{ needs.publish-codex.outputs.changed_paths_b64 }}
           REVIEW_JSON: ${{ steps.reviewer.outputs.structured_output }}
         run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-review-report.js)"
+
+  review-claude-failure:
+    name: Post fallback report when Codex review of Claude fails
+    needs: [validate-task, publish-claude, review-claude-with-codex]
+    if: always() && needs.validate-task.outputs.worker == 'claude' && needs.publish-claude.result == 'success' && needs.review-claude-with-codex.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out report helper
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.validate-task.outputs.base_ref }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+      - name: Post fallback report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.validate-task.outputs.issue_number }}
+          TASK_ID: ${{ needs.validate-task.outputs.task_id }}
+          WORKER: claude
+          REPORT_STATE: blocked
+          BRANCH_NAME: ${{ needs.publish-claude.outputs.branch_name }}
+          PR_URL: ${{ needs.publish-claude.outputs.pr_url }}
+          CHANGED_PATHS_B64: ${{ needs.publish-claude.outputs.changed_paths_b64 }}
+          BLOCKERS_B64: ${{ toJSON(format('Independent Codex review ended with state: {0}.', needs.review-claude-with-codex.result)) }}
+          NEXT_ACTION: Inspect the reviewer job logs and rerun the review before considering merge.
+        run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-report.js)"
+
+  review-codex-failure:
+    name: Post fallback report when Claude review of Codex fails
+    needs: [validate-task, publish-codex, review-codex-with-claude]
+    if: always() && needs.validate-task.outputs.worker == 'codex' && needs.publish-codex.result == 'success' && needs.review-codex-with-claude.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out report helper
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.validate-task.outputs.base_ref }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+      - name: Post fallback report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.validate-task.outputs.issue_number }}
+          TASK_ID: ${{ needs.validate-task.outputs.task_id }}
+          WORKER: codex
+          REPORT_STATE: blocked
+          BRANCH_NAME: ${{ needs.publish-codex.outputs.branch_name }}
+          PR_URL: ${{ needs.publish-codex.outputs.pr_url }}
+          CHANGED_PATHS_B64: ${{ needs.publish-codex.outputs.changed_paths_b64 }}
+          BLOCKERS_B64: ${{ toJSON(format('Independent Claude review ended with state: {0}.', needs.review-codex-with-claude.result)) }}
+          NEXT_ACTION: Inspect the reviewer job logs and rerun the review before considering merge.
+        run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-report.js)"
