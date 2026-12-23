@@ -173,13 +173,12 @@ assert.ok(walletLedger.includes("CHECK(wager_cents > 0)")&&walletLedger.includes
 assert.ok(backendDocs.includes("This is a data-layer foundation, not an activated settlement service")&&backendDocs.includes("existing `POST /api/round` still returns a seed-derived HMAC digest"),"backend docs must clearly disclose that server settlement is not active");
 console.log("Wallet ledger schema checks passed: idempotency, integer-cent accounting, unique fair-session nonces, and honest settlement status.");
 
-const accountApi=read("js/lounge-api.js"),accountApp=read("js/app.js"),accountWorker=read("backend/worker.js"),accountCss=read("css/account-history.css"),accountIndex=read("index.html");
-assert.ok(accountWorker.includes('p==="/wallet/history"')&&accountWorker.includes('if(!u.account)return out({error:"ACCOUNT_SESSION_REQUIRED"},403)'),"wallet history must require a Gamer Tag account session");
-assert.ok(accountWorker.includes("FROM wallet_operations WHERE player_id=?")&&accountWorker.includes("FROM game_round_settlements WHERE player_id=?"),"history must be scoped to the authenticated player's server ledger and settled rounds");
-assert.ok(accountApi.includes('walletHistory: () => request("/wallet/history")'),"frontend API must expose authenticated server wallet history");
-assert.ok(accountApp.includes("SERVER ACCOUNT ACTIVITY")&&accountApp.includes("loadServerHistory")&&accountApp.includes("Local demo spins are not included"),"profile must label server history separately from local demo spins");
-assert.ok(accountCss.includes(".jj-server-history-row")&&read("css/lounge-feature.bundle.css").includes("/* SOURCE: css/account-history.css */"),"server activity ledger must remain in the responsive feature bundle");
-console.log("Server account history checks passed: account auth, per-player scoping, API bridge, honest demo separation, and responsive UI.");
+const accountApp=read("js/app.js"),accountAuth=read("js/supabase-auth.js"),accountIndex=read("index.html");
+assert.ok(accountApp.includes("auth.signUp")&&accountApp.includes("auth.signIn")&&accountApp.includes("auth.sendPasswordReset")&&accountApp.includes("auth.updatePassword")&&accountApp.includes("auth.signOut"),"profile must support Supabase signup, sign-in, password recovery/update and sign-out");
+assert.ok(accountApp.includes("SUPABASE ACCOUNT WALLET")&&accountApp.includes("separate local demo credits")&&!accountApp.includes("jj-profile-pin")&&!accountApp.includes("accountRegister("),"profile must distinguish the Supabase wallet and retire the old PIN/D1 account UI");
+assert.ok(accountAuth.includes('flowType: "pkce"')&&accountAuth.includes("sb_publishable_")&&accountAuth.includes("player_profiles")&&accountAuth.includes("player_wallets"),"Supabase client must use PKCE, a publishable key and RLS-protected profile/wallet reads");
+assert.ok(accountIndex.includes('type="module" src="js/supabase-auth.js'),"the existing lounge shell must load the Supabase auth module");
+console.log("Supabase account checks passed: email/password flows, PKCE, public Gamer Tag, and explicit local-demo wallet separation.");
 
 const streamWorker=read("backend/worker.js");
 for(const route of ['p==="/events/code/claim"','p==="/events/rain/claim"']){
