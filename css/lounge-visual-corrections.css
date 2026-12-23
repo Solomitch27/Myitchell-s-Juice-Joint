@@ -61,7 +61,7 @@ body{
 @media(min-width:1051px){
   #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:60px minmax(0,1fr)!important}
   #jj-header{grid-column:1/4!important;grid-row:1!important;height:60px!important;min-height:60px!important}
-  #jj-sidebar{grid-column:1!important;grid-row:2!important}
+  #jj-sidebar{grid-column:1!important;grid-row:2!important;top:60px!important;height:calc(100vh - 60px)!important}
   #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
   #jj-chat-panel{display:block!important;grid-column:3!important;grid-row:2!important;min-width:0!important}
   #jj-lounge-banner{height:210px!important;min-height:190px!important;max-height:210px!important}
