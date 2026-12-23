@@ -46,6 +46,7 @@
   const localClaim=$("#jj-stream-rain-claim");if(localClaim)localClaim.hidden=true;
  }
  async function refreshServerEvents(){
+  if(document.visibilityState!=="visible")return;
   const feed=$("#jj-live-chat");if(!feed)return;
   if(!window.JJ_API?.configured||!identity()){window.__jjServerRainExpiry=0;feed.querySelectorAll(".jj-server-stream-banner").forEach(n=>n.remove());tickRain();return;}
   try{
@@ -129,7 +130,7 @@
   const side=$("#jj-rain-sidebar-timer"),sidebarText=left?label+" · "+left+"s":"";
   if(side){const hidden=!left;if(side.hidden!==hidden)side.hidden=hidden;if(side.textContent!==sidebarText)side.textContent=sidebarText;}
  }
- function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(()=>{if(document.visibilityState==="visible")tickRain();},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickRain();});}
+ function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(()=>{if(document.visibilityState==="visible")tickRain();},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){tickRain();refreshServerEvents();}});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
 })();
