@@ -259,7 +259,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  .jj-compact-feature-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .jj-compact-feature:last-child{grid-column:1/-1}
 }
-@media(max-width:1023px){
+@media(max-width:900px){
  #jj-app{display:block!important;min-height:100vh;padding-bottom:78px!important}
  #jj-header{height:64px!important;min-height:64px!important;padding:0 12px!important;gap:9px!important}
  #jj-header .jj-brand{flex:0 0 145px;max-width:145px}
