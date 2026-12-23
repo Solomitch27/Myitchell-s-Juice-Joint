@@ -30,14 +30,72 @@ function createWallet(initial = {}) {
   return { wallet: context.JJ_WALLET, localStorage, events, context };
 }
 
-test("legacy wallet and Bonus Hunt saves are detected but left byte-for-byte untouched", () => {
-  const walletSave = JSON.stringify({ balance: 12345.67, vault: 800 });
-  const huntSave = JSON.stringify([{ gameId: "bio-hazard-1000", bonus: { spins: 8 } }]);
-  const { wallet, localStorage } = createWallet({ nyx1000_v2: walletSave, nyx_saved_bonuses_v1: huntSave });
+test("legacy wallet and Bonus Hunt migrate once without changing either source save", () => {
+  const walletSave = JSON.stringify({
+    balance: 12345.67, vaultBalance: 800.25, vipXP: 16000, vipTier: "Gold",
+    rakebackAvailable: 44.50, weeklyBoostLastClaim: 1700000000000,
+    monthlyBonusLastClaim: 1700000000001, dailyReloadsRemaining: 3,
+    dailyReloadResetAt: 1800000000000, tabLoanActive: true, tabLoanOwed: 125.25,
+    gamerTag: "Legacy_Player", pinHash: "must-not-be-copied",
+    raffleTickets: 17,
+    stats: { totalWagered: 18000, totalWon: 21000, spinsPlayed: 900, biggestMultiplier: 250 }
+  });
+  const huntSave = JSON.stringify([
+    { id: "saved-1", gameId: "bio-hazard-1000", gameTitle: "Bio Hazard 1000", betSize: 2, buyCost: 200, spinsAwarded: 15, status: "QUEUED" },
+    { gameId: "couch-lock", gameTitle: "Couch Lock", betSize: 5 }
+  ]);
+  const { wallet, localStorage } = createWallet({
+    nyx1000_v2: walletSave,
+    nyx_saved_bonuses_v1: huntSave,
+    jj_demo_balance: "999",
+    jj_demo_vault: "12",
+    jj_bonus_hunt: JSON.stringify(["solos-stash"])
+  });
   assert.equal(wallet.legacyStorageDetected, true);
+  assert.equal(wallet.getBalance(), 12345.67);
+  assert.equal(wallet.getVault(), 800.25);
+  assert.equal(wallet.getVipXP(), 16000);
+  assert.equal(wallet.getVipTier(), "Gold");
+  assert.equal(Number(localStorage.getItem("jj_demo_total_wagered")), 18000);
+  assert.equal(Number(localStorage.getItem("jj_demo_rakeback_available")), 44.5);
+  assert.equal(Number(localStorage.getItem("jj_demo_daily_reloads_remaining")), 3);
+  assert.equal(Number(localStorage.getItem("jj_tab_debt")), 125.25);
+  assert.equal(Number(localStorage.getItem("jj_demo_legacy_raffle_tickets")), 17);
+  assert.deepEqual(JSON.parse(localStorage.getItem("jj_bonus_hunt")), ["solos-stash", "bio-hazard-1000", "couch-lock"]);
+  assert.equal(wallet.getLegacyBonusRecords().length, 2);
+  assert.equal(wallet.getLegacyBonusRecords()[0].buyCost, 200);
+  assert.equal(wallet.getLegacyWalletSnapshot().pinHash, undefined);
+  assert.equal(JSON.parse(localStorage.getItem("jj_local_profile")).username, "Legacy_Player");
   assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
   assert.equal(localStorage.getItem("nyx_saved_bonuses_v1"), huntSave);
+  const backup = JSON.parse(localStorage.getItem("jj_legacy_import_backup_v1"));
+  assert.equal(backup.values.jj_demo_balance, "999");
+  assert.equal(backup.values.jj_demo_vault, "12");
 });
+
+test("legacy migration is idempotent and never reimports over later wallet changes", () => {
+  const walletSave = JSON.stringify({ balance: 5000, vaultBalance: 100, vipXP: 5000, stats: { totalWagered: 5000 } });
+  const { wallet, localStorage, context } = createWallet({ nyx1000_v2: walletSave });
+  wallet.balance = 321;
+  wallet.notify();
+  vm.runInNewContext(readFileSync("js/wallet.js", "utf8"), context);
+  assert.equal(context.JJ_WALLET.getBalance(), 321);
+  assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
+  assert.ok(localStorage.getItem("jj_legacy_migration_v1"));
+});
+
+test("invalid legacy Bonus Hunt data is preserved and does not partially migrate the wallet", () => {
+  const walletSave = JSON.stringify({ balance: 1234, vaultBalance: 50 });
+  const { wallet, localStorage } = createWallet({ nyx1000_v2: walletSave, nyx_saved_bonuses_v1: "{broken" });
+  assert.equal(wallet.legacyStorageDetected, true);
+  assert.equal(wallet.getBalance(), 10000);
+  assert.equal(localStorage.getItem("nyx1000_v2"), walletSave);
+  assert.equal(localStorage.getItem("nyx_saved_bonuses_v1"), "{broken");
+  assert.equal(localStorage.getItem("jj_legacy_import_backup_v1"), null);
+  assert.equal(localStorage.getItem("jj_legacy_migration_v1"), null);
+  assert.match(wallet.getLegacyMigrationStatus().error, /not valid JSON/);
+});
+
 test("Cage reload is one $4,000 claim per rolling 24 hours and preserves stored fields", () => {
   const originalNow = Date.now;
   let now = 2_000_000_000_000;
