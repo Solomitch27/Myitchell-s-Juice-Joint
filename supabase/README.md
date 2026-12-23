@@ -4,9 +4,9 @@ This directory contains the Supabase PostgreSQL migrations for the lounge's shar
 
 ## Migration sequence
 
-- `20261222000000_mjj_player_economy_foundation.sql` creates the player profile, wallet, ledger, VIP, rakeback, Bonus Hunt, and spin-session/event schema with RLS and ownership policies. It is idempotent to reconcile the already-provisioned live project.
-- `20261222000100_mjj_atomic_vault_transfers.sql` adds an idempotent, atomic Vault transfer operation.
-- `20261222000200_mjj_email_password_auth.sql` adds Gamer Tag format and case-insensitive uniqueness rules and the email/password signup trigger.
+- `20261223033920_mjj_player_economy_foundation.sql` creates the player profile, wallet, ledger, VIP, rakeback, Bonus Hunt, and spin-session/event schema with RLS and ownership policies. It is idempotent to reconcile the already-provisioned live project.
+- `20261223034314_mjj_atomic_vault_transfers.sql` adds an idempotent, atomic Vault transfer operation.
+- `20261223041906_mjj_email_password_auth.sql` adds Gamer Tag format and case-insensitive uniqueness rules and the email/password signup trigger.
 - `20261223043915_mjj_vip_tier_alignment.sql` aligns the database tiers to Bronze 0, Silver 5,000, Gold 15,000, Platinum 30,000 and Obsidian 50,000 XP, with 0.25%–3% rakeback.
 - The authenticated user's ID is derived from `auth.uid()`; the browser cannot submit a target player ID.
 - The main wallet row is locked during each transfer, so concurrent deposits/withdrawals serialize for that player.
