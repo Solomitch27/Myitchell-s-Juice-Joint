@@ -11,6 +11,24 @@
 - Free Spins use the triggering wager and do not deduct another wager.
 - Win cap: 500× wager per round.
 
+## Symbol weights and base pay multipliers
+
+| Symbol | Per-cell weight | Base multiplier per matched symbol |
+|---|---:|---:|
+| Rolling papers | 23.5% | 0.02457× |
+| Grinder | 19.0% | 0.03276× |
+| Ashtray | 15.0% | 0.04914× |
+| Lighter | 12.0% | 0.06552× |
+| Private-stash seal | 10.0% | 0.09828× |
+| Bud | 7.0% | 0.16380× |
+| Bullion | 5.0% | 0.57330× |
+| Safe | 3.0% | 2.45700× |
+| Reserve jar | 1.5% | 13.10400× |
+| WILD | 2.5% | Expands its reel |
+| SCATTER key | 1.5% | 10 Free Spins at 3+ |
+
+For each paying symbol, the base multiplier is multiplied by the number of matched positions, up to five. The WILD substitutions are included in the match count. All payouts from one round are summed before the 500× round cap is applied.
+
 ## Reproducible seeded simulation
 
 Run:
