@@ -62,28 +62,33 @@ async function profile(browser, name, viewport, mobile) {
     const css = resources.filter(x => /\.css(?:\?|$)/i.test(x.name));
     const cssCascade = (() => {
       const selectorCounts = new Map();
+      const exactRuleCounts = new Map();
       const sheets = [];
       let styleRuleCount = 0;
       let importantDeclarationCount = 0;
-      function visit(rules, stats) {
+      function visit(rules, stats, context = []) {
         for (const rule of rules) {
           if (rule.selectorText && rule.style) {
             styleRuleCount++;
             stats.styleRules++;
             const selector = rule.selectorText.replace(/\s+/g, " ").trim();
             selectorCounts.set(selector, (selectorCounts.get(selector) || 0) + 1);
+            const declarations = rule.style.cssText.replace(/\s+/g, " ").trim();
+            const signature = context.join(" && ") + "|" + selector + "|" + declarations;
+            exactRuleCounts.set(signature, (exactRuleCounts.get(signature) || 0) + 1);
             const importantCount = (rule.cssText.match(/!important/gi) || []).length;
             importantDeclarationCount += importantCount;
             stats.importantDeclarations += importantCount;
           }
           if (rule.cssRules) {
-            try { visit(rule.cssRules, stats); } catch (_) {}
+            const condition = rule.conditionText || rule.name || rule.cssText.slice(0, rule.cssText.indexOf("{")).trim();
+            try { visit(rule.cssRules, stats, condition ? context.concat(condition) : context); } catch (_) {}
           }
         }
       }
       for (const sheet of document.styleSheets) {
         const stats = { href: sheet.href || "inline", styleRules: 0, importantDeclarations: 0 };
-        try { visit(sheet.cssRules, stats); } catch (_) { stats.unreadable = true; }
+        try { visit(sheet.cssRules, stats, []); } catch (_) { stats.unreadable = true; }
         sheets.push(stats);
       }
       return {
@@ -91,6 +96,8 @@ async function profile(browser, name, viewport, mobile) {
         importantDeclarationCount,
         duplicateSelectorCount: [...selectorCounts.values()].filter(count => count > 1).length,
         repeatedSelectorInstances: [...selectorCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
+        duplicateExactRuleCount: [...exactRuleCounts.values()].filter(count => count > 1).length,
+        repeatedExactRuleInstances: [...exactRuleCounts.values()].reduce((sum, count) => sum + Math.max(0, count - 1), 0),
         sheets
       };
     })();
@@ -131,6 +138,7 @@ async function profile(browser, name, viewport, mobile) {
     if (profile.runtime.spriteAssetCheck.legacyPngRequests > 0) report.errors.push(`${profile.name}: legacy 2 MB PNG sprite was requested`);
     if (profile.runtime.spriteAssetCheck.optimizedWebpRequests < 1) report.errors.push(`${profile.name}: optimized emblem sprite was not requested`);
     if (profile.runtime.deferredAuthCheck.authModuleRequests > 0 || profile.runtime.deferredAuthCheck.authClientInitialized) report.errors.push(`${profile.name}: Supabase Auth SDK loaded before the account UI was opened`);
+    if (profile.runtime.cssCascade.duplicateExactRuleCount > 0) report.errors.push(`${profile.name}: exact duplicate CSS rule blocks remain in the delivered stylesheets`);
   }
   if (report.errors.length || report.profiles.some(x => x.pageErrors.length || x.failedRequests.length)) process.exit(1);
 })().catch(error => {
