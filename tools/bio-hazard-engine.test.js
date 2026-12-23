@@ -55,3 +55,13 @@ test("100x and 250x bonus buys use proportionate scaling and disclose the correc
   assert.equal(breach.rtp, breach.returned / breach.wagered);
   assert.equal(Number.isFinite(breach.rtp), true);
 });
+
+test("Bio Hazard uses the agreed 10,000x maximum win cap", () => {
+  assert.equal(Engine.CONFIG.maxWin, 10000);
+});
+
+test("RTP simulation totals use the same capped returns that paid spins award", () => {
+  const result = Engine.simulate({ spins: 100, seed: 20261223, bet: 1, maxWin: 1 });
+  assert.ok(result.totalReturn <= result.wagered);
+  assert.equal(result.rtp, result.totalReturn / result.wagered);
+});
