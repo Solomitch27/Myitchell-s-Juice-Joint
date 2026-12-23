@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const CONFIG = {
-    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 15000,
+    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 10000,
     scatterChance: 0.02300914692247, wildChance: 0.012, multiplierChance: 0.001,
     weights: {
       barrel: .135, mask: .135, flask: .135, specimen: .135, injector: .135,
@@ -88,16 +88,22 @@
     }
     return {payout,hitSpins,retriggers,cascades,spinsPlayed,stickyMultiplier,multiplierCollected,board:lastBoard};
   }
-  function paidSpin(rng,bet=1,ante=false){
-    const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,CONFIG.maxWin*bet),scatters=countScatters(base.initialBoard);
+  function paidSpin(rng,bet=1,ante=false,maxWin=CONFIG.maxWin){
+    const cap=Math.max(0,Number(maxWin)||0)*bet;
+    const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,cap),scatters=countScatters(base.initialBoard);
     let scatterAward=0,bonus={payout:0,hitSpins:0,retriggers:0,cascades:0,spinsPlayed:0};
-    if(scatters>=4){scatterAward=wager*(CONFIG.scatterAwards[Math.min(scatters,6)]||CONFIG.scatterAwards[6]);bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,CONFIG.maxWin*bet-base.total-scatterAward),CONFIG.bonusScale);}
-    return {wager,base:base.total,scatterAward,bonus,return:Math.min(base.total+scatterAward+bonus.payout,CONFIG.maxWin*bet),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
+    if(scatters>=4){
+      const scatterValue=wager*(CONFIG.scatterAwards[Math.min(scatters,6)]||CONFIG.scatterAwards[6]);
+      scatterAward=Math.min(scatterValue,Math.max(0,cap-base.total));
+      bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,cap-base.total-scatterAward),CONFIG.bonusScale);
+    }
+    const returned=base.total+scatterAward+bonus.payout;
+    return {wager,base:base.total,scatterAward,bonus,return:Math.min(returned,cap),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
   }
-  function simulate({spins=100000,seed=20261220,bet=1,ante=false}={}){
-    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,hits=0,features=0,freeSpins=0,cascades=0,maxWin=0,stickyMultiplierTotal=0;
-    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;maxWin=Math.max(maxWin,r.return);}
-    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn:base+scatter+bonus,rtp:(base+scatter+bonus)/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin};
+  function simulate({spins=100000,seed=20261220,bet=1,ante=false,maxWin=CONFIG.maxWin}={}){
+    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,totalReturn=0,hits=0,features=0,freeSpins=0,cascades=0,largestWin=0,stickyMultiplierTotal=0;
+    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante,maxWin);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;totalReturn+=r.return;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;largestWin=Math.max(largestWin,r.return);}
+    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn,rtp:totalReturn/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin:largestWin};
   }
   function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.8:1)}={}){
     const rng=mulberry32(seed);let wagered=features*costMultiplier*bet,returned=0,spins=0,hits=0,retriggers=0,maxWin=0,stickyMultiplierTotal=0;
