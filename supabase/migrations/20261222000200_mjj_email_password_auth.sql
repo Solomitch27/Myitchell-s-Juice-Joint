@@ -1,6 +1,16 @@
-alter table public.player_profiles
-  add constraint player_profiles_username_format
-  check (username is null or username ~ '^[A-Za-z0-9_]{3,20}$');
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'player_profiles_username_format'
+      and conrelid = 'public.player_profiles'::regclass
+  ) then
+    alter table public.player_profiles
+      add constraint player_profiles_username_format
+      check (username is null or username ~ '^[A-Za-z0-9_]{3,20}$');
+  end if;
+end;
+$$;
 
 create unique index if not exists player_profiles_username_lower_uidx
   on public.player_profiles (lower(username))
