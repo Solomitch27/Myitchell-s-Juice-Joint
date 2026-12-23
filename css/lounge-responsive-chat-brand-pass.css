@@ -97,6 +97,7 @@
  #jj-header .jj-brand img{width:100%!important;height:48px!important}
  #jj-header .jj-header-search{min-width:100px!important;flex:1 1 140px!important}
  #jj-sidebar,#jj-chat-panel{
+  box-sizing:border-box!important;
   position:fixed!important;top:72px!important;bottom:0!important;z-index:1200!important;
   display:flex!important;flex-direction:column!important;height:calc(100dvh - 72px)!important;
   max-height:none!important;min-height:0!important;overflow:hidden!important;
@@ -145,7 +146,7 @@
  background-size:300% 300%!important;overflow:visible!important;
 }
 @media(max-width:760px){
- #jj-chat-panel{display:flex!important;flex-direction:column!important;width:min(390px,94vw)!important;height:calc(100dvh - 60px)!important;min-height:0!important;max-height:none!important}
+ #jj-chat-panel{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;width:min(390px,94vw)!important;height:calc(100dvh - 60px)!important;min-height:0!important;max-height:none!important}
  #jj-chat-panel .jj-chat-feed{min-height:0!important}
  #jj-chat-panel .jj-chat-compose textarea{min-height:58px!important}
  #jj-mobile-nav .jj-mobile-emblem{width:42px!important;height:42px!important;flex-basis:42px!important}
