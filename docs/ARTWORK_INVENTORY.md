@@ -40,6 +40,17 @@ This is a filename, reference, and visual-content audit of the repository assets
 - Local lounge hero, logo, icons, and mascot assets also exist under `assets/`.
 
 
+## Snowball Blitz — current runtime integration
+
+The current `feature/ai-control-room-foundation` branch registers Snowball Blitz as `live` in `js/games.js`. Runtime assets include:
+
+- `assets/games/snowball-blitz.svg` — lobby cabinet/card art.
+- `assets/chips/snowball-blitz.svg` — dedicated lobby chip.
+- `assets/symbols/snowball-blitz.svg` — custom winter symbol artwork used by the board.
+- `assets/optimized/snowball-blitz-enchanted-ice-slot-frame-1-.webp` — supplied enchanted-ice cabinet frame used by the live cabinet.
+- `assets/optimized/snowball-blitz-frostbound-fortune.webp` — flattened concept reference only; not used as an interactive screen.
+
+The deterministic engine and desktop/mobile browser feature checks pass on the current development revision. The original `Neon Winter Slot Symbol Showcase(1).png` remains preserved but is not the runtime symbol atlas.
 ## Solo's Stash — Emerald Vault concept board and runtime art
 
 The owner-supplied Library artwork `Solo’s Stash: Emerald Vault.png` was inspected on 2026-12-23. It is a 1536×1024 concept board containing a square reserve-jar cover direction, a walnut-and-gold cabinet direction, and 11 separate symbol concepts (papers, grinder, ashtray, lighter, private-stash seal, bud, bullion, safe, reserve jar, WILD, and SCATTER key).
@@ -67,7 +78,7 @@ The portrait is confirmed by the supplied images, not inferred from the earlier 
 ## Findings and safe next steps
 
 1. **Christmas Heist has a substantial, previously unclassified art set.** The two numeric WebP files are not random assets: one is a dedicated symbol sheet and the other is a full-screen game concept. The symbol sheet is the stronger candidate for actual gameplay integration; the flattened concept is a visual reference only.
-2. **Snowball Blitz also has a coherent art package**: a cabinet frame, a symbol showcase, and a full-screen game concept. It is marked `coming-soon` in `js/games.js`; artwork availability does not mean its game engine or gameplay is complete.
+2. **Snowball Blitz is live on the current development branch.** Its 5×3 engine, custom SVG winter-symbol art, optimized enchanted-ice cabinet frame, and Free Spins flow are integrated. The dedicated Playwright check verifies the cabinet art and symbols plus the 10-spin award and retrigger on mobile and desktop. The one-million-round simulation is an engineering diagnostic, not independent RTP certification. The separate symbol-showcase source sheet remains an unintegrated art-fidelity candidate; the flattened Frostbound Fortune screen remains reference-only.
 3. **Couch Lock's neon lounge image is a hero/environment image**, not a reel-symbol sheet. Keep it distinct from the cabinet and symbol atlas already in use.
 4. Root-level source names contain spaces, punctuation, and numeric suffixes. The optimizer may depend on root-level PNG/JPEG discovery, so do not rename or move original uploads. Runtime assets should use normalized optimized copies or explicitly named derived assets.
 5. Do not wire a flattened game-screen screenshot into an interactive game. Rebuild the live interface with DOM/CSS and use the image only as a visual reference; crop individual symbols from symbol sheets when needed.
