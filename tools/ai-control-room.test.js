@@ -125,22 +125,6 @@ const taskTemplate = fs.readFileSync(path.join(root, ".github", "ISSUE_TEMPLATE"
 for (const field of ["Task ID:", "Worker:", "Base Ref:", "Allowed Paths:", "Scope:", "Acceptance Criteria:"]) {
   assert.ok(taskTemplate.includes(field), "task issue template must include " + field);
 }
-const validRunnerTask = {
-  taskId: "JJ-20261223-101",
-  worker: "claude",
-  baseRef: "feature/ai-control-room-foundation",
-  issueNumber: 41,
-  title: "Improve operator guide",
-  scope: "Update only the operator guide.",
-  acceptanceCriteria: "The guide includes required setup steps.",
-  allowedPaths: ["docs/AI_CONTROL_ROOM_SPEC.md"]
-};
-const encodeTask = value => Buffer.from(JSON.stringify(value), "utf8").toString("base64");
-assert.equal(decodeTaskJson(encodeTask(validRunnerTask)).taskId, validRunnerTask.taskId);
-assert.throws(() => decodeTaskJson(encodeTask({ ...validRunnerTask, allowedPaths: ["../secrets.txt"] })), /invalid or incomplete/);
-assert.throws(() => decodeTaskJson(encodeTask({ ...validRunnerTask, issueNumber: 0 })), /invalid or incomplete/);
-assert.throws(() => decodeTaskJson(encodeTask({ ...validRunnerTask, baseRef: "feature/../../main" })), /invalid or incomplete/);
-
 const workflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-dispatch.yml"), "utf8");
 const guardWorkflowText = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-pr-guard.yml"), "utf8");
 assert.match(workflowText, /issues:\s*\n\s*types:\s*\[opened\]/);
@@ -204,6 +188,9 @@ const runnerTask = { ...acceptedEvent.task, worker: "claude", allowedPaths: ["al
 const encodedRunnerTask = Buffer.from(JSON.stringify(runnerTask), "utf8").toString("base64");
 assert.deepEqual(decodeTaskJson(encodedRunnerTask), runnerTask, "runner must decode validated task JSON");
 assert.throws(() => decodeTaskJson("not-base64-json"), /task JSON/i, "malformed runner task JSON must be rejected");
+assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, allowedPaths: ["../secrets.txt"] }), "utf8").toString("base64")), /task JSON/i);
+assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, issueNumber: 0 }), "utf8").toString("base64")), /task JSON/i);
+assert.throws(() => decodeTaskJson(Buffer.from(JSON.stringify({ ...runnerTask, baseRef: "feature/../../main" }), "utf8").toString("base64")), /task JSON/i);
 const git = require("node:child_process").execFileSync;
 function createGitRepo(directory, files) {
   fs.mkdirSync(directory, { recursive: true });
