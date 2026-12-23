@@ -18,9 +18,7 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
 
   const startCount = body.split(START).length - 1;
   const endCount = body.split(END).length - 1;
-  if (startCount !== 1 || endCount !== 1) {
-    return { ok: false, errors: ["metadata: include exactly one AI_CONTROL_ROOM_TASK block"] };
-  }
+  if (startCount !== 1 || endCount !== 1) return { ok: false, errors: ["metadata: include exactly one AI_CONTROL_ROOM_TASK block"] };
   const start = body.indexOf(START) + START.length;
   const end = body.indexOf(END);
   if (end <= start) return { ok: false, errors: ["metadata: task block markers are out of order"] };
@@ -37,9 +35,7 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
     else if (values.has(key)) errors.push("metadata: duplicate field " + key);
     else values.set(key, match[2]);
   }
-  for (const key of REQUIRED) {
-    if (!values.has(key) || !values.get(key).trim()) errors.push("metadata: missing or blank " + key);
-  }
+  for (const key of REQUIRED) if (!values.has(key) || !values.get(key).trim()) errors.push("metadata: missing or blank " + key);
 
   const taskId = values.get("Task ID") || "";
   const worker = values.get("Worker") || "";
@@ -54,19 +50,21 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   if (baseRef && (!/^feature\/[A-Za-z0-9._/-]{1,100}$/.test(baseRef) || baseRef.includes("..") || baseRef.endsWith("/") || baseRef.includes("//"))) {
     errors.push("Base Ref: must be a safe feature/* branch; production refs are not allowed");
   }
-  if (allowedPaths.length > 50) errors.push("Allowed Paths: no more than 50 exact paths may be listed");\n  if (!allowedPaths.length) errors.push("Allowed Paths: provide at least one exact repository-relative file path");
+  if (allowedPaths.length > 50) errors.push("Allowed Paths: no more than 50 exact paths may be listed");
+  if (!allowedPaths.length) errors.push("Allowed Paths: provide at least one exact repository-relative file path");
   for (const filePath of allowedPaths) {
     if (filePath.length > 240 || filePath.startsWith("/") || filePath.includes("\\") ||
         filePath.split("/").some(part => !part || part === "." || part === "..") ||
-        Array.from(filePath).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) || filePath === ".git" || filePath.startsWith(".git/")) {
+        Array.from(filePath).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127) ||
+        filePath === ".git" || filePath.startsWith(".git/")) {
       errors.push("Allowed Paths: contains an unsafe repository-relative path");
     }
   }
   if (new Set(allowedPaths).size !== allowedPaths.length) errors.push("Allowed Paths: duplicate paths are not allowed");
   if (scope.length > 2000) errors.push("Scope: must be 2000 characters or fewer");
   if (acceptanceCriteria.length > 2000) errors.push("Acceptance Criteria: must be 2000 characters or fewer");
-
   if (errors.length) return { ok: false, errors };
+
   return {
     ok: true,
     errors: [],
