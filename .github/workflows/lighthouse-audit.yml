@@ -32,6 +32,32 @@ jobs:
           exit 1
       - name: Run Lighthouse audits
         run: npx lhci autorun --config=./lighthouserc.json
+      - name: Print Lighthouse scorecard
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, json
+          for path in glob.glob(".lighthouseci/*.json"):
+              try:
+                  data=json.load(open(path))
+                  result=data.get("lighthouseResult", {})
+                  cats=result.get("categories", {})
+                  audits=result.get("audits", {})
+                  score=lambda key: round((cats.get(key, {}).get("score") or 0)*100)
+                  metric=lambda key: round(audits.get(key, {}).get("numericValue", 0))
+                  print("LIGHTHOUSE_SCORECARD", {
+                      "performance":score("performance"),
+                      "accessibility":score("accessibility"),
+                      "bestPractices":score("best-practices"),
+                      "seo":score("seo"),
+                      "lcpMs":metric("largest-contentful-paint"),
+                      "tbtMs":metric("total-blocking-time"),
+                      "cls":audits.get("cumulative-layout-shift",{}).get("numericValue"),
+                      "totalBytes":metric("total-byte-weight")
+                  })
+              except Exception as error:
+                  print("Could not parse Lighthouse report", path, error)
+          PY
       - name: Save Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,3 +65,4 @@ jobs:
           name: lighthouse-report-${{ github.sha }}
           path: .lighthouseci/
           retention-days: 14
+          include-hidden-files: true
