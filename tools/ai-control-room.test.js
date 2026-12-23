@@ -135,6 +135,8 @@ assert.match(workflowText, /openai\/codex-action@v1/);
 assert.match(workflowText, /permission-profile: ":read-only"/);
 assert.match(workflowText, /publish-codex/);
 assert.match(workflowText, /Reject duplicate task IDs/);
+const validationWorkflow = fs.readFileSync(path.join(root, ".github", "workflows", "ai-control-room-check.yml"), "utf8");
+assert.match(validationWorkflow, /Validate workflow YAML syntax/);
 assert.match(workflowText, /search\.issuesAndPullRequests/);
 assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, "untrusted issue body must not be interpolated into shell");
 assert.match(guardWorkflowText, /pull_request:/);
