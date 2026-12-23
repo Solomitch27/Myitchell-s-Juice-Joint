@@ -50,6 +50,10 @@ Seed: `20261223`; sample: 1,000,000 paid rounds at 1-credit wager.
 | 50×+ results (paid and free rounds) | 207 |
 | Largest observed paid-round win | 73.1367× |
 
+## Volatility interpretation
+
+The current "3 or more matching symbols anywhere" rule combined with the 11-symbol roster creates an extremely high ordinary-spin hit frequency. Most of those hits are small; rare premium-symbol and expanding-WILD combinations create the larger results. This is therefore a high-hit-frequency, small-award profile, not a conventional low-hit-frequency high-volatility slot. The 96.4864% RTP estimate does not by itself describe the player experience.
+
 ## Important limitations
 
 This is a deterministic seeded simulation of the current prototype model, not a mathematical proof, independent certification, or production casino RNG audit. The near-100% hit frequency means the current design is intentionally very low volatility on ordinary spins, with most returns being small; rare premium-symbol combinations create the larger hits. The 500× cap is enforced, but the sampled largest paid-round result was 73.1367×. Re-run the seeded audit after any change to symbol weights, pay values, wild behavior, scatter frequency, or feature rules.
