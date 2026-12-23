@@ -9,6 +9,17 @@ const xpText=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+"
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino",pendingVaultTransfer=null,featuredMode="house";
+function ensureAuthLoaded(){
+ if(window.JJ_AUTH)return Promise.resolve(window.JJ_AUTH);
+ if(!window.__JJ_AUTH_LOAD_PROMISE){
+  const moduleUrl=new URL("js/supabase-auth.js?v=20261223-lazy-auth1",document.baseURI).href;
+  window.__JJ_AUTH_LOAD_PROMISE=import(moduleUrl).then(()=>window.JJ_AUTH).catch(error=>{
+   window.__JJ_AUTH_LOAD_PROMISE=null;
+   throw error;
+  });
+ }
+ return window.__JJ_AUTH_LOAD_PROMISE;
+}
 function profileButton(){
  const button=$("#jj-profile-button");if(!button)return;
  const show=account=>{
@@ -46,7 +57,7 @@ function profilePage(){
  status=$("#jj-profile-status"),summary=$("#jj-account-summary");
  const register=$("#jj-account-register"),login=$("#jj-account-login"),reset=$("#jj-account-reset"),
  update=$("#jj-account-password-update"),logout=$("#jj-account-logout"),heading=$("#jj-account-heading");
- if(!auth){status.textContent="Connecting to the secure account service…";window.addEventListener("jj:authReady",()=>{if(current==="profile")profilePage();},{once:true});return;}
+ if(!auth){status.textContent="Connecting to the secure account service…";window.addEventListener("jj:authReady",()=>{if(current==="profile")profilePage();},{once:true});ensureAuthLoaded().catch(error=>{if(current==="profile")status.textContent="ACCOUNT SERVICE UNAVAILABLE · "+(error?.message||"Please try again.");});return;}
  let signedIn=false;
  function busy(value){form.querySelectorAll("button,input").forEach(el=>{el.disabled=!!value;});}
  function setAccount(account){
