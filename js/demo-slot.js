@@ -77,7 +77,8 @@
         setTimeout(()=>{root.classList.remove("jj-cascade-drop");next();},200);
       },250);
     }
-    next();
+    // A paid spin must show its reel motion before the first win/cascade frame.
+    animateBoard(frames[0].board, next);
   }
   function say(s){const el=$("jj-demo-message");if(el)el.textContent=s;}
   function readHuntQueue(){try{const value=JSON.parse(localStorage.getItem("jj_bonus_hunt")||"[]");return Array.isArray(value)?value:[];}catch{return[];}}
