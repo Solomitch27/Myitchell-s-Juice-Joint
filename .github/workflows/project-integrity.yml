@@ -43,7 +43,7 @@ jobs:
           import re
           from pathlib import Path
           source = Path("js/games.js").read_text()
-          heroes = re.findall(r'image:\\s*"([^"]+)"', source)
+          heroes = re.findall(r'image:\s*"([^"]+)"', source)
           if len(heroes) != 6:
               raise SystemExit(f"Expected six lobby hero images, found {len(heroes)}")
           for url in heroes:
