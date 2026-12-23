@@ -212,4 +212,18 @@ for (const directory of [gitRoot, destinationRoot, maliciousRoot, unexpectedRoot
   fs.rmSync(directory, { recursive: true, force: true });
 }
 
+
+const { writeRunnerContext } = require("./ai-control-room-runner-context.js");
+const contextPath = path.join(os.tmpdir(), "jj-runner-context-" + process.pid + ".json");
+const contextResult = writeRunnerContext(encodedRunnerTask, contextPath);
+assert.equal(contextResult.taskId, runnerTask.taskId);
+assert.deepEqual(JSON.parse(fs.readFileSync(contextPath, "utf8")), runnerTask);
+assert.equal(fs.statSync(contextPath).mode & 0o777, 0o600, "runner context must be private to the runner user");
+assert.throws(() => writeRunnerContext(encodedRunnerTask, "relative-task.json"), /absolute/i);
+assert.throws(() => writeRunnerContext(encodedRunnerTask, contextPath), /exist/i, "runner context must not overwrite an existing file");
+fs.rmSync(contextPath, { force: true });
+const runnerPrompt = fs.readFileSync(path.join(root, ".github", "ai-control-room", "prompts", "execute-task.md"), "utf8");
+assert.match(runnerPrompt, /exact repository-relative file paths listed in `allowedPaths`/);
+assert.match(runnerPrompt, /Do not merge, deploy, or change production systems/);
+
 console.log("AI Control Room tests passed.");
