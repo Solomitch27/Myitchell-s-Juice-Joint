@@ -116,13 +116,20 @@
  function openRewardsModal(){
   if($("#jj-vip-rewards-modal"))return;const modal=document.createElement("div");modal.id="jj-vip-rewards-modal";modal.className="jj-vip-modal";modal.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="jj-vip-modal-title"><button type="button" class="jj-vip-modal-close" aria-label="Close">×</button><span>OBSIDIAN REWARDS WALLET</span><h2 id="jj-vip-modal-title">YOUR CLAIMS</h2><div class="jj-vip-modal-row"><b>INSTANT RAKEBACK</b><strong>$0.00</strong><small>3.5% of verified game house edge</small><button disabled>CLAIM RAKEBACK</button></div><div class="jj-vip-modal-row"><b>WEEKLY BOOST</b><strong>NOT YET AVAILABLE</strong><small>Saturday · 12:30 PM UTC</small><button disabled>CLAIM WEEKLY</button></div><div class="jj-vip-modal-row"><b>MONTHLY BONUS</b><strong>NOT YET AVAILABLE</strong><small>Around the 15th</small><button disabled>CLAIM MONTHLY</button></div><p>Claims remain locked until game wagers and settlements are verified by the connected server. No browser-estimated reward balances are displayed.</p></section>';document.body.append(modal);modal.addEventListener("click",e=>{if(e.target===modal||e.target.closest(".jj-vip-modal-close"))modal.remove();});
  }
- window.setInterval(()=>{const r=events().rain,left=r?Math.max(0,Math.ceil((r.expiresAt-Date.now())/1000)):0;const p=$("#jj-rain-countdown");if(p)p.textContent=left+"s remaining";const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;side.textContent=left?"COMMUNITY RAIN · "+left+"s":"";}if(!left&&r&&r.expiresAt<=Date.now()){const e=events();e.rain=null;save(e);renderChatEvents();}},1000);
  function tickRain(){
-  const expiry=Number(window.__jjServerRainExpiry)||0,left=expiry?Math.max(0,Math.ceil((expiry*1000-Date.now())/1000)):0;
-  const cd=$("#jj-rain-countdown");if(cd)cd.textContent=left?left+"s remaining":"";
-  const side=$("#jj-rain-sidebar-timer");if(side){side.hidden=!left;if(left)side.textContent="LIVE SERVER DROP · "+left+"s";}
+  const now=Date.now(),local=events().rain,localExpiry=Number(local?.expiresAt)||0;
+  const localLeft=localExpiry?Math.max(0,Math.ceil((localExpiry-now)/1000)):0;
+  if(localExpiry&&!localLeft){const current=events();if(Number(current.rain?.expiresAt)===localExpiry){current.rain=null;save(current);renderChatEvents();}}
+  const serverExpiry=Number(window.__jjServerRainExpiry)||0;
+  const serverLeft=serverExpiry?Math.max(0,Math.ceil((serverExpiry-now)/1000)):0;
+  if(serverExpiry&&!serverLeft)window.__jjServerRainExpiry=0;
+  const left=serverLeft||localLeft,label=serverLeft?"LIVE SERVER DROP":"COMMUNITY RAIN";
+  const cd=$("#jj-rain-countdown"),countdown=left?left+"s remaining":"";
+  if(cd&&cd.textContent!==countdown)cd.textContent=countdown;
+  const side=$("#jj-rain-sidebar-timer"),sidebarText=left?label+" · "+left+"s":"";
+  if(side){const hidden=!left;if(side.hidden!==hidden)side.hidden=hidden;if(side.textContent!==sidebarText)side.textContent=sidebarText;}
  }
- function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(tickRain,1000);}
+ function start(){const main=$("#jj-main");if(main){observer.observe(main,{childList:true,subtree:true});mountDeck();}mountChat();tickRain();window.setInterval(()=>{if(document.visibilityState==="visible")tickRain();},1000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tickRain();});}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
  window.JJ_CONTROL={getRole:role,getBadge:badge,claimCode};
 })();
