@@ -49,6 +49,7 @@ jobs:
               const idMatch = branch.match(/JJ-\d{8}-\d{3}/i);
               let failure = "";
               let allowedPaths = [];
+              let taskIssueNumber = null;
 
               if (!idMatch) {
                 failure = "The task branch does not contain a valid Control Room task ID.";
@@ -61,6 +62,7 @@ jobs:
                   failure = "The task ID could not be resolved to exactly one issue.";
                 } else {
                   const taskIssue = matches[0];
+                  taskIssueNumber = taskIssue.number;
                   const marker = taskIssue.body.match(/<!-- AI_CONTROL_ROOM_TASK -->([\s\S]*?)<!-- \/AI_CONTROL_ROOM_TASK -->/);
                   if (taskIssue.user.login !== "Solomitch27" || !marker) {
                     failure = "The source task issue is not owner-authored or has invalid metadata.";
@@ -107,6 +109,14 @@ jobs:
                   pull_number: pr.number,
                   state: "closed"
                 });
+                if (taskIssueNumber) {
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: taskIssueNumber,
+                    body: "AI Control Room blocked task PR #" + pr.number + " because its scope guard rejected the proposed files. " + failure + " No merge or deployment occurred."
+                  });
+                }
                 core.setFailed("PR #" + pr.number + ": " + failure);
               } else {
                 const comments = await github.paginate(github.rest.issues.listComments, {
