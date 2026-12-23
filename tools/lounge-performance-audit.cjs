@@ -11,6 +11,15 @@ async function profile(browser, name, viewport, mobile) {
   const page = await context.newPage();
   const failures = [];
   const failedRequests = [];
+  const longTasks = [];
+  await page.addInitScript(() => {
+    window.__jjLongTasks = [];
+    try {
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) window.__jjLongTasks.push({ startTime: Math.round(entry.startTime), duration: Math.round(entry.duration) });
+      }).observe({ type: "longtask", buffered: true });
+    } catch (_) {}
+  });
   page.on("pageerror", error => failures.push(error.message));
   page.on("requestfailed", request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" }));
 
@@ -57,6 +66,8 @@ async function profile(browser, name, viewport, mobile) {
       stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
       images: { count: images.length, loaded: images.filter(x=>x.complete&&x.naturalWidth>0).length, failed: images.filter(x=>x.complete&&x.naturalWidth===0).length, records: images },
       expensivePaintNodes: expensive,
+      resourceDetails: resources.map(x => ({ name: x.name, initiatorType: x.initiatorType, transferBytes: x.transferSize || 0, decodedBodyBytes: x.decodedBodySize || 0, durationMs: Math.round(x.duration), startTimeMs: Math.round(x.startTime), responseEndMs: Math.round(x.responseEnd) })).sort((a,b) => b.transferBytes-a.transferBytes),
+      longTasks: window.__jjLongTasks || [],
       dom: { elements: elements.length, htmlBytes: document.documentElement.outerHTML.length },
       layout: { viewportWidth: innerWidth, documentWidth: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }
     };
