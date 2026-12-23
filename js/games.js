@@ -55,7 +55,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=20261223-art-audit1",
-    chip: "assets/chips/bio-hazard-1000.svg",
+    chip: "assets/chips/bio-hazard.svg",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
   },
