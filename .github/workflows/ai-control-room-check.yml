@@ -12,6 +12,7 @@ on:
       - "tools/ai-control-room-dispatch.js"
       - "tools/ai-control-room-runner.js"
       - "tools/ai-control-room-runner-context.js"
+      - "tools/ai-control-room-publish.js"
       - ".github/workflows/ai-control-room-dispatch.yml"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/ai-control-room-check.yml"
