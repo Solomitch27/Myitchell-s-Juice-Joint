@@ -1,0 +1,82 @@
+"use strict";
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+
+const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
+const report = { site, capturedAt: new Date().toISOString(), profiles: [], errors: [] };
+fs.mkdirSync("artifacts", { recursive: true });
+
+async function profile(browser, name, viewport, mobile) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
+  const page = await context.newPage();
+  const failures = [];
+  const failedRequests = [];
+  page.on("pageerror", error => failures.push(error.message));
+  page.on("requestfailed", request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "unknown" }));
+
+  const started = Date.now();
+  await page.goto(site, { waitUntil: "load", timeout: 60000 });
+  const navigation = await page.evaluate(() => {
+    const entry = performance.getEntriesByType("navigation")[0];
+    const paint = Object.fromEntries(performance.getEntriesByType("paint").map(x => [x.name, Math.round(x.startTime)]));
+    return {
+      domContentLoadedMs: Math.round(entry.domContentLoadedEventEnd),
+      loadEventMs: Math.round(entry.loadEventEnd),
+      responseStartMs: Math.round(entry.responseStart),
+      transferBytes: entry.transferSize,
+      paint
+    };
+  });
+
+  const accept = page.locator("[data-jj-age-accept]");
+  if (await accept.count()) await accept.click();
+  await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
+  await page.waitForTimeout(1200);
+
+  const runtime = await page.evaluate(() => {
+    const resources = performance.getEntriesByType("resource");
+    const byType = {};
+    for (const item of resources) {
+      const type = item.initiatorType || "other";
+      const row = byType[type] || (byType[type] = { count: 0, transferBytes: 0, durationMs: 0 });
+      row.count++;
+      row.transferBytes += item.transferSize || 0;
+      row.durationMs += item.duration || 0;
+    }
+    const elements = [...document.querySelectorAll("body *")];
+    const expensive = elements.map(el => {
+      const style = getComputedStyle(el);
+      return { tag: el.tagName, id: el.id || "", className: typeof el.className === "string" ? el.className.slice(0,100) : "", backdropFilter: style.backdropFilter, backgroundAttachment: style.backgroundAttachment };
+    }).filter(x => x.backdropFilter && x.backdropFilter !== "none" || x.backgroundAttachment === "fixed");
+    const images = [...document.images].map(img => ({ src: img.currentSrc || img.src, complete: img.complete, naturalWidth: img.naturalWidth, loading: img.loading, decoding: img.decoding }));
+    const js = resources.filter(x => /script|\.js(?:\?|$)/i.test(x.name));
+    const css = resources.filter(x => /\.css(?:\?|$)/i.test(x.name));
+    return {
+      resources: { count: resources.length, byType },
+      scripts: { count: js.length, transferBytes: js.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(js.reduce((n,x)=>n+x.duration,0)) },
+      stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
+      images: { count: images.length, loaded: images.filter(x=>x.complete&&x.naturalWidth>0).length, failed: images.filter(x=>x.complete&&x.naturalWidth===0).length, records: images },
+      expensivePaintNodes: expensive,
+      dom: { elements: elements.length, htmlBytes: document.documentElement.outerHTML.length },
+      layout: { viewportWidth: innerWidth, documentWidth: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight }
+    };
+  });
+  report.profiles.push({ name, viewport, wallClockMs: Date.now()-started, navigation, runtime, pageErrors: failures, failedRequests });
+  await context.close();
+}
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    await profile(browser, "phone-390", { width: 390, height: 844 }, true);
+    await profile(browser, "desktop-1440", { width: 1440, height: 900 }, false);
+  } finally { await browser.close(); }
+  fs.writeFileSync("artifacts/lounge-performance-baseline.json", JSON.stringify(report, null, 2));
+  console.log(JSON.stringify(report, null, 2));
+  if (report.errors.length || report.profiles.some(x => x.pageErrors.length || x.failedRequests.length)) process.exit(1);
+})().catch(error => {
+  report.errors.push(error.stack || error.message);
+  fs.writeFileSync("artifacts/lounge-performance-baseline.json", JSON.stringify(report, null, 2));
+  console.error(error);
+  process.exit(1);
+});
