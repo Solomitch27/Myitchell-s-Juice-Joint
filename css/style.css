@@ -1599,7 +1599,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 /* Use each original title illustration as its own ambient cabinet backdrop. */
 .jj-multi-window:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background-position:center 15%;background-repeat:no-repeat;background-size:min(78%,680px) auto;opacity:.13;filter:saturate(1.4) blur(1px);mask-image:linear-gradient(#000,transparent 82%)}
 .jj-multi-window[data-game="couch-lock"]:after{display:none;background-image:none}
-.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/optimized/solo-stash-vault-hero.webp?v=art2")}
+.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solo-stash/cabinet.webp?v=art2")}
 .jj-multi-window[data-game="christmas-heist"]:after{background-image:url("../assets/optimized/neon-christmas-heist-slot-machine-1-.webp?v=art2")}
 #jj-blackjack .jj-bj-table{position:relative;isolation:isolate;overflow:hidden}
 #jj-blackjack .jj-bj-table:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:url("../assets/optimized/midnight-blackjack-emerald-casino-collection.webp?v=art2") center 8%/min(78%,620px) auto no-repeat;opacity:.12;filter:saturate(1.3);mask-image:linear-gradient(#000,transparent 70%)}
@@ -1765,7 +1765,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 
 /* MATCH EACH CABINET TO ITS OWN LOBBY ART IDENTITY */
 .jj-multi-window[data-game="couch-lock"]:after{display:none;background-image:none}
-.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/optimized/solo-stash-vault-hero.webp?v=art2")}
+.jj-multi-window[data-game="solos-stash"]:after{background-image:url("../assets/games/solo-stash/cabinet.webp?v=art2")}
 .jj-multi-window[data-game="snowball-blitz"]:after{background-image:url("../assets/optimized/snowball-blitz-frostbound-fortune.webp?v=art2")}
 .jj-multi-window[data-game="midnight-blackjack"]:after{background-image:url("../assets/optimized/midnight-blackjack-emerald-casino-collection.webp?v=art2")}
 .jj-demo-window:after{background-image:url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=art2")}
@@ -2511,7 +2511,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/optimized/neon-biohazard-slot-symbol-atlas.webp?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
@@ -3088,7 +3088,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/optimized/neon-biohazard-slot-symbol-atlas.webp?v=atlas8");
+  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
   background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
@@ -4045,7 +4045,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 #jj-sidebar{background:linear-gradient(180deg,#19151a,#111015)!important;border-right:1px solid #4b392d!important}
 #jj-chat-panel{background:linear-gradient(180deg,#19151b,#111015)!important;border-left:1px solid #4b392d!important}
 #jj-main{background:transparent}
-#jj-lounge-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;padding:clamp(20px,3vw,42px);height:clamp(220px,22vw,310px)!important;min-height:220px!important;max-height:310px!important;border:1px solid #92643a!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(14,11,13,.83) 44%,rgba(12,10,13,.18) 100%),url('../assets/optimized/moody-luxurious-speakeasy-lounge.webp') center/cover no-repeat,radial-gradient(ellipse at 75% 30%,#614027,#151116 70%)!important;box-shadow:0 18px 42px #0008,inset 0 1px #fff2;margin:0 0 20px!important}
+#jj-lounge-banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;padding:clamp(20px,3vw,42px);height:clamp(220px,22vw,310px)!important;min-height:220px!important;max-height:310px!important;border:1px solid #92643a!important;border-radius:16px!important;overflow:hidden!important;background:linear-gradient(90deg,rgba(11,10,12,.96) 0%,rgba(14,11,13,.83) 44%,rgba(12,10,13,.18) 100%),url('../assets/lounge/midnight-lounge-hero.svg') center/cover no-repeat,radial-gradient(ellipse at 75% 30%,#614027,#151116 70%)!important;box-shadow:0 18px 42px #0008,inset 0 1px #fff2;margin:0 0 20px!important}
 #jj-lounge-banner:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#100d12a8,transparent 55%);pointer-events:none}
 .jj-hero-copy{position:relative;z-index:1;max-width:650px}
 .jj-hero-eyebrow{display:block;color:#e8a45e;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:12px}
