@@ -57,11 +57,21 @@ body{
   backdrop-filter:blur(8px)!important;
 }
 #jj-footer{
+  position:relative!important;
+  z-index:2!important;
+  min-height:88px!important;
+  margin:0!important;
+  padding:22px 18px!important;
   background:rgba(7,6,8,.94)!important;
   background-image:none!important;
   border-top:1px solid var(--jj-final-gold)!important;
   color:#c5b6aa!important;
+  box-shadow:0 -10px 30px rgba(0,0,0,.30)!important;
   backdrop-filter:blur(14px)!important;
+}
+#jj-footer p{margin:4px 0!important;line-height:1.5!important}
+@media(max-width:1023px){
+  #jj-footer{padding:18px 14px 92px!important}
 }
 @media(max-width:760px){
   body{
