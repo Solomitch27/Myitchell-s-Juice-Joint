@@ -91,7 +91,7 @@ const api = Object.freeze({
     email = cleanEmail(email);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a valid email address.");
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin + "/"
+      redirectTo: appRedirectUrl()
     });
     if (error) throw error;
     return true;
