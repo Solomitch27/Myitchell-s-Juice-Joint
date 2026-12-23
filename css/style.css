@@ -2248,6 +2248,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 #jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-art{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
+#jj-multi-cabinet .jj-multi-window[data-game="christmas-heist"] .jj-multi-cell .jj-multi-symbol-art{background-image:url("../assets/optimized/christmas-heist-symbol-atlas.webp");filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 6px #eb5a4a66)}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
 .jj-game-card[data-game="couch-lock"] .jj-game-chip img{object-fit:contain;background:#07100b;padding:2px}
