@@ -4371,13 +4371,13 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
 #jj-app{
  width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
- display:grid!important;grid-template-columns:205px minmax(0,1fr) 275px!important;
- grid-template-rows:60px minmax(0,1fr) auto!important;align-items:stretch;
+ display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
+ grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
  background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
 }
 #jj-header{
  grid-column:1/-1!important;grid-row:1!important;position:sticky!important;top:0;z-index:80;
- height:60px!important;min-height:60px!important;padding:0 22px!important;display:flex!important;
+ height:72px!important;min-height:72px!important;padding:0 22px!important;display:flex!important;
  flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;
  background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
  box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
@@ -4747,10 +4747,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 :root{--jj-gold:#e9bd7d;--jj-gold-bright:#ffd28c;--jj-ink:#080709;--jj-glass:rgba(13,10,12,.9)}
 body{background-color:#080709;background-image:linear-gradient(90deg,rgba(5,5,6,.78),rgba(5,5,6,.38) 24%,rgba(5,5,6,.34) 76%,rgba(5,5,6,.78)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp");background-position:center top;background-size:cover;background-attachment:fixed}
 #jj-app{background:linear-gradient(90deg,rgba(7,6,8,.96),rgba(8,7,9,.76) 16%,rgba(8,7,9,.72) 84%,rgba(7,6,8,.96))}
-#jj-header{height:60px!important;min-height:60px!important;padding:0 16px!important;background:rgba(8,7,9,.94)!important}
-#jj-header .jj-brand{flex-basis:180px;max-width:180px}
-#jj-header .jj-brand img{max-width:180px;height:48px;object-fit:contain;object-position:left center}
-#jj-sidebar{top:60px!important;height:calc(100vh - 60px)!important;padding-top:18px!important}
+#jj-header{height:86px!important;min-height:86px!important;padding:0 24px!important;background:rgba(8,7,9,.94)!important}
+#jj-header .jj-brand{flex-basis:360px;max-width:360px}
+#jj-header .jj-brand img{max-width:360px;height:76px;object-fit:contain;object-position:left center}
+#jj-sidebar{top:86px!important;height:calc(100vh - 86px)!important;padding-top:26px!important}
 #jj-main{padding:14px clamp(14px,1.15vw,22px) 34px!important}
 #jj-lounge-banner{height:clamp(310px,23vw,390px)!important;max-height:390px!important;min-height:310px!important;margin-bottom:18px!important;border-radius:4px!important;background-position:center 48%!important}
 #jj-lounge-banner .jj-hero-copy{position:absolute!important;left:24px!important;bottom:18px!important;z-index:3!important;max-width:none!important}\n#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy h1,#jj-lounge-banner .jj-hero-copy p{display:none!important}\n#jj-lounge-banner .jj-hero-stamp{display:none!important}\n#jj-lounge-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,4,6,.08),transparent 68%);pointer-events:none}
@@ -4760,7 +4760,7 @@ body{background-color:#080709;background-image:linear-gradient(90deg,rgba(5,5,6,
 #jj-featured-games .jj-game-info{padding:10px 9px 11px!important}
 #jj-featured-games .jj-game-info h3{font-size:clamp(11px,.86vw,15px)!important}
 #jj-featured-games .jj-game-description{font-size:10px!important}
-#jj-chat-panel{top:60px!important;height:calc(100vh - 60px)!important;background:rgba(12,10,13,.96)!important}
+#jj-chat-panel{top:86px!important;height:calc(100vh - 86px)!important;background:rgba(12,10,13,.96)!important}
 .jj-compact-feature-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .jj-compact-feature{min-height:150px;background-size:cover!important;background-position:center!important}
 .jj-compact-wallet{background:linear-gradient(110deg,rgba(12,34,23,.96),rgba(16,24,19,.76)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp") center/cover!important}
