@@ -29,8 +29,9 @@ If the switch is off, a valid task issue receives a waiting-state comment and no
 - Each task must include a unique ID, selected worker, non-production feature base ref, explicit exact-file allowlist, scope, and acceptance criteria.
 - Duplicate task IDs are rejected before any provider secret is made available.
 - Task prose and repository content are untrusted input, never shell commands or authority to override this guide.
-- Claude runs in a separate job and opens a reviewable PR. Its PR branch includes the task ID.
+- Claude runs in an isolated workspace with a read-only GitHub token, packages only allowlisted changes, and uploads a short-lived patch artifact. A separate publisher job applies it only after exact-path validation, then opens a reviewable PR.
 - Codex runs read-only and returns a unified patch. A separate publisher job applies the patch only after exact-path validation, then opens a reviewable PR.
+- Only publisher jobs receive GitHub write permissions; provider API keys are confined to their respective execution jobs.
 - The pull-request scope guard resolves the source task issue and closes a runner PR if any changed file falls outside the exact allowlist.
 - Both providers use the same normalized report format: task ID, model identity, state, branch/PR, changed files, verification, blockers, and next action. Secret-like strings are redacted before the report is written.
 - No runner can merge, deploy, publish, or change live database, wallet, balance, or reward behavior.
