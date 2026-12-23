@@ -176,7 +176,7 @@ console.log("Wallet ledger schema checks passed: idempotency, integer-cent accou
 const accountApp=read("js/app.js"),accountAuth=read("js/supabase-auth.js"),accountIndex=read("index.html");
 assert.ok(accountApp.includes("auth.signUp")&&accountApp.includes("auth.signIn")&&accountApp.includes("auth.sendPasswordReset")&&accountApp.includes("auth.updatePassword")&&accountApp.includes("auth.signOut"),"profile must support Supabase signup, sign-in, password recovery/update and sign-out");
 assert.ok(accountApp.includes("SUPABASE ACCOUNT WALLET")&&accountApp.includes("separate local demo credits")&&!accountApp.includes("jj-profile-pin")&&!accountApp.includes("accountRegister("),"profile must distinguish the Supabase wallet and retire the old PIN/D1 account UI");
-assert.ok(accountAuth.includes('flowType: "pkce"')&&accountAuth.includes("sb_publishable_")&&accountAuth.includes("player_profiles")&&accountAuth.includes("player_wallets"),"Supabase client must use PKCE, a publishable key and RLS-protected profile/wallet reads");
+assert.ok(accountAuth.includes('flowType: "pkce"')&&accountAuth.includes("sb_publishable_")&&accountAuth.includes("player_profiles")&&accountAuth.includes("player_wallets")&&accountAuth.includes('new URL("./", window.location.href)'),"Supabase client must use PKCE, a publishable key, RLS-protected reads and preserve the GitHub Pages project callback path");
 assert.ok(accountIndex.includes('type="module" src="js/supabase-auth.js'),"the existing lounge shell must load the Supabase auth module");
 console.log("Supabase account checks passed: email/password flows, PKCE, public Gamer Tag, and explicit local-demo wallet separation.");
 
