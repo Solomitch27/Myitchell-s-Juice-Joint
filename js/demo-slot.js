@@ -5,7 +5,7 @@
   "use strict";
   const Engine=window.BioHazardEngine;
   if(!Engine){console.error("Bio Hazard engine did not load");return;}
-  const SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7};
+  const SPRITE={wild:0,testTube:1,petriDish:2,hazardTape:3,syringe:4,gasMaskFilter:5,hazmatSuit:6,radioactiveBarrel:7,mutantSkull:8,containmentCore:9,multiplier:10,scatter:11};
   let bet=1,busy=false,spins=0,totalWon=0,ante=false,turbo=false,autoLeft=0,autoTimer=null,autoRunning=false,stickyBonusMultiplier=0;
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=id=>document.getElementById(id);
