@@ -161,8 +161,7 @@ assert.ok(css.includes("@media (min-width: 768px)")&&css.includes("grid-template
 assert.ok(read("js/control-panel.js").includes("JJ_API.streamAccess()")&&read("js/control-panel.js").includes("serverRole!==which"),"connected PitBoss unlock must verify the matching server Host/Mod role");
 assert.ok(read("js/lounge-api.js").includes('streamAccess: () => request("/stream/access")')&&(read("js/lounge-api.js").match(/streamAccess: \(\) => request\("\/stream\/access"\)/g)||[]).length===1,"stream role API wrapper must be unique");
 
-assert.ok(read("js/lounge-api.js").includes('changePin: (currentPin,newPin) => request("/account/pin/change"')&&read("backend/worker.js").includes('p==="/account/pin/change"'),"authenticated account PIN change endpoint and API wrapper must exist");
-assert.ok(app.includes("CHANGE PIN & SIGN OUT OTHER DEVICES")&&app.includes("PIN CHANGED"),"signed-in profile must expose account PIN change and session revocation");
+assert.ok(app.includes("UPDATE PASSWORD")&&app.includes("auth.updatePassword")&&!app.includes("CHANGE PIN & SIGN OUT OTHER DEVICES")&&!app.includes("jj-profile-pin"),"signed-in profile must use Supabase password updates and must not retain the retired four-digit PIN UI");
 
 const walletLedger=read("backend/migrations/006-wallet-settlement-ledger.sql");
 const backendDocs=read("docs/connected-lounge-backend.md");
