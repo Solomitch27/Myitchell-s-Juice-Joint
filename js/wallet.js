@@ -136,7 +136,7 @@ const legacyMigration = (() => {
   return result;
 })();
 
-const legacyStorageDetected = legacyMigration.detected;
+const legacyStorageDetected = legacyMigration.detected && !legacyMigration.imported;
 
 const readDemoAmount = (key, fallback) => {
   try {
