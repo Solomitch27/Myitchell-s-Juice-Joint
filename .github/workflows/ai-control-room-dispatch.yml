@@ -406,6 +406,7 @@ jobs:
         with:
           node-version: "24"
       - name: Prepare bounded read-only review context
+        id: context
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -423,10 +424,12 @@ jobs:
             echo
             echo "# Pull request diff"
             if [ "$DIFF_BYTES" -gt 180000 ]; then
+              echo "diff_truncated=true" >> "$GITHUB_OUTPUT"
               head -c 180000 "$DIFF_PATH"
               echo
               echo "[DIFF TRUNCATED: full diff exceeded 180 KB; verdict must be blocked.]"
             else
+              echo "diff_truncated=false" >> "$GITHUB_OUTPUT"
               cat "$DIFF_PATH"
             fi
           } > "$CONTEXT_PATH"
@@ -449,6 +452,7 @@ jobs:
           PR_URL: ${{ needs.publish-claude.outputs.pr_url }}
           CHANGED_PATHS_B64: ${{ needs.publish-claude.outputs.changed_paths_b64 }}
           REVIEW_JSON: ${{ steps.reviewer.outputs.final-message }}
+          DIFF_TRUNCATED: ${{ steps.context.outputs.diff_truncated }}
         run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-review-report.js)"
 
   review-codex-with-claude:
@@ -472,6 +476,7 @@ jobs:
         with:
           node-version: "24"
       - name: Prepare bounded read-only review context
+        id: context
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -489,10 +494,12 @@ jobs:
             echo
             echo "# Pull request diff"
             if [ "$DIFF_BYTES" -gt 180000 ]; then
+              echo "diff_truncated=true" >> "$GITHUB_OUTPUT"
               head -c 180000 "$DIFF_PATH"
               echo
               echo "[DIFF TRUNCATED: full diff exceeded 180 KB; verdict must be blocked.]"
             else
+              echo "diff_truncated=false" >> "$GITHUB_OUTPUT"
               cat "$DIFF_PATH"
             fi
           } > "$CONTEXT_PATH"
@@ -517,6 +524,7 @@ jobs:
           PR_URL: ${{ needs.publish-codex.outputs.pr_url }}
           CHANGED_PATHS_B64: ${{ needs.publish-codex.outputs.changed_paths_b64 }}
           REVIEW_JSON: ${{ steps.reviewer.outputs.structured_output }}
+          DIFF_TRUNCATED: ${{ steps.context.outputs.diff_truncated }}
         run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-review-report.js)"
 
   review-claude-failure:
