@@ -147,7 +147,7 @@ assert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
 
-const { decodeTaskJson, collectScopedPatch } = require("./ai-control-room-runner.js");
+const { decodeTaskJson, collectScopedPatch, applyScopedPatch } = require("./ai-control-room-runner.js");
 const runnerTask = { ...acceptedEvent.task, worker: "claude", allowedPaths: ["allowed.md", "new.md"] };
 const encodedRunnerTask = Buffer.from(JSON.stringify(runnerTask), "utf8").toString("base64");
 assert.deepEqual(decodeTaskJson(encodedRunnerTask), runnerTask, "runner must decode validated task JSON");
@@ -185,7 +185,7 @@ const rejectedPackage = collectScopedPatch({
 assert.equal(rejectedPackage.ok, false, "out-of-scope changes must fail closed");
 assert.deepEqual(rejectedPackage.unexpected, ["outside.md"]);
 assert.equal(fs.existsSync(path.join(unexpectedRoot, "rejected.patch")), false, "rejected changes must not produce a patch");
-fs.rmSync(gitRoot, { recursive: true, force: true });
+fs.rmSync(destinationRoot, { recursive: true, force: true });\nfs.rmSync(gitRoot, { recursive: true, force: true });
 fs.rmSync(unexpectedRoot, { recursive: true, force: true });
 
 console.log("AI Control Room tests passed.");
