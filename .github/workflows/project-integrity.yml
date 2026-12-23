@@ -45,7 +45,7 @@ jobs:
             find . -path './.git' -prune -o -type f -iname '*.svg' -print
             exit 1
           fi
-          if grep -RInE '\\.svg|<svg|image/svg\\+xml|data:image/svg' index.html css js backend tools --exclude='site-smoke-test.js'; then
+          if grep -RInE '\.svg|<svg|image/svg\+xml|data:image/svg' index.html css js backend tools --exclude='site-smoke-test.js'; then
             echo "SVG references or inline SVG markup are forbidden."
             exit 1
           fi
