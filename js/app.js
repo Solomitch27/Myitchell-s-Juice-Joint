@@ -46,7 +46,7 @@ function profilePage(){
  status=$("#jj-profile-status"),summary=$("#jj-account-summary");
  const register=$("#jj-account-register"),login=$("#jj-account-login"),reset=$("#jj-account-reset"),
  update=$("#jj-account-password-update"),logout=$("#jj-account-logout"),heading=$("#jj-account-heading");
- if(!auth){status.textContent="Account service is still loading. Refresh this page and try again.";return;}
+ if(!auth){status.textContent="Connecting to the secure account service…";window.addEventListener("jj:authReady",()=>{if(current==="profile")profilePage();},{once:true});return;}
  let signedIn=false;
  function busy(value){form.querySelectorAll("button,input").forEach(el=>{el.disabled=!!value;});}
  function setAccount(account){
