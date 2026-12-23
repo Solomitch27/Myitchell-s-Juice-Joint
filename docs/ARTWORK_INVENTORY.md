@@ -40,6 +40,19 @@ This is a filename, reference, and visual-content audit of the repository assets
 - Local lounge hero, logo, icons, and mascot assets also exist under `assets/`.
 
 
+## Solo's Stash — Emerald Vault concept board and runtime art
+
+The owner-supplied Library artwork `Solo’s Stash: Emerald Vault.png` was inspected on 2026-12-23. It is a 1536×1024 concept board containing a square reserve-jar cover direction, a walnut-and-gold cabinet direction, and 11 separate symbol concepts (papers, grinder, ashtray, lighter, private-stash seal, bud, bullion, safe, reserve jar, WILD, and SCATTER key).
+
+Current branch runtime files:
+
+- `assets/covers/solos-stash-cover.svg` — square emerald reserve cover.
+- `assets/games/solos-stash.svg` — walnut / antique-gold cabinet frame.
+- `assets/symbols/solos-stash.svg` — 11 custom symbol vectors.
+- `js/solo-stash-engine.js` — weighted symbol and payout engine.
+
+**Integration status:** these are new branch-local vector assets created to make the game playable while preserving the approved visual direction. They are not extracted pixel-for-pixel crops from the supplied PNG concept board. The original board remains the visual source of truth for a later fidelity pass; do not mark the supplied source artwork as integrated until its cabinet and symbol art have been extracted and compared in-browser.
+
 ## Owner-character artwork supplied in chat (2026-12-23)
 
 Two additional 1254×1254 WebP composite artworks were supplied directly by the project owner in this conversation. They are not yet repository files; do not claim they are integrated or rename their uploaded originals.
