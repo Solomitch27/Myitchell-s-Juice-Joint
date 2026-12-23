@@ -100,6 +100,10 @@ async function profile(browser, name, viewport, mobile) {
         legacyPngRequests: resources.filter(x => decodeURIComponent(x.name).includes("Opulent Gold and Purple Casino Icons.png")).length,
         optimizedWebpRequests: resources.filter(x => x.name.includes("opulent-gold-and-purple-casino-icons.webp")).length
       },
+      deferredAuthCheck: {
+        authModuleRequests: resources.filter(x => /supabase-auth\.js|cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js/.test(x.name)).length,
+        authClientInitialized: !!window.JJ_AUTH
+      },
       scripts: { count: js.length, transferBytes: js.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(js.reduce((n,x)=>n+x.duration,0)) },
       stylesheets: { count: css.length, transferBytes: css.reduce((n,x)=>n+(x.transferSize||0),0), durationMs: Math.round(css.reduce((n,x)=>n+x.duration,0)) },
       cssCascade,
@@ -126,6 +130,7 @@ async function profile(browser, name, viewport, mobile) {
   for (const profile of report.profiles) {
     if (profile.runtime.spriteAssetCheck.legacyPngRequests > 0) report.errors.push(`${profile.name}: legacy 2 MB PNG sprite was requested`);
     if (profile.runtime.spriteAssetCheck.optimizedWebpRequests < 1) report.errors.push(`${profile.name}: optimized emblem sprite was not requested`);
+    if (profile.runtime.deferredAuthCheck.authModuleRequests > 0 || profile.runtime.deferredAuthCheck.authClientInitialized) report.errors.push(`${profile.name}: Supabase Auth SDK loaded before the account UI was opened`);
   }
   if (report.errors.length || report.profiles.some(x => x.pageErrors.length || x.failedRequests.length)) process.exit(1);
 })().catch(error => {
