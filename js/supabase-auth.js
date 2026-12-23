@@ -12,7 +12,7 @@ const supabase = createClient(CONFIG.url, CONFIG.publishableKey, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: true,
-    flowType: "implicit"
+    flowType: "pkce"
   }
 });
 
@@ -117,4 +117,5 @@ const api = Object.freeze({
 });
 
 window.JJ_AUTH = api;
+window.dispatchEvent(new Event("jj:authReady"));
 export { api as JJ_AUTH, supabase };
