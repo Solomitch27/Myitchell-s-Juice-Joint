@@ -18,7 +18,12 @@ The auth trigger creates the player's profile, wallet, VIP row, rakeback account
 
 User metadata is user-editable and is used here only to initialize a public profile label. It must never be used for authorization, roles, wallet ownership, or privileged decisions. Ownership is always derived from `auth.uid()` and enforced by database policies.
 
-## Still required before frontend activation
+## Frontend integration status
+
+- The existing Midnight Lounge profile screen is being connected to this module in draft PR #12. It replaces the old PIN form without changing the rest of the app shell.
+- The server wallet shown in the profile remains separate from the local demo game wallet. This integration does not make game wagers or payouts server-authoritative.
+
+## Still required before launch
 
 - Configure Supabase Auth Site URL and allowed redirect URLs for the exact production and staging origins.
 - Verify email confirmation and password-reset email delivery with a real test mailbox.
@@ -27,4 +32,4 @@ User metadata is user-editable and is used here only to initialize a public prof
 - Do not import legacy PIN hashes or browser-saved balances as trusted account credentials or server balances.
 - Do not merge/deploy until staging tests pass and the player-facing account UI is integrated.
 
-The module is intentionally not auto-loaded by the existing website yet; it does not alter the current login screen or local demo wallet.
+The module is loaded by the account integration branch only. It does not alter the local demo game wallet.
