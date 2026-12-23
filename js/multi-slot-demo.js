@@ -20,7 +20,7 @@
       cols:5, rows:4, accent:"#10b981", glow:"#1c140d",
       cabinet:"assets/games/solos-stash.svg?v=reserve-cabinet1", art:"assets/symbols/solos-stash.svg?v=reserve-symbols1",
       symbols:["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"],
-      pay:{papers:.05836,grinder:.06808,ashtray:.07785,lighter:.08762,seal:.10708,bud:.13629,bullion:.17522,safe:.23363,reserve:.31151,wild:0,scatter:0},
+      pay:{papers:.02457,grinder:.03276,ashtray:.04914,lighter:.06552,seal:.09828,bud:.1638,bullion:.5733,safe:2.457,reserve:13.104,wild:0,scatter:0},
       min:3, cluster:false, freeSpinsAward:10, retriggerAward:5,
       description:"Three or more matching reserve symbols anywhere pay. The emerald vault key SCATTER awards 10 Free Spins; each additional 3+ SCATTER retriggers 5. Gold WILD symbols expand to fill their reel and substitute for paying symbols."
     },
