@@ -21,9 +21,7 @@ function decodeTaskJson(encoded) {
 
 function runGit(cwd, args, encoding = "utf8") {
   const result = spawnSync("git", args, { cwd, encoding, maxBuffer: 20 * 1024 * 1024 });
-  if (result.error || result.status !== 0) {
-    throw new Error("git operation failed: " + args[0]);
-  }
+  if (result.error || result.status !== 0) throw new Error("git operation failed: " + args[0]);
   return result.stdout;
 }
 
@@ -64,10 +62,8 @@ function applyScopedPatch({ cwd, task, patchPath }) {
     throw new Error("patch application arguments are incomplete");
   }
   const applied = spawnSync("git", ["apply", "--index", patchPath], { cwd, encoding: "utf8", maxBuffer: 20 * 1024 * 1024 });
-  if (applied.error || applied.status !== 0) {
-    return { ok: false, unexpected: [], reason: "patch could not be applied cleanly" };
-  }
-  const changedPaths = runGit(cwd, ["diff", "--cached", "--name-only", "-z", "HEAD"]).split("\\0").filter(Boolean);
+  if (applied.error || applied.status !== 0) return { ok: false, unexpected: [], reason: "patch could not be applied cleanly" };
+  const changedPaths = runGit(cwd, ["diff", "--cached", "--name-only", "-z", "HEAD"]).split("\0").filter(Boolean);
   const allowed = new Set(task.allowedPaths);
   const unexpected = changedPaths.filter(filePath => !allowed.has(filePath));
   if (unexpected.length) return { ok: false, unexpected, reason: "patch changes files outside the task allowlist" };
