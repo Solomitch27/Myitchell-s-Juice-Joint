@@ -63,5 +63,6 @@ test("Bio Hazard uses the agreed 10,000x maximum win cap", () => {
 test("RTP simulation totals use the same capped returns that paid spins award", () => {
   const result = Engine.simulate({ spins: 100, seed: 20261223, bet: 1, maxWin: 1 });
   assert.ok(result.totalReturn <= result.wagered);
+  assert.equal(result.totalReturn, result.baseReturn + result.scatterReturn + result.bonusReturn);
   assert.equal(result.rtp, result.totalReturn / result.wagered);
 });
