@@ -13,13 +13,11 @@ body{
  background-image:linear-gradient(180deg,rgba(5,4,6,.12),rgba(5,4,6,.28) 56%,rgba(5,4,6,.40)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp")!important;
  background-position:center top!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
 }
-#jj-app{
- background:transparent!important;
-}
+
 #jj-header{background:rgba(8,7,9,.91)!important;border-bottom:1px solid var(--jj-lounge-edge)!important;backdrop-filter:blur(18px) saturate(120%)!important}
 #jj-sidebar{background:linear-gradient(180deg,rgba(12,10,13,.88),rgba(8,7,10,.80))!important;backdrop-filter:blur(16px)!important}
 #jj-chat-panel{background:linear-gradient(180deg,rgba(13,11,14,.91),rgba(8,7,10,.88))!important;backdrop-filter:blur(16px)!important}
-#jj-main{background:transparent!important;background-image:none!important;background-color:transparent!important}
+
 #jj-main:before{background:linear-gradient(90deg,rgba(5,4,6,.10),transparent 18%,transparent 82%,rgba(5,4,6,.10))!important}
 #jj-lounge-banner{
  background-image:linear-gradient(90deg,rgba(5,4,6,.12),rgba(5,4,6,.02) 65%),url("../assets/optimized/welcome-to-the-juice-joint.webp")!important;
