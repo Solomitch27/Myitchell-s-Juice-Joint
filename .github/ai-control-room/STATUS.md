@@ -6,7 +6,7 @@
 - **Active branch:** `feature/ai-control-room-foundation`
 - **Active task:** JJ-20261223-001 — secure runners, independent review, and consolidated reporting.
 - **Provider execution:** Disabled by default. No OpenAI or Anthropic API calls have been made.
-- **Zero-cost mode:** The issue template defaults to `Worker: manual`. GitHub validates and records tasks without provider execution; ChatGPT can retrieve them through the connected GitHub integration when asked in this conversation. Claude can provide an optional manual second opinion in its consumer chat; that is not automatic.
+- **Zero-cost mode:** Manual task records and assistant work require no provider API credentials. ChatGPT can retrieve task issues through the connected GitHub integration when asked in this conversation. Claude can provide an optional manual second opinion in its consumer chat; that is not automatic. The issue-dispatch workflow is only on this feature branch, so automatic issue validation/confirmation is not active until a separately approved bootstrap workflow is added to the repository default branch.
 - **Cross-review:** The workflow code routes Claude proposals to Codex review and Codex proposals to Claude review, but this has not run because provider credentials are not configured and the runner switch is off.
 - **Current blocker:** There is no supported zero-cost way for GitHub Actions to invoke both free consumer chat accounts. Fully automatic two-model execution requires separately supported provider/API access and may incur usage charges.
 - **User approvals required:** All merges, deployments, production changes, live database changes, and wallet/balance/reward changes.
