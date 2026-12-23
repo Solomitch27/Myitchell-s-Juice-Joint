@@ -6,6 +6,7 @@ const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const css=read("css/style.css"),index=read("index.html");
 const soloSymbols=read("assets/symbols/solos-stash.svg"),soloCabinet=read("assets/games/solos-stash.svg"),soloCover=read("assets/covers/solos-stash-cover.svg");
+const soloEngine=read("js/solo-stash-engine.js");
 const linkedStylesheets=[...index.matchAll(/<link\b[^>]*href=["']([^"']+\.css)(?:\?[^"']*)?["'][^>]*>/gi)].map(match=>match[1]);
 for(const stylesheet of linkedStylesheets){
   assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
@@ -61,6 +62,11 @@ assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use t
 assert.ok(demo.includes("animateCascades(result.baseSteps,result.board"),"Bio Hazard paid spins must replay their recorded cascade frames and final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
+assert.ok(index.includes("js/solo-stash-engine.js")&&index.indexOf("js/solo-stash-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Solo's Stash math engine must load before the multi-slot UI");
+assert.ok(soloEngine.includes("function evaluateBoard")&&soloEngine.includes("function simulate"),"Solo's Stash must use its tested math engine");
+assert.ok(soloEngine.includes("papers:.235")&&soloEngine.includes("scatter:.015"),"Solo's Stash must use calibrated weighted symbol probabilities");
+assert.ok(multi.includes("window.SOLO_STASH_ENGINE.evaluateBoard(board,wager)"),"Solo's Stash UI must resolve wins through the math engine");
+
 const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
 for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);
 assert.ok(!soloSymbols.includes('id="crown"')&&!soloSymbols.includes('id="seven"')&&!soloSymbols.includes('id="dice"'),"Solo's Stash must not fall back to generic casino filler symbols");
