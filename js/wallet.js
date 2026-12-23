@@ -342,4 +342,84 @@ window.JJ_WALLET = {
   }
 };
 
+window.NyxStorage = {
+  migrate: () => window.JJ_WALLET.getLegacyMigrationStatus(),
+  getWallet() {
+    const w = window.JJ_WALLET, saved = w.getLegacyWalletSnapshot() || {};
+    const stats = saved.stats && typeof saved.stats === "object" ? saved.stats : {};
+    const amount = key => {
+      const value = Number(localStorage.getItem(key));
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    };
+    return {
+      ...saved,
+      balance: w.getBalance(),
+      vaultBalance: w.getVault(),
+      vipXP: w.getVipXP(),
+      vipTier: w.getVipTier(),
+      rakebackAvailable: amount("jj_demo_rakeback_available"),
+      weeklyBoostLastClaim: amount("jj_demo_weekly_boost_last_claim"),
+      monthlyBonusLastClaim: amount("jj_demo_monthly_bonus_last_claim"),
+      dailyReloadsRemaining: amount("jj_demo_daily_reloads_remaining"),
+      dailyReloadResetAt: amount("jj_demo_daily_reload_reset_at"),
+      tabLoanActive: localStorage.getItem("jj_demo_tab_loan_active") === "1" || amount("jj_tab_debt") > 0,
+      tabLoanOwed: amount("jj_tab_debt"),
+      raffleTickets: amount("jj_demo_legacy_raffle_tickets"),
+      stats: { ...stats, totalWagered: w.getTotalWagered() }
+    };
+  },
+  saveWallet(nextWallet) {
+    if (!nextWallet || typeof nextWallet !== "object" || Array.isArray(nextWallet)) throw new TypeError("A wallet object is required.");
+    const current = this.getWallet(), next = { ...current, ...nextWallet };
+    delete next.pinHash;
+    const numericFields = [
+      ["balance", "jj_demo_balance"], ["vaultBalance", "jj_demo_vault"],
+      ["vipXP", "jj_demo_vip_xp"], ["rakebackAvailable", "jj_demo_rakeback_available"],
+      ["weeklyBoostLastClaim", "jj_demo_weekly_boost_last_claim"],
+      ["monthlyBonusLastClaim", "jj_demo_monthly_bonus_last_claim"],
+      ["dailyReloadsRemaining", "jj_demo_daily_reloads_remaining"],
+      ["dailyReloadResetAt", "jj_demo_daily_reload_reset_at"],
+      ["raffleTickets", "jj_demo_legacy_raffle_tickets"], ["tabLoanOwed", "jj_tab_debt"]
+    ];
+    const writes = [];
+    for (const [field, key] of numericFields) {
+      if (!Object.prototype.hasOwnProperty.call(nextWallet, field)) continue;
+      const value = Number(nextWallet[field]);
+      if (!Number.isFinite(value) || value < 0) throw new TypeError("Invalid wallet value: " + field);
+      writes.push([key, String(field === "balance" || field === "vaultBalance" || field === "rakebackAvailable" || field === "tabLoanOwed" ? Math.round(value * 100) / 100 : value)]);
+    }
+    if (nextWallet.stats && typeof nextWallet.stats === "object" && Object.prototype.hasOwnProperty.call(nextWallet.stats, "totalWagered")) {
+      const value = Number(nextWallet.stats.totalWagered);
+      if (!Number.isFinite(value) || value < 0) throw new TypeError("Invalid wallet value: stats.totalWagered");
+      writes.push(["jj_demo_total_wagered", String(Math.round(value * 100) / 100)]);
+    }
+    if (Object.prototype.hasOwnProperty.call(nextWallet, "tabLoanActive")) writes.push(["jj_demo_tab_loan_active", nextWallet.tabLoanActive ? "1" : "0"]);
+    next.vipTier = next.vipXP >= 50000 ? "Obsidian" : next.vipXP >= 30000 ? "Platinum" : next.vipXP >= 15000 ? "Gold" : next.vipXP >= 5000 ? "Silver" : "Bronze";
+    next.updatedAt = Date.now();
+    writes.push(["jj_demo_legacy_wallet_snapshot_v1", JSON.stringify(next)]);
+    for (const [key, value] of writes) localStorage.setItem(key, value);
+    const w = window.JJ_WALLET;
+    w.balance = Number(next.balance);
+    w.vault = Number(next.vaultBalance);
+    w.notify();
+    return this.getWallet();
+  },
+  getBonuses() {
+    return window.JJ_WALLET.getLegacyBonusRecords();
+  },
+  saveBonuses(nextBonuses) {
+    if (!Array.isArray(nextBonuses)) throw new TypeError("Bonus Hunt records must be an array.");
+    const clean = nextBonuses.map((entry, index) => {
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new TypeError("Invalid Bonus Hunt record at index " + index);
+      return { ...entry };
+    });
+    localStorage.setItem("jj_saved_bonus_records_v1", JSON.stringify(clean));
+    const queue = (() => { try { const value = JSON.parse(localStorage.getItem("jj_bonus_hunt") || "[]"); return Array.isArray(value) ? value.filter(id => typeof id === "string") : []; } catch { return []; } })();
+    for (const bonus of clean) if (typeof bonus.gameId === "string" && bonus.gameId !== "unknown" && !queue.includes(bonus.gameId)) queue.push(bonus.gameId);
+    localStorage.setItem("jj_bonus_hunt", JSON.stringify(queue));
+    document.dispatchEvent(new CustomEvent("jj:bonusHuntUpdate", { detail: { migrated: true, count: clean.length } }));
+    return clean;
+  }
+};
+
 window.JJ_WALLET.notify();
