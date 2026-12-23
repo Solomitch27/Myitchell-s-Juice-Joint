@@ -1,7 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.SOLO_STASH_ENGINE=api;})(typeof window!=="undefined"?window:globalThis,function(){"use strict";
 const COLS=5,ROWS=4,MAX_WIN=500;
 const WEIGHTS=Object.freeze({papers:.235,grinder:.19,ashtray:.15,lighter:.12,seal:.10,bud:.07,bullion:.05,safe:.03,reserve:.015,wild:.025,scatter:.015});
-const PAY=Object.freeze({papers:.05325,grinder:.062125,ashtray:.071,lighter:.079875,seal:.097625,bud:.12425,bullion:.15975,safe:.213,reserve:.284});
+const PAY=Object.freeze({papers:.05836,grinder:.06808,ashtray:.07785,lighter:.08762,seal:.10708,bud:.13629,bullion:.17522,safe:.23363,reserve:.31151});
 const SYMBOLS=Object.freeze(Object.keys(WEIGHTS)),cumulative=[];let totalWeight=0;for(const symbol of SYMBOLS){totalWeight+=WEIGHTS[symbol];cumulative.push([totalWeight,symbol]);}if(Math.abs(totalWeight-1)>1e-12)throw new Error("Solo symbol weights must total 1.");
 function randomSymbol(random=Math.random){const roll=random();for(const [limit,symbol] of cumulative)if(roll<limit)return symbol;return SYMBOLS[SYMBOLS.length-1];}
 function createBoard(random=Math.random){return Array.from({length:COLS*ROWS},()=>randomSymbol(random));}
