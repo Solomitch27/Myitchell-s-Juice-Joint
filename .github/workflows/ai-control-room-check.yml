@@ -10,6 +10,7 @@ on:
       - "tools/ai-control-room.test.js"
       - "tools/ai-control-room-issue.js"
       - "tools/ai-control-room-dispatch.js"
+      - "tools/ai-control-room-runner.js"
       - ".github/workflows/ai-control-room-dispatch.yml"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/workflows/ai-control-room-check.yml"
