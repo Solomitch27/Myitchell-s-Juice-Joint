@@ -1,14 +1,14 @@
 name: All playable games launch and spin QA
 on:
   push:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
   pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: all-games-playability
+  group: all-games-playability-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   playable-games:
