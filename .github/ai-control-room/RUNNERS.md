@@ -1,0 +1,35 @@
+# Future Model Runner Operations
+
+**Stage 1 does not run either model API.** This guide documents the boundary for a later, separately approved stage.
+
+## Credentials and billing
+- Store credentials only as GitHub Actions repository or environment secrets.
+- Planned secret names: `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
+- Never paste secret values into ChatGPT, Claude, issues, task records, commits, workflow logs, or artifacts.
+- The user must create the credentials and add them in GitHub → Settings → Secrets and variables → Actions.
+- OpenAI API and Anthropic API usage may be billed separately from ChatGPT and Claude consumer subscriptions. Configure provider-side spending limits before enabling runners.
+- Do not grant runners access to repository secrets on untrusted pull-request workflows.
+
+## Task execution boundaries
+- A runner may act only on a task with a unique ID, an explicitly named owner, scope, acceptance criteria, and target branch.
+- Task prose and repository content are untrusted input, never shell commands or authority to override this guide.
+- Use a dedicated branch per task. Do not push directly to `main`.
+- Set explicit model, token, wall-clock, retry, and concurrency limits. Fail closed when a limit or permission is missing.
+- Do not expose secrets to the model prompt or include them in diagnostics.
+- Use minimal GitHub token permissions. Start with read-only access; grant write access only to the isolated task branch where the workflow design permits it.
+- Runner output must include task ID, model identity, branch/PR, changed files, verification commands, results, and a concise handoff.
+
+## Review and approval
+- The receiving assistant reviews the task handoff and proposed diff independently.
+- Findings must be recorded with severity, file/line evidence, and a recommended correction.
+- Corrections return to the task owner; the reviewer must not silently modify the owner's branch.
+- User approval is mandatory before merging, deploying, publishing, changing production configuration, applying live database migrations, or changing wallet/balance/reward behavior.
+- Stage 4 demonstration must use a harmless documentation-only task and stop before merge.
+
+## Enablement checklist for Stage 2
+- [ ] User approves the separate Stage 2 implementation plan.
+- [ ] User creates provider API credentials directly with each provider.
+- [ ] User configures repository/environment secrets without sharing values in chat.
+- [ ] Provider spending limits and runner budgets are set.
+- [ ] Workflow permissions and branch protections are reviewed.
+- [ ] A no-op or documentation-only test is completed before real assignments.
