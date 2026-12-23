@@ -62,3 +62,10 @@ jobs:
             sleep 1
           done
           SITE_URL=http://127.0.0.1:4173/ node tools/solo-stash-playability-check.cjs
+      - name: Upload Solo's Stash browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-stash-browser-qa-${{ github.sha }}
+          path: artifacts/
+          retention-days: 7
