@@ -26,7 +26,7 @@
 - User approval is mandatory before merging, deploying, publishing, changing production configuration, applying live database migrations, or changing wallet/balance/reward behavior.
 - Stage 4 demonstration must use a harmless documentation-only task and stop before merge.
 
-## Enablement checklist for Stage 2
+## Actual runner wiring\n\n- New owner-authored task issues are validated before any provider job can start. Duplicate task IDs are rejected.\n- Set the repository Actions secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` privately in GitHub Settings. Never send their values in chat.\n- The provider jobs remain disabled until the repository Actions variable `AI_CONTROL_ROOM_RUNNERS_ENABLED` is set to `true`. Set it only after the matching provider secret and spend limits are ready.\n- Claude runs in a separate job and opens a reviewable PR. Codex generates a read-only unified patch; a separate publisher job applies it only after exact-path validation and then opens a PR.\n- The pull-request scope guard resolves the task issue and closes a runner PR if any changed file falls outside the exact allowlist.\n- Both paths stop at a reviewable PR. No runner can merge or deploy.\n\n## Enablement checklist for Stage 2
 - [ ] User approves the separate Stage 2 implementation plan.
 - [ ] User creates provider API credentials directly with each provider.
 - [ ] User configures repository/environment secrets without sharing values in chat.
