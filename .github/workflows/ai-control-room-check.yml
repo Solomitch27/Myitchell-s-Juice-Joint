@@ -22,9 +22,19 @@ on:
   pull_request:
     paths:
       - ".github/ai-control-room/**"
+      - ".github/ISSUE_TEMPLATE/**"
       - "tools/ai-control-room-check.js"
       - "tools/ai-control-room.test.js"
+      - "tools/ai-control-room-issue.js"
+      - "tools/ai-control-room-dispatch.js"
+      - "tools/ai-control-room-runner.js"
+      - "tools/ai-control-room-runner-context.js"
+      - "tools/ai-control-room-publish.js"
+      - "tools/ai-control-room-report.js"
+      - "tools/ai-control-room-review-report.js"
       - ".github/workflows/ai-control-room-check.yml"
+      - ".github/workflows/ai-control-room-dispatch.yml"
+      - ".github/workflows/ai-control-room-pr-guard.yml"
 
 permissions:
   contents: read
