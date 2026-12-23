@@ -74,4 +74,10 @@ function parseTaskIssue({ title = "", body = "", actor = "", repository = "" } =
   };
 }
 
-module.exports = { parseTaskIssue, MAX_BODY_LENGTH, OWNER_LOGIN, REPOSITORY };
+function validateChangedPaths(allowedPaths, changedPaths) {
+  const allowed = new Set(allowedPaths);
+  const unexpected = changedPaths.filter(filePath => !allowed.has(filePath));
+  return { ok: unexpected.length === 0, unexpected };
+}
+
+module.exports = { parseTaskIssue, validateChangedPaths, MAX_BODY_LENGTH, OWNER_LOGIN, REPOSITORY };
