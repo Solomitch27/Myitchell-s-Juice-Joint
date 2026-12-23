@@ -9,6 +9,7 @@ const linkedStylesheets=[...index.matchAll(/<link\b[^>]*href=["']([^"']+\.css)(?
 for(const stylesheet of linkedStylesheets){
   assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
 }
+assert.ok(!linkedStylesheets.includes("css/lounge-atmosphere-lock.css"),"redundant atmosphere lock must not be loaded; later environment rules are authoritative");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
