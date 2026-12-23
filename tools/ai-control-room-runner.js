@@ -3,6 +3,19 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
+const SECRET_PATTERNS = [
+  /\\bsk-[A-Za-z0-9_-]{20,}\\b/,
+  /\\bgh[pousr]_[A-Za-z0-9]{20,}\\b/,
+  /\\bgithub_pat_[A-Za-z0-9_]{20,}\\b/,
+  /\\bAKIA[0-9A-Z]{16}\\b/,
+  /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
+];
+
+function containsSecretLikeValue(value) {
+  const text = Buffer.isBuffer(value) ? value.toString("utf8") : String(value || "");
+  return SECRET_PATTERNS.some(pattern => pattern.test(text));
+}
+
 function decodeTaskJson(encoded) {
   try {
     if (typeof encoded !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) throw new Error("invalid base64");
@@ -77,6 +90,8 @@ function applyScopedPatch({ cwd, task, patchPath }) {
   const allowed = new Set(task.allowedPaths);
   const unexpected = changedPaths.filter(filePath => !allowed.has(filePath));
   if (unexpected.length) return { ok: false, unexpected, reason: "patch changes files outside the task allowlist" };
+  const stagedPatch = runGit(cwd, ["diff", "--cached", "--binary", "HEAD"], null);
+  if (containsSecretLikeValue(stagedPatch)) return { ok: false, unexpected: [], reason: "patch contains a credential-like value" };
   return { ok: true, changedPaths };
 }
 
@@ -97,5 +112,5 @@ function main(env = process.env) {
   process.stdout.write("Scoped patch packaged for task " + task.taskId + " (" + result.changedPaths.length + " files).\n");
 }
 
-module.exports = { decodeTaskJson, collectScopedPatch, applyScopedPatch };
+module.exports = { decodeTaskJson, collectScopedPatch, applyScopedPatch, containsSecretLikeValue };
 if (require.main === module) main();
