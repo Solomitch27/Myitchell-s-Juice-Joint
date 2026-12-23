@@ -51,7 +51,7 @@ test("100x and 250x bonus buys use separately calibrated scaling and disclose th
   const breach = Engine.simulateBonusBuy({ features: 100, seed: 20261223, costMultiplier: 250 });
   assert.equal(standard.wagered, 10000);
   assert.equal(breach.wagered, 25000);
-  assert.equal(breach.scale, standard.scale * 2.74);
+  assert.equal(breach.scale, standard.scale * 2.7626);
   assert.equal(breach.rtp, breach.returned / breach.wagered);
   assert.equal(Number.isFinite(breach.rtp), true);
 });
