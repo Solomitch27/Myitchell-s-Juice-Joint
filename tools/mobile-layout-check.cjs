@@ -60,7 +60,8 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await sidebarToggle.click();
  await page.waitForFunction(()=>{
   const el=document.querySelector("#jj-sidebar"),r=el?.getBoundingClientRect();
-  return !!el?.classList.contains("jj-drawer-open")&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
+  const toggle=document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
+  return !!el?.classList.contains("jj-drawer-open")&&toggle?.getAttribute("aria-expanded")==="true"&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
  },undefined,{timeout:7000});
  const sidebarRect=await page.locator("#jj-sidebar").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(sidebarRect.width<=0||sidebarRect.left< -2||sidebarRect.right>392)report.errors.push("Sidebar drawer is outside/clipped from viewport: "+JSON.stringify(sidebarRect));
@@ -69,7 +70,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await page.waitForFunction(()=>!document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
  report.checks.push({name:"Sidebar drawer open/close and viewport bounds",result:"PASS",rect:sidebarRect});
 
- const chatToggle=page.locator("#jj-header .jj-chat-toggle");
+ const chatToggle=page.locator('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]');
  await chatToggle.click();
  await page.waitForFunction(()=>{
   const el=document.querySelector("#jj-chat-panel"),r=el?.getBoundingClientRect();
@@ -79,7 +80,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  if(chatRect.width<=0||chatRect.left< -2||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped from viewport: "+JSON.stringify(chatRect));
  await page.screenshot({path:"artifacts/mobile-chat-drawer-390x844.png",fullPage:false});
  await page.locator("#jj-drawer-backdrop").click({position:{x:20,y:300}});
- await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
+ await page.waitForFunction(()=>!document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open")&&document.querySelector('#jj-mobile-nav .jj-mobile-tab[aria-label="Open lounge chat"]')?.getAttribute("aria-expanded")==="false",undefined,{timeout:5000});
  report.checks.push({name:"Chat drawer open/close and viewport bounds",result:"PASS",rect:chatRect});
 
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
