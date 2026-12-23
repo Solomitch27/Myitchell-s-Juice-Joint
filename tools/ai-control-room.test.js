@@ -180,6 +180,9 @@ assert.match(guardWorkflowText, /pulls\.listFiles/);
 assert.match(guardWorkflowText, /issues\.listComments/);
 assert.match(guardWorkflowText, /AI Control Room blocked task PR/);
 assert.match(guardWorkflowText, /taskIssueNumber/);
+assert.match(guardWorkflowText, /sourceWorker !== workerMatch\[1\]/);
+assert.match(guardWorkflowText, /markerCount !== 1/);
+assert.match(guardWorkflowText, /allowedPaths.length > 50/);
 
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
