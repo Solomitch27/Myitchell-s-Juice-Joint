@@ -44,6 +44,7 @@ for (const temp of [goodRoot, malformed, unicodeRoot, missingRoot]) fs.rmSync(te
 
 
 
+
 const { parseTaskIssue, validateChangedPaths } = require("./ai-control-room-issue.js");
 const issueBody = [
   "<!-- AI_CONTROL_ROOM_TASK -->",
@@ -70,7 +71,6 @@ const unicodePathIssue = parseTaskIssue({
 assert.equal(unicodePathIssue.ok, true, "safe Unicode and spaced repository paths should be accepted");
 assert.equal(validateChangedPaths(validIssue.task.allowedPaths, ["docs/AI_CONTROL_ROOM_SPEC.md"]).ok, true);
 assert.deepEqual(validateChangedPaths(validIssue.task.allowedPaths, ["index.html"]).unexpected, ["index.html"]);
-
 const codexIssue = parseTaskIssue({ title: "JJ-20261223-102: Add docs tests", body: issueBody.replaceAll("101", "102").replace("Worker: claude", "Worker: codex"), ...trustedMeta });
 assert.equal(codexIssue.ok, true, "Codex task should validate");
 assert.equal(codexIssue.task.worker, "codex");
@@ -132,11 +132,15 @@ assert.doesNotMatch(workflowText, /\$\{\{\s*github\.event\.issue\.body\s*\}\}/, 
 const outputPath = path.join(os.tmpdir(), "jj-control-room-output-" + process.pid);
 fs.writeFileSync(outputPath, "");
 writeTaskOutput(outputPath, acceptedEvent.task);
-const outputLine = fs.readFileSync(outputPath, "utf8").trim();
-assert.match(outputLine, /^task_json=[A-Za-z0-9+/=]+$/);
-const decodedTask = JSON.parse(Buffer.from(outputLine.slice("task_json=".length), "base64").toString("utf8"));
+const outputLines = fs.readFileSync(outputPath, "utf8").trim().split("\n");
+assert.match(outputLines[0], /^task_json=[A-Za-z0-9+/=]+$/);
+assert.equal(outputLines[1], "task_id=JJ-20261223-101");
+assert.equal(outputLines[2], "worker=claude");
+assert.equal(outputLines[3], "base_ref=feature/ai-control-room-foundation");
+assert.equal(outputLines[4], "issue_number=41");
+const decodedTask = JSON.parse(Buffer.from(outputLines[0].slice("task_json=".length), "base64").toString("utf8"));
 assert.equal(decodedTask.taskId, acceptedEvent.task.taskId);
-assert.equal(decodedTask.issueNumber, 41);\nassert.match(outputLine, /worker=claude/);\nassert.match(outputLine, /base_ref=feature\\/ai-control-room-foundation/);\nassert.match(outputLine, /issue_number=41/);
+assert.equal(decodedTask.issueNumber, 41);
 assert.deepEqual(decodedTask.allowedPaths, acceptedEvent.task.allowedPaths);
 fs.rmSync(outputPath, { force: true });
 
