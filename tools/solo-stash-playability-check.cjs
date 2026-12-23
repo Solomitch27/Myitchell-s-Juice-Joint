@@ -15,7 +15,7 @@ let browser;
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:10000});
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
- await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden&&root.dataset.game==="solos-stash";},undefined,{timeout:10000});
+ await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden&&root.querySelector(".jj-multi-window")?.dataset.game==="solos-stash";},undefined,{timeout:10000});
  await page.waitForFunction(()=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===20,undefined,{timeout:10000});
  const cabinet=await page.evaluate(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return{src:img?.getAttribute("src"),loaded:!!img?.complete&&img.naturalWidth>0,width:img?.naturalWidth,height:img?.naturalHeight};});
  if(!cabinet.loaded)throw new Error("Solo's Stash cabinet artwork failed to load: "+JSON.stringify(cabinet));
