@@ -25,10 +25,10 @@ const walkFiles=(dir)=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
   return entry.isDirectory()?walkFiles(full):[full];
 });
 const repositoryFiles=walkFiles(".");
-const svgFiles=repositoryFiles.filter(path=>/\\.svg$/i.test(path));
+const svgFiles=repositoryFiles.filter(path=>/\.svg$/i.test(path));
 assert.deepEqual(svgFiles,[],"repository must contain zero SVG assets");
-const sourceFiles=repositoryFiles.filter(path=>/\\.(?:html|js|css|cjs)$/i.test(path)&&!path.endsWith("tools/site-smoke-test.js"));
-const svgReferences=sourceFiles.flatMap(path=>[...read(path).matchAll(/\\.svg\\b|<svg\\b|image\\/svg\\+xml|data:image\\/svg/ig)].map(match=>path+": "+match[0]));
+const sourceFiles=repositoryFiles.filter(path=>/\.(?:html|js|css|cjs)$/i.test(path)&&!path.endsWith("tools/site-smoke-test.js"));
+const svgReferences=sourceFiles.flatMap(path=>[...read(path).matchAll(/\.svg\\b|<svg\\b|image\/svg\\+xml|data:image\/svg/ig)].map(match=>path+": "+match[0]));
 assert.deepEqual(svgReferences,[],"site source must contain zero SVG references");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 4×2 raster atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
