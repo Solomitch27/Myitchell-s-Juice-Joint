@@ -84,7 +84,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  report.checks.push({name:"Chat drawer open/close and viewport bounds",result:"PASS",rect:chatRect});
 
  await page.locator('#jj-casino-lobby button[data-launch="solos-stash"]').click();
- await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet");return root&&!root.hidden&&root.dataset.game==="solos-stash";},undefined,{timeout:10000});
+ await page.waitForFunction(()=>{const root=document.querySelector("#jj-multi-cabinet"),win=root?.querySelector(".jj-multi-window");return !!root&&!root.hidden&&win?.dataset.game==="solos-stash";},undefined,{timeout:10000});
  const solo=await page.evaluate(()=>{
   const root=document.querySelector("#jj-multi-cabinet"),win=root?.querySelector(".jj-multi-window"),close=root?.querySelector("[data-multi-close]");
   const w=win?.getBoundingClientRect(),b=close?.getBoundingClientRect(),cabinet=root?.querySelector(".jj-solo-cabinet-stage img");
