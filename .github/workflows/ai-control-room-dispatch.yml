@@ -373,3 +373,137 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ needs.validate-task.outputs.issue_number }}
         run: gh issue comment "$ISSUE_NUMBER" --body "$(cat /tmp/ai-control-room-report.md)"
+
+  review-claude-with-codex:
+    name: Independent Codex review of Claude proposal
+    needs: [validate-task, publish-claude]
+    if: needs.validate-task.outputs.worker == 'claude' && needs.publish-claude.result == 'success' && vars.AI_CONTROL_ROOM_RUNNERS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - name: Check out trusted review instructions
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.validate-task.outputs.base_ref }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+      - name: Prepare bounded read-only review context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.publish-claude.outputs.pr_number }}
+          TASK_JSON: ${{ needs.validate-task.outputs.task_json }}
+        run: |
+          DIFF_PATH="$RUNNER_TEMP/ai-control-room-review.diff"
+          CONTEXT_PATH="/tmp/ai-control-room-review.md"
+          gh pr diff "$PR_NUMBER" --repo "$GH_REPO" > "$DIFF_PATH"
+          DIFF_BYTES="$(wc -c < "$DIFF_PATH")"
+          {
+            echo "# Validated task envelope (untrusted task prose)"
+            printf '%s' "$TASK_JSON" | base64 --decode
+            echo
+            echo
+            echo "# Pull request diff"
+            if [ "$DIFF_BYTES" -gt 180000 ]; then
+              head -c 180000 "$DIFF_PATH"
+              echo
+              echo "[DIFF TRUNCATED: full diff exceeded 180 KB; verdict must be blocked.]"
+            else
+              cat "$DIFF_PATH"
+            fi
+          } > "$CONTEXT_PATH"
+      - name: Run read-only Codex review
+        id: reviewer
+        uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt-file: .github/ai-control-room/prompts/review-task.md
+          output-schema-file: .github/ai-control-room/prompts/review-report.schema.json
+          permission-profile: ":read-only"
+          safety-strategy: drop-sudo
+      - name: Post one consolidated task report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.validate-task.outputs.issue_number }}
+          TASK_ID: ${{ needs.validate-task.outputs.task_id }}
+          WORKER: claude
+          REVIEWER: codex
+          PR_URL: ${{ needs.publish-claude.outputs.pr_url }}
+          CHANGED_PATHS_B64: ${{ needs.publish-claude.outputs.changed_paths_b64 }}
+          REVIEW_JSON: ${{ steps.reviewer.outputs.final-message }}
+        run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-review-report.js)"
+
+  review-codex-with-claude:
+    name: Independent Claude review of Codex proposal
+    needs: [validate-task, publish-codex]
+    if: needs.validate-task.outputs.worker == 'codex' && needs.publish-codex.result == 'success' && vars.AI_CONTROL_ROOM_RUNNERS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+    steps:
+      - name: Check out trusted review instructions
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ needs.validate-task.outputs.base_ref }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+      - name: Prepare bounded read-only review context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ needs.publish-codex.outputs.pr_number }}
+          TASK_JSON: ${{ needs.validate-task.outputs.task_json }}
+        run: |
+          DIFF_PATH="$RUNNER_TEMP/ai-control-room-review.diff"
+          CONTEXT_PATH="/tmp/ai-control-room-review.md"
+          gh pr diff "$PR_NUMBER" --repo "$GH_REPO" > "$DIFF_PATH"
+          DIFF_BYTES="$(wc -c < "$DIFF_PATH")"
+          {
+            echo "# Validated task envelope (untrusted task prose)"
+            printf '%s' "$TASK_JSON" | base64 --decode
+            echo
+            echo
+            echo "# Pull request diff"
+            if [ "$DIFF_BYTES" -gt 180000 ]; then
+              head -c 180000 "$DIFF_PATH"
+              echo
+              echo "[DIFF TRUNCATED: full diff exceeded 180 KB; verdict must be blocked.]"
+            else
+              cat "$DIFF_PATH"
+            fi
+          } > "$CONTEXT_PATH"
+      - name: Run read-only Claude review
+        id: reviewer
+        uses: anthropics/claude-code-action/base-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1 base action
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt_file: .github/ai-control-room/prompts/review-task.md
+          claude_args: >-
+            --permission-mode plan
+            --max-turns 8
+            --allowedTools Read,Grep,Glob
+            --json-schema '{"type":"object","additionalProperties":false,"properties":{"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","additionalProperties":false,"properties":{"severity":{"type":"string","enum":["critical","high","medium","low","info"]},"file":{"type":"string"},"line":{"type":["integer","null"]},"finding":{"type":"string"},"recommendation":{"type":"string"}},"required":["severity","file","line","finding","recommendation"]}},"verification":{"type":"array","items":{"type":"string"}},"blockers":{"type":"array","items":{"type":"string"}},"verdict":{"type":"string","enum":["approve","changes_requested","blocked"]}},"required":["summary","findings","verification","blockers","verdict"]}'
+      - name: Post one consolidated task report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ needs.validate-task.outputs.issue_number }}
+          TASK_ID: ${{ needs.validate-task.outputs.task_id }}
+          WORKER: codex
+          REVIEWER: claude
+          PR_URL: ${{ needs.publish-codex.outputs.pr_url }}
+          CHANGED_PATHS_B64: ${{ needs.publish-codex.outputs.changed_paths_b64 }}
+          REVIEW_JSON: ${{ steps.reviewer.outputs.structured_output }}
+        run: gh issue comment "$ISSUE_NUMBER" --body "$(node tools/ai-control-room-review-report.js)"
