@@ -224,7 +224,7 @@ assert.throws(() => writeRunnerContext(encodedRunnerTask, contextPath), /exist/i
 fs.rmSync(contextPath, { force: true });
 const runnerPrompt = fs.readFileSync(path.join(root, ".github", "ai-control-room", "prompts", "execute-task.md"), "utf8");
 assert.match(runnerPrompt, /exact repository-relative file paths listed in `allowedPaths`/);
-assert.match(runnerPrompt, /Do not merge, deploy, or change production systems/);
+assert.match(runnerPrompt, /Do not merge, deploy, or change production systems/);\nconst codexPrompt = fs.readFileSync(path.join(root, ".github", "ai-control-room", "prompts", "codex-patch.md"), "utf8");\nassert.match(codexPrompt, /ONLY a raw unified diff/);\nassert.match(codexPrompt, /read-only mode/);
 
 
 const { decodeCodexPatch, writeCodexPatch } = require("./ai-control-room-publish.js");
