@@ -3,8 +3,6 @@ name: AI Control Room pull request scope guard
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches:
-      - "ai-control-room/**"
 
 permissions:
   contents: read
@@ -18,7 +16,7 @@ concurrency:
 jobs:
   enforce-task-scope:
     name: Enforce exact task file allowlist
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'ai-control-room/')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
