@@ -19,21 +19,14 @@ for(const [id,path] of rasterGameArt){
   assert.ok(fs.existsSync(path),"missing raster lobby artwork for "+id+": "+path);
   assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
-const gameChipArt=[
-  ["couch-lock","assets/chips/couch-lock.svg"],
-  ["solos-stash","assets/chips/solos-stash.svg"],
-  ["christmas-heist","assets/chips/christmas-heist.svg"],
-  ["bio-hazard-1000","assets/chips/bio-hazard.svg"],
-  ["snowball-blitz","assets/chips/snowball-blitz.svg"],
-  ["midnight-blackjack","assets/chips/midnight-blackjack.svg"]
-];
+const gameChipArt=rasterGameArt;
 for(const [id,path] of gameChipArt){
-  assert.ok(fs.existsSync(path),"missing original dedicated chip emblem for "+id+": "+path);
-  assert.ok(games.includes(path),"game registry must use its dedicated chip emblem for "+id);
+  assert.ok(fs.existsSync(path),"missing raster game chip artwork for "+id+": "+path);
+  assert.ok(games.includes(path),"game registry must use raster chip artwork for "+id);
 }
 const registryImages=[...games.matchAll(/image:\s*"([^"]+)"/g)].map(match=>match[1].split("?")[0]);
 assert.equal(registryImages.length,6,"the six-game registry must declare exactly six lobby hero images");
-assert.ok(registryImages.every(path=>/\.webp$/i.test(path)),"all six main lobby hero images must be raster WebP; small chip/brand/source SVGs are intentionally allowed");
+assert.ok(registryImages.every(path=>/\.webp$/i.test(path)),"all six main lobby hero images must be raster WebP; no SVG artwork is allowed");
 assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 4×2 raster atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
@@ -281,3 +274,7 @@ const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+
+const sourceFiles=["index.html","js/app.js","js/games.js","js/navigation.js","js/lounge-chat.js","js/game-art.js","js/multi-slot-demo.js","css/style.css"];
+for(const path of sourceFiles){const source=read(path);assert.ok(!/\\.svg(?:[?#\"']|$)|<svg\\b|image\\/svg\\+xml|data:image\\/svg/i.test(source),"SVG reference or inline SVG remains in "+path);}
+console.log("Raster-only source check passed for the primary app shell and game UI.");
