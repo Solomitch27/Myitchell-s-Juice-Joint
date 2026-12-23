@@ -49,6 +49,7 @@ let browser;
  await page.evaluate(()=>{Math.random=window.__soloWildOldRandom;delete window.__soloWildOldRandom;delete window.__soloWildRandomCalls;});
  const wildMessage=await page.locator("#jj-multi-message").textContent();
  if(!wildMessage.includes("EXPANDING WILD ACTIVATED"))throw new Error("Deterministic WILD did not expand across its reel: "+wildMessage);
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.locator("#jj-multi-cabinet .jj-multi-window").evaluate(el=>{el.scrollTop=0;});
  await page.screenshot({path:"artifacts/solo-stash-desktop.png",fullPage:false});
  await page.locator("#jj-multi-cabinet [data-multi-close]").click();
@@ -57,6 +58,10 @@ let browser;
  await page.waitForFunction(()=>!document.querySelector("#jj-multi-cabinet")?.hidden,undefined,{timeout:10000});
  const mobile=await page.evaluate(()=>({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,dialog:document.querySelector("#jj-multi-cabinet .jj-multi-window")?.getBoundingClientRect().width}));
  if(mobile.documentWidth>mobile.viewport+2||mobile.cells!==20)throw new Error("Mobile Solo's Stash layout overflow or reel count failure: "+JSON.stringify(mobile));
+ const mobileControls=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet .jj-multi-window");const ids=["#jj-multi-down","#jj-multi-up","#jj-multi-ante","#jj-multi-turbo","#jj-multi-sound","#jj-multi-spin","#jj-multi-max","#jj-multi-paytable","#jj-auto-stop"];const box=root.getBoundingClientRect();return ids.map(id=>{const el=document.querySelector(id),r=el.getBoundingClientRect();return{id,inside:r.left>=box.left-1&&r.right<=box.right+1,width:r.width,height:r.height};});});
+ if(mobileControls.some(control=>!control.inside||control.width<35||control.height<35))throw new Error("Solo's Stash mobile controls are clipped or too small: "+JSON.stringify(mobileControls));
+
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.locator("#jj-multi-cabinet .jj-multi-window").evaluate(el=>{el.scrollTop=0;});
  await page.screenshot({path:"artifacts/solo-stash-mobile.png",fullPage:false});
  await page.locator("#jj-multi-cabinet [data-multi-close]").click();
