@@ -28,7 +28,7 @@ let browser;
  if(symbols.length!==20||symbols.some(h=>!h||!h.includes("solos-stash.svg")))throw new Error("Solo's Stash symbol art did not render as 20 linked custom SVG symbols.");
  await page.locator("#jj-multi-paytable").click();
  const paytable=await page.locator("#jj-multi-pay-panel").textContent();
- for(const word of ["EXPANDING WILD","FREE SPINS SCATTER","SCATTER keys award 10 Free Spins","96.5% estimated RTP"])if(!paytable.includes(word))throw new Error("Paytable missing required rule: "+word);
+ for(const word of ["EXPANDING WILD","VAULT KEY SCATTER","SCATTER keys award 10 Free Spins","96.5% estimated RTP"])if(!paytable.includes(word))throw new Error("Paytable missing required rule: "+word);
  await page.locator("#jj-multi-paytable").click();
  const before=await page.evaluate(()=>({balance:window.JJ_WALLET.getBalance(),wagered:window.JJ_WALLET.getTotalWagered()}));
  await page.evaluate(()=>{window.__soloOldRandom=Math.random;window.__soloRandomCalls=0;Math.random=()=>{const n=window.__soloRandomCalls++;return n<3||(n>=20&&n<23)?.999:.5;};});
