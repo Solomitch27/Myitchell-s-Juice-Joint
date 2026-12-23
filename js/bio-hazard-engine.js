@@ -53,10 +53,12 @@
   }
   function countScatters(board){let n=0;for(const row of board)for(const t of row)if(t.id==="scatter")n++;return n;}
   function tumble(rng,bet,scale,cap){
-    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),baseTotal=0,cascades=0,hit=false,multiplierSum=0,allWins=[];
+    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),baseTotal=0,cascades=0,hit=false,multiplierSum=0,allWins=[],steps=[];
     while(cascades<CONFIG.maxCascades){
       const result=evaluate(board,bet,scale);
       if(!result.wins.length||result.payout<=0)break;
+      const stepBoard=board.map(row=>row.map(tile=>({...tile})));
+      const stepWins=result.wins.map(([x,y])=>[x,y]);
       hit=true;cascades++;baseTotal+=result.payout;
       const removed=new Set(result.wins.map(([x,y])=>x+","+y));
       for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++){
@@ -64,9 +66,10 @@
       }
       allWins.push(...result.wins);
       for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++)if(removed.has(x+","+y))board[y][x]=makeTile(rng);
+      steps.push({board:stepBoard,wins:stepWins,nextBoard:board.map(row=>row.map(tile=>({...tile})))});
       if(baseTotal*Math.max(1,multiplierSum)>=cap)break;
     }
-    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),baseWin:baseTotal,cascades,hit,multiplierSum,board,initialBoard,allWins};
+    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),baseWin:baseTotal,cascades,hit,multiplierSum,board,initialBoard,allWins,steps};
   }
   function settleFreeSpin(tumbleResult,stickyMultiplier=0,cap=Infinity){
     const collected=tumbleResult.hit?Math.max(0,Number(tumbleResult.multiplierSum)||0):0;
@@ -98,7 +101,7 @@
       bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,cap-base.total-scatterAward),CONFIG.bonusScale);
     }
     const returned=base.total+scatterAward+bonus.payout;
-    return {wager,base:base.total,scatterAward,bonus,return:Math.min(returned,cap),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
+    return {wager,base:base.total,scatterAward,bonus,return:Math.min(returned,cap),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard,baseSteps:base.steps};
   }
   function simulate({spins=100000,seed=20261220,bet=1,ante=false,maxWin=CONFIG.maxWin}={}){
     const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,totalReturn=0,hits=0,features=0,freeSpins=0,cascades=0,largestWin=0,stickyMultiplierTotal=0;
