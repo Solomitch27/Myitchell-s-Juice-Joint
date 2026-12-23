@@ -27,9 +27,9 @@ jobs:
       task_title_b64: ${{ steps.validate.outputs.task_title_b64 }}
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Validate task envelope
@@ -39,7 +39,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: node tools/ai-control-room-dispatch.js
       - name: Reject duplicate task IDs
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           TASK_ID: ${{ steps.validate.outputs.task_id }}
           CURRENT_ISSUE: ${{ github.event.issue.number }}
@@ -64,7 +64,7 @@ jobs:
       issues: write
     steps:
       - name: Record waiting state
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           TASK_ID: ${{ needs.validate-task.outputs.task_id }}
           WORKER: ${{ needs.validate-task.outputs.worker }}
@@ -90,12 +90,12 @@ jobs:
       issues: write
     steps:
       - name: Check out approved feature base
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           fetch-depth: 0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Prepare isolated task context
@@ -104,7 +104,7 @@ jobs:
           TASK_CONTEXT_PATH: /tmp/ai-control-room-task.json
         run: node tools/ai-control-room-runner-context.js
       - name: Run Claude Code
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           base_branch: ${{ needs.validate-task.outputs.base_ref }}
@@ -130,17 +130,17 @@ jobs:
       issues: write
     steps:
       - name: Check out report helper
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Collect Claude result
         id: collect
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           TASK_ID: ${{ needs.validate-task.outputs.task_id }}
           BASE_REF: ${{ needs.validate-task.outputs.base_ref }}
@@ -202,12 +202,12 @@ jobs:
       patch_message: ${{ steps.codex.outputs.final-message }}
     steps:
       - name: Check out approved feature base
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Prepare isolated task context
@@ -217,7 +217,7 @@ jobs:
         run: node tools/ai-control-room-runner-context.js
       - name: Generate read-only patch
         id: codex
-        uses: openai/codex-action@v1
+        uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           prompt-file: .github/ai-control-room/prompts/codex-patch.md
@@ -236,12 +236,12 @@ jobs:
       issues: write
     steps:
       - name: Check out approved feature base
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           fetch-depth: 0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Prepare Codex patch
@@ -302,17 +302,17 @@ jobs:
       issues: write
     steps:
       - name: Check out report helper
-        uses: actions/checkout@v4
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ needs.validate-task.outputs.base_ref }}
           persist-credentials: false
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: "22"
       - name: Build failure report
         id: collect
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         env:
           TASK_ID: ${{ needs.validate-task.outputs.task_id }}
           RUN_RESULT: ${{ needs.run-codex.result }}
