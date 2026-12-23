@@ -36,8 +36,15 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run repository regression smoke checks
         run: node tools/site-smoke-test.js
-      - name: Upload RTP audit report
+      - name: Generate RTP audit report
         if: always()
         run: |
           mkdir -p artifacts
           node tools/couch-lock-rtp-audit.js 1000000 > artifacts/couch-lock-rtp-audit.json
+      - name: Upload RTP audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: couch-lock-rtp-audit-${{ github.sha }}
+          path: artifacts/couch-lock-rtp-audit.json
+          retention-days: 7
