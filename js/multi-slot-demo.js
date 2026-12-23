@@ -108,7 +108,7 @@
     $("#jj-auto-stop").onclick=stopAuto;$("#jj-multi-spin").onclick=spin;
     $("#jj-multi-paytable").onclick=e=>{const panel=$("#jj-multi-pay-panel"),show=panel.hidden;panel.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"HIDE PAYTABLE":"PAYTABLE / RULES";if(show)renderPaytable();};
     $("#jj-multi-reset").onclick=()=>{if(busy)return;const w=window.JJ_WALLET;if(!w)return;w.balance=10000;w.vault=0;w.record("RESET",10000,"Demo credits reset");w.notify();say("Demo credits reset to $10,000.");sync();};
-    document.addEventListener("keydown",e=>{if(root.hidden)return;if(e.key==="Escape"){e.preventDefault();close();return;}if(e.code==="Space"&&!e.repeat&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();if(!busy&&!autoRunning)spin();return;}if(e.key==="Tab"){const focusable=[...root.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+    document.addEventListener("keydown",e=>{if(root.hidden)return;if(e.key==="Escape"){e.preventDefault();close();return;}if(e.code==="Space"&&!e.repeat&&!/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();if(!busy&&!autoRunning&&freeSpinsRemaining===0)spin();return;}if(e.key==="Tab"){const focusable=[...root.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
   }
   function renderPaytable(){
     const panel=$("#jj-multi-pay-panel");if(!panel||!active)return;
@@ -270,6 +270,7 @@
   }
   function spin(onComplete,isFreeSpin=false){
     if(!active||busy)return;
+    if(active.id==="solos-stash"&&freeSpinsRemaining>0&&!isFreeSpin){say("Free Spins are already running.");return;}
     const w=window.JJ_WALLET,wager=isFreeSpin&&freeSpinWager>0?freeSpinWager:bet*(ante?1.25:1);
     if(!w||(!isFreeSpin&&w.getBalance()<wager)){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;if(!isFreeSpin){wagered+=wager;w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();}
