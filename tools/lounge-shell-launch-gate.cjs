@@ -64,11 +64,12 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.lobbyCards.some(card => !card.image || !card.image.complete || card.image.naturalWidth < 1)) report.errors.push(name + ": a lobby cabinet image failed to load");
   if (before.featuredCount !== 3 || !before.featuredImagesLoaded) report.errors.push(name + ": featured floor must show three loaded game cards");
 
-  if (viewport.width >= 1051) {
+  const wideLayout = viewport.width >= 901;
+  if (wideLayout) {
     if (before.appDisplay !== "grid") report.errors.push(name + ": desktop shell is not a CSS grid");
     if (!(before.sidebar && before.main && before.chat && before.sidebar.x < before.main.x && before.main.x < before.chat.x)) report.errors.push(name + ": desktop rails are missing or out of order");
     if (!before.header || before.header.height < 56 || before.header.height > 90) report.errors.push(name + ": desktop header height is outside the compact range");
-    if (before.mobileNav && before.mobileNav.display !== "none") report.errors.push(name + ": mobile navigation should be hidden on desktop");
+    if (before.mobileNav && before.mobileNav.display !== "none") report.errors.push(name + ": mobile navigation should be hidden on wide layouts");
   } else {
     if (!before.mobileNav || before.mobileNav.display === "none" || before.mobileNav.visibility === "hidden") report.errors.push(name + ": compact bottom navigation is not visible");
     if (before.navTabs.length !== 6) report.errors.push(name + ": expected six mobile navigation tabs, found " + before.navTabs.length);
