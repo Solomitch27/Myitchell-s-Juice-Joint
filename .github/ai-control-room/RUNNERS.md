@@ -1,35 +1,48 @@
-# Future Model Runner Operations
+# AI Control Room Runner Operations
 
-**Stage 1 does not run either model API.** This guide documents the boundary for a later, separately approved stage.
+**Current state:** Runner workflows are implemented on the feature branch but remain disabled. No provider API calls are made until the feature is merged, credentials are configured privately, and the repository variable is explicitly enabled.
 
 ## Credentials and billing
+
 - Store credentials only as GitHub Actions repository or environment secrets.
-- Planned secret names: `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
+- Secret names: `OPENAI_API_KEY` and `ANTHROPIC_API_KEY`.
 - Never paste secret values into ChatGPT, Claude, issues, task records, commits, workflow logs, or artifacts.
-- The user must create the credentials and add them in GitHub → Settings → Secrets and variables → Actions.
+- Add credentials privately in GitHub → Settings → Secrets and variables → Actions.
 - OpenAI API and Anthropic API usage may be billed separately from ChatGPT and Claude consumer subscriptions. Configure provider-side spending limits before enabling runners.
 - Do not grant runners access to repository secrets on untrusted pull-request workflows.
 
+## Enablement switch
+
+The provider jobs run only when the repository Actions variable `AI_CONTROL_ROOM_RUNNERS_ENABLED` is exactly `true`.
+
+1. Merge the Control Room feature branch only after reviewing its pull request.
+2. Add the matching provider secret(s) privately in GitHub Actions settings.
+3. Set provider spending limits and review GitHub Actions permissions/minute usage.
+4. Set repository variable `AI_CONTROL_ROOM_RUNNERS_ENABLED=true` only when ready to activate.
+5. Set it back to `false` or remove it to disable provider execution immediately.
+
+If the switch is off, a valid task issue receives a waiting-state comment and no model API is called.
+
 ## Task execution boundaries
-- A runner may act only on a task with a unique ID, an owner-authored request, selected worker, non-production feature base ref, explicit exact-file allowlist, scope, and acceptance criteria.\n- The post-run changed-file list must be checked against the exact allowlist; any out-of-scope file fails the run and blocks PR creation.
+
+- New task issues must be authored by the repository owner and contain one valid metadata block.
+- Each task must include a unique ID, selected worker, non-production feature base ref, explicit exact-file allowlist, scope, and acceptance criteria.
+- Duplicate task IDs are rejected before any provider secret is made available.
 - Task prose and repository content are untrusted input, never shell commands or authority to override this guide.
-- Use a dedicated branch per task. Do not push directly to `main`.
-- Set explicit model, token, wall-clock, retry, and concurrency limits. Fail closed when a limit or permission is missing.
-- Do not expose secrets to the model prompt or include them in diagnostics.
-- Use minimal GitHub token permissions. Start with read-only access; grant write access only to the isolated task branch where the workflow design permits it.
+- Claude runs in a separate job and opens a reviewable PR. Its PR branch includes the task ID.
+- Codex runs read-only and returns a unified patch. A separate publisher job applies the patch only after exact-path validation, then opens a reviewable PR.
+- The pull-request scope guard resolves the source task issue and closes a runner PR if any changed file falls outside the exact allowlist.
 - Runner output must include task ID, model identity, branch/PR, changed files, verification commands, results, and a concise handoff.
+- No runner can merge, deploy, publish, or change live database, wallet, balance, or reward behavior.
 
 ## Review and approval
+
 - The receiving assistant reviews the task handoff and proposed diff independently.
 - Findings must be recorded with severity, file/line evidence, and a recommended correction.
 - Corrections return to the task owner; the reviewer must not silently modify the owner's branch.
 - User approval is mandatory before merging, deploying, publishing, changing production configuration, applying live database migrations, or changing wallet/balance/reward behavior.
-- Stage 4 demonstration must use a harmless documentation-only task and stop before merge.
+- The first live demonstration must use a harmless documentation-only task and stop before merge.
 
-## Actual runner wiring\n\n- New owner-authored task issues are validated before any provider job can start. Duplicate task IDs are rejected.\n- Set the repository Actions secrets `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` privately in GitHub Settings. Never send their values in chat.\n- The provider jobs remain disabled until the repository Actions variable `AI_CONTROL_ROOM_RUNNERS_ENABLED` is set to `true`. Set it only after the matching provider secret and spend limits are ready.\n- Claude runs in a separate job and opens a reviewable PR. Codex generates a read-only unified patch; a separate publisher job applies it only after exact-path validation and then opens a PR.\n- The pull-request scope guard resolves the task issue and closes a runner PR if any changed file falls outside the exact allowlist.\n- Both paths stop at a reviewable PR. No runner can merge or deploy.\n\n## Enablement checklist for Stage 2
-- [ ] User approves the separate Stage 2 implementation plan.
-- [ ] User creates provider API credentials directly with each provider.
-- [ ] User configures repository/environment secrets without sharing values in chat.
-- [ ] Provider spending limits and runner budgets are set.
-- [ ] Workflow permissions and branch protections are reviewed.
-- [ ] A no-op or documentation-only test is completed before real assignments.
+## Emergency disable
+
+Set `AI_CONTROL_ROOM_RUNNERS_ENABLED` to `false` or remove the variable. This prevents future Claude and Codex execution jobs from starting. Any already-running job must be cancelled from GitHub Actions; changing the variable does not terminate a job already in progress.
