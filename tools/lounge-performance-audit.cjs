@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 const site = process.env.SITE_URL || "http://127.0.0.1:4173/";
-const report = { site, capturedAt: new Date().toISOString(), profiles: [], errors: [] };
+const report = { site, capturedAt: new Date().toISOString(), profiles: [], errors: [], note: "Baseline only: no optimization has been applied." };
 fs.mkdirSync("artifacts", { recursive: true });
 
 async function profile(browser, name, viewport, mobile) {
