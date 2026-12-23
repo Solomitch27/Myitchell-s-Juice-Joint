@@ -211,6 +211,9 @@
     }
 
     win.dataset.game=id;
+    const cabinetMask=win.querySelector(".jj-couch-screen-mask"),sideMarks=win.querySelector(".jj-couch-side-markings");
+    if(cabinetMask)cabinetMask.hidden=id!=="couch-lock";
+    if(sideMarks)sideMarks.hidden=id!=="couch-lock";
     $("#jj-multi-title").textContent=active.title;$("#jj-multi-subtitle").textContent=active.subtitle;
     spins=0;wagered=0;won=0;bestWin=0;freeSpinsRemaining=0;freeSpinWager=0;ante=false;turbo=false;
     $("#jj-multi-ante").textContent="ANTE OFF";$("#jj-multi-ante").setAttribute("aria-pressed","false");
