@@ -18,9 +18,9 @@
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
-      cabinet:"assets/optimized/solo-stash-cabinet.webp",
-      art:"assets/optimized/solo-stash-symbol-atlas.webp",
-      spriteAtlas:true,spriteCols:4,spriteRows:3,
+      cabinet:"assets/games/solo-stash/cabinet.webp",
+      symbolPath:"assets/games/solo-stash/symbols/",
+      spriteAtlas:false,
       spriteIndices:{ashtray:0,bud:1,bullion:2,grinder:3,lighter:4,"private-stash":5,"reserve-jar":6,"rolling-papers":7,safe:8,"scatter-key":9,wild:10},
       symbols:["ashtray","bud","bullion","grinder","lighter","private-stash","reserve-jar","rolling-papers","safe","scatter-key","wild"],
       pay:{ashtray:3,bud:4,bullion:12,grinder:5,lighter:6,"private-stash":8,"reserve-jar":10,"rolling-papers":3,safe:15,"scatter-key":0,wild:0},
@@ -29,8 +29,7 @@
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
-      art:"assets/optimized/christmas-heist-symbol-atlas.webp",
-      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteAtlas:false,
       spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
@@ -141,9 +140,9 @@
   function symbolMarkup(id){
     const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
     const cols=active.spriteCols||4,rows=active.spriteRows||2;
-    return active.spriteAtlas
-      ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>'
-      : '<span class="jj-multi-symbol-label" role="img" aria-label="'+id+'">'+id.replace(/-/g," ")+'</span>';
+    if(active.spriteAtlas)return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
+    if(active.symbolPath)return '<img class="jj-multi-symbol-image" src="'+active.symbolPath+id+'.webp" alt="'+id.replace(/-/g," ")+'" loading="eager" decoding="async">';
+    return '<span class="jj-multi-symbol-label" role="img" aria-label="'+id+'">'+id.replace(/-/g," ")+'</span>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
