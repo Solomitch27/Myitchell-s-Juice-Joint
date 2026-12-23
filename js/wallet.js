@@ -1,5 +1,133 @@
 
-const legacyStorageDetected = (() => { try { return localStorage.getItem("nyx1000_v2") !== null || localStorage.getItem("nyx_saved_bonuses_v1") !== null; } catch { return false; } })();
+const LEGACY_WALLET_KEY = "nyx1000_v2";
+const LEGACY_BONUS_KEY = "nyx_saved_bonuses_v1";
+const LEGACY_MIGRATION_KEY = "jj_legacy_migration_v1";
+
+const legacyMigration = (() => {
+  const result = { detected: false, imported: false, walletImported: false, bonusesImported: false, error: null };
+  const finiteNonNegative = value => {
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : null;
+  };
+  const has = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
+  const vipTierFor = xp => xp >= 50000 ? "Obsidian" : xp >= 30000 ? "Platinum" : xp >= 15000 ? "Gold" : xp >= 5000 ? "Silver" : "Bronze";
+  try {
+    if (localStorage.getItem(LEGACY_MIGRATION_KEY)) return { ...result, imported: true, alreadyImported: true };
+    const rawWallet = localStorage.getItem(LEGACY_WALLET_KEY);
+    const rawBonuses = localStorage.getItem(LEGACY_BONUS_KEY);
+    result.detected = rawWallet !== null || rawBonuses !== null;
+    if (!result.detected) return result;
+
+    const writes = {};
+    const backupKeys = [
+      "jj_demo_balance", "jj_demo_vault", "jj_demo_total_wagered", "jj_demo_vip_xp",
+      "jj_demo_legacy_wallet_snapshot_v1", "jj_demo_legacy_stats_v1", "jj_demo_rakeback_available",
+      "jj_demo_weekly_boost_last_claim", "jj_demo_monthly_bonus_last_claim",
+      "jj_demo_daily_reloads_remaining", "jj_demo_daily_reload_reset_at",
+      "jj_demo_legacy_raffle_tickets", "jj_tab_debt", "jj_local_profile",
+      "jj_saved_bonus_records_v1", "jj_bonus_hunt"
+    ];
+    const backup = {};
+    for (const key of backupKeys) backup[key] = localStorage.getItem(key);
+
+    if (rawWallet !== null && rawWallet !== "") {
+      let parsed;
+      try { parsed = JSON.parse(rawWallet); }
+      catch {
+        const numeric = finiteNonNegative(rawWallet);
+        if (numeric === null) throw new Error("The legacy wallet value is not valid JSON or a numeric balance. The original save was left untouched.");
+        parsed = { balance: numeric };
+      }
+      if (typeof parsed === "number") parsed = { balance: parsed };
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("The legacy wallet must be a wallet object or numeric balance. The original save was left untouched.");
+
+      const clean = { ...parsed };
+      delete clean.pinHash;
+      const stats = parsed.stats && typeof parsed.stats === "object" && !Array.isArray(parsed.stats) ? { ...parsed.stats } : {};
+      const balance = has(parsed, "balance") ? finiteNonNegative(parsed.balance) : null;
+      const vault = has(parsed, "vaultBalance") ? finiteNonNegative(parsed.vaultBalance) : null;
+      const xp = has(parsed, "vipXP") ? finiteNonNegative(parsed.vipXP) : null;
+      const wagered = has(stats, "totalWagered") ? finiteNonNegative(stats.totalWagered) : null;
+      if (has(parsed, "balance") && balance === null) throw new Error("Legacy Play Balance is invalid. No legacy values were changed.");
+      if (has(parsed, "vaultBalance") && vault === null) throw new Error("Legacy Vault Balance is invalid. No legacy values were changed.");
+      if (has(parsed, "vipXP") && xp === null) throw new Error("Legacy VIP XP is invalid. No legacy values were changed.");
+      if (has(stats, "totalWagered") && wagered === null) throw new Error("Legacy total wagered is invalid. No legacy values were changed.");
+
+      if (balance !== null) writes.jj_demo_balance = String(Math.round(balance * 100) / 100);
+      if (vault !== null) writes.jj_demo_vault = String(Math.round(vault * 100) / 100);
+      if (xp !== null) writes.jj_demo_vip_xp = String(xp);
+      if (wagered !== null) writes.jj_demo_total_wagered = String(Math.round(wagered * 100) / 100);
+      if (has(parsed, "rakebackAvailable")) {
+        const amount = finiteNonNegative(parsed.rakebackAvailable);
+        if (amount === null) throw new Error("Legacy rakeback balance is invalid. No legacy values were changed.");
+        writes.jj_demo_rakeback_available = String(Math.round(amount * 100) / 100);
+      }
+      if (has(parsed, "weeklyBoostLastClaim")) writes.jj_demo_weekly_boost_last_claim = String(finiteNonNegative(parsed.weeklyBoostLastClaim) ?? 0);
+      if (has(parsed, "monthlyBonusLastClaim")) writes.jj_demo_monthly_bonus_last_claim = String(finiteNonNegative(parsed.monthlyBonusLastClaim) ?? 0);
+      if (has(parsed, "dailyReloadsRemaining")) writes.jj_demo_daily_reloads_remaining = String(Math.max(0, Math.floor(finiteNonNegative(parsed.dailyReloadsRemaining) ?? 0)));
+      if (has(parsed, "dailyReloadResetAt")) writes.jj_demo_daily_reload_reset_at = String(finiteNonNegative(parsed.dailyReloadResetAt) ?? 0);
+      if (has(parsed, "raffleTickets")) writes.jj_demo_legacy_raffle_tickets = String(Math.max(0, Math.floor(finiteNonNegative(parsed.raffleTickets) ?? 0)));
+      if (has(parsed, "tabLoanOwed")) {
+        const owed = finiteNonNegative(parsed.tabLoanOwed);
+        if (owed === null) throw new Error("Legacy Tab debt is invalid. No legacy values were changed.");
+        writes.jj_tab_debt = String(Math.round(owed * 100) / 100);
+      }
+      writes.jj_demo_legacy_wallet_snapshot_v1 = JSON.stringify(clean);
+      writes.jj_demo_legacy_stats_v1 = JSON.stringify(stats);
+      if (typeof parsed.gamerTag === "string" && /^[A-Za-z0-9_]{3,20}$/.test(parsed.gamerTag) && !localStorage.getItem("jj_local_profile")) {
+        writes.jj_local_profile = JSON.stringify({ username: parsed.gamerTag, importedFromLegacy: true });
+      }
+      result.walletImported = true;
+      result.vipTier = xp === null ? null : vipTierFor(xp);
+    }
+
+    if (rawBonuses !== null) {
+      let parsedBonuses;
+      try { parsedBonuses = JSON.parse(rawBonuses); }
+      catch { throw new Error("The saved Bonus Hunt file is not valid JSON. Its original value was preserved."); }
+      if (!Array.isArray(parsedBonuses)) throw new Error("The saved Bonus Hunt data is not an array. Its original value was preserved.");
+      const bonuses = parsedBonuses.map((entry, index) => {
+        const b = entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {};
+        const bet = finiteNonNegative(b.betSize) ?? 1;
+        return {
+          ...b,
+          id: typeof b.id === "string" && b.id ? b.id : "legacy_bonus_" + index,
+          gameId: typeof b.gameId === "string" && b.gameId ? b.gameId : "unknown",
+          gameTitle: typeof b.gameTitle === "string" && b.gameTitle ? b.gameTitle : "Unknown Slot",
+          betSize: bet || 1,
+          buyCost: finiteNonNegative(b.buyCost) ?? (bet || 1) * 100,
+          bonusType: typeof b.bonusType === "string" && b.bonusType ? b.bonusType : "FREE_SPINS",
+          spinsAwarded: Math.max(0, Math.floor(finiteNonNegative(b.spinsAwarded) ?? 10)),
+          startingMultiplier: finiteNonNegative(b.startingMultiplier) ?? 1,
+          preloadedGridMultiplier: finiteNonNegative(b.preloadedGridMultiplier) ?? 0,
+          savedAt: finiteNonNegative(b.savedAt) ?? Date.now(),
+          status: typeof b.status === "string" && b.status ? b.status : "QUEUED"
+        };
+      });
+      writes.jj_saved_bonus_records_v1 = JSON.stringify(bonuses);
+      let queue = [];
+      try {
+        const existing = JSON.parse(localStorage.getItem("jj_bonus_hunt") || "[]");
+        if (Array.isArray(existing)) queue = existing.filter(id => typeof id === "string");
+      } catch {}
+      for (const bonus of bonuses) if (bonus.gameId !== "unknown" && !queue.includes(bonus.gameId)) queue.push(bonus.gameId);
+      writes.jj_bonus_hunt = JSON.stringify(queue);
+      result.bonusesImported = true;
+      result.bonusCount = bonuses.length;
+    }
+
+    localStorage.setItem("jj_legacy_import_backup_v1", JSON.stringify({ version: 1, createdAt: Date.now(), values: backup }));
+    for (const [key, value] of Object.entries(writes)) localStorage.setItem(key, value);
+    const marker = { version: 1, completedAt: Date.now(), walletImported: result.walletImported, bonusesImported: result.bonusesImported, bonusCount: result.bonusCount || 0 };
+    localStorage.setItem(LEGACY_MIGRATION_KEY, JSON.stringify(marker));
+    result.imported = true;
+  } catch (error) {
+    result.error = error && error.message ? error.message : "Legacy migration could not be completed.";
+  }
+  return result;
+})();
+
+const legacyStorageDetected = legacyMigration.detected;
 
 const readDemoAmount = (key, fallback) => {
   try {
@@ -33,6 +161,28 @@ window.JJ_WALLET = {
 
   getVault() {
     return this.vault;
+  },
+
+  getVipXP() {
+    const saved = readDemoAmount("jj_demo_vip_xp", -1);
+    return saved >= 0 ? saved : this.getTotalWagered();
+  },
+
+  getVipTier() {
+    const xp = this.getVipXP();
+    return xp >= 50000 ? "Obsidian" : xp >= 30000 ? "Platinum" : xp >= 15000 ? "Gold" : xp >= 5000 ? "Silver" : "Bronze";
+  },
+
+  getLegacyWalletSnapshot() {
+    try { return JSON.parse(localStorage.getItem("jj_demo_legacy_wallet_snapshot_v1") || "null"); } catch { return null; }
+  },
+
+  getLegacyBonusRecords() {
+    try { const records = JSON.parse(localStorage.getItem("jj_saved_bonus_records_v1") || "[]"); return Array.isArray(records) ? records.slice() : []; } catch { return []; }
+  },
+
+  getLegacyMigrationStatus() {
+    return { ...legacyMigration };
   },
 
   getTransactions() {
@@ -117,6 +267,7 @@ window.JJ_WALLET = {
 
   record(type, amount, note) {
     const wageredBefore = this.getTotalWagered();
+    const vipXPBefore = this.getVipXP();
     this.transactions.unshift({
       id: crypto.randomUUID(),
       type,
@@ -125,7 +276,7 @@ window.JJ_WALLET = {
       date: new Date().toISOString()
     });
     this.transactions = this.transactions.slice(0, 100);
-    if (type === "BET" || type === "BONUS BUY") { const wager=Math.abs(Number(amount)||0),after=wageredBefore+wager;jjSessionStats.bets+=wager;jjSessionStats.count+=1;try{localStorage.setItem("jj_demo_total_wagered",String(after));const tickets=Math.floor(after/1000);localStorage.setItem("jj_raffle_ticket_total",String(tickets));}catch(error){console.warn("Lifetime wager or raffle ticket storage unavailable",error);} } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
+    if (type === "BET" || type === "BONUS BUY") { const wager=Math.abs(Number(amount)||0),after=wageredBefore+wager;jjSessionStats.bets+=wager;jjSessionStats.count+=1;try{localStorage.setItem("jj_demo_total_wagered",String(after));localStorage.setItem("jj_demo_vip_xp",String(vipXPBefore+wager));const tickets=Math.floor(after/1000);localStorage.setItem("jj_raffle_ticket_total",String(tickets));}catch(error){console.warn("Lifetime wager or VIP progress storage unavailable",error);} } else if (type === "WIN") { jjSessionStats.wins += Math.max(0, Number(amount) || 0); }
     try { sessionStorage.setItem("jj_demo_session_stats", JSON.stringify(jjSessionStats)); } catch (error) { console.warn("Session stats unavailable", error); }
     try { localStorage.setItem("jj_demo_transactions", JSON.stringify(this.transactions)); } catch (error) { console.warn("Transaction history unavailable", error); }
   },
