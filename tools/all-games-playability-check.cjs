@@ -85,6 +85,8 @@ async function waitForBuild(){
    if(id==="christmas-heist"&&!holdTriggered)report.errors.push(id+": deterministic Gift trigger did not open Hold & Win");
    if(first.spins!==1||first.cells!==expected||first.totalWagered<=beforeWagered)report.errors.push(id+": first spin did not settle, wager ledger did not increase, or board geometry is wrong");
    if(id==="solos-stash"){
+    const symbolAssets=await page.locator("#jj-multi-reels .jj-multi-symbol-image").evaluateAll(images=>images.map(image=>({src:image.getAttribute("src"),loaded:image.complete&&image.naturalWidth>0})));
+    if(!symbolAssets.length||symbolAssets.some(asset=>!asset.loaded))report.errors.push(id+": one or more extracted raster symbols failed to load: "+JSON.stringify(symbolAssets.filter(asset=>!asset.loaded)));
     await page.locator("#jj-multi-paytable").click();
     const wildRule=await page.locator("#jj-multi-pay-panel").textContent();
     if(!wildRule.includes("expands to fill its entire reel"))report.errors.push(id+": expanding wild rule is missing from paytable");
