@@ -32,7 +32,7 @@ function validateControlRoom(rootDir) {
     const headers = [];
     for (let index = 0; index < lines.length; index++) {
       const match = lines[index].match(/^\s*###\s+Task ID:\s*(.*?)\s*$/i);
-      if (match && match[1] !== "JJ-YYYYMMDD-###") headers.push({ line: index + 1, id: match[1], start: index + 1 });
+      if (match) { const id = match[1].replace(/^`|`$/g, ""); if (id !== "JJ-YYYYMMDD-###") headers.push({ line: index + 1, id, start: index + 1 }); }
     }
     const seen = new Set();
     for (let i = 0; i < headers.length; i++) {
