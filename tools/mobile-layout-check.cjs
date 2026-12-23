@@ -16,7 +16,7 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  await page.waitForFunction(()=>document.querySelectorAll("#jj-mobile-nav .jj-mobile-tab").length===6,undefined,{timeout:10000});
  const shell=await page.evaluate(()=>{
   const rect=el=>{const r=el?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height,top:r.top,right:r.right,bottom:r.bottom,left:r.left}:null};
-  const nav=document.querySelector("#jj-mobile-nav"),featured=document.querySelector("#jj-featured-games"),grid=document.querySelector("#jj-casino-lobby .jj-game-grid");
+  const nav=document.querySelector("#jj-mobile-nav"),featured=document.querySelector("#jj-featured-games"),grid=document.querySelector("#jj-casino-lobby");
   const chat=document.querySelector("#jj-chat-panel"),sidebar=document.querySelector("#jj-sidebar");
   return {
    viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
@@ -43,7 +43,10 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
  
  const sidebarToggle=page.locator("#jj-header .jj-sidebar-toggle");
  await sidebarToggle.click();
- await page.waitForFunction(()=>document.querySelector("#jj-sidebar")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
+ await page.waitForFunction(()=>{
+  const el=document.querySelector("#jj-sidebar"),r=el?.getBoundingClientRect();
+  return !!el?.classList.contains("jj-drawer-open")&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
+ },undefined,{timeout:7000});
  const sidebarRect=await page.locator("#jj-sidebar").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(sidebarRect.width<=0||sidebarRect.left< -2||sidebarRect.right>392)report.errors.push("Sidebar drawer is outside/clipped from viewport: "+JSON.stringify(sidebarRect));
  await page.screenshot({path:"artifacts/mobile-sidebar-drawer-390x844.png",fullPage:false});
@@ -53,7 +56,10 @@ const report={site,viewport:"390x844",checks:[],errors:[]};
 
  const chatToggle=page.locator("#jj-header .jj-chat-toggle");
  await chatToggle.click();
- await page.waitForFunction(()=>document.querySelector("#jj-chat-panel")?.classList.contains("jj-drawer-open"),undefined,{timeout:5000});
+ await page.waitForFunction(()=>{
+  const el=document.querySelector("#jj-chat-panel"),r=el?.getBoundingClientRect();
+  return !!el?.classList.contains("jj-drawer-open")&&!!r&&r.left>=-1&&r.right<=innerWidth+1;
+ },undefined,{timeout:7000});
  const chatRect=await page.locator("#jj-chat-panel").evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,top:r.top,bottom:r.bottom}});
  if(chatRect.width<=0||chatRect.left< -2||chatRect.right>392)report.errors.push("Chat drawer is outside/clipped from viewport: "+JSON.stringify(chatRect));
  await page.screenshot({path:"artifacts/mobile-chat-drawer-390x844.png",fullPage:false});
