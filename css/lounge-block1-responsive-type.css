@@ -53,7 +53,7 @@
   html body #jj-footer{padding-bottom:88px!important}
 }
 @media (min-width:1024px){
-  html body #jj-mobile-nav{display:none!important}
+  
 }
 /* More legible game-card copy without flattening the illustrated art. */
 html body #jj-main #jj-featured-games .jj-game-info h3,

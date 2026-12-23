@@ -219,9 +219,9 @@ body{
 
 /* Approved three-column shell: 200px rail / flexible floor / 260px chat. */
 @media(min-width:1051px){
-  #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:86px minmax(0,1fr)!important}
-  #jj-header{grid-column:1/4!important;grid-row:1!important;height:86px!important;min-height:86px!important}
-  #jj-sidebar{grid-column:1!important;grid-row:2!important}
+  #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important;grid-template-rows:60px minmax(0,1fr)!important}
+  #jj-header{grid-column:1/4!important;grid-row:1!important;height:60px!important;min-height:60px!important}
+  #jj-sidebar{grid-column:1!important;grid-row:2!important;top:60px!important;height:calc(100vh - 60px)!important}
   #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
   #jj-chat-panel{display:block!important;grid-column:3!important;grid-row:2!important;min-width:0!important}
   #jj-lounge-banner{height:210px!important;min-height:190px!important;max-height:210px!important}
@@ -240,9 +240,9 @@ body{
   #jj-header{height:60px!important;min-height:60px!important}
   #jj-sidebar,#jj-chat-panel{position:fixed!important;top:60px!important}
   #jj-sidebar{left:0!important;transform:translateX(-105%)!important}
-  #jj-sidebar.jj-drawer-open{transform:translateX(0)!important}
+  
   #jj-chat-panel{right:0!important;transform:translateX(105%)!important}
-  #jj-chat-panel.jj-drawer-open{transform:translateX(0)!important}
+  
   #jj-main{padding-bottom:94px!important}
   #jj-featured-games{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
@@ -270,7 +270,7 @@ body{
 }
 .jj-mobile-emblem{
   display:block!important;flex:0 0 46px;width:46px;height:60px;
-  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
+  background-image:url("../assets/optimized/opulent-gold-and-purple-casino-icons.webp");
   background-repeat:no-repeat;background-size:271.5px 90.5px;
   filter:drop-shadow(0 2px 4px #000b);
 }
@@ -290,7 +290,7 @@ body{
 }
 #jj-profile-button .jj-profile-crest{
   position:absolute;inset:-5px;z-index:-1;display:block;
-  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-245px -1.62px;
+  background-image:url("../assets/optimized/opulent-gold-and-purple-casino-icons.webp");background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-245px -1.62px;
   filter:drop-shadow(0 2px 5px #000c);
 }
 #jj-profile-button .jj-profile-initial{
@@ -343,19 +343,15 @@ body{
 
 /* Responsive shell corrections verified against the live 390px and 1440px captures. */
 @media (min-width:1051px){
-  #jj-app{
-    grid-template-columns:200px minmax(0,1fr) 260px!important;
-    grid-template-rows:86px minmax(0,1fr) auto!important;
-  }
   #jj-chat-panel{
     display:flex!important;
     grid-column:3!important;
     grid-row:2!important;
     align-self:start!important;
     position:sticky!important;
-    top:86px!important;
+    top:60px!important;
     width:260px!important;
-    height:calc(100vh - 86px)!important;
+    height:calc(100vh - 60px)!important;
     min-height:0!important;
     margin:0!important;
     transform:none!important;
@@ -485,8 +481,7 @@ body{
 #jj-mobile-nav .jj-mobile-tab{overflow:visible!important;min-width:0!important}
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
- #jj-app{grid-template-columns:200px minmax(0,1fr) 300px!important}
- #jj-chat-panel{width:300px!important;padding:14px!important;gap:12px!important}
+ #jj-chat-panel{padding:14px!important;gap:12px!important}
 }
 #jj-chat-panel{
  min-width:0!important;overflow:hidden!important;
@@ -892,7 +887,7 @@ body{
   html body #jj-footer{padding-bottom:88px!important}
 }
 @media (min-width:1024px){
-  html body #jj-mobile-nav{display:none!important}
+  
 }
 /* More legible game-card copy without flattening the illustrated art. */
 html body #jj-main #jj-featured-games .jj-game-info h3,

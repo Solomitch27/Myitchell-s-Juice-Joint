@@ -1,6 +1,6 @@
 /* BACKGROUND / FOOTER CORRECTION — preserve approved lounge photos, never use the replica screenshot as artwork. */
 /* One page-wide lounge layer, with the moody room photo confined to the main content region. */
-html,body{min-height:100%;background-color:#080709!important}
+
 body{
  background-image:
   linear-gradient(180deg,rgba(5,4,6,.24),rgba(5,4,6,.46) 58%,rgba(5,4,6,.62)),

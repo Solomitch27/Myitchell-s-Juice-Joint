@@ -2,7 +2,7 @@ name: Midnight Lounge responsive visual QA
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'perf/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -58,6 +58,10 @@ jobs:
           SITE_URL: http://127.0.0.1:4173/
       - name: Test Supabase account UI with isolated auth mock
         run: node tools/account-ui-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:4173/
+      - name: Capture browser performance baseline
+        run: node tools/lounge-performance-audit.cjs
         env:
           SITE_URL: http://127.0.0.1:4173/
       - name: Upload screenshots and report
