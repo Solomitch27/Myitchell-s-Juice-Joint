@@ -433,6 +433,6 @@ function applyFilters(){
   }else empty?.remove();
  });
 }
-function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();window.addEventListener("jj:authReady",profileButton);profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
