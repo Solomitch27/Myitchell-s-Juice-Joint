@@ -7,6 +7,7 @@ test("Bio Hazard remains a 6x5 scatter-pays game with 8-symbol wins", () => {
   assert.equal(Engine.CONFIG.rows, 5);
   assert.equal(Engine.CONFIG.minMatch, 8);
   assert.equal(Engine.CONFIG.maxWin, 10000);
+  assert.equal(Engine.CONFIG.bonusBreachScaleMultiplier, 2.84);
 });
 
 test("natural RTP aggregation uses the capped paid-round return", () => {
