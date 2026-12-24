@@ -35,9 +35,9 @@ jobs:
           const GH = 'https://api.github.com/repos/Solomitch27/Myitchell-s-Juice-Joint';
           const apiHeaders = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
           const paths = ['', '/commits?per_page=6', '/actions/runs?per_page=8', '/pulls?state=open&per_page=50', '/branches?per_page=12', '/releases?per_page=5'];
-          const apiData = await Promise.all(paths.map(async path => { const response = await fetch(GH + path, { headers: apiHeaders }); if (!response.ok) throw new Error('Node GitHub API request failed ' + response.status + ' for ' + path); return response.json(); }));
-          if (!apiData[0]?.full_name || !Array.isArray(apiData[3]) || apiData[3].length < 9) throw new Error('Live GitHub API data did not pass repository/PR sanity checks');
           (async () => {
+            const apiData = await Promise.all(paths.map(async path => { const response = await fetch(GH + path, { headers: apiHeaders }); if (!response.ok) throw new Error('Node GitHub API request failed ' + response.status + ' for ' + path); return response.json(); }));
+            if (!apiData[0]?.full_name || !Array.isArray(apiData[3]) || apiData[3].length < 9) throw new Error('Live GitHub API data did not pass repository/PR sanity checks');
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
             const failures = [];
