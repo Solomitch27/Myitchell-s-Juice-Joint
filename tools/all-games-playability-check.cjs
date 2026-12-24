@@ -59,15 +59,27 @@ async function waitForBuild(){
    if(!await page.locator("#jj-bj-stand").isDisabled()){await page.locator("#jj-bj-stand").click();actions.stand=true;}
    await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
    if(!await page.locator("#jj-bj-deal").isDisabled()){
+    // Deterministic second hand guarantees a two-card hand and reproducible double-down.
+    await page.evaluate(()=>{window.__jjBJQARandom=Math.random;Math.random=()=>0;});
     await page.locator("#jj-bj-deal").click();
     await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
     if(!await page.locator("#jj-bj-double").isDisabled()){await page.locator("#jj-bj-double").click();actions.doubleDown=true;}
-    else if(!await page.locator("#jj-bj-stand").isDisabled()){await page.locator("#jj-bj-stand").click();actions.stand=true;}
+    else report.errors.push(id+": deterministic regression hand did not enable double-down");
     await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
+    const settledBet=await page.locator("#jj-bj-bet").textContent();
+    if(settledBet.trim()!=="$10.00")report.errors.push(id+": double-down changed the selected bet after settlement: "+settledBet);
+    const wageredAfterDouble=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
+    await page.locator("#jj-bj-deal").click();
+    await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
+    const nextHandWager=await page.evaluate(before=>window.JJ_WALLET.getTotalWagered()-before,wageredAfterDouble);
+    if(Math.abs(nextHandWager-10)>0.001)report.errors.push(id+": next hand did not use the original $10 base wager; wager delta was "+nextHandWager);
+    if(!await page.locator("#jj-bj-stand").isDisabled())await page.locator("#jj-bj-stand").click();
+    await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
+    await page.evaluate(()=>{if(window.__jjBJQARandom){Math.random=window.__jjBJQARandom;delete window.__jjBJQARandom;}});
    }
    await page.locator("#jj-blackjack [data-bj-close]").last().click();
    await page.waitForFunction(()=>document.querySelector("#jj-blackjack").hidden,undefined,{timeout:5000});
-   report.checks.push({game:id,result:"deal, player action and round settlement completed",state,actions});
+   report.checks.push({game:id,result:"deal, player action, deterministic double-down, settlement and next-hand base-bet reset completed",state,actions});
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
