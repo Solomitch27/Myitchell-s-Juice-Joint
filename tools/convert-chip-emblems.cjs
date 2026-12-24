@@ -4,24 +4,20 @@ const path=require("node:path");
 const sharp=require("sharp");
 
 const chips=[
-  ["couch-lock","assets/chips/couch-lock.svg"],
-  ["solos-stash","assets/chips/solos-stash.svg"],
-  ["christmas-heist","assets/chips/christmas-heist.svg"],
-  ["bio-hazard","assets/chips/bio-hazard.svg"],
-  ["snowball-blitz","assets/chips/snowball-blitz.svg"],
-  ["midnight-blackjack","assets/chips/midnight-blackjack.svg"]
+  "couch-lock",
+  "solos-stash",
+  "christmas-heist",
+  "bio-hazard",
+  "snowball-blitz",
+  "midnight-blackjack"
 ];
 
 (async()=>{
-  for(const [id,input] of chips){
-    if(!fs.existsSync(input))throw new Error("Missing original chip source: "+input);
-    const output=path.join("assets","chips",id+".webp");
-    await sharp(input,{density:480})
-      .resize(320,320,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}})
-      .webp({quality:92,effort:6,alphaQuality:100})
-      .toFile(output);
-    const meta=await sharp(output).metadata();
-    if(meta.width!==320||meta.height!==320)throw new Error("Unexpected chip dimensions for "+id);
-    console.log("Converted",input,"->",output,meta.width+"x"+meta.height);
+  for(const id of chips){
+    const file=path.join("assets","chips",id+".webp");
+    if(!fs.existsSync(file))throw new Error("Missing raster chip emblem: "+file);
+    const meta=await sharp(file).metadata();
+    if(meta.format!=="webp"||!meta.width||!meta.height)throw new Error("Invalid raster chip emblem: "+file);
+    console.log("Verified",file,meta.width+"x"+meta.height,meta.format);
   }
 })().catch(error=>{console.error(error);process.exit(1);});
