@@ -11,17 +11,19 @@ assert.ok(index.includes('id="jj-lounge-banner"')&&index.includes('Enter the Cas
 assert.ok(app.includes('WELCOME TO THE <em>MIDNIGHT LOUNGE</em>')&&app.includes('<h2>FEATURED ON THE FLOOR</h2>'),"the rendered lobby must contain the accessible hero and correctly nested featured heading");
 assert.ok(app.includes('renderNav();navigate("casino");'),"startup must use the single-pass casino render path");
 const rasterGameArt=[
-  ["couch-lock","assets/optimized/neon-couch-lock-lounge.webp"],
-  ["solos-stash","assets/games/solo-stash/cover.webp"],
-  ["christmas-heist","assets/optimized/neon-christmas-heist-slot-machine-1-.webp"],
-  ["bio-hazard-1000","assets/optimized/neon-biohazard-slot-machine-interface-1-.webp"],
-  ["snowball-blitz","assets/optimized/snowball-blitz-frostbound-fortune.webp"],
-  ["midnight-blackjack","assets/optimized/midnight-blackjack-emerald-casino-collection.webp"]
+  ["couch-lock","assets/lobby/couch-lock.webp"],
+  ["solos-stash","assets/lobby/solos-stash.webp"],
+  ["christmas-heist","assets/lobby/christmas-heist.webp"],
+  ["bio-hazard-1000","assets/lobby/bio-hazard.webp"],
+  ["snowball-blitz","assets/lobby/snowball-blitz.webp"],
+  ["midnight-blackjack","assets/lobby/midnight-blackjack.webp"]
 ];
 for(const [id,path] of rasterGameArt){
   assert.ok(fs.existsSync(path),"missing raster lobby artwork for "+id+": "+path);
   assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
+assert.ok(fs.existsSync("assets/lobby/brand-logo.webp")&&index.includes("assets/lobby/brand-logo.webp"),"header must use the compact raster brand logo");
+assert.ok(fs.existsSync("assets/lobby/juice-joint-favicon.webp")&&index.includes('rel="icon" type="image/webp"'),"page must use the generated raster favicon and avoid the missing default icon request");
 const rasterChipArt=[
   ["couch-lock","assets/chips/couch-lock.webp"],
   ["solos-stash","assets/chips/solos-stash.webp"],
