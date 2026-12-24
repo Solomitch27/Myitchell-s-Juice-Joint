@@ -38,7 +38,7 @@ npx wrangler secret put TINYFISH_API_KEY
 npx wrangler secret put GITHUB_TOKEN
 ```
 
-The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. TINYFISH_API_KEY is optional and enables the live browser-agent tool; it must be a TinyFish API key and browser runs consume the TinyFish wallet. GITHUB_TOKEN is optional and should be a fine-grained read-only token scoped only to this public repository if you choose to use one. Public GitHub reads work without it.
+The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. TINYFISH_API_KEY is optional and enables the live browser-agent tool; it must be a TinyFish API key and browser runs consume the TinyFish wallet. GITHUB_TOKEN is optional for public GitHub reads. To enable owner-approved commits, configure a fine-grained token with **Contents: Read and write** permission scoped only to this repository. The token stays in the Worker secret and is never sent to the browser. Without it, specialists can still inspect the public repository and draft change proposals, but the Approve button remains disabled.
 
 ## 3. Deploy only the isolated API Worker
 
@@ -65,7 +65,7 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - OpenAI requests use the Responses API with `store: false` and a bounded function-tool loop.
 - Specialists have real hosted web search and code-interpreter tools, plus read-only GitHub repository metadata, directory listing, and file reading tools.
 - When `TINYFISH_API_KEY` is configured, specialists can launch a real TinyFish browser run for public HTTPS sites. Browser goals are constrained to read-only inspection; no login, posting, purchases, deletion, deployment, or publishing.
-- No tool can commit or modify GitHub files yet. Repository writes require a separate owner-approval workflow and are intentionally disabled until that is built and tested.
+- Specialists can create pending code-change proposals, but cannot commit them automatically. The owner must review and approve each proposal in the War Room UI; commits are restricted to the dedicated Command Center feature branch and files under command-center/ only. Casino files, Wrangler configuration, workflows, merge, and deployment are blocked.
 - Three specialist responses run in parallel and are stored in the shared war-room feed.
 - Private chats are persisted separately by agent.
 - Tasks and activity events are stored in the dedicated D1 database.
@@ -94,4 +94,11 @@ The three specialists now use real Responses API tool calling:
 
 The health endpoint reports readiness booleans for web search, code execution, GitHub reads, and optional TinyFish browser configuration. It never returns secret values.
 
-**Write safety:** Agent tools are read-only. They can recommend and draft changes, but cannot commit, merge, deploy, publish, or modify the casino. A separately reviewed owner-approval workflow is required before enabling repository writes.
+**Write safety:** Agents can draft pending proposals only under command-center/. The owner must explicitly approve each commit in the dashboard. Commits go only to the feature branch `feat/command-center-agent-war-room`; casino files, Wrangler configuration, workflows, merge, deployment, and publishing are blocked.
+## 7. Owner-approved code changes
+
+To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TOKEN` Worker secret. Grant only **Contents: Read and write** for this repository. Do not grant Actions, Administration, Pages, or other permissions.
+
+Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
+
+Apply migration `0002_change_proposals.sql` by running the same D1 migrations command in step 1 before deploying the updated Worker.
