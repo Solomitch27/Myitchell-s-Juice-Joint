@@ -42,6 +42,8 @@ jobs:
           const paths = ['', '/commits?per_page=6', '/actions/runs?per_page=8', '/pulls?state=open&per_page=50', '/branches?per_page=12', '/releases?per_page=5'];
           (async () => {
             const apiData = await Promise.all(paths.map(async path => { const response = await fetch(GH + path, { headers: apiHeaders }); if (!response.ok) throw new Error('Node GitHub API request failed ' + response.status + ' for ' + path); return response.json(); }));
+            const publishedHome = await fetch('https://solomitch27.github.io/Myitchell-s-Juice-Joint/');
+            if (!publishedHome.ok || !(await publishedHome.text()).includes('assets/analytics-config.js')) throw new Error('Published Juice Joint homepage is missing the shared analytics config loader');
             if (!apiData[0]?.full_name || !Array.isArray(apiData[3]) || apiData[3].length < 9) throw new Error('Live GitHub API data did not pass repository/PR sanity checks');
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -134,7 +136,7 @@ jobs:
               const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
               if (overflow) throw new Error('Mobile viewport has horizontal page overflow');
               if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
-              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 9, ownerAndOperationsNavigation: 'PASS', analyticsBeaconSetup: 'PASS', liveGitHubApi: 'verified via Node fetch; browser rendering verified with live responses', visualSnippingDesk: 'capture, full-image PNG, crop selection, valid PNG download PASS', mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-snipping-desk.png','artifacts/command-center-mobile.png'] }, null, 2));
+              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 9, ownerAndOperationsNavigation: 'PASS', analyticsBeaconSetup: 'config generation PASS; homepage loader verified', liveGitHubApi: 'verified via Node fetch; browser rendering verified with live responses', visualSnippingDesk: 'capture, full-image PNG, crop selection, valid PNG download PASS', mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-snipping-desk.png','artifacts/command-center-mobile.png'] }, null, 2));
             } finally {
               await browser.close();
             }
