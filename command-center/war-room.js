@@ -13,6 +13,7 @@
   let activeAgent = "architect";
   let apiBase = sessionStorage.getItem("scc-war-api") || "";
   let token = sessionStorage.getItem("scc-war-token") || "";
+  let writeEnabled = false;
   let refreshTimer = null;
   const safeDate = (value) => value ? new Date(value).toLocaleString() : "just now";
   function node(tag, className, text) {
@@ -139,6 +140,8 @@
         const approve = node("button", "btn primary", "Approve & commit to feature branch");
         const reject = node("button", "btn", "Reject");
         approve.type = reject.type = "button";
+        approve.disabled = !writeEnabled;
+        if (!writeEnabled) approve.textContent = "GitHub write token required";
         approve.addEventListener("click", async () => {
           if (!window.confirm("Commit this exact proposal to the Command Center feature branch? The casino and production deployment will not be touched.")) return;
           approve.disabled = reject.disabled = true;
@@ -191,10 +194,11 @@
       const healthResponse = await fetch(baseUrl() + "/api/health", { cache: "no-store" });
       if (!healthResponse.ok) throw new Error("Could not verify Command Center API health.");
       const health = await healthResponse.json();
+      writeEnabled = !!health.githubWriteConfigured;
       await api("/api/session");
       await refreshAll();
       setStatus("CONNECTED · GITHUB + WEB + CODE" + (health.browserAutomationConfigured ? " + BROWSER" : ""), true);
-      $("warConnectionHelp").textContent = "Connected. GitHub repository reads, OpenAI web search, and hosted code execution are enabled. " + (health.browserAutomationConfigured ? "TinyFish live browser is configured." : "TinyFish live browser is optional and not configured yet.") + " Owner token is held in this tab's sessionStorage only.";
+      $("warConnectionHelp").textContent = "Connected. GitHub repository reads, OpenAI web search, and hosted code execution are enabled. " + (health.browserAutomationConfigured ? "TinyFish live browser is configured. " : "TinyFish live browser is optional and not configured yet. ") + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but committing them requires a GitHub token with Contents write access.") + " Owner token is held in this tab's sessionStorage only.";
       $("warOwnerToken").value = "";
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => refreshAll().catch(error => setStatus(error.message)), 25000);
@@ -211,7 +215,7 @@
   $("warDisconnect").addEventListener("click", () => {
     sessionStorage.removeItem("scc-war-token");
     sessionStorage.removeItem("scc-war-api");
-    token = ""; apiBase = "";
+    token = ""; apiBase = ""; writeEnabled = false;
     if (refreshTimer) clearInterval(refreshTimer);
     $("warApiUrl").value = ""; $("warOwnerToken").value = "";
     setStatus("DISCONNECTED");
