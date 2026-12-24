@@ -66,8 +66,8 @@ jobs:
               let response;
               for (let attempt = 0; attempt < 12; attempt++) {
                 response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
-                if (response && response.ok() && await page.locator('#snipCapture').count()) break;
-                if (attempt === 11) throw new Error('Published Command Center did not expose the new Snipping Desk after 2 minutes; last HTTP status: ' + (response && response.status()));
+                if (response && response.ok() && await page.evaluate(() => document.querySelector('#snipCapture') && document.querySelector('#workspaceViewCount')?.textContent.trim() === '08' && document.querySelector('.hero .sub')?.textContent.includes('One operations cockpit for work across projects') && document.body.innerText.includes('GitHub public API data and the dashboard rendering path are verified in CI using live responses.'))) break;
+                if (attempt === 11) throw new Error('Published Command Center did not expose the expected release markers and Snipping Desk after 2 minutes; last HTTP status: ' + (response && response.status()));
                 await page.waitForTimeout(10000);
               }
               if (!response || !response.ok()) throw new Error('Published page HTTP response was not successful: ' + (response && response.status()));
