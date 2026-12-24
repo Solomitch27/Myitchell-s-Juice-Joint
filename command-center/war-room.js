@@ -144,10 +144,10 @@
       sessionStorage.setItem("scc-war-api", apiBase);
       sessionStorage.setItem("scc-war-token", token);
       await api("/api/session");
+      await refreshAll();
       setStatus("CONNECTED · PRIVATE OWNER SESSION", true);
       $("warConnectionHelp").textContent = "Connected. Owner token is held in this tab's sessionStorage only.";
       $("warOwnerToken").value = "";
-      await refreshAll();
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => refreshAll().catch(error => setStatus(error.message)), 25000);
     } catch (error) {
