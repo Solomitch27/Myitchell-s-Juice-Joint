@@ -44,7 +44,7 @@ function ghDate(s){return s?new Date(s).toLocaleString():''}
 function ghList(id,items,render,empty){const el=document.getElementById(id);el.innerHTML=items?.length?items.map(render).join(''):('<span class="muted">'+esc(empty||'Nothing to show')+'</span>')}
 async function loadGitHub(){
  const status=document.getElementById('gitConnection');status.textContent='SYNCING…';status.className='tag';
- const endpoints=['','/commits?per_page=6','/actions/runs?per_page=8','/pulls?state=open&per_page=8','/branches?per_page=12','/releases?per_page=5'];
+ const endpoints=['','/commits?per_page=6','/actions/runs?per_page=8','/pulls?state=open&per_page=50','/branches?per_page=12','/releases?per_page=5'];
  const results=await Promise.allSettled(endpoints.map(async path=>{const res=await fetch(GH+path,{headers:ghHeaders,cache:'no-store'});if(!res.ok)throw new Error('GitHub API '+res.status+' '+res.statusText);return res.json()}));
  const get=i=>results[i].status==='fulfilled'?results[i].value:null;
  const repo=get(0);
