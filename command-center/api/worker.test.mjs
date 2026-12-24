@@ -35,7 +35,7 @@ test("health is public and reports configuration without exposing secrets", asyn
   const response = await worker.fetch(request("/api/health"), env());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true });
+  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false });
   assert.equal(JSON.stringify(body).includes("test-key"), false);
 });
 
@@ -89,6 +89,51 @@ test("war-room dispatch preserves successful specialist responses", async () => 
     assert.equal(body.failures.length, 0);
     assert.equal(calls, 3);
     assert.equal(runtime.CC_DB.calls.filter(call => call.sql.startsWith("INSERT INTO cc_messages")).length, 4);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("specialists can call read-only GitHub tools and continue with tool results", async () => {
+  const originalFetch = globalThis.fetch;
+  let openaiCalls = 0;
+  let githubCalls = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).startsWith("https://api.github.com/")) {
+      githubCalls += 1;
+      return new Response(JSON.stringify({
+        full_name: "Solomitch27/Myitchell-s-Juice-Joint",
+        description: "Test repository",
+        default_branch: "main",
+        private: false,
+        html_url: "https://github.com/Solomitch27/Myitchell-s-Juice-Joint",
+        updated_at: "2026-12-24T00:00:00Z"
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    openaiCalls += 1;
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.store, false);
+    assert.ok(payload.tools.some(tool => tool.type === "web_search"));
+    assert.ok(payload.tools.some(tool => tool.type === "code_interpreter"));
+    if (openaiCalls === 1) {
+      return new Response(JSON.stringify({
+        output: [{ type: "function_call", call_id: "call_repo_1", name: "github_get_repo", arguments: "{}" }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_repo_1" && item.output.includes("Solomitch27/Myitchell-s-Juice-Joint")));
+    return new Response(JSON.stringify({ output_text: "I inspected the live repository metadata and confirmed its default branch." }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const response = await worker.fetch(request("/api/agents/architect/chat", {
+      method: "POST", headers: ownerHeaders, body: JSON.stringify({ message: "Inspect our repository before advising me." })
+    }), env());
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.match(body.answer, /inspected the live repository/i);
+    assert.equal(openaiCalls, 2);
+    assert.equal(githubCalls, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
