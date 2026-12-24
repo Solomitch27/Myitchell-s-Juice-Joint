@@ -40,6 +40,20 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  // Force all catalog cards through lazy loading so the full-page render cannot hide valid artwork below the fold.
+  const catalogArt = await page.locator("#jj-casino-lobby .jj-game-card .jj-game-art>img").evaluateAll(async images => {
+    const results=[];
+    for (const img of images) {
+      img.loading="eager";
+      img.scrollIntoView({block:"center"});
+      try { await img.decode(); } catch {}
+      results.push({src:img.currentSrc||img.src,loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth});
+    }
+    return results;
+  });
+  const brokenCatalogArt=catalogArt.filter(img=>!img.loaded);
+  if (brokenCatalogArt.length) report.errors.push(name+": "+brokenCatalogArt.length+" of "+catalogArt.length+" catalog artwork images failed to load: "+JSON.stringify(brokenCatalogArt));
+  if (catalogArt.some(img=>!img.src || new URL(img.src,site).origin!==new URL(site).origin)) report.errors.push(name+": all catalog artwork must load from local project assets.");
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
