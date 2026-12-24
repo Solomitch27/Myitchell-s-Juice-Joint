@@ -18,4 +18,27 @@ fs.mkdirSync(outDir,{recursive:true});
   const bytes=fs.statSync(output).size;
   console.log(file,meta.width+"x"+meta.height,"=>",path.relative(root,output),bytes+" bytes");
  }
+ const lobbyDir=path.join(root,"assets","lobby");
+ fs.mkdirSync(lobbyDir,{recursive:true});
+ const lobbyVariants=[
+  ["assets/optimized/neon-couch-lock-lounge.webp","couch-lock.webp",480],
+  ["assets/games/solo-stash/cover.webp","solos-stash.webp",360],
+  ["assets/optimized/neon-christmas-heist-slot-machine-1-.webp","christmas-heist.webp",480],
+  ["assets/optimized/neon-biohazard-slot-machine-interface-1-.webp","bio-hazard.webp",480],
+  ["assets/optimized/snowball-blitz-frostbound-fortune.webp","snowball-blitz.webp",480],
+  ["assets/optimized/midnight-blackjack-emerald-casino-collection.webp","midnight-blackjack.webp",480],
+  ["assets/optimized/myitchell-s-juice-joint-logo.webp","brand-logo.webp",320]
+ ];
+ for(const [source,name,width] of lobbyVariants){
+  const input=path.join(root,source);
+  if(!fs.existsSync(input))throw new Error("Missing source artwork for lobby variant: "+input);
+  const output=path.join(lobbyDir,name);
+  await sharp(input).rotate().resize({width,fit:"inside",withoutEnlargement:true}).webp({quality:76,effort:6,smartSubsample:true}).toFile(output);
+  console.log("Lobby variant",source,"=>",path.relative(root,output),fs.statSync(output).size+" bytes");
+ }
+ const logo=path.join(lobbyDir,"brand-logo.webp");
+ const iconLayer=await sharp(logo).resize({width:56,height:32,fit:"inside",withoutEnlargement:true}).png().toBuffer();
+ const favicon=path.join(lobbyDir,"juice-joint-favicon.webp");
+ await sharp({create:{width:64,height:64,channels:4,background:"#0d0a0e"}}).composite([{input:iconLayer,gravity:"centre"}]).webp({quality:88,effort:6}).toFile(favicon);
+ console.log("Raster favicon",path.relative(root,favicon),fs.statSync(favicon).size+" bytes");
 })().catch(e=>{console.error(e);process.exit(1)});
