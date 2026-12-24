@@ -127,7 +127,7 @@ assert.ok(fs.existsSync("assets/games/solo-stash/symbols/wild.webp"),"Solo's Sta
 assert.ok(multi.includes('symbolPath:"assets/games/solo-stash/symbols/"')&&multi.includes("jj-multi-symbol-image"),"Solo's Stash must render its individual raster symbols rather than a missing atlas");
 assert.ok(css.includes(".jj-multi-symbol-image"),"raster slot symbols must have responsive cabinet styling");
 
-assert.ok(app.includes("WELCOME TO THE <em>MIDNIGHT LOUNGE</em>")&&app.includes("jj-category-tabs")&&app.includes('data-filter="Recently Played"'),"home lobby must restore its branded welcome hero and game discovery filters");
+assert.ok(app.includes('class="jj-hero-heading"')&&app.includes("jj-category-tabs")&&app.includes('data-filter="Recently Played"'),"home lobby must render its semantic lounge heading and game discovery filters");
 assert.ok(css.includes("assets/optimized/moody-luxurious-speakeasy-lounge.webp")&&css.includes(".jj-hero-stamp")&&css.includes(".jj-compact-wallet")&&css.includes("background:linear-gradient(145deg,#203b2d,#14241c)"),"lobby must use the approved lounge hero art, rich cards and green wallet treatment");
 assert.ok(css.includes("#jj-mobile-nav{position:fixed!important")&&css.includes("bottom:0;display:flex!important")&&css.includes("#jj-top-nav{display:flex!important"),"desktop top navigation and persistent mobile bottom navigation must be visible");
 assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important")&&css.includes("#jj-featured-games .jj-game-info{display:flex!important"),"game cards must show artwork, title, details and actions instead of tiny cropped squares");

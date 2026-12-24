@@ -63,12 +63,13 @@ window.JJ_GAMES = [
     name: "Snowball Blitz",
     category: "Slots",
     type: "5×3 • FREE SPINS • MAX 500×",
-    rows: 5,
+    rows: 3,
     cols: 5,
-    status: "coming-soon",
+    status: "live",
+    demo: true,
     image: "assets/lobby/snowball-blitz.webp?v=20261224-lobby-thumb1",
     chip: "assets/lobby/chips/snowball-blitz.webp?v=20261224-chip-thumb1",
-    description: "A winter storm of expanding features and virtual-credit multipliers.",
+    description: "Match 3+ winter symbols anywhere. Three Scatters trigger 10 Free Spins with 2× wins; Wild substitutes for the best-paying symbol.",
     featured: true
   },
   {

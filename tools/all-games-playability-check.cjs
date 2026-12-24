@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 const site=process.env.SITE_URL||"https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
 fs.mkdirSync("artifacts",{recursive:true});
 const report={site,checks:[],errors:[]};
-const liveGames=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","midnight-blackjack"];
+const liveGames=["couch-lock","solos-stash","christmas-heist","snowball-blitz","bio-hazard-1000","midnight-blackjack"];
 async function waitForBuild(){
  const html=fs.readFileSync("index.html","utf8");
  const versions=["js/games.js","js/wallet.js","js/multi-slot-demo.js","js/demo-slot.js","js/blackjack.js"].map(p=>html.match(new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\?v=([^\"]+)"))?.[1]);
@@ -93,19 +93,26 @@ async function waitForBuild(){
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    if(id==="christmas-heist")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.13;});
+   if(id==="snowball-blitz")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.01;});
    await page.locator("#jj-multi-spin").click();
    let holdTriggered=false;
    if(id==="christmas-heist"){
     await page.waitForFunction(()=>{const p=document.querySelector("#jj-bonus-stage");return p&&!p.hidden&&p.textContent.includes("HOLD & WIN");},undefined,{timeout:10000});
     holdTriggered=true;
    }
+   let freeSpinsCompleted=false;
+   if(id==="snowball-blitz"){
+    await page.waitForFunction(()=>{const p=document.querySelector("#jj-bonus-stage");return p&&!p.hidden&&p.textContent.includes("FREE SPINS COMPLETE");},undefined,{timeout:30000});
+    freeSpinsCompleted=true;
+   }
    const closeSelector=id==="couch-lock"?".jj-couch-lobby":"[data-multi-close]";
    const closeBlocked=await page.locator("#jj-multi-cabinet "+closeSelector).isDisabled();
    if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
-   if(id==="christmas-heist")await page.evaluate(()=>{Math.random=window.__jjQARandom;delete window.__jjQARandom;});
+   if(id==="christmas-heist"||id==="snowball-blitz")await page.evaluate(()=>{Math.random=window.__jjQARandom;delete window.__jjQARandom;});
    const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered()}));
    if(id==="christmas-heist"&&!holdTriggered)report.errors.push(id+": deterministic Gift trigger did not open Hold & Win");
+   if(id==="snowball-blitz"&&!freeSpinsCompleted)report.errors.push(id+": three or more Scatters did not complete 10 Free Spins");
    if(first.spins!==1||first.cells!==expected||first.totalWagered<=beforeWagered)report.errors.push(id+": first spin did not settle, wager ledger did not increase, or board geometry is wrong");
    if(id==="solos-stash"){
     const symbolAssets=await page.locator("#jj-multi-reels .jj-multi-symbol-image").evaluateAll(images=>images.map(image=>({src:image.getAttribute("src"),loaded:image.complete&&image.naturalWidth>0})));
