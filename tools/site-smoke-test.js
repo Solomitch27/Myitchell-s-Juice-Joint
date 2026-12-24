@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
-const css=read("css/style.css"),index=read("index.html");
+const css=read("css/style.css"),index=read("index.html"),responsiveShell=read("css/lounge-responsive-chat-brand-pass.css");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 assert.ok(index.includes('id="jj-lounge-banner"')&&index.includes('Enter the Casino'),"initial HTML must contain the lobby hero shell");
@@ -275,6 +275,7 @@ assert.ok(pitbossApp.includes("separate server seed panel above can verify seed 
 console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
 
 assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
+assert.ok(responsiveShell.includes("@media (min-width:901px) and (max-width:1050px)")&&responsiveShell.includes("grid-template-columns:200px minmax(360px,1fr) 260px!important"),"tablet landscape must preserve readable 200px navigation and 260px chat rails");
 const block1Css=read("css/lounge-block1-responsive-type.css");
 assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
