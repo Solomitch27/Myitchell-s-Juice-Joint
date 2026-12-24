@@ -41,4 +41,21 @@ fs.mkdirSync(outDir,{recursive:true});
  const favicon=path.join(lobbyDir,"juice-joint-favicon.webp");
  await sharp({create:{width:64,height:64,channels:4,background:"#0d0a0e"}}).composite([{input:iconLayer,gravity:"centre"}]).webp({quality:88,effort:6}).toFile(favicon);
  console.log("Raster favicon",path.relative(root,favicon),fs.statSync(favicon).size+" bytes");
+ const chipDir=path.join(lobbyDir,"chips");
+ fs.mkdirSync(chipDir,{recursive:true});
+ const chipVariants=[
+  ["couch-lock.webp","couch-lock.webp"],
+  ["solos-stash.webp","solos-stash.webp"],
+  ["christmas-heist.webp","christmas-heist.webp"],
+  ["bio-hazard.webp","bio-hazard.webp"],
+  ["snowball-blitz.webp","snowball-blitz.webp"],
+  ["midnight-blackjack.webp","midnight-blackjack.webp"]
+ ];
+ for(const [source,name] of chipVariants){
+  const input=path.join(root,"assets","chips",source);
+  if(!fs.existsSync(input))throw new Error("Missing source chip emblem: "+input);
+  const output=path.join(chipDir,name);
+  await sharp(input).resize({width:96,height:96,fit:"inside",withoutEnlargement:true}).webp({quality:72,effort:6,smartSubsample:true}).toFile(output);
+  console.log("Compact chip",source,"=>",path.relative(root,output),fs.statSync(output).size+" bytes");
+ }
 })().catch(e=>{console.error(e);process.exit(1)});
