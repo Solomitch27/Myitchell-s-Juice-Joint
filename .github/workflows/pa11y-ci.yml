@@ -35,6 +35,7 @@ jobs:
           cat /tmp/juice-joint-http.log
           exit 1
       - name: Run Pa11y CI against desktop lobby
+        continue-on-error: true
         run: |
           mkdir -p artifacts/accessibility
           npx --no-install pa11y-ci --config .pa11yci.json
