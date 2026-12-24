@@ -60,7 +60,7 @@ async function waitForBuild(){
    await page.waitForFunction(()=>document.querySelector("#jj-bj-hit").disabled&&document.querySelector("#jj-bj-stand").disabled,undefined,{timeout:5000});
    if(!await page.locator("#jj-bj-deal").isDisabled()){
     // Deterministic second hand guarantees a two-card hand and reproducible double-down.
-    await page.evaluate(()=>{window.__jjBJQARandom=Math.random;Math.random=()=>0;});
+    await page.evaluate(()=>{window.__jjBJQARandom=Math.random;Math.random=()=>0.999999;});
     await page.locator("#jj-bj-deal").click();
     await page.waitForFunction(()=>document.querySelectorAll("#jj-bj-player-cards .jj-bj-card").length===2,undefined,{timeout:10000});
     if(!await page.locator("#jj-bj-double").isDisabled()){await page.locator("#jj-bj-double").click();actions.doubleDown=true;}
