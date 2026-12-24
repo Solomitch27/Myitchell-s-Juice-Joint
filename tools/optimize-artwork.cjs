@@ -37,6 +37,21 @@ fs.mkdirSync(outDir,{recursive:true});
   await sharp(input).rotate().resize({width,fit:"inside",withoutEnlargement:true}).webp({quality:76,effort:6,smartSubsample:true}).toFile(output);
   console.log("Lobby variant",source,"=>",path.relative(root,output),fs.statSync(output).size+" bytes");
  }
+ const lobbySmallVariants=[
+  ["assets/optimized/neon-couch-lock-lounge.webp","couch-lock-320.webp"],
+  ["assets/games/solo-stash/cover.webp","solos-stash-320.webp"],
+  ["assets/optimized/neon-christmas-heist-slot-machine-1-.webp","christmas-heist-320.webp"],
+  ["assets/optimized/neon-biohazard-slot-machine-interface-1-.webp","bio-hazard-320.webp"],
+  ["assets/optimized/snowball-blitz-frostbound-fortune.webp","snowball-blitz-320.webp"],
+  ["assets/optimized/midnight-blackjack-emerald-casino-collection.webp","midnight-blackjack-320.webp"]
+ ];
+ for(const [source,name] of lobbySmallVariants){
+  const input=path.join(root,source);
+  if(!fs.existsSync(input))throw new Error("Missing source artwork for responsive lobby variant: "+input);
+  const output=path.join(lobbyDir,name);
+  await sharp(input).rotate().resize({width:320,fit:"inside",withoutEnlargement:true}).webp({quality:74,effort:6,smartSubsample:true}).toFile(output);
+  console.log("Responsive lobby variant",source,"=>",path.relative(root,output),fs.statSync(output).size+" bytes");
+ }
  const logo=path.join(lobbyDir,"brand-logo.webp");
  const iconLayer=await sharp(logo).resize({width:56,height:32,fit:"inside",withoutEnlargement:true}).png().toBuffer();
  const favicon=path.join(lobbyDir,"juice-joint-favicon.webp");
