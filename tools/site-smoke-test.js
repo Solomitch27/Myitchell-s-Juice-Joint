@@ -276,6 +276,7 @@ console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce 
 
 assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
 assert.ok(responsiveShell.includes("@media (min-width:901px) and (max-width:1050px)")&&responsiveShell.includes("grid-template-columns:200px minmax(360px,1fr) 260px!important"),"tablet landscape must preserve readable 200px navigation and 260px chat rails");
+assert.ok(!css.includes("#jj-chat-panel{display:none}"),"obsolete tablet shell must not hide the chat rail before responsive layout rules run");
 const block1Css=read("css/lounge-block1-responsive-type.css");
 assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
