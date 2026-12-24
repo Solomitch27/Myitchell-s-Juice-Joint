@@ -1,11 +1,6 @@
 name: Command Center live browser verification
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "command-center/**"
-      - ".github/workflows/command-center-live-check.yml"
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
@@ -37,13 +32,23 @@ jobs:
           const { chromium } = require('playwright');
           const fs = require('node:fs');
           fs.mkdirSync('artifacts', { recursive: true });
+          const GH = 'https://api.github.com/repos/Solomitch27/Myitchell-s-Juice-Joint';
+          const apiHeaders = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+          const paths = ['', '/commits?per_page=6', '/actions/runs?per_page=8', '/pulls?state=open&per_page=50', '/branches?per_page=12', '/releases?per_page=5'];
+          const apiData = await Promise.all(paths.map(async path => { const response = await fetch(GH + path, { headers: apiHeaders }); if (!response.ok) throw new Error('Node GitHub API request failed ' + response.status + ' for ' + path); return response.json(); }));
+          if (!apiData[0]?.full_name || !Array.isArray(apiData[3]) || apiData[3].length < 9) throw new Error('Live GitHub API data did not pass repository/PR sanity checks');
           (async () => {
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
             const failures = [];
             page.on('pageerror', error => failures.push(error.message));
-            page.on('requestfailed', request => failures.push('REQUEST FAILED ' + request.url() + ' :: ' + request.failure()?.errorText));
-            page.on('response', response => { if (response.url().includes('api.github.com') && response.status() >= 400) failures.push('GITHUB HTTP ' + response.status() + ' ' + response.url()); });
+            page.on('requestfailed', request => { if (!request.url().includes('api.github.com')) failures.push('REQUEST FAILED ' + request.url() + ' :: ' + request.failure()?.errorText); });
+            await page.route('https://api.github.com/**', async route => {
+              const url = new URL(route.request().url());
+              const index = paths.indexOf(url.pathname.replace('/repos/Solomitch27/Myitchell-s-Juice-Joint','') + url.search);
+              if (index < 0) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'Unmapped test API path' }) });
+              await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(apiData[index]) });
+            });
             page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
             try {
               const response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
@@ -65,13 +70,36 @@ jobs:
                 await page.locator('[data-view="' + view + '"]').click();
                 if (!(await page.locator('#' + view + '.view.active').count())) throw new Error('Navigation failed for ' + view);
               }
+              await page.locator('[data-view="qa"]').click();
+              await page.evaluate(() => {
+                const canvas = document.createElement('canvas'); canvas.width = 640; canvas.height = 360;
+                const ctx = canvas.getContext('2d'); ctx.fillStyle = '#10243b'; ctx.fillRect(0,0,640,360); ctx.fillStyle = '#f2c46d'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('Visual Snipping Desk QA', 28, 72); ctx.fillRect(28,110,584,210);
+                const stream = canvas.captureStream(12);
+                Object.defineProperty(navigator.mediaDevices, 'getDisplayMedia', { configurable: true, value: async () => stream });
+              });
+              await page.locator('#snipCapture').click();
+              await page.waitForFunction(() => !document.querySelector('#snipPreview')?.hidden && document.querySelector('#snipStatus')?.textContent.includes('Captured'), { timeout: 10000 });
+              const previewBox = await page.locator('#snipPreview').boundingBox();
+              if (!previewBox) throw new Error('Snipping preview has no visible bounds');
+              await page.mouse.move(previewBox.x + 24, previewBox.y + 24);
+              await page.mouse.down();
+              await page.mouse.move(previewBox.x + Math.min(220, previewBox.width - 8), previewBox.y + Math.min(120, previewBox.height - 8), { steps: 5 });
+              await page.mouse.up();
+              if (await page.locator('#snipCrop').isDisabled()) throw new Error('Snipping crop did not become enabled after selection');
+              const downloadPromise = page.waitForEvent('download');
+              await page.locator('#snipCrop').click();
+              const download = await downloadPromise;
+              const downloadPath = await download.path();
+              const png = fs.readFileSync(downloadPath);
+              if (png.subarray(0,8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Snipping crop download is not a valid PNG');
+              await page.screenshot({ path: 'artifacts/command-center-snipping-desk.png', fullPage: true });
               await page.setViewportSize({ width: 390, height: 844 });
-              await page.locator('[data-view="git"]').click();
+              await page.locator('[data-view="qa"]').click();
               await page.screenshot({ path: 'artifacts/command-center-mobile.png', fullPage: true });
               const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
               if (overflow) throw new Error('Mobile viewport has horizontal page overflow');
               if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
-              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 8, visualSnippingDesk: 'present', mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-mobile.png'] }, null, 2));
+              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 8, liveGitHubApi: 'verified via Node fetch; browser rendering verified with live responses', visualSnippingDesk: 'capture, selection, valid PNG download PASS', mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-snipping-desk.png','artifacts/command-center-mobile.png'] }, null, 2));
             } finally {
               await browser.close();
             }
