@@ -1,6 +1,11 @@
 name: Command Center live browser verification
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "command-center/**"
+      - ".github/workflows/command-center-live-check.yml"
   workflow_run:
     workflows: ["pages build and deployment"]
     types: [completed]
@@ -58,7 +63,13 @@ jobs:
             }, { paths, data: apiData });
             page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
             try {
-              const response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
+              let response;
+              for (let attempt = 0; attempt < 12; attempt++) {
+                response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
+                if (response && response.ok() && await page.locator('#snipCapture').count()) break;
+                if (attempt === 11) throw new Error('Published Command Center did not expose the new Snipping Desk after 2 minutes; last HTTP status: ' + (response && response.status()));
+                await page.waitForTimeout(10000);
+              }
               if (!response || !response.ok()) throw new Error('Published page HTTP response was not successful: ' + (response && response.status()));
               if (!(await page.title()).includes('Solomitch')) throw new Error('Unexpected page title');
               await page.screenshot({ path: 'artifacts/command-center-desktop.png', fullPage: true });
