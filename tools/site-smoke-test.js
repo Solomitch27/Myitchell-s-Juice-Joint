@@ -285,6 +285,19 @@ assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repea
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
 
-const sourceFiles=["index.html","js/app.js","js/games.js","js/navigation.js","js/lounge-chat.js","js/game-art.js","js/multi-slot-demo.js","css/style.css"];
-for(const path of sourceFiles){const source=read(path).toLowerCase();assert.ok(!source.includes(".svg")&&!source.includes("<svg")&&!source.includes("image/svg+xml")&&!source.includes("data:image/svg"),"SVG reference or inline SVG remains in "+path);}
-console.log("Raster-only source check passed for the primary app shell and game UI.");
+function collectSourceFiles(dir){
+  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
+    if(entry.name==="node_modules"||entry.name===".git"||entry.name==="dist")return [];
+    const path=require("node:path").join(dir,entry.name);
+    if(entry.isDirectory())return collectSourceFiles(path);
+    return /\\.(?:html|css|js|mjs|cjs)$/i.test(entry.name)?[path]:[];
+  });
+}
+const svgPath=[".","s","v","g"].join(""),svgTag="<"+"svg",svgMime=["image/","svg","+xml"].join("");
+const sourceFiles=collectSourceFiles(".");
+for(const path of sourceFiles){
+  if(path==="tools/site-smoke-test.js")continue;
+  const source=read(path).toLowerCase();
+  assert.ok(!source.includes(svgPath)&&!source.includes(svgTag)&&!source.includes(svgMime),"SVG reference or inline SVG remains in "+path);
+}
+console.log("Raster-only source check passed across "+sourceFiles.length+" HTML/CSS/JS source files.");
