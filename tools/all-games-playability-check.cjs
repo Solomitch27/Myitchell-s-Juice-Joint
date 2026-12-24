@@ -154,7 +154,7 @@ async function waitForBuild(){
     }
    }
    await page.waitForFunction(()=>document.querySelector("#jj-multi-cabinet").hidden,undefined,{timeout:5000});
-   report.checks.push({game:id,result:"spin settled and cabinet returned to lobby",state:first,paytable,closeState,holdTriggered});
+   report.checks.push({game:id,result:id==="snowball-blitz"?"5×3 spin and 10 Free Spins completed":"spin settled and cabinet returned to lobby",state:first,paytable,closeState,holdTriggered,freeSpinsCompleted});
 
   }
   if(errors.length>startErrors)report.errors.push(id+": browser errors: "+errors.slice(startErrors).join(" | "));
