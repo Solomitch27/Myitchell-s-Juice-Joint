@@ -2,7 +2,7 @@ name: Full tab browser audit
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
     paths:
       - "index.html"
       - "js/**"
