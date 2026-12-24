@@ -95,9 +95,9 @@
     return {wager,base:base.total,scatterAward,bonus,return:Math.min(base.total+scatterAward+bonus.payout,CONFIG.maxWin*bet),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
   }
   function simulate({spins=100000,seed=20261220,bet=1,ante=false}={}){
-    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,hits=0,features=0,freeSpins=0,cascades=0,maxWin=0,stickyMultiplierTotal=0;
-    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;maxWin=Math.max(maxWin,r.return);}
-    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn:base+scatter+bonus,rtp:(base+scatter+bonus)/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin};
+    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,totalReturn=0,hits=0,features=0,freeSpins=0,cascades=0,maxWin=0,stickyMultiplierTotal=0;
+    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;totalReturn+=r.return;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;maxWin=Math.max(maxWin,r.return);}
+    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn,rtp:totalReturn/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin};
   }
   function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.8:1)}={}){
     const rng=mulberry32(seed);let wagered=features*costMultiplier*bet,returned=0,spins=0,hits=0,retriggers=0,maxWin=0,stickyMultiplierTotal=0;
