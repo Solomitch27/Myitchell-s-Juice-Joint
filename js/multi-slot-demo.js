@@ -32,7 +32,7 @@
       spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
-      min:3, cluster:false, description:"Match three or more winter symbols anywhere. Three or more Scatter symbols trigger 10 Free Spins with 2× wins. Wild substitutes for the best-paying symbol. 500× maximum win."
+      min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
     },
     "snowball-blitz": {
       title:"SNOWBALL BLITZ", subtitle:"5 × 3 • FROSTBOUND FORTUNE",
