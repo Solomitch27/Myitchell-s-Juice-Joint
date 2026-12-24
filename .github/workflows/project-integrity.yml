@@ -78,6 +78,15 @@ jobs:
           print(f"Zero-SVG policy passed: {len(svg_masters)} SVG files and {len(references)} active source references.")
           print("All six main lobby heroes are present raster WebP assets.")
           PY
+      - name: Enforce locally hosted runtime artwork
+        run: node tools/runtime-asset-audit.cjs
+      - name: Upload runtime artwork audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-asset-audit-${{ github.sha }}
+          path: artifacts/runtime-asset-audit.json
+          retention-days: 14
       - name: Audit stylesheet cascade and duplicate selectors
         run: node tools/css-cascade-audit.cjs
       - name: Upload CSS cascade audit report
