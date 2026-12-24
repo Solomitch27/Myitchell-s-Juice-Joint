@@ -59,3 +59,10 @@
 }
 
 #warroom .war-task-result{border-left:2px solid var(--lime);padding:9px 11px;background:#101f1a;border-radius:8px;color:#d7f5c5;font-size:12px;}
+
+#warroom .war-proposals{display:grid;gap:10px}
+#warroom .war-proposal{border:1px solid #3b4b63;border-radius:12px;padding:12px;background:#0b1422;min-width:0}
+#warroom .war-proposal-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#warroom .war-proposal pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#070d16;border:1px solid #263750;border-radius:9px;padding:10px;font:11px/1.5 ui-monospace,monospace;color:#d5e4f5}
+#warroom .war-proposal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#warroom .war-proposal a{color:var(--cyan)}
