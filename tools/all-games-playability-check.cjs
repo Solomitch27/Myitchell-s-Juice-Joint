@@ -95,6 +95,9 @@ async function waitForBuild(){
    if(id==="christmas-heist")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.13;});
    if(id==="snowball-blitz")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.01;});
    await page.locator("#jj-multi-spin").click();
+   const closeSelector=id==="couch-lock"?".jj-couch-lobby":"[data-multi-close]";
+   const closeBlocked=await page.locator("#jj-multi-cabinet "+closeSelector).isDisabled();
+   if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    let holdTriggered=false;
    if(id==="christmas-heist"){
     await page.waitForFunction(()=>{const p=document.querySelector("#jj-bonus-stage");return p&&!p.hidden&&p.textContent.includes("HOLD & WIN");},undefined,{timeout:10000});
@@ -105,9 +108,6 @@ async function waitForBuild(){
     await page.waitForFunction(()=>{const p=document.querySelector("#jj-bonus-stage");return p&&!p.hidden&&p.textContent.includes("FREE SPINS COMPLETE");},undefined,{timeout:30000});
     freeSpinsCompleted=true;
    }
-   const closeSelector=id==="couch-lock"?".jj-couch-lobby":"[data-multi-close]";
-   const closeBlocked=await page.locator("#jj-multi-cabinet "+closeSelector).isDisabled();
-   if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
    if(id==="christmas-heist"||id==="snowball-blitz")await page.evaluate(()=>{Math.random=window.__jjQARandom;delete window.__jjQARandom;});
    const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered()}));
