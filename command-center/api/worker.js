@@ -114,6 +114,10 @@ const AGENT_TOOLS = [
     strict: true, parameters: { type: "object", properties: { path: { type: "string" }, ref: { type: "string" } }, required: ["path", "ref"], additionalProperties: false }
   },
   {
+    type: "function", name: "github_propose_file_change", description: "Prepare a code-change proposal for the owner to review. This does not commit anything. Only propose files under command-center/. Never propose casino files, workflows, secrets, deployment configuration, or production changes.",
+    strict: true, parameters: { type: "object", properties: { agent_id: { type: "string", enum: ["architect", "builder", "sentinel"] }, title: { type: "string" }, path: { type: "string" }, commit_message: { type: "string" }, content: { type: "string" } }, required: ["agent_id", "title", "path", "commit_message", "content"], additionalProperties: false }
+  },
+  {
     type: "function", name: "browser_research", description: "Use the TinyFish real-browser agent to inspect a public HTTPS website and report what it sees. This is a real browser session. Keep it read-only: do not log in, submit forms, purchase, post, delete, change account settings, deploy, commit, or publish. Use only when live page inspection is needed.",
     strict: true, parameters: { type: "object", properties: { url: { type: "string" }, goal: { type: "string" } }, required: ["url", "goal"], additionalProperties: false }
   }
@@ -164,6 +168,21 @@ async function runAgentTool(env, name, args) {
     const content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     return { path: data.path, size: data.size, content: content.slice(0, 80000), truncated: content.length > 80000 };
   }
+  if (name === "github_propose_file_change") {
+    const agentId = cleanText(args.agent_id, 24);
+    const title = cleanText(args.title, 120);
+    const path = cleanText(args.path, 300).replace(/^\\/+/, "");
+    const commitMessage = cleanText(args.commit_message, 140);
+    const content = typeof args.content === "string" ? args.content : "";
+    if (!["architect", "builder", "sentinel"].includes(agentId) || !title || !commitMessage) throw new Error("A specialist, proposal title, and commit message are required.");
+    if (!path.startsWith("command-center/") || path.split("/").some(part => part === "..") || path.includes(".github/") || path.includes("wrangler.toml")) throw new Error("Proposals are restricted to non-deployment files under command-center/."); 
+    if (!content || new TextEncoder().encode(content).byteLength > 45000) throw new Error("Proposal content must be between 1 byte and 45 KB.");
+    const branch = cleanText(env.GITHUB_WRITE_BRANCH || "feat/command-center-agent-war-room", 120);
+    const created = await env.CC_DB.prepare("INSERT INTO cc_change_proposals(agent_id,title,path,branch,commit_message,content,status) VALUES(?,?,?,?,?,?,'pending')")
+      .bind(agentId, title, path, branch, commitMessage, content).run();
+    await recordActivity(env, "change-proposed", agentId, "Agent proposed a code change for owner review: " + title);
+    return { proposal_id: created.meta?.last_row_id, title, path, branch, status: "pending-owner-approval" };
+  }
   if (name === "browser_research") {
     if (!env.TINYFISH_API_KEY) throw new Error("TinyFish browser access is not configured. Add TINYFISH_API_KEY as a Cloudflare Worker secret.");
     const url = safePublicHttpsUrl(args.url);
@@ -195,7 +214,7 @@ async function askOpenAI(env, instructions, input) {
       headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: env.OPENAI_MODEL || "gpt-6.3-astra",
-        instructions: instructions + "\n\nYou have real read-only tools. Inspect the repository before making claims about its files. Use browser_research only when live website inspection materially helps. Never claim you changed files, ran tests, or deployed. Clearly report tool failures and missing credentials. Tool calls are limited to four per response.",
+        instructions: instructions + "\n\nYou have real research and repository tools. Inspect the repository before making claims about its files. You may draft code proposals only under command-center/ using github_propose_file_change; proposals are not commits and require explicit owner approval in the dashboard. Never propose casino files, deployment workflows, secrets, or production changes. Use browser_research only when live website inspection materially helps. Never claim you changed files, ran tests, or deployed. Clearly report tool failures and missing credentials. Tool calls are limited to four per response.",
         input: conversation,
         tools: [...AGENT_TOOLS, { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
         tool_choice: toolCallsUsed >= 4 ? "none" : "auto",
