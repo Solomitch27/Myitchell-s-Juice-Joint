@@ -108,7 +108,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
   if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
   const navGeometry = await page.locator("#jj-mobile-nav .jj-mobile-tab").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,width:r.width,y:r.y,height:r.height}}));
-  if (compact && (navGeometry.length!==5 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": five navigation emblems must occupy one left-to-right row.");
+  if (compact && (navGeometry.length!==6 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": all six navigation destinations must occupy one left-to-right row.");
   if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
