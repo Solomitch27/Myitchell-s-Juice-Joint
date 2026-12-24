@@ -114,7 +114,7 @@ assert.ok(css.includes("jj-vip-track")||read("css/style.css").includes("jj-vip-t
 assert.ok(read("js/app.js").includes("THREE SPOTS · ROTATING FLOOR PICKS")&&read("js/app.js").includes("id=\"jj-casino-lobby\"")&&read("js/app.js").includes("jj-full-floor"),"home must show three rotating featured picks plus the complete six-game casino lobby");
 assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop featured lobby must use a balanced three-column grid");
 assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock"),"Couch Lock cabinet header must not inject a separate lobby chip into the game header");
-assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("couch-lock-cabinet.png"),"Couch Lock must use the supplied cabinet art as the responsive game surround");
+assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("assets/optimized/neon-couch-lock-lounge.webp"),"Couch Lock must use the supplied local raster cabinet artwork as the responsive game surround");
 assert.ok(css.includes(".jj-couch-cabinet-art")&&css.includes("object-fit:cover"),"Couch Lock must use its supplied cabinet art responsively without stretching on mobile");
 
 assert.ok(fs.existsSync("assets/symbols/couch-lock-real-art.webp"),"Couch Lock must use its raster symbol atlas");
