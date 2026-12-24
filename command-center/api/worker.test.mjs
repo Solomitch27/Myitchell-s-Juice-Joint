@@ -35,7 +35,7 @@ test("health is public and reports configuration without exposing secrets", asyn
   const response = await worker.fetch(request("/api/health"), env());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false });
+  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false });
   assert.equal(JSON.stringify(body).includes("test-key"), false);
 });
 
@@ -134,6 +134,48 @@ test("specialists can call read-only GitHub tools and continue with tool results
     assert.match(body.answer, /inspected the live repository/i);
     assert.equal(openaiCalls, 2);
     assert.equal(githubCalls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("agents can draft a Command Center change proposal without committing it", async () => {
+  const originalFetch = globalThis.fetch;
+  let openaiCalls = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    openaiCalls += 1;
+    const payload = JSON.parse(options.body);
+    if (openaiCalls === 1) {
+      assert.ok(payload.tools.some(tool => tool.name === "github_propose_file_change"));
+      return new Response(JSON.stringify({
+        output: [{
+          type: "function_call",
+          call_id: "call_proposal_1",
+          name: "github_propose_file_change",
+          arguments: JSON.stringify({
+            agent_id: "builder",
+            title: "Improve War Room helper copy",
+            path: "command-center/war-room.js",
+            commit_message: "Improve War Room helper copy",
+            content: "// proposed change"
+          })
+        }]
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_proposal_1" && item.output.includes("pending-owner-approval")));
+    return new Response(JSON.stringify({ output_text: "I drafted a proposal. It has not been committed; owner approval is required." }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const runtime = env();
+    const response = await worker.fetch(request("/api/agents/builder/chat", {
+      method: "POST", headers: ownerHeaders, body: JSON.stringify({ message: "Prepare a small UI improvement." })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.match(body.answer, /not been committed/i);
+    assert.equal(runtime.CC_DB.calls.filter(call => call.sql.startsWith("INSERT INTO cc_change_proposals")).length, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
