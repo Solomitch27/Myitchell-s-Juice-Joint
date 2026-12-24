@@ -11,7 +11,7 @@ window.JJ_GAMES = [
     cols: 7,
     status: "live",
     demo: true,
-    image: "assets/optimized/neon-couch-lock-lounge.webp?v=20261223-couch-lock-hero1",
+    image: "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/couch-lock.webp?v=20261223-dedicated-chip-webp1",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
@@ -25,7 +25,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "live",
     demo: true,
-    image: "assets/games/solo-stash/cover.webp?v=20261223-original-extract1",
+    image: "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/solos-stash.webp?v=20261223-dedicated-chip-webp1",
     description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
     featured: true
@@ -39,7 +39,7 @@ window.JJ_GAMES = [
     cols: 3,
     status: "live",
     demo: true,
-    image: "assets/optimized/neon-christmas-heist-slot-machine-1-.webp?v=20261223-art-audit1",
+    image: "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/christmas-heist.webp?v=20261223-dedicated-chip-webp1",
     description: "A cinematic North Pole vault job with loot symbols and a respin Hold & Win vault bonus.",
     featured: true
@@ -53,7 +53,7 @@ window.JJ_GAMES = [
     cols: 6,
     status: "live",
     demo: true,
-    image: "assets/optimized/neon-biohazard-slot-machine-interface-1-.webp?v=20261223-art-audit1",
+    image: "assets/lobby/bio-hazard.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/bio-hazard.webp?v=20261223-dedicated-chip-webp1",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
@@ -66,7 +66,7 @@ window.JJ_GAMES = [
     rows: 5,
     cols: 5,
     status: "coming-soon",
-    image: "assets/optimized/snowball-blitz-frostbound-fortune.webp?v=20261223-art-audit1",
+    image: "assets/lobby/snowball-blitz.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/snowball-blitz.webp?v=20261223-dedicated-chip-webp1",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
@@ -78,7 +78,7 @@ window.JJ_GAMES = [
     type: "Blackjack",
     status: "live",
     demo: true,
-    image: "assets/optimized/midnight-blackjack-emerald-casino-collection.webp?v=20261223-art-audit1",
+    image: "assets/lobby/midnight-blackjack.webp?v=20261224-lobby-thumb1",
     chip: "assets/chips/midnight-blackjack.webp?v=20261223-dedicated-chip-webp1",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: true
