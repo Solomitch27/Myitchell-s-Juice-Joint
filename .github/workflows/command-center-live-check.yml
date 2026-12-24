@@ -129,7 +129,7 @@ jobs:
               const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
               if (overflow) throw new Error('Mobile viewport has horizontal page overflow');
               if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
-              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 9, ownerAndOperationsNavigation: 'PASS', analyticsBeaconSetup: 'PASS'; liveGitHubApi: 'verified via Node fetch; browser rendering verified with live responses', visualSnippingDesk: 'capture, full-image PNG, crop selection, valid PNG download PASS';, mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-snipping-desk.png','artifacts/command-center-mobile.png'] }, null, 2));
+              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 9, ownerAndOperationsNavigation: 'PASS', analyticsBeaconSetup: 'PASS', liveGitHubApi: 'verified via Node fetch; browser rendering verified with live responses', visualSnippingDesk: 'capture, full-image PNG, crop selection, valid PNG download PASS', mobileViewport: '390x844', browserErrors: 0, screenshots: ['artifacts/command-center-desktop.png','artifacts/command-center-snipping-desk.png','artifacts/command-center-mobile.png'] }, null, 2));
             } finally {
               await browser.close();
             }
