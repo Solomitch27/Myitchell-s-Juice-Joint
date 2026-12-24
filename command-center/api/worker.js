@@ -267,7 +267,7 @@ async function commitApprovedProposal(env, proposal) {
   if (!env.GITHUB_TOKEN) throw new Error("GitHub write token is not configured as a Worker secret.");
   const expectedBranch = cleanText(env.GITHUB_WRITE_BRANCH || "feat/command-center-agent-war-room", 120);
   if (proposal.branch !== expectedBranch) throw new Error("Proposal branch does not match the approved Command Center feature branch.");
-  const path = cleanText(proposal.path, 300).replace(/^\\/+/, "");
+  const path = cleanText(proposal.path, 300).replace(/^\/+/, "");
   if (!path.startsWith("command-center/") || path.split("/").some(part => part === "..") || path.includes(".github/") || path.endsWith("wrangler.toml")) {
     throw new Error("Approved changes are restricted to non-deployment files under command-center/.");
   }
