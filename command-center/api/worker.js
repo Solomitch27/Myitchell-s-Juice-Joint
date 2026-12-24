@@ -197,9 +197,10 @@ async function askOpenAI(env, instructions, input) {
         model: env.OPENAI_MODEL || "gpt-6.3-astra",
         instructions: instructions + "\n\nYou have real read-only tools. Inspect the repository before making claims about its files. Use browser_research only when live website inspection materially helps. Never claim you changed files, ran tests, or deployed. Clearly report tool failures and missing credentials. Tool calls are limited to four per response.",
         input: conversation,
-        tools: AGENT_TOOLS,
+        tools: [...AGENT_TOOLS, { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
         tool_choice: toolCallsUsed >= 4 ? "none" : "auto",
-        max_output_tokens: 1200,
+        max_tool_calls: 4,
+        max_output_tokens: 1400,
         store: false
       })
     });
@@ -209,17 +210,20 @@ async function askOpenAI(env, instructions, input) {
     if (!calls.length) break;
     conversation.push(...data.output);
     for (const call of calls) {
-      if (toolCallsUsed >= 4) break;
-      toolCallsUsed += 1;
       let output;
-      try {
-        const args = JSON.parse(call.arguments || "{}");
-        const resultValue = await runAgentTool(env, call.name, args);
-        output = JSON.stringify({ ok: true, result: resultValue });
-        await recordActivity(env, "agent-tool", "owner", "Agent used read-only tool: " + call.name + ".");
-      } catch (error) {
-        output = JSON.stringify({ ok: false, error: error?.message || "Tool failed." });
-        await recordActivity(env, "agent-tool-error", "owner", "Agent tool failed: " + call.name + ".");
+      if (toolCallsUsed >= 4) {
+        output = JSON.stringify({ ok: false, error: "This response reached its four-call tool budget. Continue with the evidence already gathered." });
+      } else {
+        toolCallsUsed += 1;
+        try {
+          const args = JSON.parse(call.arguments || "{}");
+          const resultValue = await runAgentTool(env, call.name, args);
+          output = JSON.stringify({ ok: true, result: resultValue });
+          await recordActivity(env, "agent-tool", "owner", "Agent used read-only tool: " + call.name + ".");
+        } catch (error) {
+          output = JSON.stringify({ ok: false, error: error?.message || "Tool failed." });
+          await recordActivity(env, "agent-tool-error", "owner", "Agent tool failed: " + call.name + ".");
+        }
       }
       conversation.push({ type: "function_call_output", call_id: call.call_id, output });
     }
