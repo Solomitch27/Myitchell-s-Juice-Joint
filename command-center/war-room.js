@@ -111,8 +111,53 @@
       target.append(line);
     }
   }
+  async function loadProposals() {
+    const data = await api("/api/proposals");
+    const target = $("warProposals");
+    target.replaceChildren();
+    if (!data.proposals?.length) { target.append(node("div", "war-empty", "No code proposals yet. Ask Product Builder to prepare a specific Command Center change.")); return; }
+    for (const proposal of data.proposals) {
+      const card = node("article", "war-proposal");
+      const head = node("div", "war-proposal-head");
+      const title = node("strong", "", proposal.title);
+      const status = node("span", "war-status " + (proposal.status === "applied" ? "done" : proposal.status === "failed" ? "blocked" : ""), proposal.status);
+      head.append(title, status);
+      card.append(head, node("div", "war-help", proposal.path + " · " + (agents[proposal.agent_id]?.name || proposal.agent_id) + " · " + proposal.branch));
+      if (proposal.content) {
+        const preview = node("pre", "");
+        preview.textContent = proposal.content;
+        card.append(preview);
+      }
+      if (proposal.error) card.append(node("p", "war-help", "Commit error: " + proposal.error));
+      if (proposal.github_url) {
+        const link = node("a", "", "View committed file ↗");
+        link.href = proposal.github_url; link.target = "_blank"; link.rel = "noopener";
+        card.append(link);
+      }
+      if (proposal.status === "pending") {
+        const actions = node("div", "war-proposal-actions");
+        const approve = node("button", "btn primary", "Approve & commit to feature branch");
+        const reject = node("button", "btn", "Reject");
+        approve.type = reject.type = "button";
+        approve.addEventListener("click", async () => {
+          if (!window.confirm("Commit this exact proposal to the Command Center feature branch? The casino and production deployment will not be touched.")) return;
+          approve.disabled = reject.disabled = true;
+          try { await api("/api/proposals/" + proposal.id + "/approve", { method: "POST", body: "{}" }); await refreshAll(); }
+          catch (error) { alert(error.message); approve.disabled = reject.disabled = false; }
+        });
+        reject.addEventListener("click", async () => {
+          reject.disabled = approve.disabled = true;
+          try { await api("/api/proposals/" + proposal.id + "/reject", { method: "POST", body: "{}" }); await refreshAll(); }
+          catch (error) { alert(error.message); reject.disabled = approve.disabled = false; }
+        });
+        actions.append(approve, reject);
+        card.append(actions);
+      }
+      target.append(card);
+    }
+  }
   async function refreshAll() {
-    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate()]);
+    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals()]);
   }
   function renderAgents() {
     const target = $("warAgents");
@@ -218,6 +263,7 @@
     finally { button.disabled = false; }
   });
   $("warRefresh").addEventListener("click", () => refreshAll().catch(error => alert(error.message)));
+  $("warProposalRefresh").addEventListener("click", () => loadProposals().catch(error => alert(error.message)));
   $("warPrivateInput").addEventListener("input", () => { if ($("warPrivateInput").value.length > 2400) $("warPrivateInput").value = $("warPrivateInput").value.slice(0, 2400); });
   if (token && apiBase) {
     $("warApiUrl").value = apiBase;
