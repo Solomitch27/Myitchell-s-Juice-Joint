@@ -274,18 +274,17 @@ assert.ok(pitbossProof.includes("actual === expected")&&pitbossProof.includes("V
 assert.ok(pitbossApp.includes("separate server seed panel above can verify seed commitments")&&pitbossApp.includes("not generated or settled by that server proof"),"PitBoss must distinguish local demo session stats from server seed proof and settlement");
 console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
 
-assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
+assert.ok(!index.includes("stake-inspired-lobby-lock.css"),"superseded standalone floor layout stylesheet must stay removed");
 assert.ok(responsiveShell.includes("@media (min-width:901px) and (max-width:1050px)")&&responsiveShell.includes("grid-template-columns:200px minmax(360px,1fr) 260px!important"),"tablet landscape must preserve readable 200px navigation and 260px chat rails");
 assert.ok(!css.includes("grid-template-columns:170px minmax(0,1fr);grid-template-rows:68px 1fr"),"obsolete 170px two-column tablet shell must not return");
 const block1Css=read("css/lounge-block1-responsive-type.css");
-assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
+assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261223-floor-grid-consolidated1"),"consolidated responsive floor stylesheet must load in the original cascade position");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
 assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important")&&block1Css.includes("nth-child(3)"),"featured and full game grids must use two columns on compact screens with a centered third feature");
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
-const layoutLock=read("css/stake-inspired-lobby-lock.css");
-assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
-assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
-assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+assert.ok(block1Css.includes("#jj-featured-games{")&&block1Css.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
+assert.ok(block1Css.includes("#jj-casino-lobby{")&&block1Css.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
+assert.ok(block1Css.includes("@media(max-width:900px)")&&block1Css.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
 
 function collectSourceFiles(dir){
   return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
