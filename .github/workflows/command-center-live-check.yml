@@ -90,9 +90,14 @@ jobs:
               }
               await page.locator('[data-view="traction"]').click();
               await page.locator('#analyticsToken').fill('ci-test-beacon-token-1234567890');
+              const configDownloadPromise = page.waitForEvent('download');
               await page.locator('#analyticsSave').click();
-              await page.waitForFunction(() => !!document.querySelector('script[data-scc-cf-beacon]'));
-              if (!(await page.locator('#analyticsState').textContent()).includes('Configured')) throw new Error('Analytics setup did not confirm configured state');
+              const configDownload = await configDownloadPromise;
+              const configPath = await configDownload.path();
+              const configText = fs.readFileSync(configPath, 'utf8');
+              if (!configText.includes('ci-test-beacon-token-1234567890')) throw new Error('Analytics config download omitted the beacon token');
+              if (!configText.includes('CF_WEB_ANALYTICS_TOKEN')) throw new Error('Analytics config download is not valid config source');
+              if (!(await page.locator('#analyticsState').textContent()).includes('Config file generated')) throw new Error('Analytics setup did not confirm config generation');
               await page.locator('#analyticsClear').click();
               await page.locator('[data-view="qa"]').click();
               await page.evaluate(() => {
