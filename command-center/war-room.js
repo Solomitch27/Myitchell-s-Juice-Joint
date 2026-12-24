@@ -81,6 +81,7 @@
       const status = node("span", "war-status " + task.status, task.status);
       top.append(title, status);
       card.append(top, node("div", "war-help", "Assigned to " + (agents[task.agent_id]?.name || task.agent_id)), node("p", "", task.details || "No additional instructions."));
+      if (task.result) card.append(node("p", "war-task-result", task.result));
       const actions = node("div", "war-task-actions");
       for (const [label, value] of [["Start", "working"], ["Complete", "done"], ["Block", "blocked"]]) {
         const button = node("button", "btn", label);
