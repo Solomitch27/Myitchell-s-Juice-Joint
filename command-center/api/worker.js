@@ -171,7 +171,7 @@ async function runAgentTool(env, name, args) {
   if (name === "github_propose_file_change") {
     const agentId = cleanText(args.agent_id, 24);
     const title = cleanText(args.title, 120);
-    const path = cleanText(args.path, 300).replace(/^\\/+/, "");
+    const path = cleanText(args.path, 300).replace(/^\/+/, "");
     const commitMessage = cleanText(args.commit_message, 140);
     const content = typeof args.content === "string" ? args.content : "";
     if (!["architect", "builder", "sentinel"].includes(agentId) || !title || !commitMessage) throw new Error("A specialist, proposal title, and commit message are required.");
@@ -353,7 +353,7 @@ async function handle(request, env) {
     const rows = await env.CC_DB.prepare("SELECT id,agent_id,title,path,branch,commit_message,content,status,github_url,error,created_at,updated_at FROM cc_change_proposals ORDER BY id DESC LIMIT 30").all();
     return response({ proposals: rows.results || [] });
   }
-  const proposalRoute = url.pathname.match(/^\\/api\\/proposals\\/(\\d+)\\/(approve|reject)$/);
+  const proposalRoute = url.pathname.match(/^\/api\/proposals\/(\d+)\/(approve|reject)$/);
   if (proposalRoute && request.method === "POST") {
     const id = Number(proposalRoute[1]);
     const action = proposalRoute[2];
