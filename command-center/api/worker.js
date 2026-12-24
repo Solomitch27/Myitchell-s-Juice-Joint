@@ -100,24 +100,133 @@ async function recordActivity(env, type, agent, summary) {
   await env.CC_DB.prepare("INSERT INTO cc_activity(event_type,agent_id,summary) VALUES(?,?,?)")
     .bind(type, agent, summary.slice(0, 240)).run();
 }
+const AGENT_TOOLS = [
+  {
+    type: "function", name: "github_get_repo", description: "Read public repository metadata for the configured Command Center repository. Use this to verify the current default branch, latest public metadata, and repository identity. Read-only.",
+    strict: true, parameters: { type: "object", properties: {}, required: [], additionalProperties: false }
+  },
+  {
+    type: "function", name: "github_list_files", description: "List files and folders at a path in the configured public repository. Use this to inspect actual project structure before recommending changes. Read-only.",
+    strict: true, parameters: { type: "object", properties: { path: { type: "string" }, ref: { type: "string" } }, required: ["path", "ref"], additionalProperties: false }
+  },
+  {
+    type: "function", name: "github_read_file", description: "Read the contents of a text file from the configured public repository. Use this to inspect the real source before giving implementation advice. Read-only; maximum 80 KB.",
+    strict: true, parameters: { type: "object", properties: { path: { type: "string" }, ref: { type: "string" } }, required: ["path", "ref"], additionalProperties: false }
+  },
+  {
+    type: "function", name: "browser_research", description: "Use the TinyFish real-browser agent to inspect a public HTTPS website and report what it sees. This is a real browser session. Keep it read-only: do not log in, submit forms, purchase, post, delete, change account settings, deploy, commit, or publish. Use only when live page inspection is needed.",
+    strict: true, parameters: { type: "object", properties: { url: { type: "string" }, goal: { type: "string" } }, required: ["url", "goal"], additionalProperties: false }
+  }
+];
+function configuredRepository(env) {
+  const repo = cleanText(env.GITHUB_REPOSITORY || "Solomitch27/Myitchell-s-Juice-Joint", 120);
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error("Configured GitHub repository is invalid.");
+  return repo;
+}
+async function githubApi(env, path, accept = "application/vnd.github+json") {
+  const headers = { "Accept": accept, "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Solomitch-Command-Center-Agent" };
+  if (env.GITHUB_TOKEN) headers.Authorization = "Bearer " + env.GITHUB_TOKEN;
+  const result = await fetch("https://api.github.com/repos/" + configuredRepository(env) + path, { headers });
+  const data = await result.json().catch(() => ({}));
+  if (!result.ok) throw new Error(data.message || "GitHub read failed (" + result.status + ").");
+  return data;
+}
+function safePublicHttpsUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { throw new Error("Browser research requires a valid public HTTPS URL."); }
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== "https:" || !host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal" || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) {
+    throw new Error("Browser research is restricted to public HTTPS websites.");
+  }
+  return url.toString();
+}
+async function runAgentTool(env, name, args) {
+  if (name === "github_get_repo") {
+    const data = await githubApi(env, "");
+    return { full_name: data.full_name, description: data.description, default_branch: data.default_branch, private: data.private, html_url: data.html_url, updated_at: data.updated_at };
+  }
+  if (name === "github_list_files") {
+    const path = cleanText(args.path, 300).replace(/^\/+|\/+$/g, "");
+    const ref = cleanText(args.ref, 120);
+    if (!ref) throw new Error("A branch, tag, or commit ref is required.");
+    const data = await githubApi(env, "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(ref));
+    if (!Array.isArray(data)) return { name: data.name, path: data.path, type: data.type, size: data.size };
+    return data.slice(0, 80).map(item => ({ name: item.name, path: item.path, type: item.type, size: item.size }));
+  }
+  if (name === "github_read_file") {
+    const path = cleanText(args.path, 300).replace(/^\/+/, "");
+    const ref = cleanText(args.ref, 120);
+    if (!path || !ref || path.split("/").some(part => part === "..")) throw new Error("A valid file path and repository ref are required.");
+    const data = await githubApi(env, "/contents/" + path.split("/").map(encodeURIComponent).join("/") + "?ref=" + encodeURIComponent(ref));
+    if (data.type !== "file" || !data.content) throw new Error("The requested path is not a readable text file.");
+    const decoded = atob(data.content.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(decoded, char => char.charCodeAt(0));
+    const content = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { path: data.path, size: data.size, content: content.slice(0, 80000), truncated: content.length > 80000 };
+  }
+  if (name === "browser_research") {
+    if (!env.TINYFISH_API_KEY) throw new Error("TinyFish browser access is not configured. Add TINYFISH_API_KEY as a Cloudflare Worker secret.");
+    const url = safePublicHttpsUrl(args.url);
+    const goal = cleanText(args.goal, 1200);
+    if (!goal) throw new Error("Describe what the browser should inspect.");
+    const result = await fetch("https://agent.tinyfish.ai/v1/automation/run", {
+      method: "POST",
+      headers: { "X-API-Key": env.TINYFISH_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url, goal: goal + " IMPORTANT: read-only inspection only. Do not log in, submit forms, purchase, post, delete, change account settings, deploy, commit, or publish.",
+        browser_profile: "lite", proxy_config: { enabled: true, type: "tinyfish", country_code: "US" },
+        agent_config: { max_duration_seconds: 90 }
+      })
+    });
+    const data = await result.json().catch(() => ({}));
+    if (!result.ok) throw new Error(data.error?.message || data.message || "TinyFish browser run failed (" + result.status + ").");
+    return { run_id: data.run_id, status: data.status, result: data.result || null, error: data.error || null };
+  }
+  throw new Error("Requested agent tool is not available.");
+}
 async function askOpenAI(env, instructions, input) {
   if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured on the server.");
-  const result = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: env.OPENAI_MODEL || "gpt-6.3-astra",
-      instructions,
-      input,
-      max_output_tokens: 900,
-      store: false
-    })
-  });
-  const data = await result.json().catch(() => ({}));
-  if (!result.ok) throw new Error(data.error?.message || "OpenAI request failed (" + result.status + ").");
-  const text = data.output_text || (data.output || []).flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n");
-  if (!text) throw new Error("The AI service returned no text.");
-  return text.slice(0, 7000);
+  let conversation = Array.isArray(input) ? input.slice() : [{ role: "user", content: String(input) }];
+  let toolCallsUsed = 0;
+  let data = null;
+  for (let round = 0; round < 4; round++) {
+    const result = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: env.OPENAI_MODEL || "gpt-6.3-astra",
+        instructions: instructions + "\n\nYou have real read-only tools. Inspect the repository before making claims about its files. Use browser_research only when live website inspection materially helps. Never claim you changed files, ran tests, or deployed. Clearly report tool failures and missing credentials. Tool calls are limited to four per response.",
+        input: conversation,
+        tools: AGENT_TOOLS,
+        tool_choice: toolCallsUsed >= 4 ? "none" : "auto",
+        max_output_tokens: 1200,
+        store: false
+      })
+    });
+    data = await result.json().catch(() => ({}));
+    if (!result.ok) throw new Error(data.error?.message || "OpenAI request failed (" + result.status + ").");
+    const calls = (data.output || []).filter(item => item.type === "function_call");
+    if (!calls.length) break;
+    conversation.push(...data.output);
+    for (const call of calls) {
+      if (toolCallsUsed >= 4) break;
+      toolCallsUsed += 1;
+      let output;
+      try {
+        const args = JSON.parse(call.arguments || "{}");
+        const resultValue = await runAgentTool(env, call.name, args);
+        output = JSON.stringify({ ok: true, result: resultValue });
+        await recordActivity(env, "agent-tool", "owner", "Agent used read-only tool: " + call.name + ".");
+      } catch (error) {
+        output = JSON.stringify({ ok: false, error: error?.message || "Tool failed." });
+        await recordActivity(env, "agent-tool-error", "owner", "Agent tool failed: " + call.name + ".");
+      }
+      conversation.push({ type: "function_call_output", call_id: call.call_id, output });
+    }
+  }
+  const text = data?.output_text || (data?.output || []).flatMap(item => item.content || []).filter(part => part.type === "output_text").map(part => part.text).join("\n");
+  if (!text) throw new Error("The AI service returned no final text.");
+  return text.slice(0, 10000);
 }
 async function saveMessage(env, channel, agent, role, content) {
   await env.CC_DB.prepare("INSERT INTO cc_messages(channel,agent_id,role,content) VALUES(?,?,?,?)")
