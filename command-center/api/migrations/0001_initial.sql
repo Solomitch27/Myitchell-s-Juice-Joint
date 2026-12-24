@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS cc_tasks (
   agent_id TEXT NOT NULL CHECK(agent_id IN ('architect','builder','sentinel')),
   title TEXT NOT NULL,
   details TEXT NOT NULL DEFAULT '',
+  result TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'queued' CHECK(status IN ('queued','working','done','blocked')),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
