@@ -46,14 +46,36 @@ function cleanText(value, max = 3000) {
 }
 async function readJsonBody(request, maxBytes = 12000) {
   const declared = Number(request.headers.get("Content-Length") || 0);
-  if (declared > maxBytes) return { error: "Request body is too large." };
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { error: "Request body is too large." };
+  if (declared > maxBytes) return { error: "Request body is too large.", status: 413 };
+  if (!request.body) return { value: {} };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
   try {
-    const value = JSON.parse(raw || "{}");
-    return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "Request body must be a JSON object." };
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("Request body exceeds configured limit.");
+        return { error: "Request body is too large.", status: 413 };
+      }
+      chunks.push(value);
+    }
   } catch {
-    return { error: "Request body must contain valid JSON." };
+    return { error: "Request body could not be read." };
+  }
+  try {
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const value = JSON.parse(raw || "{}");
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? { value }
+      : { error: "Request body must be a JSON object." };
+  } catch {
+    return { error: "Request body must contain valid UTF-8 JSON." };
   }
 }
 async function requireOwner(request, env) {
@@ -127,7 +149,7 @@ async function handle(request, env) {
   if (url.pathname === "/api/war-room/run" && request.method === "POST") {
     if (!(await rateLimit(request, env, "war-room", 8))) return response({ error: "War-room rate limit reached. Wait a minute and try again." }, 429);
     const parsed = await readJsonBody(request);
-    if (parsed.error) return response({ error: parsed.error }, 400);
+    if (parsed.error) return response({ error: parsed.error }, parsed.status || 400);
     const body = parsed.value;
     const prompt = cleanText(body.prompt, 2400);
     if (!prompt) return response({ error: "Add a task or question for the war room." }, 400);
