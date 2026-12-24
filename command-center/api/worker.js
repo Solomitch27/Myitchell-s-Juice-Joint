@@ -263,6 +263,33 @@ async function getMessages(env, channel, agent, limit = 50) {
   const rows = await stmt.all();
   return (rows.results || []).reverse();
 }
+async function commitApprovedProposal(env, proposal) {
+  if (!env.GITHUB_TOKEN) throw new Error("GitHub write token is not configured as a Worker secret.");
+  const expectedBranch = cleanText(env.GITHUB_WRITE_BRANCH || "feat/command-center-agent-war-room", 120);
+  if (proposal.branch !== expectedBranch) throw new Error("Proposal branch does not match the approved Command Center feature branch.");
+  const path = cleanText(proposal.path, 300).replace(/^\\/+/, "");
+  if (!path.startsWith("command-center/") || path.split("/").some(part => part === "..") || path.includes(".github/") || path.endsWith("wrangler.toml")) {
+    throw new Error("Approved changes are restricted to non-deployment files under command-center/.");
+  }
+  const apiUrl = "https://api.github.com/repos/" + configuredRepository(env) + "/contents/" + path.split("/").map(encodeURIComponent).join("/");
+  const headers = { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "Solomitch-Command-Center-Agent", "Authorization": "Bearer " + env.GITHUB_TOKEN };
+  const existingResponse = await fetch(apiUrl + "?ref=" + encodeURIComponent(expectedBranch), { headers });
+  let existing = null;
+  if (existingResponse.status === 200) existing = await existingResponse.json();
+  else if (existingResponse.status !== 404) {
+    const error = await existingResponse.json().catch(() => ({}));
+    throw new Error(error.message || "Could not verify the current file before commit.");
+  }
+  const bytes = new TextEncoder().encode(proposal.content);
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  const payload = { message: proposal.commit_message, content: btoa(binary), branch: expectedBranch };
+  if (existing?.sha) payload.sha = existing.sha;
+  const response = await fetch(apiUrl, { method: "PUT", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || "GitHub commit failed (" + response.status + ").");
+  return { html_url: data.content?.html_url || "", commit_url: data.commit?.html_url || "", sha: data.content?.sha || "" };
+}
 async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
@@ -320,6 +347,33 @@ async function handle(request, env) {
       await saveMessage(env, "private", agentId, "agent", answer);
       await recordActivity(env, "private-message", agentId, "Owner exchanged a private message with " + AGENTS[agentId].name + ".");
       return response({ answer });
+    }
+  }
+  if (url.pathname === "/api/proposals" && request.method === "GET") {
+    const rows = await env.CC_DB.prepare("SELECT id,agent_id,title,path,branch,commit_message,content,status,github_url,error,created_at,updated_at FROM cc_change_proposals ORDER BY id DESC LIMIT 30").all();
+    return response({ proposals: rows.results || [] });
+  }
+  const proposalRoute = url.pathname.match(/^\\/api\\/proposals\\/(\\d+)\\/(approve|reject)$/);
+  if (proposalRoute && request.method === "POST") {
+    const id = Number(proposalRoute[1]);
+    const action = proposalRoute[2];
+    const proposal = await env.CC_DB.prepare("SELECT id,agent_id,title,path,branch,commit_message,content,status FROM cc_change_proposals WHERE id=?").bind(id).first();
+    if (!proposal) return response({ error: "Change proposal not found." }, 404);
+    if (proposal.status !== "pending") return response({ error: "This proposal has already been reviewed." }, 409);
+    if (action === "reject") {
+      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='rejected',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(id).run();
+      await recordActivity(env, "change-rejected", proposal.agent_id, "Owner rejected proposed change: " + proposal.title);
+      return response({ ok: true, status: "rejected" });
+    }
+    try {
+      const committed = await commitApprovedProposal(env, proposal);
+      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='applied',github_url=?,error='',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(committed.html_url || committed.commit_url, id).run();
+      await recordActivity(env, "change-approved", proposal.agent_id, "Owner approved and committed Command Center change: " + proposal.title);
+      return response({ ok: true, status: "applied", ...committed });
+    } catch (error) {
+      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='failed',error=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind((error?.message || "GitHub commit failed.").slice(0, 500), id).run();
+      await recordActivity(env, "change-failed", proposal.agent_id, "Approved change could not be committed: " + proposal.title);
+      return response({ error: error?.message || "GitHub commit failed." }, 502);
     }
   }
   if (url.pathname === "/api/tasks" && request.method === "GET") {
