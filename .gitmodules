@@ -1,0 +1,3 @@
+[submodule "tools/unreal-mcp"]
+	path = tools/unreal-mcp
+	url = https://github.com/GenOrca/unreal-mcp.git
