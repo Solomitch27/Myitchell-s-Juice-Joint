@@ -147,7 +147,7 @@ async function handle(request, env) {
     }
   }
   if (url.pathname === "/api/tasks" && request.method === "GET") {
-    const rows = await env.CC_DB.prepare("SELECT id,agent_id,title,details,status,created_at,updated_at FROM cc_tasks ORDER BY id DESC LIMIT 80").all();
+    const rows = await env.CC_DB.prepare("SELECT id,agent_id,title,details,result,status,created_at,updated_at FROM cc_tasks ORDER BY id DESC LIMIT 80").all();
     return response({ tasks: rows.results || [] });
   }
   if (url.pathname === "/api/tasks" && request.method === "POST") {
@@ -156,9 +156,20 @@ async function handle(request, env) {
     const title = cleanText(body.title, 120);
     const details = cleanText(body.details, 1200);
     if (!AGENTS[agent] || !title) return response({ error: "Choose a specialist and enter a task title." }, 400);
-    const result = await env.CC_DB.prepare("INSERT INTO cc_tasks(agent_id,title,details) VALUES(?,?,?)").bind(agent, title, details).run();
-    await recordActivity(env, "task-delegated", agent, "Task delegated to " + AGENTS[agent].name + ": " + title);
-    return response({ id: result.meta?.last_row_id, ok: true }, 201);
+    const created = await env.CC_DB.prepare("INSERT INTO cc_tasks(agent_id,title,details,status) VALUES(?,?,?,'working')").bind(agent, title, details).run();
+    const taskId = created.meta?.last_row_id;
+    await recordActivity(env, "task-delegated", agent, "Task dispatched to " + AGENTS[agent].name + ": " + title);
+    try {
+      const taskResult = await askOpenAI(env, AGENTS[agent].instructions + " You have been assigned a delegated task by the owner. Complete the analysis or planning work in your response. You do not have repository, browser, filesystem, or deployment tools in this runtime; never claim to have performed those actions. Return a clear deliverable, findings, and next steps.", "Task: " + title + "\n\nOwner instructions: " + (details || "Provide a useful specialist deliverable."));
+      await env.CC_DB.prepare("UPDATE cc_tasks SET result=?,status='done',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(taskResult, taskId).run();
+      await saveMessage(env, "private", agent, "agent", "Delegated task: " + title + "\n\n" + taskResult);
+      await recordActivity(env, "task-completed", agent, AGENTS[agent].name + " completed delegated task: " + title);
+      return response({ id: taskId, ok: true, result: taskResult }, 201);
+    } catch (error) {
+      await env.CC_DB.prepare("UPDATE cc_tasks SET status='blocked',result=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind("Agent could not complete this task: " + (error?.message || "Unknown error"), taskId).run();
+      await recordActivity(env, "task-blocked", agent, AGENTS[agent].name + " could not complete task: " + title);
+      return response({ id: taskId, error: error?.message || "Agent task failed." }, 503);
+    }
   }
   const taskRoute = url.pathname.match(/^\/api\/tasks\/(\d+)$/);
   if (taskRoute && request.method === "PATCH") {
