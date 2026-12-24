@@ -142,6 +142,9 @@ async function handle(request, env) {
     }));
     const results = settled.filter(item => item.status === "fulfilled").map(item => item.value);
     const failures = settled.map((item, index) => item.status === "rejected" ? { agent_id: entries[index][0], agent_name: entries[index][1].name, error: item.reason?.message || "Agent request failed." } : null).filter(Boolean);
+    for (const failure of failures) {
+      await recordActivity(env, "agent-error", failure.agent_id, failure.agent_name + " could not respond: " + failure.error);
+    }
     if (!results.length) return response({ results, failures, error: "All three specialists were unable to respond." }, 502);
     return response({ results, failures });
   }
