@@ -42,8 +42,9 @@ jobs:
           const paths = ['', '/commits?per_page=6', '/actions/runs?per_page=8', '/pulls?state=open&per_page=50', '/branches?per_page=12', '/releases?per_page=5'];
           (async () => {
             const apiData = await Promise.all(paths.map(async path => { const response = await fetch(GH + path, { headers: apiHeaders }); if (!response.ok) throw new Error('Node GitHub API request failed ' + response.status + ' for ' + path); return response.json(); }));
-            const publishedHome = await fetch('https://solomitch27.github.io/Myitchell-s-Juice-Joint/');
-            if (!publishedHome.ok || !(await publishedHome.text()).includes('assets/analytics-config.js')) throw new Error('Published Juice Joint homepage is missing the shared analytics config loader');
+            let publishedHomeHtml = '';
+            for (let attempt = 0; attempt < 12; attempt++) { const publishedHome = await fetch('https://solomitch27.github.io/Myitchell-s-Juice-Joint/'); if (publishedHome.ok) publishedHomeHtml = await publishedHome.text(); if (publishedHomeHtml.includes('assets/analytics-config.js')) break; await new Promise(resolve => setTimeout(resolve, 10000)); }
+            if (!publishedHomeHtml.includes('assets/analytics-config.js')) throw new Error('Published Juice Joint homepage did not expose the shared analytics config loader after 2 minutes');
             if (!apiData[0]?.full_name || !Array.isArray(apiData[3]) || apiData[3].length < 9) throw new Error('Live GitHub API data did not pass repository/PR sanity checks');
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
