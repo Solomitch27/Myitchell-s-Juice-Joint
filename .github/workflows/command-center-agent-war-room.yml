@@ -36,7 +36,8 @@ jobs:
           const mime = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml' };
           const server = http.createServer((req,res) => {
             const pathname = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
-            let file = path.resolve(root, '.' + pathname);\n            if (pathname.endsWith('/')) file = path.join(file, 'index.html');
+            let file = path.resolve(root, '.' + pathname);
+            if (pathname.endsWith('/')) file = path.join(file, 'index.html');
             if (!file.startsWith(root + path.sep) && file !== path.join(root,'index.html')) { res.writeHead(403).end(); return; }
             fs.readFile(file, (err,data) => {
               if (err) { res.writeHead(404).end('Not found'); return; }
