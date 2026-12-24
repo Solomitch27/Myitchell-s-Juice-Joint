@@ -290,7 +290,7 @@ function collectSourceFiles(dir){
     if(entry.name==="node_modules"||entry.name===".git"||entry.name==="dist")return [];
     const path=require("node:path").join(dir,entry.name);
     if(entry.isDirectory())return collectSourceFiles(path);
-    return /\\.(?:html|css|js|mjs|cjs)$/i.test(entry.name)?[path]:[];
+    return /\.(?:html|css|js|mjs|cjs)$/i.test(entry.name)?[path]:[];
   });
 }
 const cssFiles=fs.readdirSync("css").filter(name=>name.endsWith(".css"));
