@@ -299,7 +299,6 @@ for(const name of cssFiles)assert.ok(!read(require("node:path").join("css",name)
 const svgPath=[".","s","v","g"].join(""),svgTag="<"+"svg",svgMime=["image/","svg","+xml"].join("");
 const sourceFiles=collectSourceFiles(".");
 for(const path of sourceFiles){
-  if(path==="tools/site-smoke-test.js")continue;
   const source=read(path).toLowerCase();
   assert.ok(!source.includes(svgPath)&&!source.includes(svgTag)&&!source.includes(svgMime),"SVG reference or inline SVG remains in "+path);
 }
