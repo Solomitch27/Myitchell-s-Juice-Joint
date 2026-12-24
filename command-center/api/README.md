@@ -32,9 +32,13 @@ From `command-center/api`, enter each secret when Wrangler prompts. Do not inclu
 ```sh
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put CC_OWNER_TOKEN
+# Optional: enables real TinyFish browser sessions for the specialists
+npx wrangler secret put TINYFISH_API_KEY
+# Optional: improves GitHub API rate limits for public-repository reads
+npx wrangler secret put GITHUB_TOKEN
 ```
 
-The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository.
+The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. TINYFISH_API_KEY is optional and enables the live browser-agent tool; it must be a TinyFish API key and browser runs consume the TinyFish wallet. GITHUB_TOKEN is optional and should be a fine-grained read-only token scoped only to this public repository if you choose to use one. Public GitHub reads work without it.
 
 ## 3. Deploy only the isolated API Worker
 
@@ -58,7 +62,10 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 
 - The Worker requires owner-token authentication for every data and AI endpoint.
 - `/api/health` returns configuration booleans only; it never returns secrets.
-- OpenAI requests use the Responses API with `store: false`.
+- OpenAI requests use the Responses API with `store: false` and a bounded function-tool loop.
+- Specialists have real hosted web search and code-interpreter tools, plus read-only GitHub repository metadata, directory listing, and file reading tools.
+- When `TINYFISH_API_KEY` is configured, specialists can launch a real TinyFish browser run for public HTTPS sites. Browser goals are constrained to read-only inspection; no login, posting, purchases, deletion, deployment, or publishing.
+- No tool can commit or modify GitHub files yet. Repository writes require a separate owner-approval workflow and are intentionally disabled until that is built and tested.
 - Three specialist responses run in parallel and are stored in the shared war-room feed.
 - Private chats are persisted separately by agent.
 - Tasks and activity events are stored in the dedicated D1 database.
@@ -75,3 +82,16 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - Do not add the casino Worker name, casino D1 ID, casino API tokens, or casino environment variables to this folder.
 - No GitHub Actions workflow deploys this Worker automatically. Deployment is a deliberate local Wrangler command after review.
 - If any command shows a casino resource name or database ID, stop before confirming it.
+
+## 6. Specialist tool permissions
+
+The three specialists now use real Responses API tool calling:
+
+- **Web search:** hosted by OpenAI and billed to the OpenAI API project.
+- **Code interpreter:** hosted execution environment for calculations, parsing, and code analysis; billed to the OpenAI API project.
+- **GitHub read tools:** read repository metadata, list directories, and inspect files in the configured public repository. No write scopes are required.
+- **TinyFish browser:** optional real browser automation for public HTTPS inspection. Configure `TINYFISH_API_KEY` as a Worker secret; usage draws from the separate TinyFish wallet. This is not paid for by OpenAI API credits.
+
+The health endpoint reports readiness booleans for web search, code execution, GitHub reads, and optional TinyFish browser configuration. It never returns secret values.
+
+**Write safety:** Agent tools are read-only. They can recommend and draft changes, but cannot commit, merge, deploy, publish, or modify the casino. A separately reviewed owner-approval workflow is required before enabling repository writes.
