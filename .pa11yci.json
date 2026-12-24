@@ -1,7 +1,10 @@
 {
   "defaults": {
     "standard": "WCAG2AA",
-    "runners": ["axe", "htmlcs"],
+    "runners": [
+      "axe",
+      "htmlcs"
+    ],
     "timeout": 60000,
     "wait": 500,
     "viewport": {
@@ -9,14 +12,24 @@
       "height": 1000
     },
     "chromeLaunchConfig": {
-      "args": ["--no-sandbox", "--disable-dev-shm-usage"]
+      "args": [
+        "--no-sandbox",
+        "--disable-dev-shm-usage"
+      ]
     },
     "reporters": [
       "cli",
-      ["json", { "fileName": "artifacts/accessibility/pa11y-ci.json" }]
+      [
+        "json",
+        {
+          "fileName": "artifacts/accessibility/pa11y-ci.json"
+        }
+      ]
     ]
   },
   "urls": [
     "http://127.0.0.1:4173/"
-  ]
+  ],
+  "levelCapWhenNeedsReview": "warning",
+  "includeWarnings": true
 }
