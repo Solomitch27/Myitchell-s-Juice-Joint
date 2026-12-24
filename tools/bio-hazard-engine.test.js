@@ -6,7 +6,7 @@ test("Bio Hazard remains a 6x5 scatter-pays game with 8-symbol wins", () => {
   assert.equal(Engine.CONFIG.cols, 6);
   assert.equal(Engine.CONFIG.rows, 5);
   assert.equal(Engine.CONFIG.minMatch, 8);
-  assert.equal(Engine.CONFIG.maxWin, 15000);
+  assert.equal(Engine.CONFIG.maxWin, 10000);
 });
 
 test("free-spin multipliers accumulate and apply to the current and later wins", () => {
@@ -38,7 +38,7 @@ test("each new free-spin feature starts with a fresh sticky multiplier", () => {
 });
 
 test("seeded free-spin rounds expose their sticky multiplier accounting", () => {
-  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 15000, 1);
+  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 10000, 1);
   assert.equal(result.spinsPlayed >= 15, true);
   assert.equal(Number.isFinite(result.payout), true);
   assert.equal(Number.isFinite(result.stickyMultiplier), true);
