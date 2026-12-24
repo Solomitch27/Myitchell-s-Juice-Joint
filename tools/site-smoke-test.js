@@ -135,7 +135,7 @@ assert.ok(app.includes("accountRegister")&&app.includes("accountLogin")&&read("j
 assert.ok(read("backend/worker.js").includes("/events/code/claim")&&read("backend/worker.js").includes("/events/rain/claim")&&read("backend/worker.js").includes("/events/bounty/award"),"server-side stream event claims and awards must exist");
 console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
-assert.ok(index.includes("myitchell-s-juice-joint-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"optimized lounge logo, welcome artwork and casino hero CTA must remain wired");
+assert.ok(index.includes("assets/lobby/brand-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"compact raster lounge logo, welcome artwork and casino hero CTA must remain wired");
 const shellCss=read("css/lounge-reference-correction.css");
 assert.ok(shellCss.includes("moody-luxurious-speakeasy-lounge.webp")&&shellCss.includes("welcome-to-the-juice-joint.webp")&&!shellCss.includes("midnight-juice-joint-casino-lounge"),"optimized speakeasy photo is the page environment; replica screenshot is reference-only");
 assert.ok(shellCss.includes("#jj-footer")&&shellCss.includes("#jj-main{background:transparent"),"footer and main must preserve one continuous lounge environment");
