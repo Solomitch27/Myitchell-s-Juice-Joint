@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS cc_change_proposals (
   branch TEXT NOT NULL,
   commit_message TEXT NOT NULL,
   content TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','applied','rejected','failed')),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approving','applied','rejected','failed')),
   github_url TEXT NOT NULL DEFAULT '',
   error TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
