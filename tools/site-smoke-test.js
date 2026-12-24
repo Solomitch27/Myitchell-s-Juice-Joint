@@ -25,12 +25,12 @@ for(const [id,path] of rasterGameArt){
 assert.ok(fs.existsSync("assets/lobby/brand-logo.webp")&&index.includes("assets/lobby/brand-logo.webp"),"header must use the compact raster brand logo");
 assert.ok(fs.existsSync("assets/lobby/juice-joint-favicon.webp")&&index.includes('rel="icon" type="image/webp"'),"page must use the generated raster favicon and avoid the missing default icon request");
 const rasterChipArt=[
-  ["couch-lock","assets/chips/couch-lock.webp"],
-  ["solos-stash","assets/chips/solos-stash.webp"],
-  ["christmas-heist","assets/chips/christmas-heist.webp"],
-  ["bio-hazard-1000","assets/chips/bio-hazard.webp"],
-  ["snowball-blitz","assets/chips/snowball-blitz.webp"],
-  ["midnight-blackjack","assets/chips/midnight-blackjack.webp"]
+  ["couch-lock","assets/lobby/chips/couch-lock.webp"],
+  ["solos-stash","assets/lobby/chips/solos-stash.webp"],
+  ["christmas-heist","assets/lobby/chips/christmas-heist.webp"],
+  ["bio-hazard-1000","assets/lobby/chips/bio-hazard.webp"],
+  ["snowball-blitz","assets/lobby/chips/snowball-blitz.webp"],
+  ["midnight-blackjack","assets/lobby/chips/midnight-blackjack.webp"]
 ];
 for(const [id,path] of rasterChipArt){
   assert.ok(fs.existsSync(path),"missing dedicated raster chip emblem for "+id+": "+path);
