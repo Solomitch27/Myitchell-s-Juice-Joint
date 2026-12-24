@@ -68,9 +68,8 @@ Paid paidSpin(RNG& r,double baseScale,double bonusScale){
   return p;
 }
 void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
-  RNG r(seed);long double base=0,scatter=0,bonus=0,sticky=0;uint64_t hits=0,features=0;double maxwin=0;
-  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4){features++;sticky+=p.stickyMultiplier;}maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
-  long double total=base+scatter+bonus;
+  RNG r(seed);long double base=0,scatter=0,bonus=0,total=0,sticky=0;uint64_t hits=0,features=0;double maxwin=0;
+  for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;const double paid=min(p.base+p.scatter+p.bonus,10000.0);total+=paid;if(p.hit)hits++;if(p.scatters>=4){features++;sticky+=p.stickyMultiplier;}maxwin=max(maxwin,paid);}
   cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" avgSticky="<<(features?double(sticky/features):0)<<" max="<<maxwin<<"\n";
 }
 void buys(uint64_t n,uint32_t seed,double buyScale,double costMultiplier){
