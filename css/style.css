@@ -30,16 +30,17 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.jj-sr-only {
+.jj-hero-heading {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  top: 14px;
+  left: 18px;
+  z-index: 2;
+  margin: 0;
+  color: #e5c98e;
+  font: 800 10px/1.2 Arial, Helvetica, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0,0,0,.95);
 }
 
 button, input {
@@ -3921,8 +3922,20 @@ body{
 .jj-compact-feature>p{margin:0;color:#aa9b8d;font-size:9px}
 .jj-compact-feature>div:not(.jj-compact-progress){display:flex;gap:5px;flex-wrap:wrap;margin-top:auto}
 .jj-compact-feature button{padding:6px 8px;border:1px solid #795536;border-radius:6px;background:#30231d;color:#f4c98c;font-size:8px;font-weight:900;cursor:pointer}
-.jj-compact-progress{height:6px;overflow:hidden;border-radius:9px;background:#342c2a}
-.jj-compact-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#63845d,#c6d69a)}
+.jj-compact-progress{
+  appearance:none;
+  display:block;
+  width:100%;
+  height:6px;
+  margin:0;
+  overflow:hidden;
+  border:0;
+  border-radius:9px;
+  background:#342c2a;
+}
+.jj-compact-progress::-webkit-progress-bar{background:#342c2a;border-radius:9px}
+.jj-compact-progress::-webkit-progress-value{background:linear-gradient(90deg,#63845d,#c6d69a);border-radius:9px}
+.jj-compact-progress::-moz-progress-bar{background:linear-gradient(90deg,#63845d,#c6d69a);border-radius:9px}
 #jj-bottom-panels{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media(max-width:1023px){
  #jj-app{display:block;min-height:100vh;padding-bottom:16px}
