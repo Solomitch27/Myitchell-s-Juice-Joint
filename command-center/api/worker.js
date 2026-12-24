@@ -44,6 +44,18 @@ function safeEqual(a, b) {
 function cleanText(value, max = 3000) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
+async function readJsonBody(request, maxBytes = 12000) {
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared > maxBytes) return { error: "Request body is too large." };
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { error: "Request body is too large." };
+  try {
+    const value = JSON.parse(raw || "{}");
+    return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "Request body must be a JSON object." };
+  } catch {
+    return { error: "Request body must contain valid JSON." };
+  }
+}
 async function requireOwner(request, env) {
   if (!env.CC_OWNER_TOKEN) return false;
   const auth = request.headers.get("Authorization") || "";
@@ -114,19 +126,24 @@ async function handle(request, env) {
   }
   if (url.pathname === "/api/war-room/run" && request.method === "POST") {
     if (!(await rateLimit(request, env, "war-room", 8))) return response({ error: "War-room rate limit reached. Wait a minute and try again." }, 429);
-    const body = await request.json().catch(() => ({}));
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return response({ error: parsed.error }, 400);
+    const body = parsed.value;
     const prompt = cleanText(body.prompt, 2400);
     if (!prompt) return response({ error: "Add a task or question for the war room." }, 400);
     await saveMessage(env, "war-room", "owner", "owner", prompt);
     await recordActivity(env, "war-room-started", "owner", "Owner started a three-agent war-room run.");
     const entries = Object.entries(AGENTS);
-    const results = await Promise.all(entries.map(async ([id, agent]) => {
-      const answer = await askOpenAI(env, agent.instructions, "Owner request:\n" + prompt + "\n\nReturn a concise specialist contribution with recommendations, concrete next steps, and any risks. Do not claim to have changed files or run tests.");
+    const settled = await Promise.allSettled(entries.map(async ([id, agent]) => {
+      const answer = await askOpenAI(env, agent.instructions, "Owner request:\\n" + prompt + "\\n\\nReturn a concise specialist contribution with recommendations, concrete next steps, and any risks. Do not claim to have changed files or run tests.");
       await saveMessage(env, "war-room", id, "agent", answer);
       await recordActivity(env, "agent-response", id, agent.name + " contributed to the war room.");
       return { agent_id: id, agent_name: agent.name, content: answer };
     }));
-    return response({ results });
+    const results = settled.filter(item => item.status === "fulfilled").map(item => item.value);
+    const failures = settled.map((item, index) => item.status === "rejected" ? { agent_id: entries[index][0], agent_name: entries[index][1].name, error: item.reason?.message || "Agent request failed." } : null).filter(Boolean);
+    if (!results.length) return response({ results, failures, error: "All three specialists were unable to respond." }, 502);
+    return response({ results, failures });
   }
   const agentRoute = url.pathname.match(/^\/api\/agents\/(architect|builder|sentinel)\/(messages|chat)$/);
   if (agentRoute) {
@@ -134,7 +151,9 @@ async function handle(request, env) {
     if (request.method === "GET" && action === "messages") return response({ messages: await getMessages(env, "private", agentId, 60) });
     if (request.method === "POST" && action === "chat") {
       if (!(await rateLimit(request, env, "private-" + agentId, 14))) return response({ error: "Private chat rate limit reached. Wait a minute." }, 429);
-      const body = await request.json().catch(() => ({}));
+      const parsed = await readJsonBody(request);
+      if (parsed.error) return response({ error: parsed.error }, 400);
+      const body = parsed.value;
       const message = cleanText(body.message, 2400);
       if (!message) return response({ error: "Write a message first." }, 400);
       await saveMessage(env, "private", agentId, "owner", message);
@@ -151,7 +170,10 @@ async function handle(request, env) {
     return response({ tasks: rows.results || [] });
   }
   if (url.pathname === "/api/tasks" && request.method === "POST") {
-    const body = await request.json().catch(() => ({}));
+    if (!(await rateLimit(request, env, "tasks", 8))) return response({ error: "Task dispatch rate limit reached. Wait a minute and try again." }, 429);
+    const parsed = await readJsonBody(request);
+    if (parsed.error) return response({ error: parsed.error }, 400);
+    const body = parsed.value;
     const agent = cleanText(body.agent_id, 24);
     const title = cleanText(body.title, 120);
     const details = cleanText(body.details, 1200);
@@ -174,7 +196,9 @@ async function handle(request, env) {
   const taskRoute = url.pathname.match(/^\/api\/tasks\/(\d+)$/);
   if (taskRoute && request.method === "PATCH") {
     const id = Number(taskRoute[1]);
-    const body = await request.json().catch(() => ({}));
+    const parsed = await readJsonBody(request, 2000);
+    if (parsed.error) return response({ error: parsed.error }, 400);
+    const body = parsed.value;
     const status = cleanText(body.status, 16);
     if (!["queued", "working", "done", "blocked"].includes(status)) return response({ error: "Invalid task status." }, 400);
     await env.CC_DB.prepare("UPDATE cc_tasks SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status, id).run();
