@@ -293,6 +293,8 @@ function collectSourceFiles(dir){
     return /\\.(?:html|css|js|mjs|cjs)$/i.test(entry.name)?[path]:[];
   });
 }
+const cssFiles=fs.readdirSync("css").filter(name=>name.endsWith(".css"));
+for(const name of cssFiles)assert.ok(!read(require("node:path").join("css",name)).includes("\\n"),"literal escaped newline remains in CSS: "+name);
 const svgPath=[".","s","v","g"].join(""),svgTag="<"+"svg",svgMime=["image/","svg","+xml"].join("");
 const sourceFiles=collectSourceFiles(".");
 for(const path of sourceFiles){
