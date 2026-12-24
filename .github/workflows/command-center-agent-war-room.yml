@@ -97,6 +97,7 @@ jobs:
                 return route.fulfill(api({ok:true,id:8,result:'Specialist task completed.'},201));
               }
               if (url.pathname.startsWith('/api/tasks/') && method === 'PATCH') return route.fulfill(api({ok:true}));
+              if (url.pathname === '/api/proposals' && method === 'GET') return route.fulfill(api({proposals:[]}));
               if (url.pathname === '/api/activity') return route.fulfill(api({activity:[{id:1,event_type:'task-delegated',agent_id:'builder',summary:'Task delegated to Product Builder.',created_at:new Date().toISOString()}]}));
               return route.fulfill(api({error:'Unexpected test API route'},404));
             });
