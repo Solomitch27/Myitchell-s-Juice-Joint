@@ -73,7 +73,7 @@ jobs:
             await page.route('https://war-api.test/**', route => {
               const url = new URL(route.request().url());
               const method = route.request().method();
-              if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false}));
+              if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
               if (url.pathname === '/api/session') return route.fulfill(api({ok:true,agents:[{id:'architect'},{id:'builder'},{id:'sentinel'}]}));
               if (url.pathname === '/api/war-room/messages') return route.fulfill(api({messages:warMessages}));
               if (url.pathname === '/api/war-room/run' && method === 'POST') {
