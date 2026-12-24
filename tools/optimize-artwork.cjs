@@ -12,9 +12,10 @@ fs.mkdirSync(outDir,{recursive:true});
   const isLogo=/logo/i.test(file);
   const isHero=/welcome/i.test(file);
   const isBackdrop=/lounge/i.test(file);
-  const width=isLogo?1000:(isHero||isBackdrop?1800:900);
+  const isIconSheet=/icon-grid|casino-icons/i.test(file);
+  const width=isLogo?1000:(isHero||isBackdrop?1800:(isIconSheet?600:900));
   const output=path.join(outDir,path.parse(file).name.replace(/[^a-z0-9-]+/gi,"-").replace(/-+/g,"-").toLowerCase()+".webp");
-  await sharp(input).rotate().resize({width,height:undefined,fit:"inside",withoutEnlargement:true}).webp({quality:isLogo?84:78,effort:5,smartSubsample:true}).toFile(output);
+  await sharp(input).rotate().resize({width,height:undefined,fit:"inside",withoutEnlargement:true}).webp({quality:isLogo?84:(isIconSheet?70:78),effort:5,smartSubsample:true}).toFile(output);
   const bytes=fs.statSync(output).size;
   console.log(file,meta.width+"x"+meta.height,"=>",path.relative(root,output),bytes+" bytes");
  }
