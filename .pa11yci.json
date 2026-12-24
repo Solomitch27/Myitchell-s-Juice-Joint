@@ -25,11 +25,11 @@
           "fileName": "artifacts/accessibility/pa11y-ci.json"
         }
       ]
-    ]
+    ],
+    "levelCapWhenNeedsReview": "warning",
+    "includeWarnings": true
   },
   "urls": [
     "http://127.0.0.1:4173/"
-  ],
-  "levelCapWhenNeedsReview": "warning",
-  "includeWarnings": true
+  ]
 }
