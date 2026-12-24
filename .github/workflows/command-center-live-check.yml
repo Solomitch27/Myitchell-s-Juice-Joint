@@ -117,6 +117,10 @@ jobs:
               await page.mouse.move(previewBox.x + Math.min(220, previewBox.width - 8), previewBox.y + Math.min(120, previewBox.height - 8), { steps: 5 });
               await page.mouse.up();
               if (await page.locator('#snipCrop').isDisabled()) throw new Error('Snipping crop did not become enabled after selection');
+              await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { write: async items => { window.__snipClipboardCount = items.length; } } }); });
+              await page.locator('#snipCopy').click();
+              await page.waitForFunction(() => window.__snipClipboardCount === 1);
+              if (!(await page.locator('#snipStatus').textContent()).includes('copied to clipboard')) throw new Error('Snipping crop clipboard copy did not complete');
               const fullDownloadPromise = page.waitForEvent('download');
               await page.locator('#snipFull').click();
               const fullDownload = await fullDownloadPromise;
