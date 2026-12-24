@@ -9,6 +9,19 @@ test("Bio Hazard remains a 6x5 scatter-pays game with 8-symbol wins", () => {
   assert.equal(Engine.CONFIG.maxWin, 10000);
 });
 
+test("natural RTP aggregation uses the capped paid-round return", () => {
+  const previousCap = Engine.CONFIG.maxWin;
+  Engine.CONFIG.maxWin = 0.01;
+  try {
+    const result = Engine.simulate({ spins: 100, seed: 20261220 });
+    assert.ok(result.totalReturn <= result.spins * previousCap + 1e-9);
+    assert.ok(result.maxWin <= previousCap);
+    assert.equal(result.rtp, result.totalReturn / result.wagered);
+  } finally {
+    Engine.CONFIG.maxWin = previousCap;
+  }
+});
+
 test("free-spin multipliers accumulate and apply to the current and later wins", () => {
   const first = Engine.settleFreeSpin({ hit: true, baseWin: 10, multiplierSum: 5 }, 0);
   assert.deepEqual(first, { payout: 50, stickyMultiplier: 5, multiplier: 5, collected: 5 });
