@@ -63,8 +63,8 @@ Bonus freeSpins(RNG& r,double bet,int count,double cap,double scale){
 }
 struct Paid{double base=0,scatter=0,bonus=0;bool hit=false;int scatters=0,stickyMultiplier=0;};
 Paid paidSpin(RNG& r,double baseScale,double bonusScale){
-  Paid p;Tum t=tumble(r,1,baseScale,15000);p.base=t.payout;p.scatters=t.scatters;p.hit=t.hit;
-  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,15000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.stickyMultiplier=b.stickyMultiplier;p.hit=true;}
+  Paid p;Tum t=tumble(r,1,baseScale,10000);p.base=t.payout;p.scatters=t.scatters;p.hit=t.hit;
+  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,10000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.stickyMultiplier=b.stickyMultiplier;p.hit=true;}
   return p;
 }
 void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
@@ -75,7 +75,7 @@ void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
 }
 void buys(uint64_t n,uint32_t seed,double buyScale,double costMultiplier){
   RNG r(seed);long double ret=0,sticky=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,10000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
   const double rtp=double(ret/(n*costMultiplier));
   cout<<setprecision(10)<<"BUY seed="<<seed<<" cost="<<costMultiplier<<"x features="<<n<<" RTP="<<rtp<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" avgSticky="<<double(sticky/n)<<" max="<<mx<<"\n";
   if(rtp<0.90||rtp>1.05){cerr<<"Bonus-buy RTP outside 90%-105% audit tolerance: "<<rtp<<"\n";exit(EXIT_FAILURE);}
