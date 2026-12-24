@@ -38,6 +38,20 @@ jobs:
         run: |
           mkdir -p artifacts/accessibility
           npx --no-install pa11y-ci --config .pa11yci.json
+      - name: Fail only on confirmed accessibility errors
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const report = JSON.parse(fs.readFileSync('artifacts/accessibility/pa11y-ci.json', 'utf8'));
+          const issues = Object.values(report.results || {}).flat();
+          const errors = issues.filter(issue => issue.type === 'error');
+          const warnings = issues.filter(issue => issue.type === 'warning');
+          console.log(JSON.stringify({ pages: Object.keys(report.results || {}).length, confirmedErrors: errors.length, visibleWarnings: warnings.length }, null, 2));
+          if (errors.length) {
+            console.error('Confirmed accessibility errors remain:', errors.map(issue => ({ code: issue.code, selector: issue.selector, message: issue.message })));
+            process.exit(1);
+          }
+          NODE
       - name: Upload Pa11y report
         if: always()
         uses: actions/upload-artifact@v4
