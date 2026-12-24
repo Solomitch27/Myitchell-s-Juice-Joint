@@ -3825,11 +3825,6 @@ body{
 #jj-bottom-panels{gap:12px}
 #jj-bottom-panels .jj-panel{border:1px solid rgba(245,158,11,.22);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #jj-footer{background:rgba(18,14,20,.76);border-color:rgba(245,158,11,.18)}
-@media(max-width:1050px){
-  #jj-app{grid-template-columns:170px minmax(0,1fr);grid-template-rows:68px 1fr}
-  #jj-header{grid-column:1/3}
-  #jj-chat-panel{display:none}
-}
 @media(max-width:650px){
   #jj-app{display:block;min-height:100vh;padding-bottom:64px}
   #jj-header{
