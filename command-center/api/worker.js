@@ -361,17 +361,21 @@ async function handle(request, env) {
     if (!proposal) return response({ error: "Change proposal not found." }, 404);
     if (proposal.status !== "pending") return response({ error: "This proposal has already been reviewed." }, 409);
     if (action === "reject") {
-      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='rejected',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(id).run();
+      const rejected = await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='rejected',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(id).run();
+      if (!rejected.meta?.changes) return response({ error: "This proposal has already been reviewed." }, 409);
       await recordActivity(env, "change-rejected", proposal.agent_id, "Owner rejected proposed change: " + proposal.title);
       return response({ ok: true, status: "rejected" });
     }
+    if (!env.GITHUB_TOKEN) return response({ error: "Configure GITHUB_TOKEN with repository Contents read/write permission before approving commits." }, 503);
+    const claimed = await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='approving',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(id).run();
+    if (!claimed.meta?.changes) return response({ error: "This proposal is already being reviewed." }, 409);
     try {
       const committed = await commitApprovedProposal(env, proposal);
-      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='applied',github_url=?,error='',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(committed.html_url || committed.commit_url, id).run();
+      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='applied',github_url=?,error='',updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='approving'").bind(committed.html_url || committed.commit_url, id).run();
       await recordActivity(env, "change-approved", proposal.agent_id, "Owner approved and committed Command Center change: " + proposal.title);
       return response({ ok: true, status: "applied", ...committed });
     } catch (error) {
-      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='failed',error=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind((error?.message || "GitHub commit failed.").slice(0, 500), id).run();
+      await env.CC_DB.prepare("UPDATE cc_change_proposals SET status='failed',error=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='approving'").bind((error?.message || "GitHub commit failed.").slice(0, 500), id).run();
       await recordActivity(env, "change-failed", proposal.agent_id, "Approved change could not be committed: " + proposal.title);
       return response({ error: error?.message || "GitHub commit failed." }, 502);
     }
