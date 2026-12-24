@@ -29,14 +29,22 @@ jobs:
           for file in js/*.js tools/*.js; do
             node --check "$file"
           done
+      - name: Syntax-check Supabase account UI test
+        run: node --check tools/account-ui-check.cjs
       - name: Run Couch Lock math regression tests
         run: node --test tools/couch-lock-engine.test.js
       - name: Run Bio Hazard multiplier regression tests
         run: node --test tools/bio-hazard-engine.test.js
+      - name: Run Cage wallet regression tests
+        run: node --test tools/wallet.test.cjs
       - name: Simulate Couch Lock math distribution
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
+      - name: Validate backend schema and D1 migrations
+        run: python3 tools/backend-schema-check.py
+      - name: Run backend fairness concurrency regression tests
+        run: node --test tools/backend-fair-session.test.cjs
       - name: Validate all SVG artwork
         run: |
           python3 - <<'PY'
@@ -51,3 +59,39 @@ jobs:
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
         run: /tmp/bio-hazard-audit 10000000 200000 5.9055 23.725 33.30
+
+  supabase-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Bootstrap Supabase-compatible auth roles
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tools/supabase-test-bootstrap.sql
+      - name: Apply every Supabase migration in version order
+        run: |
+          set -euo pipefail
+          for migration in supabase/migrations/*.sql; do
+            echo "Applying $migration"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Verify signup trigger, RLS, VIP and atomic Vault RPC
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tools/supabase-test-verify.sql

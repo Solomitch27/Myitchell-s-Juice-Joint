@@ -22,7 +22,7 @@
   if(!roster)return;
   roster.replaceChildren();
   const title=node("div","jj-floor-roster-title","HOUSE REGULARS");
-  const count=node("span","jj-floor-roster-count","100 CHARACTERS");
+  const count=node("span","jj-floor-roster-count","100 HOUSE CHARACTERS");
   title.append(count);roster.append(title);
   const visible=Array.from({length:12},(_,i)=>players[(rosterOffset+i)%players.length]);
   visible.forEach((p,i)=>{
@@ -59,6 +59,6 @@
  }
  renderRoster();
  for(let i=0;i<7;i++)addEvent(players[(i*13+4)%players.length]);
- window.setInterval(tick,6500);
+ window.setInterval(()=>{if(document.visibilityState==="visible")tick();},6500);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick();});
 })();

@@ -96,7 +96,7 @@
   function make(){
     if($("#jj-multi-cabinet"))return;
     const root=document.createElement("section");root.id="jj-multi-cabinet";root.hidden=true;
-    root.innerHTML='<div class="jj-multi-window" role="dialog" aria-modal="true"><header class="jj-multi-head"><div><small>MYITCHELL’S JUICE JOINT • ORIGINALS</small><h2 id="jj-multi-title"></h2><p id="jj-multi-subtitle"></p></div><button class="jj-multi-close" type="button" data-multi-close>✕ CLOSE</button></header><div class="jj-multi-wallet"><span>VIRTUAL CREDIT BALANCE</span><strong id="jj-multi-balance">$10,000.00</strong></div><div class="jj-multi-reel-wrap"><div id="jj-multi-reels" class="jj-multi-reels"></div></div><div class="jj-multi-message" id="jj-multi-message" aria-live="polite">Ready to play.</div><section id="jj-bonus-stage" class="jj-bonus-stage" hidden aria-live="polite"></section><section id="jj-multi-pay-panel" hidden aria-label="Game paytable"></section><div class="jj-multi-controls"><button id="jj-multi-down" class="jj-bet-adjust" type="button" aria-label="Decrease bet">−</button><div class="jj-multi-bet"><strong id="jj-multi-bet">$1.00</strong></div><button id="jj-multi-up" class="jj-bet-adjust" type="button" aria-label="Increase bet">+</button><button id="jj-multi-ante" type="button" aria-pressed="false" title="Adds 25% to each wager">ANTE OFF</button><button id="jj-multi-turbo" type="button" aria-pressed="false" title="Shortens reel animation only; does not change payouts">TURBO OFF</button><button id="jj-multi-sound" type="button" aria-pressed="false" title="Toggle game sound effects">SOUND OFF</button><button id="jj-multi-spin" class="jj-multi-spin" type="button">SPIN</button><button id="jj-multi-max" type="button" aria-label="Set maximum affordable bet" title="Maximum affordable bet">MAX BET</button><button id="jj-multi-paytable" type="button" aria-expanded="false">PAYTABLE / RULES</button><button id="jj-auto-stop" type="button">STOP AUTO</button></div><div class="jj-auto-row" hidden><span>AUTO SPINS</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="75">75</button><button data-auto="100">100</button><button data-auto="Infinity">∞</button></div><div class="jj-multi-foot"><span>SPINS <b id="jj-multi-spins">0</b></span><span>WAGERED <b id="jj-multi-wagered">$0.00</b></span><span>TOTAL WON <b id="jj-multi-won">$0.00</b></span><span>SESSION NET <b id="jj-multi-net">$0.00</b></span><span>BEST WIN <b id="jj-multi-best">$0.00</b></span><button id="jj-multi-reset" type="button">RESET DEMO CREDITS</button></div><p class="jj-multi-note">Virtual-credit prototype only. No cash value. Payout model is a playable prototype, not a certified or audited RTP.</p></div>';
+    root.innerHTML='<div class="jj-multi-window" role="dialog" aria-modal="true"><header class="jj-multi-head"><div><small>MYITCHELL’S JUICE JOINT • ORIGINALS</small><h2 id="jj-multi-title"></h2><p id="jj-multi-subtitle"></p></div><button class="jj-multi-close" type="button" data-multi-close>✕ CLOSE</button></header><div class="jj-multi-wallet"><span>LOCAL DEMO CREDIT BALANCE</span><strong id="jj-multi-balance">$10,000.00</strong></div><div class="jj-multi-reel-wrap"><div id="jj-multi-reels" class="jj-multi-reels"></div></div><div class="jj-multi-message" id="jj-multi-message" aria-live="polite">Ready to play.</div><section id="jj-bonus-stage" class="jj-bonus-stage" hidden aria-live="polite"></section><section id="jj-multi-pay-panel" hidden aria-label="Game paytable"></section><div class="jj-multi-controls"><button id="jj-multi-down" class="jj-bet-adjust" type="button" aria-label="Decrease bet">−</button><div class="jj-multi-bet"><strong id="jj-multi-bet">$1.00</strong></div><button id="jj-multi-up" class="jj-bet-adjust" type="button" aria-label="Increase bet">+</button><button id="jj-multi-ante" type="button" aria-pressed="false" title="Adds 25% to each wager">ANTE OFF</button><button id="jj-multi-turbo" type="button" aria-pressed="false" title="Shortens reel animation only; does not change payouts">TURBO OFF</button><button id="jj-multi-sound" type="button" data-jj-sound-toggle aria-pressed="false" title="Toggle all lounge and cabinet sound effects">SOUND OFF</button><button id="jj-multi-spin" class="jj-multi-spin" type="button">SPIN</button><button id="jj-multi-max" type="button" aria-label="Set maximum affordable bet" title="Maximum affordable bet">MAX BET</button><button id="jj-multi-paytable" type="button" aria-expanded="false">PAYTABLE / RULES</button><button id="jj-auto-stop" type="button">STOP AUTO</button></div><div class="jj-auto-row" hidden><span>AUTO SPINS</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="75">75</button><button data-auto="100">100</button><button data-auto="Infinity">∞</button></div><div class="jj-multi-foot"><span>SPINS <b id="jj-multi-spins">0</b></span><span>WAGERED <b id="jj-multi-wagered">$0.00</b></span><span>TOTAL WON <b id="jj-multi-won">$0.00</b></span><span>SESSION NET <b id="jj-multi-net">$0.00</b></span><span>BEST WIN <b id="jj-multi-best">$0.00</b></span><button id="jj-multi-reset" type="button">RESET DEMO CREDITS</button></div><p class="jj-multi-note">Virtual-credit prototype only. No cash value. Payout model is a playable prototype, not a certified or audited RTP.</p></div>';
     const frame=document.createElement("img");
     frame.className="jj-couch-cabinet-art";frame.alt="";frame.setAttribute("aria-hidden","true");frame.hidden=true;frame.decoding="async";
     const gameWindow=root.querySelector(".jj-multi-window");
@@ -106,10 +106,10 @@
     sideMarks.innerHTML='<span>7 × 7<br>CLUSTERS</span><span>20<br>MAX TUMBLES</span>';
     gameWindow.appendChild(screenMask);gameWindow.appendChild(sideMarks);
     const quickTools=document.createElement("div");quickTools.className="jj-couch-quick-tools";
-    quickTools.innerHTML='<button type="button" class="jj-couch-tool jj-couch-lobby" aria-label="Return to lounge">← LOBBY</button><button type="button" class="jj-couch-tool jj-couch-audio" aria-label="Toggle sound" title="Toggle sound">♫</button><button type="button" class="jj-couch-tool jj-couch-auto" aria-label="Show auto spin options" aria-expanded="false">AUTO</button>';
+    quickTools.innerHTML='<button type="button" class="jj-couch-tool jj-couch-lobby" aria-label="Return to lounge">← LOBBY</button><button type="button" class="jj-couch-tool jj-couch-audio" data-jj-sound-toggle aria-label="Toggle sound" title="Toggle sound">SOUND ON</button><button type="button" class="jj-couch-tool jj-couch-auto" aria-label="Show auto spin options" aria-expanded="false">AUTO</button>';
     gameWindow.appendChild(quickTools);
     quickTools.querySelector(".jj-couch-lobby").onclick=close;
-    quickTools.querySelector(".jj-couch-audio").onclick=()=>{soundEnabled=!soundEnabled;$("#jj-multi-sound").textContent=soundEnabled?"SOUND ON":"SOUND OFF";$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));quickTools.querySelector(".jj-couch-audio").textContent=soundEnabled?"♫":"♪";quickTools.querySelector(".jj-couch-audio").setAttribute("aria-pressed",String(soundEnabled));if(soundEnabled)playSound("toggle");};
+    
     quickTools.querySelector(".jj-couch-auto").onclick=e=>{const row=root.querySelector(".jj-auto-row"),show=row.hidden;row.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"AUTO ×":"AUTO";};
     document.body.appendChild(root);
     root.querySelector("[data-multi-close]").onclick=close;
@@ -118,7 +118,7 @@
     $("#jj-multi-max").onclick=()=>{const available=window.JJ_WALLET?.getBalance?.()??0;const affordable=BETS.filter(v=>v*(ante?1.25:1)<=available).pop();if(!affordable){say("NOT ENOUGH DEMO CREDITS FOR THE MINIMUM BET.");return;}bet=affordable;sync();};
     $("#jj-multi-ante").onclick=e=>{ante=!ante;e.currentTarget.textContent=ante?"ANTE +25%":"ANTE OFF";e.currentTarget.setAttribute("aria-pressed",String(ante));sync();};
     $("#jj-multi-turbo").onclick=e=>{turbo=!turbo;e.currentTarget.textContent=turbo?"TURBO FAST":"TURBO OFF";e.currentTarget.setAttribute("aria-pressed",String(turbo));};
-    $("#jj-multi-sound").onclick=()=>{soundEnabled=!soundEnabled;const icon=root.querySelector(".jj-couch-audio");if(icon){icon.textContent=soundEnabled?"♫":"♪";icon.setAttribute("aria-pressed",String(soundEnabled));}$("#jj-multi-sound").setAttribute("aria-pressed",String(soundEnabled));if(soundEnabled)playSound("toggle");};
+    
     root.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>startAuto(b.dataset.auto==="Infinity"?Infinity:Number(b.dataset.auto)));
     $("#jj-auto-stop").onclick=stopAuto;$("#jj-multi-spin").onclick=spin;
     $("#jj-multi-paytable").onclick=e=>{const panel=$("#jj-multi-pay-panel"),show=panel.hidden;panel.hidden=!show;e.currentTarget.setAttribute("aria-expanded",String(show));e.currentTarget.textContent=show?"HIDE PAYTABLE":"PAYTABLE / RULES";if(show)renderPaytable();};
@@ -177,6 +177,7 @@
     const el=$("#jj-multi-message");if(el)el.textContent=t;
   }
   function playSound(kind){
+    const shared=window.JJ_AUDIO;if(shared){if(shared.muted)return;if(kind==="win")shared.bigWin();else if(kind==="cascade")shared.cascade();else shared.spinTick();return;}
     if(!soundEnabled)return;
     const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
     try{
@@ -194,6 +195,7 @@
     }catch(error){console.warn("Game audio unavailable",error);}
   }
   function sync(){const w=window.JJ_WALLET;if(!w)return;if(active)betByGame[active.id]=bet;$("#jj-multi-balance").textContent=money(w.getBalance());$("#jj-multi-bet").textContent=money(bet)+(ante?" + ANTE":"");$("#jj-multi-spins").textContent=spins;$("#jj-multi-wagered").textContent=money(wagered);$("#jj-multi-net").textContent=money(won-wagered);$("#jj-multi-won").textContent=money(won);$("#jj-multi-best").textContent=money(bestWin);$("#jj-multi-spin").disabled=busy||w.getBalance()<bet*(ante?1.25:1);$("#jj-multi-reset").disabled=busy;$("#jj-multi-cabinet")?.querySelectorAll("[data-multi-close],.jj-couch-lobby").forEach(button=>button.disabled=busy);}
+  document.addEventListener("jj:audioMuteChanged",event=>{soundEnabled=!event.detail.muted;const root=$("#jj-multi-cabinet");if(root&&!root.hidden)sync();});
   let autoRunning=false;
   function stopAuto(){autoRunning=false;autoLeft=0;if(autoTimer)clearTimeout(autoTimer);autoTimer=null;say("Auto spins stopped.");}
   function startAuto(n){
@@ -214,7 +216,7 @@
     });
   }
   function open(id){
-    active=CONFIG[id];if(!active)return;active.id=id;bet=betByGame[id]??1;make();
+    active=CONFIG[id];if(!active)return;active.id=id;bet=betByGame[id]??1;make();soundEnabled=!!window.JJ_AUDIO&&!window.JJ_AUDIO.muted;
     const root=$("#jj-multi-cabinet");returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;document.body.style.overflow="hidden";
     const win=root.querySelector(".jj-multi-window");
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);

@@ -7,20 +7,16 @@ const report = { site, checks: [], errors: [] };
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
-  const cssVersion = source.match(/css\/lounge-refresh\.css\?v=([^"]+)/)?.[1];
-  const styleVersion = source.match(/css\/style\.css\?v=([^"]+)/)?.[1];
-  const interactionVersion = source.match(/css\/lounge-interaction-fixes\.css\?v=([^"]+)/)?.[1];
+  const coreVersion = source.match(/css\/lounge-core\.bundle\.css\?v=([^"]+)/)?.[1];
+  const featureVersion = source.match(/css\/lounge-feature\.bundle\.css\?v=([^"]+)/)?.[1];
   const appVersion = source.match(/js\/app\.js\?v=([^"]+)/)?.[1];
-  const polishVersion = source.match(/css\/lounge-polish-pass\.css\?v=([^"]+)/)?.[1];
   const floorVersion = source.match(/js\/lounge-floor-simulation\.js\?v=([^"]+)/)?.[1];
-  const responsiveVersion = source.match(/css\/lounge-responsive-chat-brand-pass\.css\?v=([^"]+)/)?.[1];
-  const desktopVersion = source.match(/css\/lounge-desktop-polish\.css\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !styleVersion || !interactionVersion || !appVersion || !polishVersion || !floorVersion || !responsiveVersion || !desktopVersion) throw new Error("Current lounge CSS/app cache versions are missing.");
+  if (!coreVersion || !featureVersion || !appVersion || !floorVersion) throw new Error("Current lounge CSS bundle/app cache versions are missing.");
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       const response = await fetch(site, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(styleVersion) && html.includes(interactionVersion) && html.includes(appVersion) && html.includes(polishVersion) && html.includes(floorVersion) && html.includes(responsiveVersion) && html.includes(desktopVersion)) return;
+      if (response.ok && html.includes(coreVersion) && html.includes(featureVersion) && html.includes(appVersion) && html.includes(floorVersion)) return;
     } catch {}
     await new Promise(resolve => setTimeout(resolve, 10000));
   }
@@ -40,6 +36,24 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  await page.waitForFunction(() => document.querySelectorAll("#jj-casino-lobby .jj-game-card").length === 6);
+  // The first-visit acknowledgment intentionally blocks the lounge until accepted.
+  const ageAccept = page.locator("[data-jj-age-accept]");
+  if (await ageAccept.count()) {
+    await ageAccept.focus();
+    await page.keyboard.press("Tab");
+    const focusTrapped = await page.evaluate(() => document.activeElement?.matches("[data-jj-age-accept]"));
+    if (!focusTrapped) report.errors.push(name + ": 21+ acknowledgment did not contain keyboard focus.");
+    await ageAccept.click();
+  }
+  await page.waitForSelector(".jj-age-gate", { state: "detached" });
+  await page.waitForSelector("#jj-stream-redeem-code", { state: "attached" });
+  const streamCodeDisabled = await page.locator("#jj-stream-redeem-code").isDisabled();
+  const streamClaimStatus = await page.locator("#jj-stream-claim-status").textContent();
+  if (!streamCodeDisabled || !streamClaimStatus.includes("SERVER REQUIRED")) report.errors.push(name + ": offline stream-code claims must be visibly disabled until the server is configured.");
+  if (!await page.locator("#jj-rain-sidebar-timer").isHidden()) report.errors.push(name + ": no server Rain event should be shown while the API is unconfigured.");
+  const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll(nodes => nodes.map(node => new URL(node.href).pathname));
+  if (stylesheets.length !== 2 || !stylesheets.some(path => path.endsWith("/css/lounge-core.bundle.css")) || !stylesheets.some(path => path.endsWith("/css/lounge-feature.bundle.css"))) report.errors.push(name + ": expected the two ordered lounge CSS bundles to load.");
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
@@ -62,6 +76,8 @@ async function inspect(browser, name, viewport, mobile) {
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
       cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
+      lobbyChipCount:document.querySelectorAll("#jj-casino-lobby .jj-game-chip").length,
+      lobbyChips:[...document.querySelectorAll("#jj-casino-lobby .jj-game-chip")].map(el=>{const r=el.getBoundingClientRect(),img=el.querySelector("img");return {display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,width:+r.width.toFixed(1),height:+r.height.toFixed(1),imageLoaded:!!img&&img.complete&&img.naturalWidth>0};}),
       resourceTabs:document.querySelectorAll("#jj-sidebar nav .jj-nav-item").length,
       profile:{display:getComputedStyle($("#jj-profile-button")).display,visibility:getComputedStyle($("#jj-profile-button")).visibility,rect:rect("#jj-profile-button")},
       cardColumns:columns,
@@ -71,8 +87,10 @@ async function inspect(browser, name, viewport, mobile) {
       featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({x:+el.getBoundingClientRect().x.toFixed(1),width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
       lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(Boolean).length,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
+      sidebarLabels:[...document.querySelectorAll("#jj-sidebar .jj-nav-label")].map(el=>({text:el.textContent.trim(),clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight})),
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
+      mobileNavTabs:[...document.querySelectorAll("#jj-mobile-nav > button.jj-mobile-tab")].map(button=>button.getAttribute("data-section")||button.getAttribute("data-drawer")),
       chatComposer:{tag:$("#jj-chat-compose textarea")?.tagName,rows:$("#jj-chat-compose textarea")?.rows},
       floorSimulation:{label:$("#jj-chat-tabs [data-chat-tab=ai]")?.textContent||$(".jj-chat-tabs [data-chat-tab=ai]")?.textContent,count:$("#jj-floor-roster-count")?.textContent||$(".jj-floor-roster-count")?.textContent,players:document.querySelectorAll("#jj-floor-roster .jj-floor-player").length},
       navEmblems:[...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),height:+el.getBoundingClientRect().height.toFixed(1),background:getComputedStyle(el).backgroundImage})),
@@ -83,11 +101,15 @@ async function inspect(browser, name, viewport, mobile) {
       gameImages:[...document.querySelectorAll("#jj-featured-games .jj-game-art>img")].map(i=>({src:i.getAttribute("src")||i.currentSrc,complete:i.complete,naturalWidth:i.naturalWidth,objectFit:getComputedStyle(i).objectFit}))
     };
   });
+  if (name === "tablet-landscape-1024" && (before.sidebar.rect.width < 190 || before.chat.rect.width < 230 || before.sidebarLabels.some(label=>label.clientWidth < 70))) report.errors.push(name + ": three-column tablet landscape rails are too narrow for readable navigation and chat.");
+  if (name === "tablet-landscape-1024" && before.sidebarLabels.some(label=>label.scrollWidth>label.clientWidth+1)) report.errors.push(name + ": a tablet landscape sidebar label is clipped.");
+  if (["phone-390","tablet-portrait-768"].includes(name) && before.mobileNavTabs.length !== 6) report.errors.push(name + ": mobile dock must show all six emblems, including Profile.");
   if (before.chatComposer.tag !== "TEXTAREA" || before.chatComposer.rows < 2) report.errors.push(name + ": lounge chat composer must be a multiline textarea.");
-  if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
+  if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "HOUSE SIMULATION") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (before.lobbyChipCount !== 6 || before.lobbyChips.some(chip=>chip.display==="none" || chip.visibility!=="visible" || chip.width<40 || chip.height<40 || !chip.imageLoaded)) report.errors.push(name + ": all six original casino lobby chip illustrations must be visible and load at usable size.");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
@@ -108,7 +130,9 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
   if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
   const navGeometry = await page.locator("#jj-mobile-nav .jj-mobile-tab").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,width:r.width,y:r.y,height:r.height}}));
-  if (compact && (navGeometry.length!==5 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": five navigation emblems must occupy one left-to-right row.");
+  if (compact && (navGeometry.length!==6 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": six navigation emblems must occupy one left-to-right row.");
+  const navTargets = await page.locator("#jj-mobile-nav .jj-mobile-tab").evaluateAll(nodes=>nodes.map(n=>n.getAttribute("data-section")||n.getAttribute("data-drawer")));
+  if (compact && !navTargets.includes("profile")) report.errors.push(name + ": Profile must be available from the mobile dock.");
   if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});

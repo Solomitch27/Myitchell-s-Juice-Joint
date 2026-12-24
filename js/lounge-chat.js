@@ -42,7 +42,7 @@
   return n;
  }
  async function refreshPresence(){
-  if(presenceBusy||!window.JJ_API?.configured)return;
+  if(presenceBusy||document.visibilityState!=="visible"||!window.JJ_API?.configured)return;
   presenceBusy=true;
   try{
    await window.JJ_API.presence();
@@ -54,7 +54,7 @@
   finally{presenceBusy=false;}
  }
  async function refresh(){
-  if(busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
+  if(busy||document.visibilityState!=="visible"||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
   busy=true;
   try{
    const data=await window.JJ_API.chat();
@@ -69,7 +69,16 @@
  function start(){
   if(!$("#jj-chat-compose"))return;
   const status=statusNode();
-  if(!window.JJ_API?.configured){status.textContent="LOCAL PREVIEW · shared messaging activates when the protected server is configured.";return;}
+  if(!window.JJ_API?.configured){
+   status.textContent="LIVE CHAT OFFLINE · local preview messages stay in this browser and are not shared with viewers.";
+   status.dataset.state="offline";
+   const tab=$("[data-chat-tab=live]");if(tab)tab.textContent="LOCAL PREVIEW";
+   const feed=$("#jj-live-chat");
+   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Shared lounge chat is not connected yet. Messages you enter below are local previews only.";feed.replaceChildren(note);}
+   const input=$("#jj-chat-compose textarea");if(input)input.placeholder="Local preview message — not shared";
+   return;
+  }
+  const tab=$("[data-chat-tab=live]");if(tab)tab.textContent="LIVE CHAT";
   const feed=$("#jj-live-chat");
   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Connecting to the shared lounge floor…";feed.replaceChildren(note);}
   refresh();refreshPresence();window.setInterval(refresh,6000);window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence();},30000);

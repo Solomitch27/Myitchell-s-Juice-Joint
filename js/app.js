@@ -5,60 +5,115 @@
 "use strict";
 const games=window.JJ_GAMES||[],wallet=window.JJ_WALLET,$=s=>document.querySelector(s);
 const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const xpText=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2})+" XP";
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino",pendingVaultTransfer=null,featuredMode="house";
-function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
-function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();const initial=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+initial+'</span>';b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
-function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-async function hashLocalPin(pin,salt){const bytes=new TextEncoder().encode(pin),joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest('SHA-256',joined);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
-function profilePage(){
- const p=profileData();let session=null;try{session=JSON.parse(localStorage.getItem("jj_account_session")||"null");}catch{}
- const active=!!(session?.token&&session?.expiresAt>Date.now());
- page("MY PROFILE","GAMER TAG • SHARED ACCOUNT",'<section class="jj-feature-panel jj-profile-panel"><div class="jj-profile-intro"><span>YOUR LOUNGE ID</span><h2>'+(active?"WELCOME BACK, @"+escapeText(p?.username||"PLAYER"):"CREATE OR SIGN IN")+'</h2><p>Use the same Gamer Tag and four-digit PIN on another device to access this account. Your PIN is verified by the server and is never stored in this page.</p></div><form id="jj-profile-form" autocomplete="off"><label for="jj-profile-username">GAMER TAG</label><input id="jj-profile-username" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" required value="'+escapeText(p?.username||"")+'" placeholder="3–20 letters, numbers or underscores"><label for="jj-profile-pin">4-DIGIT PIN</label><input id="jj-profile-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="current-password" required placeholder="Your private 4-digit PIN"><div class="jj-profile-actions"><button class="jj-primary-action" id="jj-account-register" type="button">CREATE ACCOUNT</button><button class="jj-primary-action" id="jj-account-login" type="button">SIGN IN</button>'+(active?'<button class="jj-text-action" id="jj-account-logout" type="button">SIGN OUT</button>':"")+'</div><p id="jj-profile-status" class="jj-inline-status" role="status" aria-live="polite">'+(active?"ACCOUNT SESSION ACTIVE ON THIS DEVICE.":"Connect the protected account API to enable cross-device accounts.")+'</p></form>'+(active?'<section class="jj-feature-panel jj-pin-change"><h3>ACCOUNT SECURITY</h3><p>Change your four-digit PIN. Other signed-in devices will be signed out.</p><label for="jj-pin-current">CURRENT PIN</label><input id="jj-pin-current" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password"><label for="jj-pin-new">NEW PIN</label><input id="jj-pin-new" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"><button class="jj-primary-action" id="jj-account-change-pin" type="button">CHANGE PIN & SIGN OUT OTHER DEVICES</button><p id="jj-pin-change-status" class="jj-inline-status" role="status" aria-live="polite"></p></section>':'')+'<p class="jj-profile-note">Security note: a four-digit PIN has only 10,000 combinations. Server lockouts slow guessing, but do not reuse a banking or email PIN. There is no self-service recovery yet; losing the PIN may mean losing access. Virtual credits only.</p><div id="jj-account-summary" class="jj-account-summary"></div>'+(active?'<section class="jj-feature-panel jj-account-history"><h3>SERVER ACCOUNT ACTIVITY</h3><p>Verified server wallet operations and settled rounds only. Local demo spins are not included.</p><div id="jj-server-history" class="jj-server-history" aria-live="polite">Loading server ledger…</div></section>':'')+'</section>');
- const status=$("#jj-profile-status"),form=$("#jj-profile-form"),tag=$("#jj-profile-username"),pin=$("#jj-profile-pin");
-
- async function loadServerHistory(){
-  const target=$("#jj-server-history");if(!target)return;
-  if(!window.JJ_API?.configured){target.textContent="Server history is unavailable until the account API is connected.";return;}
-  target.textContent="Loading verified server activity…";
-  try{
-   const result=await window.JJ_API.walletHistory(),rows=result.transactions||[];
-   if(!rows.length){target.textContent="No server wallet operations or settled game rounds have been recorded yet.";return;}
-   target.innerHTML='<div class="jj-server-history-list">'+rows.map(t=>{
-    const amount=Number(t.amountCents||0)/100,positive=amount>=0,when=new Date(t.createdAt);
-    const detail=t.kind==="GAME ROUND"?"Wager "+money(Number(t.wagerCents||0)/100)+" · Payout "+money(Number(t.payoutCents||0)/100)+" · nonce "+t.nonce:String(t.status||"").toUpperCase()+(t.referenceId?" · "+t.referenceId:"");
-    return '<article class="jj-server-history-row"><div><strong>'+escapeText(t.kind==="GAME ROUND"?t.type:t.type.replace(/_/g," "))+'</strong><small>'+escapeText(detail)+' · '+(Number.isFinite(when.getTime())?when.toLocaleString():"Date unavailable")+'</small></div><b class="'+(positive?"positive":"negative")+'">'+(positive?"+":"−")+money(Math.abs(amount))+'</b></article>';
-   }).join("")+'</div>';
-  }catch(err){target.textContent="Server history unavailable: "+(err.message||"connection error");}
- }
- async function connect(mode){
-  if(!form.reportValidity())return;
-  if(!window.JJ_API?.configured){status.textContent="Account server not configured. Deploy the Worker and set JJ_API_BASE first.";return;}
-  const buttons=form.querySelectorAll("button");buttons.forEach(x=>x.disabled=true);status.textContent=mode==="register"?"Creating your shared account…":"Signing in securely…";
-  try{
-   const result=mode==="register"?await window.JJ_API.accountRegister(tag.value.trim(),pin.value):await window.JJ_API.accountLogin(tag.value.trim(),pin.value);
-   localStorage.setItem("jj_account_session",JSON.stringify({token:result.token,expiresAt:result.expiresAt}));
-   localStorage.setItem("jj_local_profile",JSON.stringify({username:result.player.gamerTag,accountId:result.player.id,createdAt:new Date().toISOString()}));
-   pin.value="";profileButton();status.textContent="SIGNED IN · "+result.player.gamerTag+" · shared account connected.";
-   const w=await window.JJ_API.wallet();const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";
-   if(!$("#jj-server-history")&&summary){const panel=document.createElement("section");panel.className="jj-feature-panel jj-account-history";panel.innerHTML='<h3>SERVER ACCOUNT ACTIVITY</h3><p>Verified server wallet operations and settled rounds only. Local demo spins are not included.</p><div id="jj-server-history" class="jj-server-history" aria-live="polite">Loading server ledger…</div>';summary.after(panel);}
-   await loadServerHistory();if(!$("#jj-account-logout")){const out=document.createElement("button");out.type="button";out.id="jj-account-logout";out.className="jj-text-action";out.textContent="SIGN OUT";form.querySelector(".jj-profile-actions").append(out);out.onclick=logout;}
-  }catch(err){status.textContent="Account action failed: "+(err.message||"server unavailable");}
-  finally{buttons.forEach(x=>x.disabled=false);}
- }
- async function logout(){try{await window.JJ_API?.accountLogout?.();}catch{}try{localStorage.removeItem("jj_account_session");}catch{}status.textContent="Signed out on this device. Your server account remains saved.";const summary=$("#jj-account-summary");if(summary)summary.textContent="";}
- $("#jj-account-register").onclick=()=>connect("register");$("#jj-account-login").onclick=()=>connect("login");$("#jj-account-logout")?.addEventListener("click",logout);
- const changeButton=$("#jj-account-change-pin");
- if(changeButton)changeButton.onclick=async()=>{
-  const current=$("#jj-pin-current").value,newPin=$("#jj-pin-new").value,pinStatus=$("#jj-pin-change-status");
-  if(!/^\d{4}$/.test(current)||!/^\d{4}$/.test(newPin)||current===newPin){pinStatus.textContent="Enter your current PIN and a different four-digit PIN.";return;}
-  changeButton.disabled=true;pinStatus.textContent="Updating PIN and revoking other device sessions…";
-  try{await window.JJ_API.changePin(current,newPin);$("#jj-pin-current").value="";$("#jj-pin-new").value="";pinStatus.textContent="PIN CHANGED · other devices must sign in again. Keep this device signed in."; }
-  catch(err){pinStatus.textContent="PIN NOT CHANGED · "+(err.message||"server unavailable");}
-  finally{changeButton.disabled=false;}
+function profileButton(){
+ const button=$("#jj-profile-button");if(!button)return;
+ const show=account=>{
+  const tag=account?.gamerTag||"";
+  const initial=tag?tag.charAt(0).toUpperCase():"S";
+  button.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+escapeText(initial)+'</span>';
+  button.title=tag?"Open account for @"+tag:"Create or sign in to your lounge account";
  };
- if(active&&window.JJ_API?.configured){window.JJ_API.wallet().then(w=>{const summary=$("#jj-account-summary");if(summary)summary.textContent="SHARED SERVER WALLET · "+money(w.credits)+" · VAULT "+money(w.vault)+" · "+String(w.vipTier||"member").toUpperCase()+" VIP. Game spins still use the local demo wallet until verified server settlement is connected.";}).catch(e=>{status.textContent="Account token needs sign-in again: "+e.message;});loadServerHistory();}
+ show(null);
+ const auth=window.JJ_AUTH;if(!auth)return;
+ auth.getSession().then(session=>session?auth.getAccount():null).then(show).catch(()=>show(null));
+}
+function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function profilePage(){
+ page("MY PROFILE","GAMER TAG • SECURE ACCOUNT",
+ '<section class="jj-feature-panel jj-profile-panel">'+
+ '<div class="jj-profile-intro"><span>YOUR LOUNGE ID</span><h2 id="jj-account-heading">CREATE OR SIGN IN</h2>'+
+ '<p>Your Gamer Tag is public. Your email and password are private and are used to secure your account across devices.</p></div>'+
+ '<form id="jj-profile-form" autocomplete="on">'+
+ '<label for="jj-profile-tag">GAMER TAG</label><input id="jj-profile-tag" maxlength="20" minlength="3" pattern="[A-Za-z0-9_]{3,20}" autocomplete="nickname" placeholder="3–20 letters, numbers or underscores">'+
+ '<label for="jj-profile-email">EMAIL ADDRESS</label><input id="jj-profile-email" type="email" inputmode="email" autocomplete="email" required placeholder="you@example.com">'+
+ '<label for="jj-profile-password">PASSWORD</label><input id="jj-profile-password" type="password" minlength="10" autocomplete="current-password" required placeholder="At least 10 characters">'+
+ '<div id="jj-password-confirm-wrap"><label for="jj-profile-confirm">CONFIRM PASSWORD</label><input id="jj-profile-confirm" type="password" minlength="10" autocomplete="new-password" placeholder="Enter password again"></div>'+
+ '<div class="jj-profile-actions"><button class="jj-primary-action" id="jj-account-register" type="button">CREATE ACCOUNT</button>'+
+ '<button class="jj-primary-action" id="jj-account-login" type="button">SIGN IN</button>'+
+ '<button class="jj-text-action" id="jj-account-reset" type="button">FORGOT PASSWORD?</button>'+
+ '<button class="jj-primary-action" id="jj-account-password-update" type="button" hidden>UPDATE PASSWORD</button>'+
+ '<button class="jj-text-action" id="jj-account-logout" type="button" hidden>SIGN OUT</button></div>'+
+ '<p id="jj-profile-status" class="jj-inline-status" role="status" aria-live="polite">Create an account with your email, password and Gamer Tag, or sign in.</p></form>'+
+ '<div id="jj-account-summary" class="jj-account-summary"></div>'+
+ '<p class="jj-profile-note">Use a unique password of at least 10 characters. Passwords are handled by Supabase Auth and are never saved in this page or sent in lounge chat. Existing four-digit PINs are not converted automatically. Virtual credits only; no cash value.</p>'+
+ '</section>');
+ const auth=window.JJ_AUTH,form=$("#jj-profile-form"),tag=$("#jj-profile-tag"),email=$("#jj-profile-email"),
+ password=$("#jj-profile-password"),confirm=$("#jj-profile-confirm"),confirmWrap=$("#jj-password-confirm-wrap"),
+ status=$("#jj-profile-status"),summary=$("#jj-account-summary");
+ const register=$("#jj-account-register"),login=$("#jj-account-login"),reset=$("#jj-account-reset"),
+ update=$("#jj-account-password-update"),logout=$("#jj-account-logout"),heading=$("#jj-account-heading");
+ if(!auth){status.textContent="Connecting to the secure account service…";window.addEventListener("jj:authReady",()=>{if(current==="profile")profilePage();},{once:true});return;}
+ let signedIn=false;
+ function busy(value){form.querySelectorAll("button,input").forEach(el=>{el.disabled=!!value;});}
+ function setAccount(account){
+  signedIn=!!account;
+  heading.textContent=signedIn?"WELCOME BACK, @"+account.gamerTag:"CREATE OR SIGN IN";
+  if(signedIn){
+   tag.value=account.gamerTag||"";tag.readOnly=true;
+   register.hidden=true;login.hidden=true;reset.hidden=true;update.hidden=false;logout.hidden=false;
+   confirmWrap.hidden=true;password.value="";password.placeholder="Enter a new password (10+ characters)";
+   password.autocomplete="new-password";$("#jj-profile-password").previousElementSibling.textContent="NEW PASSWORD";
+   const w=account.wallet||{};
+   summary.textContent="SUPABASE ACCOUNT WALLET · "+money(Number(w.balance||0))+" · VAULT "+money(Number(w.vault_balance||0))+". The game cabinets still use separate local demo credits; these balances are not yet connected to game wagers or payouts.";
+  }else{
+   tag.readOnly=false;register.hidden=false;login.hidden=false;reset.hidden=false;update.hidden=true;logout.hidden=true;
+   confirmWrap.hidden=false;password.placeholder="At least 10 characters";password.autocomplete="current-password";
+   $("#jj-profile-password").previousElementSibling.textContent="PASSWORD";summary.textContent="";
+  }
+ }
+ async function run(action,successText){
+  busy(true);
+  try{await action();if(successText)status.textContent=successText;}
+  catch(error){status.textContent="ACCOUNT NOT UPDATED · "+(error?.message||"Please try again.");}
+  finally{busy(false);}
+ }
+ async function loadSession(){
+  try{
+   const session=await auth.getSession();
+   if(session){const account=await auth.getAccount();setAccount(account);status.textContent="Your secure account is signed in on this device.";}
+   else setAccount(null);
+  }catch(error){setAccount(null);status.textContent="Account details could not be loaded: "+(error?.message||"connection error");}
+ }
+ register.onclick=()=>run(async()=>{
+  const gamerTag=tag.value.trim(),mail=email.value.trim(),pass=password.value;
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(gamerTag))throw new Error("Gamer Tag must be 3–20 letters, numbers or underscores.");
+  if(!form.reportValidity())throw new Error("Check the email and password fields.");
+  if(pass!==confirm.value)throw new Error("The passwords do not match.");
+  const result=await auth.signUp({email:mail,password:pass,gamerTag});
+  password.value="";confirm.value="";
+  if(result.needsEmailConfirmation){
+   status.textContent="ACCOUNT CREATED · Check your email and confirm the address before signing in. If the email does not arrive, check spam.";
+  }else{
+   const account=await auth.getAccount();setAccount(account);status.textContent="ACCOUNT CREATED · Welcome to the Midnight Lounge, @"+(account?.gamerTag||gamerTag)+".";
+   profileButton();
+  }
+ },"");
+ login.onclick=()=>run(async()=>{
+  if(!form.reportValidity())throw new Error("Enter your email and password.");
+  const result=await auth.signIn({email:email.value.trim(),password:password.value});
+  password.value="";setAccount(result.account);status.textContent="SIGNED IN · Welcome back, @"+result.account.gamerTag+".";
+  profileButton();
+ },"");
+ reset.onclick=()=>run(async()=>{
+  const mail=email.value.trim();if(!mail)throw new Error("Enter your email address first.");
+  await auth.sendPasswordReset(mail);
+  status.textContent="If the address is registered, a password-reset email will be sent. Check your inbox and spam folder.";
+ },"");
+ update.onclick=()=>run(async()=>{
+  const pass=password.value;if(pass.length<10)throw new Error("New password must be at least 10 characters.");
+  await auth.updatePassword(pass);password.value="";
+  status.textContent="PASSWORD UPDATED · Your account password has been changed.";
+ },"");
+ logout.onclick=()=>run(async()=>{
+  await auth.signOut();password.value="";confirm.value="";setAccount(null);
+  status.textContent="SIGNED OUT · Your account remains saved. Sign in again whenever you return.";
+  profileButton();
+ },"");
+ loadSession();
 }
 function updateWallet(){
  if(!wallet)return;
@@ -105,12 +160,13 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"]];
+ const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"],["profile","profile","PROFILE"]];
  bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" '+(target==="lounge"?'data-drawer="chat"':'data-section="'+target+'"')+' class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+(target==="lounge"?"Open lounge chat":label)+'" aria-expanded="'+(target==="lounge"?"false":"")+'" aria-current="'+(current===target?"page":"false")+'"><span class="jj-mobile-emblem emblem-'+mark+'" aria-hidden="true"></span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
  const main=$("#jj-main");if(!main)return;
- main.innerHTML='<div class="jj-page-top"><div><span>'+kicker+'</span><h1>'+title+'</h1></div><button class="jj-back-casino" data-section="casino">← GAMING FLOOR</button></div>'+body;
+ const legacyNotice=wallet?.legacyStorageDetected?'<aside class="jj-legacy-storage-notice" role="status"><strong>LEGACY SAVE DETECTED</strong><span>Your existing wallet or Bonus Hunt data is preserved and has not been imported into this local demo. The displayed demo balance is separate; a verified migration is still required.</span></aside>':"";
+ main.innerHTML='<div class="jj-page-top"><div><span>'+kicker+'</span><h1>'+title+'</h1></div><button class="jj-back-casino" data-section="casino">← GAMING FLOOR</button></div>'+legacyNotice+body;
 }
 function vaultPage(){
  const balance=wallet?.getBalance?.()||0,vault=wallet?.getVault?.()||0;
@@ -172,16 +228,19 @@ function liveCasinoPage(){
  '<p class="jj-destination-footnote">Room concepts only · No live dealer stream, provider session or table gameplay is currently connected · Virtual credits only.</p>');
 }
 function promotionsPage(){
- const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean);
+ const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean),legacyBonuses=wallet?.getLegacyBonusRecords?.()||[];
+ const legacyBonusMarkup=legacyBonuses.length?'<section class="jj-feature-panel jj-legacy-bonus-panel"><h2>SAVED BONUS RECORDS</h2><p>Imported from your previous Bonus Hunt save. Original source data remains untouched.</p><div class="jj-hunt-list">'+legacyBonuses.map(b=>'<div><span><strong>'+escapeText(b.gameTitle)+'</strong><small>'+escapeText(b.bonusType)+' · '+Number(b.spinsAwarded||0)+' spins · Bet '+money(b.betSize)+' · Buy '+money(b.buyCost)+' · '+escapeText(b.status)+'</small></span></div>').join('')+'</div></section>':'';
+
  page("PROMOTIONS","THE MIDNIGHT REWARDS BOARD",
  '<section class="jj-destination-hero jj-promo-hero"><div><span class="jj-panel-kicker">THE JOINT • MEMBER OFFERS</span><h2>GOOD THINGS HAPPEN ON THE FLOOR.</h2><p>A home for published events, community drops, reload information and member campaigns. Offers stay visibly inactive until their rules and delivery are connected.</p><span class="jj-destination-status">PROMOTION ENGINE NOT ACTIVE</span></div><div class="jj-promo-mark">✦<small>THE<br>JOINT</small></div></section>'+
  '<section class="jj-destination-section"><div class="jj-section-heading"><div><span>THE OFFER BOARD</span><h2>MEMBER EXPERIENCES</h2></div></div><div class="jj-promo-grid"><article class="jj-promo-card"><span>01 / COMMUNITY</span><h3>COMMUNITY RAIN</h3><p>Scheduled drops and community participation, published only when server events are enabled.</p><b>NOT SCHEDULED</b></article><article class="jj-promo-card"><span>02 / WEEKLY</span><h3>WEEKLY BOOST</h3><p>Weekly activity rewards require verified wager and settlement records.</p><b>NOT ACTIVE</b></article><article class="jj-promo-card"><span>03 / MONTHLY</span><h3>THE MONTHLY CLUB</h3><p>Member campaigns and tier-based benefits will show their eligibility and terms here.</p><b>NOT ACTIVE</b></article></div></section>'+
+ legacyBonusMarkup+
  '<section class="jj-destination-section jj-hunt-summary"><div><span class="jj-panel-kicker">YOUR PERSONAL QUEUE</span><h2>SAVE TO HUNT</h2><p>Keep track of the games you want to return to. Your list is stored on this device.</p></div><div class="jj-hunt-summary-list">'+(items.length?items.map(g=>'<span>'+escapeText(g.name)+'</span>').join(""):'<strong>YOUR HUNT IS EMPTY</strong><small>Save a game from its lobby card to add it here.</small>')+'</div><button class="jj-primary-action" data-section="casino">BROWSE THE CASINO</button></section>'+
  '<p class="jj-destination-footnote">No promotional credit is being issued or accrued on this preview page. Published terms and server-side eligibility will be required before any offer can be claimed.</p>');
 }
 function bonusPage(){
- const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean);
- page("BONUS HUNT","YOUR HUNT QUEUE",'<section class="jj-feature-panel"><h2>HUNT LIST</h2><p>Save games to your hunt from the casino lobby. Your queue is stored on this device.</p><div class="jj-hunt-list">'+(items.length?items.map(g=>'<div><strong>'+g.name+'</strong><button data-queue="'+g.id+'">REMOVE</button></div>').join(""):'<p class="jj-empty-state">Your hunt is empty. Add games using the ✦ button on a game card.</p>')+'</div></section>');
+ const ids=read("jj_bonus_hunt"),items=ids.map(id=>games.find(g=>g.id===id)).filter(Boolean),legacyBonuses=wallet?.getLegacyBonusRecords?.()||[];
+ page("BONUS HUNT","YOUR HUNT QUEUE",'<section class="jj-feature-panel"><h2>HUNT LIST</h2><p>Save games to your hunt from the casino lobby. Your queue is stored on this device.</p><div class="jj-hunt-list">'+(items.length?items.map(g=>'<div><strong>'+g.name+'</strong><button data-queue="'+g.id+'">REMOVE</button></div>').join(""):'<p class="jj-empty-state">Your hunt is empty. Add games using the ✦ button on a game card.</p>')+'</div></section>'+(legacyBonuses.length?'<section class="jj-feature-panel jj-legacy-bonus-panel"><h2>SAVED BONUS RECORDS</h2><p>Imported from your previous Bonus Hunt save; source data is preserved.</p><div class="jj-hunt-list">'+legacyBonuses.map(b=>'<div><span><strong>'+escapeText(b.gameTitle)+'</strong><small>'+escapeText(b.bonusType)+' · '+Number(b.spinsAwarded||0)+' spins · Bet '+money(b.betSize)+' · Buy '+money(b.buyCost)+' · '+escapeText(b.status)+'</small></span></div>').join('')+'</div></section>':''));
 }
 let serverHitsCache=[],serverHitsUpdatedAt=0,serverHitsLoading=false;
 function serverHitRow(h){
@@ -224,16 +283,16 @@ function activityPage(){
  $("#jj-clear-history").onclick=()=>{wallet.transactions=[];try{localStorage.removeItem("jj_demo_transactions");}catch{}navigate("pitboss");};
 }
 function vipPage(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
- let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
- const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
- const vipArt={SILVER:"silver",GOLD:"gold",PLATINUM:"platinum",OBSIDIAN:"obsidian"};
- const ladder=tiers.map((x,i)=>'<article class="jj-vip-tier '+(i===tier?"current":"")+' has-emblem vip-'+vipArt[x.name]+'"><span class="jj-vip-tier-state">'+(i===tier?"LOCAL DEMO TRACK":i<tier?"LOCAL DEMO MILESTONE":"NEXT DEMO MILESTONE")+'</span><span class="jj-vip-emblem vip-emblem-'+vipArt[x.name]+'" role="img" aria-label="'+x.name+' illustrative VIP emblem"></span><strong>'+x.name+'</strong><small>'+(i===0?"0":money(tiers[i-1].next))+' – '+(Number.isFinite(x.next)?money(x.next):"TOP TIER")+'</small></article>').join("");
+ const xp=wallet?.getVipXP?.()??wallet?.getTotalWagered?.()??0,tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
+ let tier=tiers.findIndex(x=>xp<x.next);if(tier<0)tier=tiers.length-1;
+ const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(xp-prior)/(goal-prior)*100)):100;
+ const vipArt={BRONZE:"bronze",SILVER:"silver",GOLD:"gold",PLATINUM:"platinum",OBSIDIAN:"obsidian"};
+ const ladder=tiers.map((x,i)=>'<article class="jj-vip-tier '+(i===tier?"current":"")+' has-emblem vip-'+vipArt[x.name]+'"><span class="jj-vip-tier-state">'+(i===tier?"LOCAL DEMO TRACK":i<tier?"LOCAL DEMO MILESTONE":"NEXT DEMO MILESTONE")+'</span><span class="jj-vip-emblem vip-emblem-'+vipArt[x.name]+'" role="img" aria-label="'+x.name+' illustrative VIP emblem"></span><strong>'+x.name+'</strong><small>'+(i===0?"0":xpText(tiers[i-1].next))+' – '+(Number.isFinite(x.next)?xpText(x.next):"TOP TIER")+' · '+x.rate+' RAKEBACK</small></article>').join("");
  page("VIP CLUB","LOYALTY • MEMBERSHIP & REWARDS",
- '<section class="jj-vip-hero"><div class="jj-vip-identity"><span class="jj-vip-emblem jj-vip-hero-emblem vip-emblem-'+vipArt[tiers[tier].name]+'" role="img" aria-label="'+tiers[tier].name+' illustrative demo emblem"></span><div><span class="jj-panel-kicker">LOCAL DEMO PROGRESS · NOT ACCOUNT VIP</span><h2>'+tiers[tier].name+'</h2><p>'+money(wagered)+' cumulative demo wagers tracked on this browser. This progress is not a verified membership rank.</p></div></div><div class="jj-vip-progress"><div><span>LOCAL PROGRESS TO '+(Number.isFinite(goal)?tiers[tier+1]?.name||"NEXT TIER":"TOP TIER")+'</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small>'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' MORE LOCAL DEMO WAGERED':"TOP DEMO MILESTONE REACHED")+'</small></div></section>'+
- '<section class="jj-vip-server-panel"><div><span class="jj-panel-kicker">ACCOUNT-LEVEL REWARD RECORD</span><h2>VERIFIED REWARDS</h2><p id="jj-vip-server-state">Sign in and connect the account service to check your server reward record.</p></div><div class="jj-vip-server-metrics"><div><small>VERIFIED WAGERS</small><strong id="jj-vip-verified-bets">—</strong></div><div><small>REWARDS CLAIMED</small><strong id="jj-vip-claimed">—</strong></div><div><small>CLAIMABLE NOW</small><strong id="jj-vip-claimable">—</strong></div></div></section>'+
+ '<section class="jj-vip-hero"><div class="jj-vip-identity"><span class="jj-vip-emblem jj-vip-hero-emblem vip-emblem-'+vipArt[tiers[tier].name]+'" role="img" aria-label="'+tiers[tier].name+' illustrative demo emblem"></span><div><span class="jj-panel-kicker">LOCAL DEMO PROGRESS · NOT ACCOUNT VIP</span><h2>'+tiers[tier].name+'</h2><p>'+xpText(xp)+' saved on this browser. This progress is not a verified server membership rank.</p></div></div><div class="jj-vip-progress"><div><span>LOCAL PROGRESS TO '+(Number.isFinite(goal)?tiers[tier+1]?.name||"NEXT TIER":"TOP TIER")+'</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small>'+(Number.isFinite(goal)?xpText(Math.max(0,goal-xp))+' MORE TO NEXT TIER':"TOP DEMO MILESTONE REACHED")+'</small></div></section>'+
+ '<section class="jj-vip-server-panel jj-vip-legacy-panel"><div><span class="jj-panel-kicker">PRESERVED LEGACY RECORD</span><h2>YOUR SAVED REWARDS</h2><p>Saved rakeback: '+money(Number(wallet?.getLegacyWalletSnapshot?.()?.rakebackAvailable)||0)+' · Weekly claim timestamp: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.weeklyBoostLastClaim)||0)+' · Monthly claim timestamp: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.monthlyBonusLastClaim)||0)+' · Saved raffle tickets: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.raffleTickets)||0)+' · Daily reloads remaining: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.dailyReloadsRemaining)||0)+' · Legacy Tab active: '+(wallet?.getLegacyWalletSnapshot?.()?.tabLoanActive?'YES':'NO')+' · Legacy spins: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.stats?.spinsPlayed)||0)+' · Lifetime won: '+money(Number(wallet?.getLegacyWalletSnapshot?.()?.stats?.totalWon)||0)+' · Biggest multiplier: '+String(Number(wallet?.getLegacyWalletSnapshot?.()?.stats?.biggestMultiplier)||0)+'×. These browser records are preserved for review and are not server-verified or claimable.</p></div></section>'+'<section class="jj-vip-server-panel"><div><span class="jj-panel-kicker">ACCOUNT-LEVEL REWARD RECORD</span><h2>VERIFIED REWARDS</h2><p id="jj-vip-server-state">Sign in and connect the account service to check your server reward record.</p></div><div class="jj-vip-server-metrics"><div><small>VERIFIED WAGERS</small><strong id="jj-vip-verified-bets">—</strong></div><div><small>REWARDS CLAIMED</small><strong id="jj-vip-claimed">—</strong></div><div><small>CLAIMABLE NOW</small><strong id="jj-vip-claimable">—</strong></div></div></section>'+
  '<section class="jj-vip-rewards-head"><div><span class="jj-panel-kicker">THE MIDNIGHT REWARDS PROGRAM</span><h2>THREE WAYS TO EARN</h2><p>Reward rules are displayed for transparency. Nothing is accrued or paid until verified game settlement and the reward policy are active.</p></div><span class="jj-vip-live-state" id="jj-vip-live-state">REWARD ENGINE NOT ACTIVE</span></section>'+
- '<section class="jj-vip-reward-grid"><article class="jj-vip-reward-card rakeback"><span class="jj-vip-reward-icon">↩</span><small>INACTIVE · SERVER SETTLEMENT REQUIRED</small><h3>RAKEBACK</h3><strong>3.5% <em>of house edge</em></strong><p>Proposed calculation for eligible, server-verified wagers:</p><div class="jj-vip-formula">Wager × Game House Edge × 3.5%</div><button type="button" disabled>CLAIM RAKEBACK · INACTIVE</button><small class="jj-vip-card-note">No rakeback is currently accruing. Claims remain disabled.</small></article>'+
+ '<section class="jj-vip-reward-grid"><article class="jj-vip-reward-card rakeback"><span class="jj-vip-reward-icon">↩</span><small>INACTIVE · SERVER SETTLEMENT REQUIRED</small><h3>RAKEBACK</h3><strong>0.25–3.00% <em>tier-based rakeback</em></strong><p>Proposed calculation for eligible, server-verified wagers:</p><div class="jj-vip-formula">Verified wager × game house-edge rate × active tier rate</div><button type="button" disabled>CLAIM RAKEBACK · INACTIVE</button><small class="jj-vip-card-note">No rakeback is currently accruing. Claims remain disabled.</small></article>'+
  '<article class="jj-vip-reward-card weekly"><span class="jj-vip-reward-icon">✦</span><small>WEEKLY · POLICY NOT ACTIVE</small><h3>WEEKLY BOOST</h3><strong>12:30 PM <em>UTC · proposed</em></strong><p>Planned calculation from VIP status, eligible weekly wagers, game edge and settled net results.</p><div class="jj-vip-formula">Tier base + wager/edge reward + loss boost</div><small class="jj-vip-card-note">Timing and tier rates must be published in an active server policy.</small></article>'+
  '<article class="jj-vip-reward-card monthly"><span class="jj-vip-reward-icon">♛</span><small>MONTHLY · POLICY NOT ACTIVE</small><h3>MONTHLY BONUS</h3><strong>VIP STATUS <em>+ activity</em></strong><p>Planned member campaign based on verified rank, 30-day volume, game edge and settled profit or loss.</p><div class="jj-vip-formula">Tier + 30-day volume + edge + P/L</div><small class="jj-vip-card-note">No coupon, reload or bonus is currently issued.</small></article></section>'+
  '<section class="jj-vip-reward-details"><div><span class="jj-panel-kicker">HOW REWARDS SHOULD BE MEASURED</span><h3>FAIR, GAME-AWARE REWARD CALCULATIONS</h3><p>Eligible wager events must come from trusted server settlement. Different game edges can contribute differently; weekly and monthly loss boosts must use settled net results, not browser estimates or wager volume alone.</p></div><div class="jj-vip-schedule"><div><span>EVERY ELIGIBLE BET</span><strong>Rakeback accrual</strong></div><div><span>WEEKLY POLICY WINDOW</span><strong>Weekly Boost</strong></div><div><span>MONTHLY POLICY WINDOW</span><strong>Monthly Bonus</strong></div></div></section>'+
@@ -257,28 +316,28 @@ function vipPage(){
 
 function cagePage(){
  const balance=wallet?.getBalance?.()||0,vault=wallet?.getVault?.()||0;
- const reload=wallet?.getDailyReloadStatus?.()||{claims:0,remaining:4,amount:4000,available:balance===0};
+ const reload=wallet?.getDailyReloadStatus?.()||{claims:0,remaining:1,amount:4000,available:balance===0,totalClaims:0,progress:0};
  const activity=(wallet?.getTransactions?.()||[]).filter(t=>["VAULT IN","VAULT OUT","PROMO"].includes(t.type)).slice(0,8);
- const tab=wallet?.getTabStatus?.()||{debt:0,limit:5000,available:false,garnishRate:.30},unlock=wallet?.getVaultUnlockAt?.()||0;
+ const tab=wallet?.getTabStatus?.()||{debt:0,limit:2500,available:false,garnishRate:.30},unlock=wallet?.getVaultUnlockAt?.()||0;
  const rows=activity.length?activity.map(t=>'<li><span><b>'+escapeText(t.type==="VAULT OUT"?"CHIPS ISSUED":t.type==="VAULT IN"?"CHIPS RETURNED":"DAILY RELOAD")+'</b><small>'+escapeText(t.note||"Cashier transaction")+' · '+new Date(t.date).toLocaleString()+'</small></span><strong class="'+(t.type==="VAULT OUT"?"is-in":"")+'">'+(t.type==="VAULT IN"?"−":"+")+money(t.amount)+'</strong></li>').join(""):'<li class="jj-cage-empty">Your cashier transactions will show here.</li>';
- page("THE CAGE","THE CASHIER • CHIP EXCHANGE & PLAYER SERVICES",'<section class="jj-cage-counter"><div class="jj-cage-counter-copy"><span class="jj-panel-kicker">WELCOME TO THE CAGE</span><h2>THE CASHIER WINDOW</h2><p>Exchange your stored virtual credits for playable chips, return chips to storage, and collect your daily player reload.</p></div><div class="jj-cage-balances"><div><small>PLAY CHIPS AVAILABLE</small><strong id="jj-cage-play-balance">'+money(balance)+'</strong></div><div><small>HELD IN THE VAULT</small><strong id="jj-cage-vault-balance">'+money(vault)+'</strong></div><div><small>TOTAL VIRTUAL CREDITS</small><strong>'+money(balance+vault)+'</strong></div></div></section><section class="jj-cage-window-grid"><article class="jj-cage-window"><span class="jj-cage-window-number">WINDOW 01</span><h3>GET PLAYING CHIPS</h3><p>Move credits from your Vault into your available Play Balance.</p><div class="jj-cage-presets"><button type="button" data-cage-preset="buy:25">25%</button><button type="button" data-cage-preset="buy:50">50%</button><button type="button" data-cage-preset="buy:100">MAX</button></div><label for="jj-cage-buy-amount">AMOUNT TO EXCHANGE</label><input id="jj-cage-buy-amount" type="number" min="0.01" max="'+vault+'" step="0.01" inputmode="decimal" placeholder="Enter amount"><button class="jj-cage-action" type="button" data-cage-transfer="buy">EXCHANGE FOR PLAY CHIPS</button><small>Vault available: '+money(vault)+'</small></article><article class="jj-cage-window"><span class="jj-cage-window-number">WINDOW 02</span><h3>RETURN / CASH OUT CHIPS</h3><p>Move unused Play Balance back into your Vault for storage.</p><div class="jj-cage-presets"><button type="button" data-cage-preset="cashout:25">25%</button><button type="button" data-cage-preset="cashout:50">50%</button><button type="button" data-cage-preset="cashout:100">MAX</button></div><label for="jj-cage-cashout-amount">AMOUNT TO RETURN</label><input id="jj-cage-cashout-amount" type="number" min="0.01" max="'+balance+'" step="0.01" inputmode="decimal" placeholder="Enter amount"><button class="jj-cage-action secondary" type="button" data-cage-transfer="cashout">RETURN CHIPS TO VAULT</button><small>Play chips available: '+money(balance)+'</small></article></section><section class="jj-cage-reload"><div><span class="jj-panel-kicker">PLAYER SERVICES • DAILY ALLOWANCE</span><h2>DAILY CHIP RELOAD</h2><p>Only available when your Play Balance is exactly <strong>$0.00</strong>. Claim up to four emergency reloads each local day.</p><div class="jj-cage-reload-count"><strong>'+reload.remaining+'</strong><span>OF 4 RELOADS REMAINING TODAY</span></div></div><button class="jj-cage-reload-button" data-daily-reload '+(reload.available?"":"disabled")+'>'+(reload.available?"CLAIM +$4,000":(balance>0?"AVAILABLE AT $0 BALANCE":"DAILY RELOADS USED"))+'</button><small class="jj-cage-reload-note">Resets at local midnight · Only claimable at $0.00 Play Balance · Virtual credits only</small></section><section class="jj-cage-activity"><div class="jj-section-heading"><div><span>CASHIER RECORD</span><h2>RECENT TRANSACTIONS</h2></div></div><ul>'+rows+'</ul></section><section class="jj-hotbox-panel"><div><span class="jj-panel-kicker">HOTBOX VAULT • TILT CHECK</span><h2>LOCK IT. LET THE MOMENT PASS.</h2><p>'+(unlock>Date.now()?"VAULT LOCK ACTIVE · "+Math.ceil((unlock-Date.now())/60000)+" MINUTE(S) REMAINING":"No active cooldown. Deposits lock for five minutes.")+'</p></div><strong>'+money(vault)+'</strong><small>Protected virtual credits · five-minute cooldown after each deposit</small></section><section class="jj-tab-panel"><div><span class="jj-panel-kicker">EMERGENCY PLAY-CREDIT LINE</span><h2>ZERO-BALANCE TAB</h2><p>Only unlocks at exactly $0.00 Play Balance. Future wins automatically send 30% toward the outstanding Tab until it is repaid.</p><strong>'+money(tab.debt)+' <small>OUTSTANDING</small></strong><button type="button" class="jj-cage-action" data-claim-tab '+(tab.available?"":"disabled")+'>'+(tab.available?"OPEN $5,000 TAB":tab.debt>0?"TAB ACTIVE · 30% WIN GARNISH":"AVAILABLE ONLY AT $0.00")+'</button><small>Virtual credits only · $5,000 local demo limit · no cash value</small></div></section><p class="jj-cage-disclaimer">The Cage exchanges virtual demo credits only. No deposits, withdrawals, prizes, or cash redemption are available. Balances and transaction history are stored locally in this browser.</p><button type="button" class="jj-cage-action secondary jj-cage-open-vault" data-section="vault">OPEN THE VAULT · VIEW STORED CREDITS</button><p id="jj-cage-status" class="jj-inline-status" role="status" aria-live="polite"></p>');
+ page("THE CAGE","THE CASHIER • CHIP EXCHANGE & PLAYER SERVICES",'<section class="jj-cage-counter"><div class="jj-cage-counter-copy"><span class="jj-panel-kicker">WELCOME TO THE CAGE</span><h2>THE CASHIER WINDOW</h2><p>Exchange your stored virtual credits for playable chips, return chips to storage, and collect your daily player reload.</p></div><div class="jj-cage-balances"><div><small>PLAY CHIPS AVAILABLE</small><strong id="jj-cage-play-balance">'+money(balance)+'</strong></div><div><small>HELD IN THE VAULT</small><strong id="jj-cage-vault-balance">'+money(vault)+'</strong></div><div><small>TOTAL VIRTUAL CREDITS</small><strong>'+money(balance+vault)+'</strong></div></div></section><section class="jj-cage-window-grid"><article class="jj-cage-window"><span class="jj-cage-window-number">WINDOW 01</span><h3>GET PLAYING CHIPS</h3><p>Move credits from your Vault into your available Play Balance.</p><div class="jj-cage-presets"><button type="button" data-cage-preset="buy:25">25%</button><button type="button" data-cage-preset="buy:50">50%</button><button type="button" data-cage-preset="buy:100">MAX</button></div><label for="jj-cage-buy-amount">AMOUNT TO EXCHANGE</label><input id="jj-cage-buy-amount" type="number" min="0.01" max="'+vault+'" step="0.01" inputmode="decimal" placeholder="Enter amount"><button class="jj-cage-action" type="button" data-cage-transfer="buy">EXCHANGE FOR PLAY CHIPS</button><small>Vault available: '+money(vault)+'</small></article><article class="jj-cage-window"><span class="jj-cage-window-number">WINDOW 02</span><h3>RETURN UNUSED PLAY CHIPS</h3><p>Move unused Play Balance back into your Vault for storage.</p><div class="jj-cage-presets"><button type="button" data-cage-preset="cashout:25">25%</button><button type="button" data-cage-preset="cashout:50">50%</button><button type="button" data-cage-preset="cashout:100">MAX</button></div><label for="jj-cage-cashout-amount">AMOUNT TO RETURN</label><input id="jj-cage-cashout-amount" type="number" min="0.01" max="'+balance+'" step="0.01" inputmode="decimal" placeholder="Enter amount"><button class="jj-cage-action secondary" type="button" data-cage-transfer="cashout">RETURN CHIPS TO VAULT</button><small>Play chips available: '+money(balance)+'</small></article></section><section class="jj-cage-reload"><div><span class="jj-panel-kicker">PLAYER SERVICES • DAILY ALLOWANCE</span><h2>DAILY CHIP RELOAD</h2><p>Only available when your Play Balance is exactly <strong>$0.00</strong>. Claim one $4,000 emergency reload, then wait 24 hours.</p><div class="jj-cage-reload-count"><strong>'+reload.progress+'/5</strong><span>FIVE-CLAIM PROGRESS · ONE CLAIM EVERY 24 HOURS</span></div></div><button class="jj-cage-reload-button" data-daily-reload '+(reload.available?"":"disabled")+'>'+(reload.available?"CLAIM +$4,000":(balance>0?"AVAILABLE AT $0 BALANCE":"DAILY RELOADS USED"))+'</button><small class="jj-cage-reload-note">Available again 24 hours after your last claim · Only claimable at $0.00 Play Balance · Virtual credits only</small></section><section class="jj-cage-activity"><div class="jj-section-heading"><div><span>CASHIER RECORD</span><h2>RECENT TRANSACTIONS</h2></div></div><ul>'+rows+'</ul></section><section class="jj-hotbox-panel"><div><span class="jj-panel-kicker">HOTBOX VAULT • TILT CHECK</span><h2>LOCK IT. LET THE MOMENT PASS.</h2><p>'+(unlock>Date.now()?"VAULT LOCK ACTIVE · "+Math.ceil((unlock-Date.now())/60000)+" MINUTE(S) REMAINING":"No active cooldown. Deposits lock for five minutes.")+'</p></div><strong>'+money(vault)+'</strong><small>Protected virtual credits · five-minute cooldown after each deposit</small></section><section class="jj-tab-panel"><div><span class="jj-panel-kicker">EMERGENCY PLAY-CREDIT LINE</span><h2>ZERO-BALANCE TAB</h2><p>Only unlocks when both Play Balance and Vault are exactly $0.00. Future wins automatically send 30% toward the outstanding Tab until it is repaid.</p><strong>'+money(tab.debt)+' <small>OUTSTANDING</small></strong><button type="button" class="jj-cage-action" data-claim-tab '+(tab.available?"":"disabled")+'>'+(tab.available?"OPEN $2,500 TAB":tab.debt>0?"TAB ACTIVE · 30% WIN GARNISH":"AVAILABLE ONLY AT $0.00 PLAY + VAULT")+'</button><small>Virtual credits only · $2,500 local demo limit · no cash value</small></div></section><p class="jj-cage-disclaimer">The Cage exchanges virtual demo credits only. No deposits, withdrawals, prizes, or cash redemption are available. Balances and transaction history are stored locally in this browser.</p><button type="button" class="jj-cage-action secondary jj-cage-open-vault" data-section="vault">OPEN THE VAULT · VIEW STORED CREDITS</button><p id="jj-cage-status" class="jj-inline-status" role="status" aria-live="polite"></p>');
 }
 function dashboardPanels(){
  const tx=wallet?.getTransactions?.()||[],stats=wallet?.getSessionStats?.()||{bets:0,wins:0,net:0,count:0};
- const hunt=read("jj_bonus_hunt"),wagered=wallet?.getTotalWagered?.()||0;
- const tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
- let tier=tiers.findIndex(t=>wagered<t.next);if(tier<0)tier=tiers.length-1;
- const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
+ const hunt=read("jj_bonus_hunt"),xp=wallet?.getVipXP?.()??wallet?.getTotalWagered?.()??0;
+ const tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
+ let tier=tiers.findIndex(t=>xp<t.next);if(tier<0)tier=tiers.length-1;
+ const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(xp-prior)/(goal-prior)*100)):100;
  const hits=tx.filter(t=>t.type==="WIN"&&Number(t.amount)>0).slice(0,3);
  const hitRows=hits.length?hits.map(t=>'<li><span>'+escapeText(t.note||"Game win")+'</span><strong>+'+money(t.amount)+'</strong></li>').join(""):'<li class="jj-empty-hit">Your recent wins will appear here after a game round.</li>';
- return '<section id="jj-bottom-panels" aria-label="Lounge dashboard"><article class="jj-panel jj-panel-vip"><div class="jj-panel-kicker">LOCAL DEMO PROGRESS · NOT ACCOUNT VIP</div><h2>VIP CLUB</h2><strong class="jj-panel-metric">'+tiers[tier].name+'</strong><p>'+money(wagered)+' total tracked demo wagers</p><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small class="jj-panel-foot">'+(Number.isFinite(goal)?money(Math.max(0,goal-wagered))+' TO NEXT TIER':"TOP TIER REACHED")+'</small><button class="jj-text-action" data-section="vip">VIEW VIP STATUS →</button></article><article class="jj-panel jj-panel-cage"><div class="jj-panel-kicker">CASHIER WINDOW • OPEN</div><h2>THE CAGE</h2><strong class="jj-panel-metric">CHIP EXCHANGE</strong><p>Collect reloads, exchange stored credits for play chips, and review cashier activity.</p><button class="jj-text-action" data-section="cage">VISIT THE CASHIER →</button></article><article class="jj-panel jj-panel-hits" role="button" tabindex="0" data-section="recent-hits"><div class="jj-panel-kicker">LOUNGE HIT BOARD · TAP TO OPEN</div><h2>RECENT HITS</h2><div class="jj-live-hit-ticker" id="jj-live-hit-ticker"><span>LOADING SERVER HIT BOARD…</span></div><ul class="jj-hit-list">'+hitRows+'</ul><div class="jj-panel-foot">'+stats.count+' LOCAL ROUNDS · '+(stats.net>=0?"+":"−")+money(Math.abs(stats.net))+' SESSION NET</div><button class="jj-text-action" data-section="recent-hits">OPEN HIT BOARD & REPLAYS →</button></article><article class="jj-panel jj-panel-lounge"><div class="jj-panel-kicker">THE SOCIAL FLOOR</div><h2>THE LOUNGE</h2><strong class="jj-panel-metric">PULL UP A SEAT</strong><p>Chat, player tips and community drops are planned for the connected social release.</p><button class="jj-text-action" data-section="lounge">ENTER THE LOUNGE →</button></article></section>';
+ return '<section id="jj-bottom-panels" aria-label="Lounge dashboard"><article class="jj-panel jj-panel-vip"><div class="jj-panel-kicker">LOCAL DEMO PROGRESS · NOT ACCOUNT VIP</div><h2>VIP CLUB</h2><strong class="jj-panel-metric">'+tiers[tier].name+'</strong><p>'+xpText(xp)+' saved local VIP XP</p><div class="jj-vip-track"><span style="width:'+progress.toFixed(1)+'%"></span></div><small class="jj-panel-foot">'+(Number.isFinite(goal)?xpText(Math.max(0,goal-xp))+' TO NEXT TIER':"TOP TIER REACHED")+'</small><button class="jj-text-action" data-section="vip">VIEW VIP STATUS →</button></article><article class="jj-panel jj-panel-cage"><div class="jj-panel-kicker">CASHIER WINDOW • OPEN</div><h2>THE CAGE</h2><strong class="jj-panel-metric">CHIP EXCHANGE</strong><p>Collect reloads, exchange stored credits for play chips, and review cashier activity.</p><button class="jj-text-action" data-section="cage">VISIT THE CASHIER →</button></article><article class="jj-panel jj-panel-hits" role="button" tabindex="0" data-section="recent-hits"><div class="jj-panel-kicker">LOCAL DEMO WINS · TAP TO OPEN</div><h2>RECENT HITS</h2><div class="jj-live-hit-ticker" id="jj-live-hit-ticker"><span>LOADING SERVER HIT BOARD…</span></div><ul class="jj-hit-list">'+hitRows+'</ul><div class="jj-panel-foot">'+stats.count+' LOCAL ROUNDS · '+(stats.net>=0?"+":"−")+money(Math.abs(stats.net))+' SESSION NET</div><button class="jj-text-action" data-section="recent-hits">OPEN HIT BOARD & REPLAYS →</button></article><article class="jj-panel jj-panel-lounge"><div class="jj-panel-kicker">THE SOCIAL FLOOR</div><h2>THE LOUNGE</h2><strong class="jj-panel-metric">PULL UP A SEAT</strong><p>Chat, player tips and community drops activate after the protected server connection is provisioned.</p><button class="jj-text-action" data-section="lounge">ENTER THE LOUNGE →</button></article></section>';
 }
 function refreshDashboardPanels(){const panel=$("#jj-bottom-panels");if(!panel)return;const wrap=document.createElement("div");wrap.innerHTML=dashboardPanels();panel.replaceWith(wrap.firstElementChild);}
 function compactHomeFeatures(){
- const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
- let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
- const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
- return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · LOCAL DEMO '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
+ const xp=wallet?.getVipXP?.()??wallet?.getTotalWagered?.()??0,tiers=[{name:"BRONZE",next:5000,rate:"0.25%"},{name:"SILVER",next:15000,rate:"0.50%"},{name:"GOLD",next:30000,rate:"1.00%"},{name:"PLATINUM",next:50000,rate:"2.00%"},{name:"OBSIDIAN",next:Infinity,rate:"3.00%"}];
+ let tier=tiers.findIndex(x=>xp<x.next);if(tier<0)tier=tiers.length-1;
+ const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(xp-prior)/(goal-prior)*100)):100;
+ return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>LOCAL DEMO WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · LOCAL DEMO '+tiers[tier].name+'</span><strong>'+xpText(xp)+'</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
 }
 function setDrawer(name,open){
  const mobile=window.matchMedia("(max-width:900px)").matches;
@@ -374,6 +433,6 @@ function applyFilters(){
   }else empty?.remove();
  });
 }
-function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
+function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();window.addEventListener("jj:authReady",profileButton);profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();

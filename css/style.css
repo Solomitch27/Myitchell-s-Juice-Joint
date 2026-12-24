@@ -1714,7 +1714,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 #jj-sidebar .jj-nav-item{display:flex;align-items:center;gap:12px;min-height:48px;position:relative;overflow:hidden}
 #jj-sidebar .jj-nav-mark{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #705039;border-radius:50%;background:radial-gradient(circle at 35% 25%,#4a3429,#171419 72%);color:#efa35a;font-family:Georgia,serif;font-size:18px;box-shadow:inset 0 0 10px #000}
 #jj-sidebar .jj-nav-item.active .jj-nav-mark{background:linear-gradient(145deg,#e78a3d,#6f351b);color:#171116;border-color:#f2b76f}
-#jj-sidebar .jj-nav-label{flex:1}
+#jj-sidebar .jj-nav-label{flex:1;min-width:0;font-size:10.5px;letter-spacing:0;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #jj-sidebar .jj-nav-item i{width:5px;height:5px;border-radius:50%;background:#55433b;box-shadow:0 0 0 3px #2a2224}
 #jj-sidebar .jj-nav-item.active i{background:#f2a04e;box-shadow:0 0 9px #e8782c}
 .jj-game-art{height:clamp(142px,15vw,205px);isolation:isolate;background:radial-gradient(ellipse at 50% 35%,#4b342c 0,#21191d 52%,#111014 100%)}
@@ -2911,8 +2911,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   background:transparent;border:0;color:transparent;font-size:0;box-shadow:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-ante,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-sound{display:none}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo{display:none}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-auto-stop{
   left:8.2%;bottom:1%;width:7%;height:4%;background:#172519d9;
   border:1px solid #729b4d;color:#e8f3c7;font-size:9px;
@@ -3061,9 +3060,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* LOBBY CARD CLEANUP — remove the decorative bottom-right game chip from every card. */
-.jj-game-chip{display:none!important;}
-
 
 /* BIO HAZARD — persistent free-spin multiplier bank */
 #jj-demo-cabinet .jj-bonus-meter{
@@ -3181,8 +3177,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   border-radius:5px;background:#172519;color:#e8f3c7;font-size:10px;line-height:1;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-ante,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo,
-#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-sound{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-multi-turbo{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] #jj-auto-stop{
   left:8.2%;bottom:1%;width:7%;height:4%;display:grid;place-items:center;
   padding:0 3px;font-size:9px;line-height:1;text-align:center;

@@ -92,7 +92,7 @@
     const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,CONFIG.maxWin*bet),scatters=countScatters(base.initialBoard);
     let scatterAward=0,bonus={payout:0,hitSpins:0,retriggers:0,cascades:0,spinsPlayed:0};
     if(scatters>=4){scatterAward=wager*(CONFIG.scatterAwards[Math.min(scatters,6)]||CONFIG.scatterAwards[6]);bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,CONFIG.maxWin*bet-base.total-scatterAward),CONFIG.bonusScale);}
-    return {wager,base:base.total,scatterAward,bonus,return:Math.min(base.total+scatterAward+bonus.payout,CONFIG.maxWin*bet),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
+    return {wager,base:base.total,cascades:base.cascades,scatterAward,bonus,return:Math.min(base.total+scatterAward+bonus.payout,CONFIG.maxWin*bet),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
   }
   function simulate({spins=100000,seed=20261220,bet=1,ante=false}={}){
     const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,hits=0,features=0,freeSpins=0,cascades=0,maxWin=0,stickyMultiplierTotal=0;
