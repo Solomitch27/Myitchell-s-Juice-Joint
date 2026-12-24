@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
 fs.mkdirSync("artifacts", { recursive: true });
-const report = { site, checks: [], errors: [] };
+const report = { site, checks: [], references: [], errors: [] };
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
@@ -157,6 +157,25 @@ async function inspect(browser, name, viewport, mobile) {
   await context.close();
 }
 
+async function captureStakeReference(browser){
+  for(const viewport of [{name:"desktop-1440",width:1440,height:900},{name:"mobile-390",width:390,height:844}]){
+    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1,isMobile:viewport.width<600,hasTouch:viewport.width<600});
+    const page=await context.newPage();
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    try{
+      const response=await page.goto("https://stake.com/",{waitUntil:"domcontentloaded",timeout:45000});
+      await page.waitForTimeout(5000);
+      await page.screenshot({path:"artifacts/stake-reference-"+viewport.name+".png",fullPage:false});
+      report.references.push({site:"https://stake.com/",viewport:{width:viewport.width,height:viewport.height},status:"captured",httpStatus:response?.status()??null,title:await page.title(),finalUrl:page.url(),pageErrors});
+    }catch(error){
+      report.references.push({site:"https://stake.com/",viewport:{width:viewport.width,height:viewport.height},status:"unavailable",error:error.message,pageErrors});
+    }finally{
+      await context.close();
+    }
+  }
+}
+
 (async()=>{
   await waitForBuild();
   const browser=await chromium.launch({headless:true});
@@ -168,6 +187,7 @@ async function inspect(browser, name, viewport, mobile) {
     await inspect(browser,"laptop-1280",{width:1280,height:800},false);
     await inspect(browser,"desktop-1440",{width:1440,height:900},false);
     await inspect(browser,"wide-1920",{width:1920,height:1080},false);
+    await captureStakeReference(browser);
   } finally { await browser.close(); }
   fs.writeFileSync("artifacts/lounge-visual-report.json",JSON.stringify(report,null,2));
   console.log(JSON.stringify({site:report.site,checks:report.checks.map(x=>({device:x.device,viewport:x.metrics.viewport,columns:x.metrics.cardColumns,cards:x.metrics.cards,filteredCards:x.filteredCards,emptyMessage:x.emptyMessage})),errors:report.errors},null,2));
