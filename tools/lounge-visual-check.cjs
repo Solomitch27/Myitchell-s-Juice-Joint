@@ -102,6 +102,8 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (tabletLandscape && before.sidebar.rect.width < 195) report.errors.push(name + ": tablet-landscape navigation rail is too narrow ("+before.sidebar.rect.width+"px; minimum 195px).");
+  if (tabletLandscape && before.chat.rect.width < 255) report.errors.push(name + ": tablet-landscape chat rail is too narrow ("+before.chat.rect.width+"px; minimum 255px).");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
