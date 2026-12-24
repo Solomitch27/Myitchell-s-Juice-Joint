@@ -23,7 +23,7 @@ body{background-color:#080709;background-image:linear-gradient(90deg,rgba(5,5,6,
 .jj-compact-feature-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .jj-compact-feature{min-height:150px;background-size:cover!important;background-position:center!important}
 .jj-compact-wallet{background:linear-gradient(110deg,rgba(12,34,23,.96),rgba(16,24,19,.76)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp") center/cover!important}
-.jj-compact-feature:nth-child(2){background:linear-gradient(110deg,rgba(21,15,19,.88),rgba(21,15,19,.58)),url("../assets/optimized/myitchell-s-juice-joint-logo.webp") center/cover!important}
+.jj-compact-feature:nth-child(2){background:linear-gradient(110deg,rgba(21,15,19,.88),rgba(21,15,19,.58)),url("../assets/lobby/brand-logo.webp") center/cover!important}
 .jj-compact-feature:nth-child(3){background:linear-gradient(110deg,rgba(15,13,15,.88),rgba(15,13,15,.54)),url("../assets/optimized/welcome-to-the-juice-joint.webp") center/cover!important}
 #jj-footer{background:rgba(7,6,8,.9)!important}
 @media(max-width:1200px) and (min-width:761px){
