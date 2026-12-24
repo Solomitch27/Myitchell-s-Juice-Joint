@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   const CONFIG = {
-    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 15000,
+    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 10000,
     scatterChance: 0.02300914692247, wildChance: 0.012, multiplierChance: 0.001,
     weights: {
       barrel: .135, mask: .135, flask: .135, specimen: .135, injector: .135,
