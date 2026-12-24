@@ -35,6 +35,8 @@ jobs:
         run: node --test tools/bio-hazard-engine.test.js
       - name: Simulate Couch Lock math distribution
         run: node tools/couch-lock-rtp-audit.js 1000000
+      - name: Simulate Snowball Blitz RTP distribution
+        run: node tools/snowball-blitz-rtp-simulation.cjs
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
       - name: Enforce raster-only runtime art and raster lobby heroes

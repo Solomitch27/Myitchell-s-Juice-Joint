@@ -42,7 +42,8 @@
       spriteAtlas:true,spriteCols:4,spriteRows:4,
       spriteIndices:{star:0,snowflake:1,pinecone:2,crescent:3,mitten:4,cocoa:5,bell:6,lantern:7,fox:8,owl:9,wolf:10,crown:11,orb:12,wild:13,scatter:14,chest:15},
       symbols:["star","snowflake","pinecone","crescent","mitten","cocoa","bell","lantern","fox","owl","wolf","crown","orb","wild","scatter","chest"],
-      pay:{star:1.5,snowflake:1.8,pinecone:2,crescent:2.2,mitten:2.5,cocoa:3,bell:3.5,lantern:4,fox:5,owl:6,wolf:7,crown:9,orb:12,chest:15,wild:0,scatter:0},
+      rtpTarget:96.5,
+      pay:{star:.073,snowflake:.092,pinecone:.110,crescent:.119,mitten:.138,cocoa:.156,bell:.165,lantern:.193,fox:.211,owl:.238,wolf:.266,crown:.303,orb:.339,chest:.376,wild:0,scatter:0},
       min:3, cluster:false, description:"Match three or more symbols anywhere. Three or more Scatter symbols trigger 10 Free Spins with 2× wins. Wild substitutes for the best-paying symbol. 500× maximum win."
     }
   };
@@ -59,8 +60,8 @@
     }
     if(cfg.id==="snowball-blitz"){
       const roll=Math.random();
-      if(roll<.045)return "scatter";
-      if(roll<.075)return "wild";
+      if(roll<.03)return "scatter";
+      if(roll<.04)return "wild";
       const paying=cfg.symbols.filter(sym=>sym!=="wild"&&sym!=="scatter");
       return paying[Math.floor(Math.random()*paying.length)];
     }
@@ -401,7 +402,7 @@
         if(scatters.length>=3){
           bonusPlayed=true;allHits.push(...scatters);
           say("BONUS TRIGGERED • "+scatters.length+" SCATTER SYMBOLS • 10 FREE SPINS");
-          runSnowballFreeSpins(wager,(award,lastBoard,lastHits)=>{total+=award;if(lastBoard?.length)board=lastBoard;if(lastHits?.length)allHits.push(...lastHits);finishRound();});
+          runSnowballFreeSpins(wager,(award,lastBoard,lastHits)=>{total+=award;if(lastBoard?.length){board=lastBoard;allHits.splice(0,allHits.length,...(lastHits||[]));}finishRound();});
           return;
         }
       }
