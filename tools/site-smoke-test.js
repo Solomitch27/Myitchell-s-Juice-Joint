@@ -23,6 +23,7 @@ for(const [id,path] of rasterGameArt){
   assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
 assert.ok(fs.existsSync("assets/lobby/brand-logo.webp")&&index.includes("assets/lobby/brand-logo.webp"),"header must use the compact raster brand logo");
+assert.ok(fs.existsSync("assets/optimized/luxury-casino-icon-grid.webp")&&fs.existsSync("assets/optimized/opulent-gold-and-purple-casino-icons.webp"),"raster emblem atlases must remain available for lounge navigation");
 assert.ok(fs.existsSync("assets/lobby/juice-joint-favicon.webp")&&index.includes('rel="icon" type="image/webp"'),"page must use the generated raster favicon and avoid the missing default icon request");
 const rasterChipArt=[
   ["couch-lock","assets/lobby/chips/couch-lock.webp"],
