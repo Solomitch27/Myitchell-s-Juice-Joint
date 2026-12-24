@@ -135,7 +135,7 @@ async function handle(request, env) {
     await recordActivity(env, "war-room-started", "owner", "Owner started a three-agent war-room run.");
     const entries = Object.entries(AGENTS);
     const settled = await Promise.allSettled(entries.map(async ([id, agent]) => {
-      const answer = await askOpenAI(env, agent.instructions, "Owner request:\\n" + prompt + "\\n\\nReturn a concise specialist contribution with recommendations, concrete next steps, and any risks. Do not claim to have changed files or run tests.");
+      const answer = await askOpenAI(env, agent.instructions, "Owner request:\n" + prompt + "\n\nReturn a concise specialist contribution with recommendations, concrete next steps, and any risks. Do not claim to have changed files or run tests.");
       await saveMessage(env, "war-room", id, "agent", answer);
       await recordActivity(env, "agent-response", id, agent.name + " contributed to the war room.");
       return { agent_id: id, agent_name: agent.name, content: answer };
