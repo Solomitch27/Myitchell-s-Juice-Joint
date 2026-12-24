@@ -55,3 +55,5 @@
  #warroom .war-agent{display:flex;text-align:left;justify-items:initial}
  #warroom .war-task-top{display:block}
 }
+
+#warroom .war-task-result{border-left:2px solid var(--lime);padding:9px 11px;background:#101f1a;border-radius:8px;color:#d7f5c5;font-size:12px;}
