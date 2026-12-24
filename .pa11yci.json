@@ -27,8 +27,7 @@
       ]
     ],
     "levelCapWhenNeedsReview": "warning",
-    "includeWarnings": true,
-    "threshold": 1000
+    "includeWarnings": true
   },
   "urls": [
     "http://127.0.0.1:4173/"
