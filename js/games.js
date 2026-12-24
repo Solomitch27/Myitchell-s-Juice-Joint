@@ -12,7 +12,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/couch-lock.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/couch-lock.webp?v=20261224-chip-thumb1",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
   },
@@ -26,7 +26,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/solos-stash.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/solos-stash.webp?v=20261224-chip-thumb1",
     description: "Break into the midnight stash vault. Gold WILD symbols expand across a full reel and substitute for paying symbols.",
     featured: true
   },
@@ -40,7 +40,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/christmas-heist.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/christmas-heist.webp?v=20261224-chip-thumb1",
     description: "A cinematic North Pole vault job with loot symbols and a respin Hold & Win vault bonus.",
     featured: true
   },
@@ -54,7 +54,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/lobby/bio-hazard.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/bio-hazard.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/bio-hazard.webp?v=20261224-chip-thumb1",
     description: "Tumbling symbols and stacked toxic multipliers.",
     featured: true
   },
@@ -67,7 +67,7 @@ window.JJ_GAMES = [
     cols: 5,
     status: "coming-soon",
     image: "assets/lobby/snowball-blitz.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/snowball-blitz.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/snowball-blitz.webp?v=20261224-chip-thumb1",
     description: "A winter storm of expanding features and virtual-credit multipliers.",
     featured: true
   },
@@ -79,7 +79,7 @@ window.JJ_GAMES = [
     status: "live",
     demo: true,
     image: "assets/lobby/midnight-blackjack.webp?v=20261224-lobby-thumb1",
-    chip: "assets/chips/midnight-blackjack.webp?v=20261223-dedicated-chip-webp1",
+    chip: "assets/lobby/chips/midnight-blackjack.webp?v=20261224-chip-thumb1",
     description: "Classic blackjack at the Midnight Lounge.",
     featured: true
   }
