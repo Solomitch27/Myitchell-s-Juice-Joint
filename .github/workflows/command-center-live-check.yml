@@ -43,12 +43,19 @@ jobs:
             const failures = [];
             page.on('pageerror', error => failures.push(error.message));
             page.on('requestfailed', request => { if (!request.url().includes('api.github.com')) failures.push('REQUEST FAILED ' + request.url() + ' :: ' + request.failure()?.errorText); });
-            await page.route('https://api.github.com/**', async route => {
-              const url = new URL(route.request().url());
-              const index = paths.indexOf(url.pathname.replace('/repos/Solomitch27/Myitchell-s-Juice-Joint','') + url.search);
-              if (index < 0) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ message: 'Unmapped test API path' }) });
-              await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(apiData[index]) });
-            });
+            await page.addInitScript(({ paths, data }) => {
+              const nativeFetch = window.fetch.bind(window);
+              window.fetch = (input, init) => {
+                const raw = typeof input === 'string' ? input : input.url;
+                const url = new URL(raw, location.href);
+                if (url.hostname === 'api.github.com') {
+                  const index = paths.indexOf(url.pathname.replace('/repos/Solomitch27/Myitchell-s-Juice-Joint','') + url.search);
+                  if (index < 0) return Promise.reject(new Error('Unmapped GitHub API path: ' + url.pathname + url.search));
+                  return Promise.resolve(new Response(JSON.stringify(data[index]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                }
+                return nativeFetch(input, init);
+              };
+            }, { paths, data: apiData });
             page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
             try {
               const response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
