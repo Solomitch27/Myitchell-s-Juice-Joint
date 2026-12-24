@@ -53,7 +53,9 @@
 @media(max-width:420px){
  #warroom .war-agent-list{grid-template-columns:1fr}
  #warroom .war-agent{display:flex;text-align:left;justify-items:initial}
- #warroom .war-task-top{display:block}\n #warroom .war-task-top strong{display:block;overflow-wrap:anywhere}\n #warroom .war-task-top .war-status{display:inline-block;margin-top:5px}
+ #warroom .war-task-top{display:block}
+ #warroom .war-task-top strong{display:block;overflow-wrap:anywhere}
+ #warroom .war-task-top .war-status{display:inline-block;margin-top:5px}
 }
 
 #warroom .war-task-result{border-left:2px solid var(--lime);padding:9px 11px;background:#101f1a;border-radius:8px;color:#d7f5c5;font-size:12px;}
