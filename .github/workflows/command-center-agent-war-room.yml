@@ -45,6 +45,9 @@ jobs:
             });
           });
           const api = (data,status=200) => ({ status, contentType:'application/json', body:JSON.stringify(data) });
+          let warMessages = [{id:1,role:'owner',agent_id:'owner',content:'Check the dashboard architecture.',created_at:new Date().toISOString()},{id:2,role:'agent',agent_id:'architect',content:'I recommend keeping the API isolated from the casino worker.',created_at:new Date().toISOString()}];
+          let privateMessages = [];
+          let tasks = [{id:7,agent_id:'builder',title:'Mobile QA',details:'Check 390px layout',result:'',status:'queued',created_at:new Date().toISOString()}];
           (async () => {
             await new Promise(resolve => server.listen(4173,'127.0.0.1',resolve));
             const browser = await chromium.launch({ headless:true });
@@ -68,22 +71,27 @@ jobs:
               const url = new URL(route.request().url());
               const method = route.request().method();
               if (url.pathname === '/api/session') return route.fulfill(api({ok:true,agents:[{id:'architect'},{id:'builder'},{id:'sentinel'}]}));
-              if (url.pathname === '/api/war-room/messages') return route.fulfill(api({messages:[
-                {id:1,role:'owner',agent_id:'owner',content:'Check the dashboard architecture.',created_at:new Date().toISOString()},
-                {id:2,role:'agent',agent_id:'architect',content:'I recommend keeping the API isolated from the casino worker.',created_at:new Date().toISOString()}
-              ]}));
-              if (url.pathname === '/api/war-room/run' && method === 'POST') return route.fulfill(api({results:[
-                {agent_id:'architect',agent_name:'Systems Architect',content:'Architecture review complete.'},
-                {agent_id:'builder',agent_name:'Product Builder',content:'Implementation plan ready.'},
-                {agent_id:'sentinel',agent_name:'QA Sentinel',content:'Regression checks identified.'}
-              ]}));
-              if (url.pathname === '/api/agents/architect/messages') return route.fulfill(api({messages:[
-                {id:3,role:'owner',agent_id:'architect',content:'Private question',created_at:new Date().toISOString()},
-                {id:4,role:'agent',agent_id:'architect',content:'Private response',created_at:new Date().toISOString()}
-              ]}));
-              if (url.pathname === '/api/agents/architect/chat' && method === 'POST') return route.fulfill(api({answer:'Private chat reply.'}));
-              if (url.pathname === '/api/tasks' && method === 'GET') return route.fulfill(api({tasks:[{id:7,agent_id:'builder',title:'Mobile QA',details:'Check 390px layout',status:'queued',created_at:new Date().toISOString()}]}));
-              if (url.pathname === '/api/tasks' && method === 'POST') return route.fulfill(api({ok:true,id:8},201));
+              if (url.pathname === '/api/war-room/messages') return route.fulfill(api({messages:warMessages}));
+              if (url.pathname === '/api/war-room/run' && method === 'POST') {
+                const prompt = route.request().postDataJSON().prompt;
+                warMessages = [{id:10,role:'owner',agent_id:'owner',content:prompt,created_at:new Date().toISOString()},
+                  {id:11,role:'agent',agent_id:'architect',content:'Architecture review complete.',created_at:new Date().toISOString()},
+                  {id:12,role:'agent',agent_id:'builder',content:'Implementation plan ready.',created_at:new Date().toISOString()},
+                  {id:13,role:'agent',agent_id:'sentinel',content:'Regression checks identified.',created_at:new Date().toISOString()}];
+                return route.fulfill(api({results:warMessages.slice(1)}));
+              }
+              if (url.pathname === '/api/agents/architect/messages') return route.fulfill(api({messages:privateMessages}));
+              if (url.pathname === '/api/agents/architect/chat' && method === 'POST') {
+                privateMessages = [{id:21,role:'owner',agent_id:'architect',content:'What should I test first?',created_at:new Date().toISOString()},
+                  {id:22,role:'agent',agent_id:'architect',content:'Private chat reply.',created_at:new Date().toISOString()}];
+                return route.fulfill(api({answer:'Private chat reply.'}));
+              }
+              if (url.pathname === '/api/tasks' && method === 'GET') return route.fulfill(api({tasks}));
+              if (url.pathname === '/api/tasks' && method === 'POST') {
+                const body = route.request().postDataJSON();
+                tasks.unshift({id:8,agent_id:body.agent_id,title:body.title,details:body.details,result:'Specialist task completed.',status:'done',created_at:new Date().toISOString()});
+                return route.fulfill(api({ok:true,id:8,result:'Specialist task completed.'},201));
+              }
               if (url.pathname.startsWith('/api/tasks/') && method === 'PATCH') return route.fulfill(api({ok:true}));
               if (url.pathname === '/api/activity') return route.fulfill(api({activity:[{id:1,event_type:'task-delegated',agent_id:'builder',summary:'Task delegated to Product Builder.',created_at:new Date().toISOString()}]}));
               return route.fulfill(api({error:'Unexpected test API route'},404));
@@ -104,13 +112,15 @@ jobs:
               if (!(await page.locator('#warRoomFeed').innerText()).includes('Systems Architect')) throw new Error('Shared war-room feed did not render agent messages');
               await page.locator('#warPrompt').fill('Review the current mobile navigation and identify risks.');
               await page.locator('#warRun').click();
-              await page.waitForFunction(() => document.querySelector('#warRun')?.textContent.includes('Dispatch'));
+              await page.waitForFunction(() => document.querySelector('#warRoomFeed')?.innerText.includes('QA Sentinel') && document.querySelector('#warRoomFeed')?.innerText.includes('Product Builder'));
               await page.locator('#warPrivateInput').fill('What should I test first?');
               await page.locator('#warPrivateSend').click();
+              await page.waitForFunction(() => document.querySelector('#warPrivateFeed')?.innerText.includes('Private chat reply'));
               await page.locator('#warTaskTitle').fill('Verify mobile controls');
               await page.locator('#warTaskDetails').fill('Check keyboard, touch, and no horizontal overflow.');
               await page.locator('#warTaskSubmit').click();
               await page.waitForFunction(() => document.querySelector('#warTaskTitle')?.value === '');
+              if (!(await page.locator('#warTasks').innerText()).includes('Verify mobile controls')) throw new Error('Delegated task was not persisted to the task board');
               await page.screenshot({path:'artifacts/command-center-war-room-desktop.png',fullPage:true});
               await page.setViewportSize({width:390,height:844});
               await page.screenshot({path:'artifacts/command-center-war-room-mobile.png',fullPage:true});
