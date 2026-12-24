@@ -162,7 +162,7 @@ async function waitForBuild(){
  }
  const snowball=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"]').getAttribute("data-game");
  const snowStatus=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"] .jj-game-status').textContent();
- if(!/COMING SOON/i.test(snowStatus||""))report.errors.push("Snowball Blitz status is not clearly marked Coming Soon");
+ if(!/DEMO PLAYABLE/i.test(snowStatus||""))report.errors.push("Snowball Blitz status is not clearly marked Demo Playable");
  report.snowball={cardFound:!!snowball,status:snowStatus};
  report.browserErrors=errors;
  await browser.close();
