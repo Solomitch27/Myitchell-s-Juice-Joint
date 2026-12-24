@@ -123,7 +123,7 @@
 }
 /* Tablet landscape: retain all three rails, but give the floor a viable minimum width. */
 @media (min-width:901px) and (max-width:1050px){
- #jj-app{grid-template-columns:150px minmax(360px,1fr) 205px!important;grid-template-rows:76px minmax(0,1fr) auto!important}
+ #jj-app{grid-template-columns:200px minmax(360px,1fr) 260px!important;grid-template-rows:76px minmax(0,1fr) auto!important}
  #jj-header{grid-column:1/4!important;grid-row:1!important}
  #jj-sidebar{grid-column:1!important;grid-row:2!important}
  #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
