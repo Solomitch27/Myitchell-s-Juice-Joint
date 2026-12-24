@@ -8,7 +8,7 @@ const css=read("css/style.css"),index=read("index.html"),responsiveShell=read("c
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 assert.ok(index.includes('id="jj-lounge-banner"')&&index.includes('Enter the Casino'),"initial HTML must contain the lobby hero shell");
-assert.ok(app.includes('WELCOME TO THE <em>MIDNIGHT LOUNGE</em>')&&app.includes('<h2>FEATURED ON THE FLOOR</h2>'),"the rendered lobby must contain the accessible hero and correctly nested featured heading");
+assert.ok(app.includes('<h1 class="jj-hero-heading">THE MIDNIGHT LOUNGE</h1>')&&app.includes('<h2>FEATURED ON THE FLOOR</h2>'),"the rendered lobby must contain a visible semantic hero heading and correctly nested featured heading");
 assert.ok(app.includes('renderNav();navigate("casino");'),"startup must use the single-pass casino render path");
 const rasterGameArt=[
   ["couch-lock","assets/lobby/couch-lock.webp"],
