@@ -143,10 +143,13 @@
       if (token.length < 32) throw new Error("Use the long random owner token configured as the Worker secret (at least 32 characters).");
       sessionStorage.setItem("scc-war-api", apiBase);
       sessionStorage.setItem("scc-war-token", token);
+      const healthResponse = await fetch(baseUrl() + "/api/health", { cache: "no-store" });
+      if (!healthResponse.ok) throw new Error("Could not verify Command Center API health.");
+      const health = await healthResponse.json();
       await api("/api/session");
       await refreshAll();
-      setStatus("CONNECTED · PRIVATE OWNER SESSION", true);
-      $("warConnectionHelp").textContent = "Connected. Owner token is held in this tab's sessionStorage only.";
+      setStatus("CONNECTED · GITHUB + WEB + CODE" + (health.browserAutomationConfigured ? " + BROWSER" : ""), true);
+      $("warConnectionHelp").textContent = "Connected. GitHub repository reads, OpenAI web search, and hosted code execution are enabled. " + (health.browserAutomationConfigured ? "TinyFish live browser is configured." : "TinyFish live browser is optional and not configured yet.") + " Owner token is held in this tab's sessionStorage only.";
       $("warOwnerToken").value = "";
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => refreshAll().catch(error => setStatus(error.message)), 25000);
