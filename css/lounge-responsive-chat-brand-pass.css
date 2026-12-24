@@ -129,7 +129,7 @@
  #jj-main{grid-column:2!important;grid-row:2!important;min-width:0!important}
  #jj-chat-panel{
   display:flex!important;flex-direction:column!important;grid-column:3!important;grid-row:2!important;
-  position:relative!important;top:auto!important;width:auto!important;height:calc(100vh - 76px)!important;
+  position:relative!important;top:auto!important;width:100%!important;margin:0!important;height:calc(100vh - 76px)!important;
   min-height:0!important;max-height:none!important;transform:none!important;
  }
  #jj-featured-games,#jj-casino-lobby.jj-game-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
