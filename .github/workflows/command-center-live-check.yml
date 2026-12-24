@@ -1,0 +1,64 @@
+name: Command Center live browser verification
+
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  live-browser-check:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out deployed source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify the published Command Center and live GitHub feeds
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+            const failures = [];
+            page.on('pageerror', error => failures.push(error.message));
+            page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
+            try {
+              const response = await page.goto('https://solomitch27.github.io/Myitchell-s-Juice-Joint/command-center/', { waitUntil: 'networkidle', timeout: 60000 });
+              if (!response || !response.ok()) throw new Error('Published page HTTP response was not successful: ' + (response && response.status()));
+              if (!(await page.title()).includes('Solomitch')) throw new Error('Unexpected page title');
+              for (const id of ['overview','git','bridge','memory','qa','assets','health','release']) {
+                if (!(await page.locator('#' + id).count())) throw new Error('Missing workspace: ' + id);
+              }
+              await page.locator('[data-view="git"]').click();
+              await page.waitForFunction(() => document.querySelector('#gitConnection')?.textContent.includes('LIVE'), { timeout: 45000 });
+              const prCount = await page.locator('#gitPRs .item').count();
+              if (prCount < 9) throw new Error('GitHub Control returned only ' + prCount + ' open PR rows; expected the full current list');
+              for (const view of ['bridge','memory','qa','assets','health','release','overview']) {
+                await page.locator('[data-view="' + view + '"]').click();
+                if (!(await page.locator('#' + view + '.view.active').count())) throw new Error('Navigation failed for ' + view);
+              }
+              await page.setViewportSize({ width: 390, height: 844 });
+              await page.locator('[data-view="git"]').click();
+              const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+              if (overflow) throw new Error('Mobile viewport has horizontal page overflow');
+              if (failures.length) throw new Error('Browser errors: ' + failures.join(' | '));
+              console.log(JSON.stringify({ result: 'PASS', title: await page.title(), openPullRequests: prCount, workspaces: 8, mobileViewport: '390x844', browserErrors: 0 }, null, 2));
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
