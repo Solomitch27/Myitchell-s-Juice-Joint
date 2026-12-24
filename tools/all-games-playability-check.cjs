@@ -83,6 +83,10 @@ async function waitForBuild(){
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   const hazardHeader=await page.locator("#jj-demo-cabinet .jj-hazard-top").textContent();
+   const hazardCalibration=await page.evaluate(()=>({maxWin:window.BioHazardEngine?.CONFIG.maxWin,breachMultiplier:window.BioHazardEngine?.CONFIG.bonusBreachScaleMultiplier,baseBuyScale:window.BioHazardEngine?.CONFIG.bonusBuyScale}));
+   if(!String(hazardHeader).includes("10,000× MAX"))report.errors.push(id+": cabinet max-win label does not match the 10,000× engine cap: "+hazardHeader);
+   if(hazardCalibration.maxWin!==10000||hazardCalibration.breachMultiplier!==2.84)report.errors.push(id+": engine max-win/250× calibration constants are inconsistent: "+JSON.stringify(hazardCalibration));
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-demo-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
