@@ -98,3 +98,10 @@
 #warroom .war-usage-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
 @media(max-width:900px){#warroom .war-route-row{grid-template-columns:repeat(2,minmax(0,1fr))}#warroom .war-route-agent{grid-column:1/-1}#warroom .war-route-save{grid-column:1/-1}}
 @media(max-width:520px){#warroom .war-route-row{grid-template-columns:minmax(0,1fr)}#warroom .war-route-agent,#warroom .war-route-save{grid-column:auto}#warroom .war-usage-summary{grid-template-columns:1fr}}
+
+
+/* Opt-in peer-review control */
+#warroom .war-cross-review{display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:11px 12px;border:1px solid #34445c;border-radius:11px;background:#0a1220;cursor:pointer}
+#warroom .war-cross-review input{width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:var(--cyan)}
+#warroom .war-cross-review b{display:block;color:var(--txt);font-size:12px}
+#warroom .war-cross-review small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}
