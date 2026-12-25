@@ -1007,6 +1007,7 @@ async function handle(request, env) {
     if(sourceUrl){try{sourceUrl=validateForgeBrowserTarget(sourceUrl).url;}catch{return response({error:"Evidence source links must use a valid public HTTPS hostname, without credentials, IP addresses, or nonstandard ports."},400);}}
     await env.CC_DB.prepare("UPDATE cc_case_items SET title=?,body=?,source_url=?,source_title=?,status=?,assigned_agent=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(title,body,sourceUrl,sourceTitle,status,assigned,caseItemRoute[1]).run();
     await env.CC_DB.prepare("UPDATE cc_cases SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(old.case_id).run();
+    await recordActivity(env,"case-item-updated","owner","Updated Case Board item: "+title+" · "+status+(assigned?" · assigned to "+assigned:""));
     return response({ok:true});
   }
   const caseLinkRoute=url.pathname.match(/^\/api\/cases\/([0-9a-f-]{36})\/links$/i);
