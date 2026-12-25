@@ -53,8 +53,16 @@
       <label class="eyebrow">Owner access token<input class="war-field" id="warOwnerToken" type="password" placeholder="Paste your private owner token" autocomplete="off"></label>
       <div class="war-toolbar"><button class="btn primary" id="warConnect" type="button">Connect</button><button class="btn" id="warDisconnect" type="button">Disconnect</button></div>
     </div>
-    <div class="war-help" id="warConnectionHelp">The API URL and owner token are stored in this browser tab's session only. The OpenAI API key stays in a server-side Worker secret.</div>
+    <div class="war-help" id="warConnectionHelp">The API URL and owner token are stored in this browser tab's session only. AI provider keys stay in server-side Worker secrets; only readiness and routing settings are shown in the browser.</div>
     <div class="war-help">Backend setup is documented in <a href="api/README.md" target="_blank" rel="noopener">command-center/api/README.md</a>. The Worker is not deployed by this branch.</div>
+  </div>
+  <div class="war-card" id="warProviderPanel" style="margin-top:14px">
+    <div class="war-head"><h3>AI provider routing</h3><span class="eyebrow">PER-SPECIALIST CONTROL</span></div>
+    <p class="war-help">Choose a provider and model independently for each specialist. Forge keeps the shared mission history, project files, tools, and approval rules in its own backend. Provider keys are server-side Worker secrets and never appear here.</p>
+    <div class="war-help" id="warProviderStatus">Connect to inspect provider readiness.</div>
+    <div class="war-routing-list" id="warRoutingList"><div class="war-empty">Connect to load provider routes.</div></div>
+    <div class="war-usage-summary" id="warUsageSummary"></div>
+    <p class="war-help">Monthly token caps use the providers' reported input and output token counts. A cap of 0 means unlimited. USD cost estimates and automatic failover are not enabled yet; the dashboard will not invent prices or silently retry a different provider.</p>
   </div>
   <div class="war-alert" id="warAlert" role="alert" aria-live="polite"></div>
   <div class="war-grid">
@@ -64,7 +72,7 @@
       <label class="eyebrow" for="warPrompt">Mission brief / ask the full team</label>
       <textarea class="war-input" id="warPrompt" maxlength="2400" placeholder="Describe the goal, blocker, or decision. All three agents will respond from their specialist perspective."></textarea>
       <button class="btn primary war-send" id="warRun" type="button">Dispatch to all 3 agents</button>
-      <p class="war-help">Each dispatch calls the OpenAI Responses API server-side and records all three specialist contributions in the shared feed.</p>
+      <p class="war-help">Each specialist uses its assigned server-side provider and model. Forge tools and the shared mission feed remain provider-neutral.</p>
     </div>
     <div class="war-card">
       <div class="war-head"><h3>Specialist roster</h3><span class="tag">3 ACTIVE ROLES</span></div>
@@ -188,4 +196,4 @@ async function loadGitHub(){
 document.getElementById('gitRefresh').addEventListener('click',loadGitHub);
 loadGitHub();
 function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,30000);
-</script><script src="war-room.js?v=1"></script><script src="project-library.js?v=1"></script></body></html>
+</script><script src="war-room.js?v=2"></script><script src="project-library.js?v=1"></script></body></html>
