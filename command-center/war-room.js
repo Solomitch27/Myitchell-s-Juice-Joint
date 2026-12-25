@@ -445,7 +445,7 @@
     renderCaseLinks(data.links || [],data.items || []);
   }
   function editorToggleHandler(button,editor) {
-    button.addEventListener("click",()=>{editor.hidden=!editor.hidden;button.textContent=editor.hidden?"Edit details":"Close editor";if(!editor.hidden)editor.querySelector("input")?.focus();});
+    button.addEventListener("click",()=>{editor.hidden=!editor.hidden;button.textContent=editor.hidden?"Edit details":"Close editor";button.setAttribute("aria-expanded",String(!editor.hidden));if(!editor.hidden)editor.querySelector("input")?.focus();});
   }
   function renderCaseItems(items,attachments) {
     casePreviewUrls.forEach(url=>URL.revokeObjectURL(url));casePreviewUrls=[];
@@ -469,7 +469,7 @@
         source.href=item.source_url;source.target="_blank";source.rel="noopener noreferrer";card.append(source);
       } else if(item.source_title) card.append(node("div","case-source-label",item.source_title));
       const detailsToggle=node("button","btn case-item-detail-toggle","Edit details");detailsToggle.type="button";
-      const editor=node("div","case-item-editor");editor.hidden=true;
+      const editor=node("div","case-item-editor");editor.id="case-editor-"+item.id;editor.hidden=true;detailsToggle.setAttribute("aria-expanded","false");detailsToggle.setAttribute("aria-controls",editor.id);
       const editTitle=document.createElement("input");editTitle.className="war-field";editTitle.maxLength=180;editTitle.value=item.title;editTitle.setAttribute("aria-label","Evidence title");
       const editBody=document.createElement("textarea");editBody.className="war-input";editBody.maxLength=5000;editBody.rows=3;editBody.value=item.body||"";editBody.setAttribute("aria-label","Evidence findings and notes");
       const editSourceTitle=document.createElement("input");editSourceTitle.className="war-field";editSourceTitle.maxLength=300;editSourceTitle.value=item.source_title||"";editSourceTitle.placeholder="Source title";editSourceTitle.setAttribute("aria-label","Source title");
@@ -508,16 +508,16 @@
         for(const file of files){
           const row=node("div","case-attachment");
           row.append(node("span","",file.file_name+" · "+(Number(file.size_bytes)/1024/1024).toFixed(2)+" MB"));
-          const download=node("button","btn","Download");download.type="button";
+          const download=node("button","btn","Download");download.type="button";download.setAttribute("aria-label","Download "+file.file_name);
           download.addEventListener("click",async()=>{download.disabled=true;try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/download",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve this private file.");const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.file_name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(error){caseMessage(error.message);}finally{download.disabled=false;}});
           row.append(download);
           if(["image/png","image/jpeg","image/webp","image/gif"].includes(file.mime_type)){
-            const preview=node("button","btn","Preview");preview.type="button";
+            const preview=node("button","btn","Preview");preview.type="button";preview.setAttribute("aria-label","Preview "+file.file_name);
             const image=node("img","case-attachment-preview");image.alt="Evidence preview: "+file.file_name;image.hidden=true;
             preview.addEventListener("click",async()=>{preview.disabled=true;preview.textContent="Loading…";try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/preview",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve the private evidence preview.");const objectUrl=URL.createObjectURL(await response.blob());casePreviewUrls.push(objectUrl);image.src=objectUrl;image.hidden=false;preview.textContent="Reload preview";}catch(error){caseMessage(error.message);preview.textContent="Preview";}finally{preview.disabled=false;}});
             row.append(preview);fileList.append(row,image);
           } else fileList.append(row);
-          const detach=node("button","btn","Detach");detach.type="button";
+          const detach=node("button","btn","Detach");detach.type="button";detach.setAttribute("aria-label","Detach "+file.file_name+" from this case item");
           detach.addEventListener("click",async()=>{detach.disabled=true;try{await api("/api/case-items/"+item.id+"/files/"+file.file_id,{method:"DELETE"});await loadCaseBoard();}catch(error){caseMessage(error.message);detach.disabled=false;}});
           row.append(detach);
         }
