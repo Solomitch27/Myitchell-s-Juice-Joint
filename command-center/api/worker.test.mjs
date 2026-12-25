@@ -610,7 +610,7 @@ test("Gemini Interactions adapter translates Forge tools and returns tool result
   try {
     const response = await worker.fetch(request("/api/tasks", { method: "POST", headers: ownerHeaders, body: JSON.stringify({ agent_id: "builder", title: "Gemini tool-loop test", details: "Use the screenshot library tool." }) }), runtime);
     const body = await response.json();
-    assert.equal(response.status, 201);
+    assert.equal(response.status, 201, body.error);
     assert.match(body.result, /received the Forge tool result/i);
     assert.equal(calls, 2);
     assert.equal(runtime.CC_DB.aiUsage[0].provider, "gemini");
@@ -679,7 +679,7 @@ test("Claude and Gemini return a final answer after four allowed Forge tool call
         body: JSON.stringify({ agent_id: "architect", title: "Claude four-tool regression", details: "Confirm final response after tool limit." })
       }), runtime);
       const body = await response.json();
-      assert.equal(response.status, 201);
+      assert.equal(response.status, 201, body.error);
       assert.match(body.result, /completed after four Forge tool calls/);
       assert.equal(calls, 5);
     }
