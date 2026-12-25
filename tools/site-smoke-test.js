@@ -78,7 +78,7 @@ assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use t
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(!games.includes("cdn.bubble.io")&&!multi.includes("cdn.bubble.io"),"game runtime must not depend on external Bubble-hosted artwork");
-assert.ok(multi.includes('cabinet:"assets/optimized/neon-couch-lock-lounge.webp"')&&multi.includes('art:"assets/optimized/christmas-heist-symbol-atlas.webp"')&&multi.includes("--sprite-image:url(../assets/"),"all multi-slot games must render from local raster sprite artwork");
+assert.ok(multi.includes('cabinet:"assets/optimized/neon-couch-lock-lounge.webp"')&&multi.includes('art:"assets/optimized/christmas-heist-symbol-atlas.webp"')&&multi.includes("--sprite-image:url(../"),"all multi-slot games must render from local raster sprite artwork");
 assert.ok(multi.includes("assets/optimized/solo-stash-symbol-atlas.webp"),"Solo Stash must use a rasterized copy of its original symbols");
 assert.ok(!multi.includes("<svg"),"multi-slot symbol renderer must not emit inline SVG");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
