@@ -57,7 +57,7 @@ These files were found in the user's Library but are not present under the corre
 
 ## Not casino assets
 
-- `Neon Sunset at Juice Joint City.png` belongs with Vista Rush and is tracked separately in the Vista Rush recovery manifest.
+- `Neon Sunset at Juice Joint City.png` is an unassigned historical city reference. Its filename uses an older, unapproved label; the image's correct project owner has not been established. Do not place it in Vista Rush, the family game, or the browser-city repository until the owner confirms the destination.
 - `My Little Legend: Family Forever*.png` appears to be family/personal artwork, not an approved game asset; do not move into a repository without project confirmation.
 - `v16.html` is titled “PAE2 NEXUS // Floor Command Deck” and is not part of this casino codebase.
 - `floorwatch_v1.28.0_upper_mezz.user.js`, `captain_v2.49.0_latest.py`, and the SEV celebration badge are work/personal files, not casino project files.
