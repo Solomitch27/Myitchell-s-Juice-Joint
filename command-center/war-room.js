@@ -1,5 +1,5 @@
 /* Solomitch's Command Center — AI War Room client.
- * Auth token and API URL are tab-session only; the OpenAI key never reaches this browser.
+ * Auth token and API URL are tab-session only; provider API keys never reach this browser.
  */
 (() => {
   const root = document.getElementById("warroom");
@@ -226,12 +226,15 @@
       row.append(budgetLabel);
 
       const actions = node("div", "war-route-actions");
+      let routeDirty = false;
       providerSelect.addEventListener("change", () => {
         modelInput.placeholder = providerDefaults[providerSelect.value] || "Provider model ID";
         modelInput.value = providerDefaults[providerSelect.value] || "";
-        const selected = providers.find(provider => provider.id === providerSelect.value);
-        test.disabled = !selected?.configured;
+        routeDirty = true;
+        test.disabled = true;
+        test.title = "Save the new provider assignment before testing it.";
       });
+      modelInput.addEventListener("input", () => { routeDirty = true; test.disabled = true; test.title = "Save the updated model ID before testing it."; });
       const save = node("button", "btn primary war-route-save", "Save route");
       save.type = "button";
       save.addEventListener("click", async () => {
@@ -255,7 +258,7 @@
       });
       const test = node("button", "btn war-route-test", "Test connection");
       test.type = "button";
-      test.disabled = !providers.find(provider => provider.id === route.provider)?.configured;
+      test.disabled = !providers.find(provider => provider.id === route.provider)?.configured || routeDirty;
       test.addEventListener("click", async () => {
         test.disabled = true;
         test.textContent = "Testing…";
