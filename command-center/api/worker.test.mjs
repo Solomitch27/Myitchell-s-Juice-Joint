@@ -6,7 +6,8 @@ class MockStatement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.values = []; }
   bind(...values) { this.values = values; return this; }
   async first() {
-    if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;\n    if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
+    if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
+    if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
     return null;
   }
   async all() { return { results: [] }; }
