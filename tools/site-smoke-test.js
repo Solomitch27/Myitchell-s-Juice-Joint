@@ -21,10 +21,12 @@ assert.ok(index.includes("HOUSE SIMULATION")&&floorSimulation.includes("100 HOUS
 assert.ok(pitboss.includes("SERVER SEED COMMITMENT CHECK")&&!pitboss.includes("PROVABLY-FAIR SEED CHECK")&&pitboss.includes("not connected to a playable game outcome or payout"),"seed commitment must not be misrepresented as a provably-fair game settlement");
 assert.ok(walletSource.includes("nyx1000_v2")&&walletSource.includes("nyx_saved_bonuses_v1")&&walletSource.includes("jj_legacy_migration_v1")&&walletSource.includes("jj_legacy_import_backup_v1")&&walletSource.includes("jj_demo_legacy_wallet_snapshot_v1")&&!walletSource.includes('setItem("nyx1000_v2"')&&!walletSource.includes('setItem("nyx_saved_bonuses_v1"')&&app.includes("SAVED BONUS RECORDS"),"legacy wallet and Bonus Hunt must import once with a rollback snapshot while source keys remain untouched");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
-for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
-  assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
-  assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
-  if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
+const rasterChipFiles=["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"];
+for(const id of rasterChipFiles){
+  const path="assets/lobby/chips/"+id+".webp";
+  assert.ok(fs.existsSync(path),"missing dedicated raster lobby chip: "+id);
+  assert.ok(games.includes(path),"game registry must use dedicated raster chip: "+id);
+  if(id==="couch-lock")assert.ok(games.includes("assets/lobby/chips/couch-lock.webp?v=20261225-chip-art1"),"Couch Lock lobby must use its approved raster emblem");
 }
 assert.ok(css.includes(".jj-game-chip{position:absolute")&&!/^\.jj-game-chip\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/m.test(css)&&!artCss.includes("#jj-casino-lobby .jj-game-chip"),"casino lobby chips must remain visible; do not globally suppress the custom chip artwork");
 assert.ok(["hazard","flask","dna","barrel","bio"].every(id=>bioCover.includes(`<use href="#${id}" width="100" height="100"/>`)),"Bio Hazard cabinet preview must render its own illustrated symbols inside the reel wells");
@@ -176,7 +178,7 @@ const accountApp=read("js/app.js"),accountAuth=read("js/supabase-auth.js"),accou
 assert.ok(accountApp.includes("auth.signUp")&&accountApp.includes("auth.signIn")&&accountApp.includes("auth.sendPasswordReset")&&accountApp.includes("auth.updatePassword")&&accountApp.includes("auth.signOut"),"profile must support Supabase signup, sign-in, password recovery/update and sign-out");
 assert.ok(accountApp.includes("SUPABASE ACCOUNT WALLET")&&accountApp.includes("separate local demo credits")&&!accountApp.includes("jj-profile-pin")&&!accountApp.includes("accountRegister("),"profile must distinguish the Supabase wallet and retire the old PIN/D1 account UI");
 assert.ok(accountAuth.includes('flowType: "pkce"')&&accountAuth.includes("sb_publishable_")&&accountAuth.includes("player_profiles")&&accountAuth.includes("player_wallets")&&accountAuth.includes('new URL("./", window.location.href)')&&accountAuth.includes("emailRedirectTo: appRedirectUrl()")&&accountAuth.includes("redirectTo: appRedirectUrl()"),"Supabase client must use PKCE, a publishable key, RLS-protected reads and preserve the GitHub Pages project callback path");
-assert.ok(accountIndex.includes('type="module" src="js/supabase-auth.js'),"the existing lounge shell must load the Supabase auth module");
+assert.ok(accountApp.includes('new URL("js/supabase-auth.js?v=20261223-lazy-auth1",document.baseURI)')&&accountApp.includes("import(moduleUrl)")&&!accountIndex.includes("js/supabase-auth.js"),"Profile must lazy-load the Supabase auth module only when opened");
 console.log("Supabase account checks passed: email/password flows, PKCE, public Gamer Tag, and explicit local-demo wallet separation.");
 
 const streamWorker=read("backend/worker.js");
