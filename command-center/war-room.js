@@ -340,9 +340,11 @@
     const prompt = $("warPrompt").value.trim();
     if (!prompt) return alert("Write a mission brief first.");
     const button = $("warRun");
-    button.disabled = true; button.textContent = "Three agents working…";
+    const crossReview = $("warCrossReview").checked;
+    button.disabled = true;
+    button.textContent = crossReview ? "Three agents + peer review working…" : "Three agents working…";
     try {
-      await api("/api/war-room/run", { method: "POST", body: JSON.stringify({ prompt }) });
+      await api("/api/war-room/run", { method: "POST", body: JSON.stringify({ prompt, cross_review: crossReview }) });
       $("warPrompt").value = "";
       await refreshAll();
     } catch (error) { alert(error.message); }
