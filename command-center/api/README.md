@@ -118,7 +118,7 @@ To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TO
 
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
-Apply migrations `0002_change_proposals.sql` through `0008_forge_memory.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint and therefore requires `OPENAI_API_KEY`; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
+Apply all pending migrations in `command-center/api/migrations/` (currently through `0010_case_evidence_files.sql`) by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint and therefore requires `OPENAI_API_KEY`; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
 
 ## 9. Forge Memory (shared and owner-controlled)
 
@@ -128,17 +128,21 @@ The API exposes authenticated `GET` and `POST /api/memory`, `PATCH /api/memory/:
 
 ## 10. Forge Case Board / Investigation Room
 
-Migration `0009_forge_case_board.sql` adds the owner-controlled investigation model to the dedicated Forge D1 database. Apply it with the normal isolated Forge migration command before deploying an API version that uses these routes.
+Migrations `0009_forge_case_board.sql` and `0010_case_evidence_files.sql` add the owner-controlled investigation model and its links to the private Project Library. Apply all pending migrations with the normal isolated Forge migration command before deploying an API version that uses these routes.
 
 - `GET/POST /api/cases`: list investigations or create one.
-- `GET/PATCH /api/cases/:caseId`: retrieve an investigation with its items and relationships, or update its title, summary, and active/paused/closed status.
-- `POST /api/cases/:caseId/items`: add a lead, evidence item, hypothesis, question, decision, or action. Items can retain an HTTPS source URL/title, verification status, and specialist assignment.
+- `GET/PATCH /api/cases/:caseId`: retrieve an investigation with its items, relationships, and attached-file metadata, or update its title, summary, and active/paused/closed status.
+- `POST /api/cases/:caseId/items`: add a lead, evidence item, hypothesis, question, decision, or action. Items retain HTTPS source URL/title, verification status, specialist assignment, and created/updated timestamps.
 - `PATCH /api/case-items/:itemId`: update item details, verification status, source metadata, or assignment.
 - `POST /api/cases/:caseId/links`: connect two items with supports, contradicts, depends_on, or related.
+- `POST /api/case-items/:itemId/files`: attach an existing private Project Library file to a case item.
+- `DELETE /api/case-items/:itemId/files/:fileId`: detach a file without deleting its original from the Project Library.
 
-All routes require the owner token, validate item types/statuses and HTTPS source URLs, enforce per-endpoint rate limits, and write activity events for case creation and item/relationship creation. Links are constrained to items in the same case. The schema uses foreign keys with cascade cleanup so deleting a case cannot leave orphaned evidence or links.
+The Case Board UI supports creating investigations, adding and updating items, preserving HTTPS source references and timestamps, assigning Architect/Builder/QA Sentinel, tracking verification status, creating typed relationships, and uploading multiple files directly into private R2 storage. Each uploaded file becomes an evidence item and remains available in the Shared Project Library. Existing library files can also be attached to multiple relevant records. File bytes are never copied into public GitHub Pages or browser storage.
 
-This is the persistent data/API foundation. The visual evidence-wall interface, drag-and-drop relationship editing, and browser-to-case save action are separate follow-on work; do not treat those as complete yet.
+All routes require the owner token, validate item types/statuses and HTTPS source URLs, enforce per-endpoint rate limits, and write activity events. Links are constrained to items in the same case. Foreign keys cascade when a case item or source file is deleted. The first relationship editor is form-based rather than drag-and-drop to keep touch and keyboard operation reliable.
+
+Forge Browser results are not auto-saved into cases yet. Browser execution remains disabled pending the independent live Cloudflare egress/guardrail verification; source URLs and findings can be recorded manually in the meantime. Do not treat browser-to-case automation as enabled.
 
 ## 11. Forge Browser (built in-house, disabled by default)
 
