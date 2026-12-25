@@ -126,7 +126,21 @@ Forge Memory lives in the Forge D1 database, not in an AI provider account. The 
 
 The API exposes authenticated `GET` and `POST /api/memory`, `PATCH /api/memory/:id`, and `DELETE /api/memory/:id`. Every specialist receives the 12 most recent or pinned notes in its provider-neutral prompt context. They are serialized as structured reference data—not system instructions—and current owner instructions and Forge safety rules take precedence. Keep confidential credentials and other secrets out of memory notes.
 
-## 10. Forge Browser (built in-house, disabled by default)
+## 10. Forge Case Board / Investigation Room
+
+Migration `0009_forge_case_board.sql` adds the owner-controlled investigation model to the dedicated Forge D1 database. Apply it with the normal isolated Forge migration command before deploying an API version that uses these routes.
+
+- `GET/POST /api/cases`: list investigations or create one.
+- `GET/PATCH /api/cases/:caseId`: retrieve an investigation with its items and relationships, or update its title, summary, and active/paused/closed status.
+- `POST /api/cases/:caseId/items`: add a lead, evidence item, hypothesis, question, decision, or action. Items can retain an HTTPS source URL/title, verification status, and specialist assignment.
+- `PATCH /api/case-items/:itemId`: update item details, verification status, source metadata, or assignment.
+- `POST /api/cases/:caseId/links`: connect two items with supports, contradicts, depends_on, or related.
+
+All routes require the owner token, validate item types/statuses and HTTPS source URLs, enforce per-endpoint rate limits, and write activity events for case creation and item/relationship creation. Links are constrained to items in the same case. The schema uses foreign keys with cascade cleanup so deleting a case cannot leave orphaned evidence or links.
+
+This is the persistent data/API foundation. The visual evidence-wall interface, drag-and-drop relationship editing, and browser-to-case save action are separate follow-on work; do not treat those as complete yet.
+
+## 11. Forge Browser (built in-house, disabled by default)
 
 Forge's browser tool is an in-house, Forge-owned control plane. Cloudflare Browser Run supplies the remote Chromium process through the `FORGE_BROWSER` Worker binding; Forge owns the agent tool, URL policy, exact-host allowlist, static-page extraction, usage ceiling, single-session lock, and audit trail. This is not a TinyFish integration.
 
