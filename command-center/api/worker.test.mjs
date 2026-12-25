@@ -8,12 +8,17 @@ class MockStatement {
   async first() {
     if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
+    if (this.sql.includes("FROM cc_files WHERE id=?")) return this.db.projectFileRow || null;
     return null;
   }
-  async all() { return { results: [] }; }
+  async all() { return { results: this.sql.includes("FROM cc_files") && this.db.projectFileRow ? [this.db.projectFileRow] : [] }; }
   async run() {
     this.db.calls.push({ sql: this.sql, values: this.values });
     if (this.sql.startsWith("INSERT INTO cc_rate_limits")) this.db.limits.set(this.values[0], { hits: 1, reset_at: this.values[1] });
+    if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: ++this.db.lastId, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
+    if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
+    if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
+    if (this.sql.startsWith("DELETE FROM cc_files")) this.db.projectFileRow = null;
     if (this.sql.startsWith("UPDATE cc_rate_limits")) {
       const row = this.db.limits.get(this.values[0]);
       if (row) row.hits += 1;
@@ -22,7 +27,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.lastId = 0; this.snipRow = null; }
+  constructor() { this.calls = []; this.limits = new Map(); this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -246,4 +251,55 @@ test("QA Sentinel can visually inspect a private shared screenshot through the a
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("Project Library accepts verified raster originals into private R2 and records D1 metadata", async () => {
+  const runtime = env();
+  const stored = new Map();
+  runtime.CC_ASSETS = {
+    async put(key, value, options) { stored.set(key, { bytes: new Uint8Array(value), options }); },
+    async get(key) { const item = stored.get(key); return item ? { body: new Response(item.bytes).body, async arrayBuffer() { return item.bytes.buffer.slice(item.bytes.byteOffset,item.bytes.byteOffset+item.bytes.byteLength); } } : null; },
+    async delete(key) { stored.delete(key); }
+  };
+  const png = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0]);
+  const uploaded = await worker.fetch(request("/api/files", {
+    method: "POST",
+    headers: { ...ownerHeaders, "Content-Type": "image/png", "X-File-Name": "Original lounge art.png", "X-File-Category": "artwork", "X-File-Notes": "Hero background original" },
+    body: png
+  }), runtime);
+  const body = await uploaded.json();
+  assert.equal(uploaded.status, 201);
+  assert.equal(body.file_name, "Original lounge art.png");
+  assert.equal(body.category, "artwork");
+  assert.equal(body.size_bytes, png.byteLength);
+  assert.equal(stored.size, 1);
+  assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("INSERT INTO cc_files")));
+  assert.equal([...stored.values()][0].options.httpMetadata.cacheControl, "private, no-store");
+  const preview = await worker.fetch(request("/api/files/1/preview", { headers: ownerHeaders }), runtime);
+  assert.equal(preview.status, 200);
+  assert.equal(preview.headers.get("content-type"), "image/png");
+  const download = await worker.fetch(request("/api/files/1/download", { headers: ownerHeaders }), runtime);
+  assert.equal(download.status, 200);
+  assert.match(download.headers.get("content-disposition"), /Original%20lounge%20art\.png/);
+});
+
+test("Project Library rejects unapproved file types and mismatched binary signatures", async () => {
+  const runtime = env();
+  runtime.CC_ASSETS = { async put() { throw new Error("Should not store invalid files"); }, async delete() {} };
+  const executable = await worker.fetch(request("/api/files", {
+    method: "POST", headers: { ...ownerHeaders, "Content-Type": "application/octet-stream", "X-File-Name": "payload.exe" }, body: new Uint8Array([77,90,0,0])
+  }), runtime);
+  assert.equal(executable.status, 415);
+  const fakePng = await worker.fetch(request("/api/files", {
+    method: "POST", headers: { ...ownerHeaders, "Content-Type": "image/png", "X-File-Name": "fake.png" }, body: new Uint8Array([1,2,3,4])
+  }), runtime);
+  assert.equal(fakePng.status, 415);
+});
+
+test("Project Library preflight allows the metadata headers used by browser uploads", async () => {
+  const response = await worker.fetch(request("/api/files", {
+    method: "OPTIONS", headers: { Origin: "https://solomitch27.github.io", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-file-name,x-file-category,x-file-notes" }
+  }), env());
+  assert.equal(response.status, 204);
+  assert.match(response.headers.get("access-control-allow-headers"), /X-File-Name/i);
 });
