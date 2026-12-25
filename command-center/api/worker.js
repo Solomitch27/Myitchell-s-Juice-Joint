@@ -294,7 +294,7 @@ async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
   if (url.pathname === "/api/health" && request.method === "GET") {
-    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: !!env.TINYFISH_API_KEY, githubWriteConfigured: !!env.GITHUB_TOKEN });
+    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: !!env.TINYFISH_API_KEY, githubWriteConfigured: !!env.GITHUB_TOKEN, screenshotStorageConfigured: !!env.CC_ASSETS });
   }
   if (!url.pathname.startsWith("/api/")) return response({ error: "Not found" }, 404);
   if (!(await requireOwner(request, env))) return response({ error: "Owner authentication required." }, 401);
