@@ -138,6 +138,11 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
     const browserTask = async () => {
       const module = await import("@cloudflare/puppeteer");
       const puppeteer = module.default || module;
+      const sessionLimits = await puppeteer.limits();
+      const activeSessions = Array.isArray(sessionLimits?.activeSessions) ? sessionLimits.activeSessions : null;
+      if (!activeSessions || activeSessions.length > 0 || Number(sessionLimits.allowedBrowserAcquisitions) < 1) {
+        throw new Error("Cloudflare Browser Run reports an active session or no available browser-acquisition slot. Forge will not open another browser.");
+      }
       const opened = await puppeteer.launch(env.FORGE_BROWSER, {
         keep_alive: FORGE_BROWSER_MAX_RUN_MS,
         guardrails: { allowedDomains: [target.hostname] }
