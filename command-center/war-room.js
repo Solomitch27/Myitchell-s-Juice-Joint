@@ -172,6 +172,12 @@
     const providers = data.providers || [];
     const status = $("warProviderStatus");
     status.replaceChildren();
+    const browserStatus = $("warBrowserStatus");
+    if (browserStatus) {
+      browserStatus.textContent = data.browser?.enabled
+        ? "Forge Browser: enabled for guarded, read-only static-page inspection. Cross-host navigation and interactive actions remain blocked."
+        : "Forge Browser: disabled. It will not launch browser sessions until the separate network-egress protection has been independently verified.";
+    }
     for (const provider of providers) {
       const test = providerTestStatus[provider.id];
       const state = test === "reachable" ? " · reachable" : test === "failed" ? " · test failed" : provider.configured ? " · key configured · not tested" : " · key missing";
