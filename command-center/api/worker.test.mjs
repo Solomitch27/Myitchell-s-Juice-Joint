@@ -207,6 +207,49 @@ test("provider selection rejects missing credentials and enforces monthly token 
   }
 });
 
+
+test("cross-provider peer review is opt-in, read-only, and uses each specialist route", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  let initialCalls = 0, reviewCalls = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    const payload = JSON.parse(options.body);
+    if (payload.instructions.includes("critical peer-review pass")) {
+      reviewCalls += 1;
+      assert.equal(Object.hasOwn(payload, "tools"), false);
+      assert.equal(Object.hasOwn(payload, "tool_choice"), false);
+      return new Response(JSON.stringify({
+        output_text: "Peer review: the other report needs one verification step.",
+        usage: { input_tokens: 32, output_tokens: 14 }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    initialCalls += 1;
+    assert.ok(payload.tools.some(tool => tool.type === "function"));
+    return new Response(JSON.stringify({
+      output_text: "First-pass specialist report " + initialCalls,
+      usage: { input_tokens: 50, output_tokens: 20 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/war-room/run", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ prompt: "Review this proposed architecture.", cross_review: true })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.results.length, 3);
+    assert.equal(body.peer_reviews.length, 3);
+    assert.equal(body.peer_review_failures.length, 0);
+    assert.equal(initialCalls, 3);
+    assert.equal(reviewCalls, 3);
+    assert.equal(runtime.CC_DB.aiUsage.length, 6);
+    assert.equal(runtime.CC_DB.calls.filter(call => call.sql.startsWith("INSERT INTO cc_messages")).length, 7);
+    assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("INSERT INTO cc_activity") && call.values[0] === "peer-review"));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
