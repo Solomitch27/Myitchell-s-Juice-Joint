@@ -398,7 +398,7 @@ async function handle(request, env) {
       throw error;
     }
   }
-  const snipRoute = url.pathname.match(/^\/api\/snips\/(\d+)(?:\/(image))?$/);
+  const snipRoute = url.pathname.match(/^\/api\/snips\/(\d+)(?:\/(image|inspect))?$/);
   if (snipRoute) {
     const id = Number(snipRoute[1]);
     const row = await env.CC_DB.prepare("SELECT id,object_key,title,notes,inspection,mime_type,size_bytes,created_at FROM cc_snips WHERE id=?").bind(id).first();
