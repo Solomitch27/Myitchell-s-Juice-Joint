@@ -584,43 +584,40 @@ async function callAnthropic(env, route, instructions, input, agentId, allowTool
   return { text: text.slice(0, 10000), inputTokens, outputTokens };
 }
 async function callGemini(env, route, instructions, input, agentId, allowTools = true) {
-  const contents = normalizedMessages(input).map(item => ({
-    role: item.role === "assistant" ? "model" : "user",
-    parts: [{ text: item.content }]
-  }));
+  const history = normalizedMessages(input).map(item => item.role === "assistant"
+    ? { type: "model_output", content: [{ type: "text", text: item.content }] }
+    : { type: "user_input", content: [{ type: "text", text: item.content }] });
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
+  const tools = agentTools(env).map(tool => ({ type: "function", name: tool.name, description: tool.description, parameters: tool.parameters }));
   for (let round = 0; round < 5; round++) {
-    const query = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(route.model) + ":generateContent";
-    const result = await fetch(query, {
+    const result = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
       headers: { "x-goog-api-key": env.GEMINI_API_KEY, "Content-Type": "application/json" },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instructions + "\n\nYou have Forge tools. The Forge server executes function calls. Never claim a tool succeeded until its result confirms that. This route does not include a hosted browser, Google Search grounding, or code execution tool." }] },
-        contents,
-        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: [{ functionDeclarations: geminiFunctionDeclarations(env) }] } : {}),
-        generationConfig: { maxOutputTokens: 1400 }
+        model: route.model,
+        system_instruction: instructions + "\n\nYou have Forge tools. The Forge server executes function calls. Never claim a tool succeeded until its result confirms that. This route does not include a hosted browser, Google Search grounding, or code execution tool.",
+        input: history,
+        store: false,
+        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools } : {})
       })
     });
     data = await result.json().catch(() => ({}));
     if (!result.ok) throw new Error(data.error?.message || "Google Gemini request failed (" + result.status + ").");
-    inputTokens += Number(data.usageMetadata?.promptTokenCount) || 0;
-    outputTokens += Number(data.usageMetadata?.candidatesTokenCount) || 0;
-    const candidate = data.candidates?.[0];
-    const parts = candidate?.content?.parts || [];
-    const calls = allowTools ? parts.filter(part => part.functionCall?.name).map(part => part.functionCall) : [];
+    inputTokens += Number(data.usage?.total_input_tokens ?? data.usage?.input_tokens) || 0;
+    outputTokens += Number(data.usage?.total_output_tokens ?? data.usage?.output_tokens) || 0;
+    const steps = Array.isArray(data.steps) ? data.steps : [];
+    history.push(...steps);
+    const calls = allowTools ? steps.filter(step => step.type === "function_call") : [];
     if (!calls.length) break;
-    contents.push(candidate.content);
-    const functionResponseParts = [];
     for (const call of calls) {
       toolCallsUsed += 1;
       const output = toolCallsUsed > AI_TOOL_LIMIT
         ? { ok: false, error: "Tool budget reached; continue with evidence already gathered." }
-        : await runProviderTool(env, { name: call.name, arguments: call.args || {} }, agentId);
-      functionResponseParts.push({ functionResponse: { name: call.name, response: output } });
+        : await runProviderTool(env, { name: call.name, arguments: call.arguments || {} }, agentId);
+      history.push({ type: "function_result", name: call.name, call_id: call.id, result: [{ type: "text", text: JSON.stringify(output) }] });
     }
-    contents.push({ role: "user", parts: functionResponseParts });
   }
-  const text = (data?.candidates?.[0]?.content?.parts || []).filter(part => typeof part.text === "string").map(part => part.text).join("\n");
+  const text = data?.output_text || (data?.steps || []).filter(step => step.type === "model_output").flatMap(step => step.content || []).filter(part => part.type === "text" && typeof part.text === "string").map(part => part.text).join("\n");
   if (!text) throw new Error("Google Gemini returned no final text.");
   return { text: text.slice(0, 10000), inputTokens, outputTokens };
 }
