@@ -139,7 +139,7 @@
     const w=window.JJ_WALLET,cost=bet*multiplier,label=multiplier===250?"BIO-BREACH":"BONUS BUY";
     if(!w||w.getBalance()<cost){say("THE "+multiplier+"× BUY NEEDS "+money(cost)+" IN DEMO CREDITS.");return;}
     stopAuto();busy=true;sync();w.balance-=cost;w.record("BONUS BUY",-cost,"Bio Hazard 1000 • "+label+" "+multiplier+"× Free Spins");w.notify();
-    const scale=Engine.CONFIG.bonusBuyScale*(multiplier===250?2.8:1);
+    const scale=Engine.CONFIG.bonusBuyScale*(multiplier===250?2.84:1);
     const bonus=Engine.playFreeSpins(Math.random,bet,Engine.CONFIG.freeSpins,Engine.CONFIG.maxWin*bet,scale);stickyBonusMultiplier=bonus.stickyMultiplier;
     animateBoard(bonus.board||Engine.makeBoard(Math.random),()=>{
       const award=bonus.payout||0;spins++;
