@@ -29,7 +29,7 @@ function corsHeaders(request, env) {
   const allowed = env.ALLOWED_ORIGIN || "";
   return {
     "access-control-allow-origin": origin && origin === allowed ? origin : allowed,
-    "access-control-allow-methods": "GET,POST,PATCH,OPTIONS",
+    "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
     "access-control-allow-headers": "Authorization,Content-Type,X-Snippet-Title",
     "access-control-max-age": "86400",
     "vary": "Origin"
