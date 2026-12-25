@@ -78,6 +78,32 @@ async function readJsonBody(request, maxBytes = 12000) {
     return { error: "Request body must contain valid UTF-8 JSON." };
   }
 }
+async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024) {
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared > maxBytes) return { error: "Screenshot exceeds the 12 MB limit.", status: 413 };
+  if (!request.body) return { error: "Screenshot body is empty.", status: 400 };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("Screenshot exceeds configured limit.");
+        return { error: "Screenshot exceeds the 12 MB limit.", status: 413 };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "Screenshot body could not be read.", status: 400 };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return total ? { bytes } : { error: "Screenshot body is empty.", status: 400 };
+}
 async function requireOwner(request, env) {
   if (!env.CC_OWNER_TOKEN) return false;
   const auth = request.headers.get("Authorization") || "";
@@ -301,7 +327,7 @@ async function handle(request, env) {
   if (!env.CC_DB) return response({ error: "Command Center D1 database is not bound." }, 503);
   // Shared Snipping Desk library. Images live in private R2; D1 stores searchable metadata only.
   if (url.pathname === "/api/snips" && request.method === "GET") {
-    const rows = await env.CC_DB.prepare("SELECT id,title,notes,mime_type,size_bytes,created_at FROM cc_snips ORDER BY id DESC LIMIT 100").all();
+    const rows = await env.CC_DB.prepare("SELECT id,title,notes,mime_type,size_bytes,created_at FROM cc_snips ORDER BY id DESC LIMIT 30").all();
     return response({ snips: rows.results || [] });
   }
   if (url.pathname === "/api/snips" && request.method === "POST") {
@@ -310,11 +336,10 @@ async function handle(request, env) {
     const mime = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
     const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
     if (!allowed.has(mime)) return response({ error: "Only PNG, JPEG, and WebP screenshots are accepted." }, 415);
-    const declared = Number(request.headers.get("Content-Length") || 0);
-    if (declared > 12 * 1024 * 1024) return response({ error: "Screenshot exceeds the 12 MB limit." }, 413);
-    const bytes = await request.arrayBuffer();
-    if (!bytes.byteLength || bytes.byteLength > 12 * 1024 * 1024) return response({ error: "Screenshot is empty or exceeds the 12 MB limit." }, bytes.byteLength ? 413 : 400);
-    const signature = new Uint8Array(bytes.slice(0, 12));
+    const parsedImage = await readBinaryBody(request);
+    if (parsedImage.error) return response({ error: parsedImage.error }, parsedImage.status || 400);
+    const bytes = parsedImage.bytes;
+    const signature = bytes.subarray(0, 12);
     const isPng = mime === "image/png" && signature.length >= 8 && [137,80,78,71,13,10,26,10].every((v,i)=>signature[i]===v);
     const isJpeg = mime === "image/jpeg" && signature[0] === 255 && signature[1] === 216 && signature[2] === 255;
     const isWebp = mime === "image/webp" && String.fromCharCode(...signature.slice(0,4)) === "RIFF" && String.fromCharCode(...signature.slice(8,12)) === "WEBP";
