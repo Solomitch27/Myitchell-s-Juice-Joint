@@ -71,8 +71,9 @@
       <div class="war-feed" id="warRoomFeed" aria-live="polite"><div class="war-empty">Connect the private API to load the shared room.</div></div>
       <label class="eyebrow" for="warPrompt">Mission brief / ask the full team</label>
       <textarea class="war-input" id="warPrompt" maxlength="2400" placeholder="Describe the goal, blocker, or decision. All three agents will respond from their specialist perspective."></textarea>
+      <label class="war-cross-review"><input type="checkbox" id="warCrossReview"><span><b>Run a cross-provider peer-review pass</b><small>Each specialist challenges the other reports using its assigned provider. Up to 3 extra model calls; review pass has no tools or write actions.</small></span></label>
       <button class="btn primary war-send" id="warRun" type="button">Dispatch to all 3 agents</button>
-      <p class="war-help">Each specialist uses its assigned server-side provider and model. Forge tools and the shared mission feed remain provider-neutral.</p>
+      <p class="war-help">Each specialist uses its assigned server-side provider and model. Forge tools and the shared mission feed remain provider-neutral. Set different providers above for a true cross-provider review.</p>
     </div>
     <div class="war-card">
       <div class="war-head"><h3>Specialist roster</h3><span class="tag">3 ACTIVE ROLES</span></div>
