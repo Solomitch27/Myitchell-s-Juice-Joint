@@ -1,8 +1,0 @@
-{
-  "name": "solomitch-command-center-api",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test worker.test.mjs"
-  }
-}
