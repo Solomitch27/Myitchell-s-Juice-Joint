@@ -108,15 +108,26 @@ test("Anthropic adapter uses native Messages tool schemas and records usage", as
   const runtime = env();
   runtime.ANTHROPIC_API_KEY = "anthropic-test-key";
   runtime.CC_DB.aiRouting.set("architect", { agent_id: "architect", provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 0 });
+  let calls = 0;
   globalThis.fetch = async (url, options = {}) => {
+    calls += 1;
     assert.equal(String(url), "https://api.anthropic.com/v1/messages");
     assert.equal(options.headers["x-api-key"], "anthropic-test-key");
+    assert.equal(options.headers["anthropic-version"], "2026-10-21");
     const payload = JSON.parse(options.body);
     assert.equal(payload.model, "claude-sonnet-5-6");
-    assert.ok(payload.tools.some(tool => tool.name === "github_read_file" && tool.input_schema.type === "object"));
+    assert.ok(payload.tools.some(tool => tool.name === "list_shared_snips" && tool.input_schema.type === "object"));
+    if (calls === 1) {
+      return new Response(JSON.stringify({
+        content: [{ type: "tool_use", id: "toolu_snips_1", name: "list_shared_snips", input: {} }],
+        usage: { input_tokens: 81, output_tokens: 20 }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    assert.ok(payload.messages.some(item => item.role === "assistant" && Array.isArray(item.content) && item.content.some(part => part.type === "tool_use" && part.id === "toolu_snips_1")));
+    assert.ok(payload.messages.some(item => item.role === "user" && Array.isArray(item.content) && item.content.some(part => part.type === "tool_result" && part.tool_use_id === "toolu_snips_1")));
     return new Response(JSON.stringify({
       content: [{ type: "text", text: "Claude handled this through the Forge provider gateway." }],
-      usage: { input_tokens: 81, output_tokens: 24 }
+      usage: { input_tokens: 56, output_tokens: 24 }
     }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
@@ -127,13 +138,14 @@ test("Anthropic adapter uses native Messages tool schemas and records usage", as
     const body = await response.json();
     assert.equal(response.status, 201);
     assert.match(body.result, /Forge provider gateway/i);
+    assert.equal(calls, 2);
     assert.equal(runtime.CC_DB.aiUsage[0].provider, "anthropic");
-    assert.equal(runtime.CC_DB.aiUsage[0].input_tokens, 81);
+    assert.equal(runtime.CC_DB.aiUsage[0].input_tokens, 137);
+    assert.equal(runtime.CC_DB.aiUsage[0].output_tokens, 44);
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
-
 
 test("Gemini adapter translates Forge tools to function declarations and returns tool results", async () => {
   const originalFetch = globalThis.fetch;
