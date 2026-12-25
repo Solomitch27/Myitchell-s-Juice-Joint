@@ -588,8 +588,7 @@ async function handle(request, env) {
     if (fileRoute[2] === "download" && request.method === "GET") {
       const object = await env.CC_ASSETS.get(row.object_key);
       if (!object) return response({error:"Project file is missing from private storage."},410);
-      const safeName = row.file_name.replace(/[\\r\\n"\\\\]/g,"_");
-      return new Response(object.body,{status:200,headers:{"content-type":"application/octet-stream","content-length":String(row.size_bytes),"cache-control":"private, no-store","x-content-type-options":"nosniff","content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(safeName)}});
+      return new Response(object.body,{status:200,headers:{"content-type":"application/octet-stream","content-length":String(row.size_bytes),"cache-control":"private, no-store","x-content-type-options":"nosniff","content-disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(row.file_name)}});
     }
     if (request.method === "PATCH") {
       const parsed = await readJsonBody(request,2000);
