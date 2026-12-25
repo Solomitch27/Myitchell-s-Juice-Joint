@@ -114,10 +114,11 @@ async function waitForBuild(){
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
+   const expectedCabinet={"couch-lock":"neon-couch-lock-lounge.webp","solos-stash":"solo-stash-cabinet.webp","christmas-heist":"neon-christmas-heist-slot-machine-1-.webp"}[id];
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
-   await page.waitForFunction(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return img&&img.complete&&img.naturalWidth>0;},undefined,{timeout:10000});
-   const cabinetArt=await page.locator("#jj-multi-cabinet .jj-couch-cabinet-art").first().evaluate(img=>({src:img.currentSrc,loaded:img.complete&&img.naturalWidth>0}));
-   if(!cabinetArt.loaded||!cabinetArt.src.includes(".webp"))report.errors.push(id+": local raster cabinet artwork did not load");
+   await page.waitForFunction(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return img&&!img.hidden&&img.complete&&img.naturalWidth>0;},undefined,{timeout:10000});
+   const cabinetArt=await page.locator("#jj-multi-cabinet .jj-couch-cabinet-art").first().evaluate(img=>({src:img.currentSrc,loaded:img.complete&&img.naturalWidth>0,hidden:img.hidden}));
+   if(!cabinetArt.loaded||cabinetArt.hidden||!cabinetArt.src.includes(expectedCabinet))report.errors.push(id+": expected local cabinet artwork "+expectedCabinet+" did not render (got "+cabinetArt.src+")");
    if(id==="couch-lock"||id==="solos-stash"||id==="christmas-heist"){
     const spriteImages=await page.locator("#jj-multi-reels .jj-multi-symbol-art").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage));
     if(!spriteImages.length||spriteImages.some(src=>!src.includes(".webp")))report.errors.push(id+": raster sprite atlas did not render for the live cabinet");
