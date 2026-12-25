@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
-import { isForgeBrowserEnabled, validateForgeBrowserTarget, resolvePublicHostname, runForgeBrowserResearch } from "./forge-browser.js";
+import { isForgeBrowserEnabled, validateForgeBrowserTarget, resolvePublicHostname, fetchPublicForgePage, runForgeBrowserResearch } from "./forge-browser.js";
 
 class MockStatement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.values = []; }
@@ -142,6 +142,30 @@ test("Forge Browser URL policy permits public HTTPS hosts and blocks local, IP, 
   }
 });
 
+test("Forge Browser fetch uses redirect:error, accepts HTML only, and enforces the page-size ceiling", async () => {
+  let fetchOptions;
+  const html = await fetchPublicForgePage("https://public.example.com", async (_url, options) => {
+    fetchOptions = options;
+    return new Response("<html><head><title>Safe</title></head><body>ok</body></html>", {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8" }
+    });
+  });
+  assert.equal(fetchOptions.redirect, "error");
+  assert.equal(fetchOptions.method, "GET");
+  assert.equal(html.status, 200);
+  assert.match(html.html, /<title>Safe<\/title>/);
+  await assert.rejects(fetchPublicForgePage("https://public.example.com", async () =>
+    new Response("redirect", { status: 302, headers: { "content-type": "text/html" } })
+  ), /could not be fetched safely/i);
+  await assert.rejects(fetchPublicForgePage("https://public.example.com", async () =>
+    new Response("not html", { status: 200, headers: { "content-type": "application/json" } })
+  ), /only inspects HTML/i);
+  await assert.rejects(fetchPublicForgePage("https://public.example.com", async () =>
+    new Response("x".repeat(1_500_001), { status: 200, headers: { "content-type": "text/html" } })
+  ), /1.5 MB inspection limit/i);
+});
+
 test("Forge Browser DNS preflight accepts only public A and AAAA answers", async () => {
   const fakeFetch = async endpoint => {
     const type = new URL(endpoint).searchParams.get("type");
@@ -176,16 +200,15 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   runtime.FORGE_BROWSER_EGRESS_GUARD = "verified";
   runtime.FORGE_BROWSER = {};
   const events = {};
-  const continued = [], aborted = [];
-  let browserClosed = false, javascriptEnabled = true, interceptionEnabled = false, launchOptions = null;
+  const aborted = [];
+  let browserClosed = false, javascriptEnabled = true, interceptionEnabled = false, launchOptions = null, suppliedHtml = "";
   const page = {
     setDefaultNavigationTimeout() {},
     setDefaultTimeout() {},
     async setJavaScriptEnabled(value) { javascriptEnabled = value; },
     async setRequestInterception(value) { interceptionEnabled = value; },
     on(name, handler) { events[name] = handler; },
-    async goto(url) { this.currentUrl = url; return { status: () => 200 }; },
-    url() { return this.currentUrl; },
+    async setContent(html) { suppliedHtml = html; },
     async evaluate() {
       return JSON.stringify({
         title: "Forge test page",
@@ -205,6 +228,7 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   };
   const adapters = {
     async resolvePublicHostname(hostname) { assert.equal(hostname, "public.example.com"); return []; },
+    async fetchPublicPage(url) { assert.equal(url, "https://public.example.com/research"); return { html: "<html><head><title>Forge test</title></head><body>Safe</body></html>", status: 200 }; },
     async loadPuppeteer() {
       return { default: {
         async limits() { return { activeSessions: [], allowedBrowserAcquisitions: 1, timeUntilNextAllowedBrowserAcquisition: 0 }; },
@@ -227,7 +251,8 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   assert.equal(report.same_host_links[0].text, "same host");
   assert.equal(javascriptEnabled, false);
   assert.equal(interceptionEnabled, true);
-  assert.equal(launchOptions.guardrails.allowedDomains[0], "public.example.com");
+  assert.deepEqual(launchOptions.guardrails.allowedDomains, []);
+  assert.match(suppliedHtml, /<base href="https:\/\/public\.example\.com\/research">/);
   assert.equal(browserClosed, true);
   const makeRequest = (url, resourceType) => ({
     url: () => url,
@@ -238,8 +263,7 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   await events.request(makeRequest("https://public.example.com/docs", "document"));
   await events.request(makeRequest("https://public.example.com/app.js", "script"));
   await events.request(makeRequest("https://other.example.net/image.png", "image"));
-  assert.deepEqual(continued, ["https://public.example.com/docs"]);
-  assert.equal(aborted.length, 2);
+  assert.equal(aborted.length, 3);
   assert.ok(aborted.every(item => item.reason === "blockedbyclient"));
   assert.equal(runtime.CC_DB.browserRuns.length, 1);
   assert.equal(runtime.CC_DB.browserRuns[0].hostname, "public.example.com");
