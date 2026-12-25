@@ -552,7 +552,7 @@ async function handle(request, env) {
     const declaredMime = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
     if (![type[0],type[1],"application/octet-stream"].includes(declaredMime)) return response({ error: "File extension and declared content type do not match." },415);
     const parsed = await readBinaryBody(request,25*1024*1024);
-    if (parsed.error) return response({ error: "Files are limited to 25 MB. " + parsed.error, status: parsed.status || 400 });
+    if (parsed.error) return response({ error: "Files are limited to 25 MB. " + parsed.error }, parsed.status || 400);
     const bytes = parsed.bytes;
     if (!validProjectFile(bytes,ext)) return response({ error: "The file contents do not match the selected file type." },415);
     const mime = type[0];
@@ -568,7 +568,7 @@ async function handle(request, env) {
       return response({ok:true,id:created.meta?.last_row_id,file_name:fileName,category:safeCategory,mime_type:mime,size_bytes:bytes.byteLength},201);
     } catch(error) { await env.CC_ASSETS.delete(key); throw error; }
   }
-  const fileRoute = url.pathname.match(/^\\/api\\/files\\/(\\d+)(?:\\/(download|preview|inspect))?$/);
+  const fileRoute = url.pathname.match(/^\/api\/files\/(\d+)(?:\/(download|preview|inspect))?$/);
   if (fileRoute) {
     const id = Number(fileRoute[1]);
     const row = await env.CC_DB.prepare("SELECT id,object_key,file_name,category,notes,inspection,mime_type,size_bytes,created_at,updated_at FROM cc_files WHERE id=?").bind(id).first();
