@@ -129,7 +129,7 @@ function exportNotes(){const data={product:"Solomitch's Command Center",exported
  const img=el('snipPreview'),box=el('snipBox'),hint=el('snipHint'),status=el('snipStatus'),file=el('snipFile'),sendFull=el('snipSendFull'),sendCrop=el('snipSendCrop'),library=el('snipLibrary');
  let source=null,drag=false,selection=null,sourceName='capture',imageUrls=[];
  const report=t=>status.textContent=t;
- function credentials(){const base=(sessionStorage.getItem('scc-war-api')||'').replace(/\\/+$/,'');const token=sessionStorage.getItem('scc-war-token')||'';if(!/^https:\\/\\//i.test(base)||token.length<32)throw new Error('Connect the Command Center API in AI War Room first.');return{base,token};}
+ function credentials(){let base=sessionStorage.getItem('scc-war-api')||'';while(base.endsWith('/'))base=base.slice(0,-1);const token=sessionStorage.getItem('scc-war-token')||'';if(!base.startsWith('https://')||token.length<32)throw new Error('Connect the Command Center API in AI War Room first.');return{base,token};}
  async function request(path,options={}){const c=credentials();const res=await fetch(c.base+path,{...options,headers:{Authorization:'Bearer '+c.token,...(options.headers||{})},cache:'no-store'});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||'Shared Snip Library request failed ('+res.status+').');}return res;}
  function clearSelection(){selection=null;box.style.display='none';save.disabled=true;copy.disabled=true;sendCrop.disabled=true;reset.disabled=true;}
  function coords(e){const r=img.getBoundingClientRect();return{x:Math.max(0,Math.min(r.width,e.clientX-r.left)),y:Math.max(0,Math.min(r.height,e.clientY-r.top)),r};}
