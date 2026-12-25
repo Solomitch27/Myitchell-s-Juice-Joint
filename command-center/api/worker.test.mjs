@@ -257,7 +257,7 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   const makeRequest = (url, resourceType) => ({
     url: () => url,
     resourceType: () => resourceType,
-    async continue() { continued.push(url); },
+    async continue() {},
     async abort(reason) { aborted.push({ url, reason }); }
   });
   await events.request(makeRequest("https://public.example.com/docs", "document"));
