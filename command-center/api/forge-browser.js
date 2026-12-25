@@ -9,6 +9,7 @@
 export const FORGE_BROWSER_MAX_RUN_MS = 12000;
 export const FORGE_BROWSER_DAILY_MS_LIMIT = 60000;
 export const FORGE_BROWSER_MAX_PAGE_BYTES = 1_500_000;
+export const FORGE_BROWSER_FETCH_TIMEOUT_MS = 8000;
 const DNS_JSON = "https://cloudflare-dns.com/dns-query";
 
 export function isForgeBrowserEnabled(env) {
@@ -113,7 +114,8 @@ export async function fetchPublicForgePage(url, fetcher = fetch) {
     response = await fetcher(url, {
       method: "GET",
       redirect: "error",
-      headers: { Accept: "text/html,application/xhtml+xml" }
+      headers: { Accept: "text/html,application/xhtml+xml" },
+      signal: AbortSignal.timeout(FORGE_BROWSER_FETCH_TIMEOUT_MS)
     });
   } catch {
     throw new Error("The public-page fetch failed or attempted a redirect; Forge Browser blocks redirects.");
