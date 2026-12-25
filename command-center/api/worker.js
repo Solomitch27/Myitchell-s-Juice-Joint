@@ -178,17 +178,6 @@ async function githubApi(env, path, accept = "application/vnd.github+json") {
   if (!result.ok) throw new Error(data.message || "GitHub read failed (" + result.status + ").");
   return data;
 }
-function safePublicHttpsUrl(value) {
-  let url;
-  try { url = new URL(value); } catch { throw new Error("Browser research requires a valid public HTTPS URL."); }
-  // Normalize a DNS trailing dot before checking local-only hostnames. Without
-  // this, names such as localhost. can bypass suffix checks and resolve locally.
-  const host = url.hostname.toLowerCase().replace(/\.$/, "");
-  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || !host || !host.includes(".") || /^\[.*\]$/.test(host) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal") {
-    throw new Error("Browser research is restricted to public HTTPS websites.");
-  }
-  return url.toString();
-}
 async function inspectStoredSnippet(env, id, focus = "Review the screenshot for visible defects, layout issues, confusing UI, and actionable findings.") {
   if (!env.CC_ASSETS) throw new Error("Private screenshot storage is not configured.");
   if (!env.OPENAI_API_KEY) throw new Error("OpenAI API key is not configured on the server.");
