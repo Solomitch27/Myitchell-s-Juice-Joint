@@ -259,7 +259,7 @@ async function inspectStoredProjectImage(env, id, focus = "Review this image for
   return { id: row.id, file_name: row.file_name, inspection: result.slice(0,6000) };
 }
 function safeStoredFileName(value) {
-  const name = cleanText(value, 220).normalize("NFKC").replace(/[\\/\\\\\\u0000-\\u001f\\u007f]/g, "").replace(/^\\.+/, "").trim();
+  const name = cleanText(value, 220).normalize("NFKC").replace(/[\/\\\u0000-\u001f\u007f]/g, "").replace(/^\.+/, "").trim();
   return name.slice(0, 180) || "uploaded-file";
 }
 const PROJECT_FILE_TYPES = {
