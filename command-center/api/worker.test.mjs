@@ -14,11 +14,14 @@ class MockStatement {
     if (this.sql.includes("FROM cc_ai_usage") && this.sql.includes("SUM(input_tokens + output_tokens)")) return { total: this.db.aiUsage.filter(row => row.agent_id === this.values[0]).reduce((sum, row) => sum + row.input_tokens + row.output_tokens, 0) };
     if (this.sql.includes("FROM cc_browser_runs") && this.sql.includes("SUM(duration_ms)")) return { total: this.db.browserRuns.filter(row => row.created_at >= this.values[0]).reduce((sum, row) => sum + row.duration_ms, 0) };
     if (this.sql.includes("FROM cc_browser_run_locks")) return this.db.browserLock;
+    if (this.sql.includes("FROM cc_memory") && this.sql.includes("COUNT(*)")) return { total: this.db.memory.size };
+    if (this.sql.includes("FROM cc_memory WHERE id=?")) return this.db.memory.get(this.values[0]) || null;
     return null;
   }
   async all() {
     if (this.sql.includes("FROM cc_ai_routing")) return { results: [...this.db.aiRouting.values()] };
     if (this.sql.includes("FROM cc_ai_usage")) return { results: [] };
+    if (this.sql.includes("FROM cc_memory")) return { results: [...this.db.memory.values()].sort((a,b) => Number(b.pinned)-Number(a.pinned) || String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, Number(this.values[0]) || 120) };
     return { results: this.sql.includes("FROM cc_files") && this.db.projectFileRow ? [this.db.projectFileRow] : [] };
   }
   async run() {
@@ -36,6 +39,15 @@ class MockStatement {
       else changes = 0;
     }
     if (this.sql.startsWith("INSERT INTO cc_browser_runs")) this.db.browserRuns.push({ agent_id: this.values[0], hostname: this.values[1], status: this.values[2], duration_ms: this.values[3], summary: this.values[4], created_at: new Date().toISOString() });
+    if (this.sql.startsWith("INSERT INTO cc_memory")) {
+      const now = new Date().toISOString();
+      this.db.memory.set(this.values[0], { id: this.values[0], title: this.values[1], body: this.values[2], category: this.values[3], pinned: this.values[4], created_at: now, updated_at: now });
+    }
+    if (this.sql.startsWith("UPDATE cc_memory SET")) {
+      const row = this.db.memory.get(this.values[4]);
+      if (row) Object.assign(row, { title: this.values[0], body: this.values[1], category: this.values[2], pinned: this.values[3], updated_at: new Date().toISOString() });
+    }
+    if (this.sql.startsWith("DELETE FROM cc_memory")) this.db.memory.delete(this.values[0]);
     if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: this.db.lastId + 1, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
     if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
     if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
@@ -48,7 +60,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
+  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.memory = new Map(); this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
