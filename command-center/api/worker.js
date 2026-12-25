@@ -285,7 +285,16 @@ function validProjectFile(bytes, ext) {
     if (ext === "psd") return String.fromCharCode(...b.slice(0,4))==="8BPS";
   }
   if (ext === "svg") return /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0,2048)));
-  if (["md","txt","json","csv","ai"].includes(ext)) return true;
+  if (ext === "ai") {
+    const header = new TextDecoder().decode(bytes.subarray(0, 16));
+    return header.startsWith("%PDF-") || header.startsWith("%!PS-Adobe-");
+  }
+  if (["md","txt","csv"].includes(ext)) {
+    try { new TextDecoder("utf-8", { fatal: true }).decode(bytes); return true; } catch { return false; }
+  }
+  if (ext === "json") {
+    try { JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); return true; } catch { return false; }
+  }
   return false;
 }
 async function runAgentTool(env, name, args) {
