@@ -91,8 +91,8 @@ async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024, label = "Scr
       if (done) break;
       total += value.byteLength;
       if (total > maxBytes) {
-        await reader.cancel("Screenshot exceeds configured limit.");
-        return { error: "Screenshot exceeds the 12 MB limit.", status: 413 };
+        await reader.cancel(label + " exceeds configured limit.");
+        return { error: label + " exceeds the configured upload limit.", status: 413 };
       }
       chunks.push(value);
     }
@@ -102,7 +102,7 @@ async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024, label = "Scr
   const bytes = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-  return total ? { bytes } : { error: "Screenshot body is empty.", status: 400 };
+  return total ? { bytes } : { error: label + " body is empty.", status: 400 };
 }
 async function requireOwner(request, env) {
   if (!env.CC_OWNER_TOKEN) return false;
