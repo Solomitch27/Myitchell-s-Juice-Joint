@@ -6,7 +6,7 @@ class MockStatement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.values = []; }
   bind(...values) { this.values = values; return this; }
   async first() {
-    if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
+    if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;\n    if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
     return null;
   }
   async all() { return { results: [] }; }
@@ -21,7 +21,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.lastId = 0; }
+  constructor() { this.calls = []; this.limits = new Map(); this.lastId = 0; this.snipRow = null; }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -215,4 +215,34 @@ test("shared Snip Library stores valid PNG bytes in private R2 and metadata in D
   assert.equal(stored.size, 1);
   assert.equal([...stored.values()][0].options.httpMetadata.cacheControl, "private, no-store");
   assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("INSERT INTO cc_snips")));
+});
+
+
+test("QA Sentinel can visually inspect a private shared screenshot through the authenticated API", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  runtime.CC_DB.snipRow = { id: 4, object_key: "snips/test", title: "Mobile overflow", notes: "Check right edge", mime_type: "image/png", size_bytes: 8 };
+  runtime.CC_ASSETS = {
+    async get() { return { async arrayBuffer() { return new Uint8Array([137,80,78,71,13,10,26,10]).buffer; } }; }
+  };
+  globalThis.fetch = async (url, options = {}) => {
+    assert.equal(String(url), "https://api.openai.com/v1/responses");
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.store, false);
+    assert.ok(payload.input[0].content.some(part => part.type === "input_image" && part.image_url.startsWith("data:image/png;base64,")));
+    return new Response(JSON.stringify({ output_text: "Observed: the right edge appears clipped. Severity: medium." }), {
+      status: 200, headers: { "Content-Type": "application/json" }
+    });
+  };
+  try {
+    const response = await worker.fetch(request("/api/snips/4/inspect", {
+      method: "POST", headers: ownerHeaders, body: JSON.stringify({ focus: "Check layout clipping." })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.match(body.inspection, /right edge appears clipped/i);
+    assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("UPDATE cc_snips SET inspection")));
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
