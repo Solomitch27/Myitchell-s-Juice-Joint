@@ -238,6 +238,84 @@ test("Forge Browser runs a same-host static inspection, blocks other requests, c
   assert.equal(JSON.stringify(runtime.CC_DB.browserRuns).includes("/research"), false);
 });
 
+
+test("Forge Browser refuses a concurrent lock and a nearly exhausted daily time budget", async () => {
+  const makeRuntime = () => {
+    const runtime = env();
+    runtime.FORGE_BROWSER_ENABLED = "true";
+    runtime.FORGE_BROWSER_EGRESS_GUARD = "verified";
+    runtime.FORGE_BROWSER = {};
+    return runtime;
+  };
+  const args = { url: "https://public.example.com/research", focus: "test refusal" };
+
+  const lockedRuntime = makeRuntime();
+  lockedRuntime.CC_DB.browserLock = { lock_key: "global", lock_token: "another-session", locked_until: Date.now() + 20000 };
+  let lockedLaunches = 0;
+  await assert.rejects(
+    runForgeBrowserResearch(lockedRuntime, args, "builder", {
+      async resolvePublicHostname() { return []; },
+      async loadPuppeteer() { lockedLaunches += 1; return {}; }
+    }),
+    /already running another session/
+  );
+  assert.equal(lockedLaunches, 0);
+  assert.equal(lockedRuntime.CC_DB.browserRuns.length, 0);
+
+  const budgetRuntime = makeRuntime();
+  budgetRuntime.CC_DB.browserRuns.push({
+    agent_id: "architect",
+    hostname: "previous.example.com",
+    status: "completed",
+    duration_ms: 49000,
+    summary: "Previous inspection",
+    created_at: new Date().toISOString()
+  });
+  let budgetLaunches = 0;
+  await assert.rejects(
+    runForgeBrowserResearch(budgetRuntime, args, "builder", {
+      async resolvePublicHostname() { return []; },
+      async loadPuppeteer() { budgetLaunches += 1; return {}; }
+    }),
+    /daily 60-second browser-time budget/
+  );
+  assert.equal(budgetLaunches, 0);
+  assert.equal(budgetRuntime.CC_DB.browserRuns.length, 1);
+  assert.equal(budgetRuntime.CC_DB.browserLock, null);
+});
+
+test("Forge Browser refuses an active account session and an acquisition cooldown", async () => {
+  for (const limits of [
+    { activeSessions: [{ id: "existing-session" }], allowedBrowserAcquisitions: 1, timeUntilNextAllowedBrowserAcquisition: 0 },
+    { activeSessions: [], allowedBrowserAcquisitions: 0, timeUntilNextAllowedBrowserAcquisition: 12000 },
+    { activeSessions: [], allowedBrowserAcquisitions: 1, timeUntilNextAllowedBrowserAcquisition: 15000 }
+  ]) {
+    const runtime = env();
+    runtime.FORGE_BROWSER_ENABLED = "true";
+    runtime.FORGE_BROWSER_EGRESS_GUARD = "verified";
+    runtime.FORGE_BROWSER = {};
+    let launches = 0;
+    await assert.rejects(
+      runForgeBrowserResearch(runtime, {
+        url: "https://public.example.com/research",
+        focus: "test account limit"
+      }, "sentinel", {
+        async resolvePublicHostname() { return []; },
+        async loadPuppeteer() {
+          return { default: {
+            async limits() { return limits; },
+            async launch() { launches += 1; throw new Error("Browser launch must not occur."); }
+          } };
+        }
+      }),
+      /active session, an acquisition rate limit, or no available browser-acquisition slot/
+    );
+    assert.equal(launches, 0);
+    assert.equal(runtime.CC_DB.browserLock, null);
+    assert.equal(runtime.CC_DB.browserRuns[0].status, "failed");
+  }
+});
+
 test("provider routing is per specialist and never exposes server credentials", async () => {
   const runtime = env();
   runtime.ANTHROPIC_API_KEY = "server-only-anthropic-secret";
