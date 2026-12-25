@@ -1,7 +1,7 @@
 name: All playable games launch and spin QA
 on:
   push:
-    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23, fix/gameplay-regressions-2026-12-23]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save playwright
+      - name: Run gameplay engine unit tests
+        run: node --test tools/bio-hazard-engine.test.js tools/couch-lock-engine.test.js
       - run: npx playwright install --with-deps chromium
       - name: Serve the pull-request build locally
         run: |
