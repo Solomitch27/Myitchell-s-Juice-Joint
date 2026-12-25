@@ -129,7 +129,13 @@ Before running it, add these four GitHub repository Actions secrets:
 | `FORGE_OPENAI_API_KEY` | Dedicated OpenAI project API key used by the Forge Worker |
 | `FORGE_CC_OWNER_TOKEN` | Random, high-entropy owner bearer token used by the Forge UI |
 
-Create the Cloudflare token with Developer Platform **Admin** permissions scoped to the Workers, D1, and R2 products on this account. Cloudflare requires Admin to create new resources and a new Worker; this token is therefore powerful within those three product scopes. Do not grant account-wide administration, DNS, Pages, billing, or zone permissions. If you prefer not to grant resource-creation rights, create the three Forge resources manually and use a narrower deployment token, then adapt the workflow to consume their identifiers.
+Create a dedicated **account-owned API token** for this workflow. Use these account-scoped product permissions:
+
+- **Workers: Admin** — required because this workflow creates `solomitch-command-center-api` if it does not already exist. Cloudflare requires product-level Admin to create a new Worker. This is the broadest permission in this token; keep it limited to the Workers product and this Cloudflare account.
+- **D1: Edit** — required to list and create the dedicated Forge database and apply its migrations.
+- **Workers R2 Storage: Edit** — required to check and create the private Forge bucket.
+
+Do not grant Developer Platform Admin, account-wide administrator access, DNS, Pages, billing, or zone permissions. Cloudflare's current granular Wrangler authorization requires an account-owned token; API tokens do not support the platform-level Developer Platform roles. Once the Worker and both storage resources exist, a future deploy-only workflow could use a narrower Worker-level Editor token and omit the D1/R2 provisioning permissions, but this bootstrap workflow intentionally provisions those isolated resources itself.
 
 Generate `FORGE_CC_OWNER_TOKEN` locally using a cryptographically secure random generator (at least 48 random bytes). Never paste it into chat, commit it, or add it to a source file. Create `FORGE_OPENAI_API_KEY` as a dedicated project key through OpenAI's secure key-management flow.
 
