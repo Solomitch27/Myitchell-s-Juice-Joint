@@ -113,10 +113,12 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
   const target = validateForgeBrowserTarget(args?.url);
   const focus = typeof args?.focus === "string" ? args.focus.trim().slice(0, 300) : "";
   await resolvePublicHostname(target.hostname);
+
   const startedAt = Date.now();
   const lockToken = crypto.randomUUID();
   let lockAcquired = false;
   let status = "failed", report = null, puppeteerBrowser = null;
+  let timedOut = false, timeoutHandle = null;
   try {
     const lock = await env.CC_DB.prepare(
       "INSERT INTO cc_browser_run_locks(lock_key,lock_token,locked_until) VALUES('global',?,?) ON CONFLICT(lock_key) DO UPDATE SET lock_token=excluded.lock_token,locked_until=excluded.locked_until WHERE cc_browser_run_locks.locked_until < ?"
@@ -129,69 +131,89 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
       "SELECT COALESCE(SUM(duration_ms),0) AS total FROM cc_browser_runs WHERE created_at >= ?"
     ).bind(day + "T00:00:00.000Z").first();
     const usedMs = Number(usage?.total) || 0;
-    if (usedMs >= FORGE_BROWSER_DAILY_MS_LIMIT) throw new Error("Forge Browser's daily 60-second browser-time safety budget has been reached.");
+    if (usedMs + FORGE_BROWSER_MAX_RUN_MS > FORGE_BROWSER_DAILY_MS_LIMIT) {
+      throw new Error("Forge Browser's daily 60-second browser-time budget is too low to safely start another full-length run.");
+    }
 
-    const module = await import("@cloudflare/puppeteer");
-    const puppeteer = module.default || module;
-    puppeteerBrowser = await puppeteer.launch(env.FORGE_BROWSER, {
-      keep_alive: FORGE_BROWSER_MAX_RUN_MS,
-      guardrails: { allowedDomains: [target.hostname] }
-    });
-    const page = await puppeteerBrowser.newPage();
-    page.setDefaultNavigationTimeout(10000);
-    page.setDefaultTimeout(3000);
-    await page.setJavaScriptEnabled(false);
-    await page.setRequestInterception(true);
-    page.on("request", request => {
-      try {
-        const requestUrl = new URL(request.url());
-        const allowed = requestUrl.protocol === "https:" &&
-          requestUrl.hostname.toLowerCase().replace(/\.$/, "") === target.hostname &&
-          (!requestUrl.port || requestUrl.port === "443") &&
-          ["document", "stylesheet"].includes(request.resourceType());
-        if (allowed) request.continue().catch(() => {});
-        else request.abort("blockedbyclient").catch(() => {});
-      } catch {
-        request.abort("blockedbyclient").catch(() => {});
+    const browserTask = async () => {
+      const module = await import("@cloudflare/puppeteer");
+      const puppeteer = module.default || module;
+      const opened = await puppeteer.launch(env.FORGE_BROWSER, {
+        keep_alive: FORGE_BROWSER_MAX_RUN_MS,
+        guardrails: { allowedDomains: [target.hostname] }
+      });
+      if (timedOut) {
+        await opened.close().catch(() => {});
+        throw new Error("Forge Browser reached its maximum session window.");
       }
-    });
-    page.on("popup", popup => popup.close().catch(() => {}));
-    const response = await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 10000 });
-    const finalTarget = validateForgeBrowserTarget(page.url());
-    if (finalTarget.hostname !== target.hostname) throw new Error("Cross-host redirects are blocked.");
-    const raw = await page.evaluate(() => JSON.stringify({
-      title: document.title || "",
-      description: document.querySelector('meta[name="description"]')?.content || "",
-      headings: Array.from(document.querySelectorAll("h1,h2,h3")).slice(0,35).map(node => (node.innerText || node.textContent || "").trim()).filter(Boolean),
-      text: (document.body?.innerText || "").replace(/\s+/g," ").trim().slice(0,10000),
-      links: Array.from(document.querySelectorAll("a[href]")).slice(0,80).map(node => ({ text: (node.innerText || node.textContent || "").trim().slice(0,160), href: node.href })).filter(item => item.text && item.href)
-    }));
-    report = JSON.parse(raw || "{}");
-    report.url = target.url;
-    report.final_url = page.url();
-    report.http_status = response?.status() || 0;
-    report.focus = focus;
-    report.links = (report.links || []).filter(link => {
-      try { return new URL(link.href).hostname.toLowerCase().replace(/\.$/,"") === target.hostname; }
-      catch { return false; }
-    }).slice(0,25);
-    status = "completed";
-    return {
-      status,
-      hostname: target.hostname,
-      http_status: report.http_status,
-      title: report.title,
-      description: report.description,
-      headings: report.headings,
-      text: report.text,
-      same_host_links: report.links,
-      focus,
-      warning: "Read-only static-page inspection. JavaScript, forms, clicks, downloads, popups, cross-host requests, and cross-host redirects are blocked. DNS preflight is supplemental; execution is gated on separate verified egress controls."
+      puppeteerBrowser = opened;
+      const page = await puppeteerBrowser.newPage();
+      page.setDefaultNavigationTimeout(10000);
+      page.setDefaultTimeout(3000);
+      await page.setJavaScriptEnabled(false);
+      await page.setRequestInterception(true);
+      page.on("request", request => {
+        try {
+          const requestUrl = new URL(request.url());
+          const allowed = requestUrl.protocol === "https:" &&
+            requestUrl.hostname.toLowerCase().replace(/\.$/, "") === target.hostname &&
+            (!requestUrl.port || requestUrl.port === "443") &&
+            ["document", "stylesheet"].includes(request.resourceType());
+          if (allowed) request.continue().catch(() => {});
+          else request.abort("blockedbyclient").catch(() => {});
+        } catch {
+          request.abort("blockedbyclient").catch(() => {});
+        }
+      });
+      page.on("popup", popup => popup.close().catch(() => {}));
+      const response = await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 10000 });
+      const finalTarget = validateForgeBrowserTarget(page.url());
+      if (finalTarget.hostname !== target.hostname) throw new Error("Cross-host redirects are blocked.");
+      const raw = await page.evaluate(() => JSON.stringify({
+        title: document.title || "",
+        description: document.querySelector('meta[name="description"]')?.content || "",
+        headings: Array.from(document.querySelectorAll("h1,h2,h3")).slice(0,35).map(node => (node.innerText || node.textContent || "").trim()).filter(Boolean),
+        text: (document.body?.innerText || "").replace(/\s+/g," ").trim().slice(0,10000),
+        links: Array.from(document.querySelectorAll("a[href]")).slice(0,80).map(node => ({ text: (node.innerText || node.textContent || "").trim().slice(0,160), href: node.href })).filter(item => item.text && item.href)
+      }));
+      report = JSON.parse(raw || "{}");
+      report.url = target.url;
+      report.final_url = page.url();
+      report.http_status = response?.status() || 0;
+      report.focus = focus;
+      report.links = (report.links || []).filter(link => {
+        try { return new URL(link.href).hostname.toLowerCase().replace(/\.$/,"") === target.hostname; }
+        catch { return false; }
+      }).slice(0,25);
+      return {
+        status: "completed",
+        hostname: target.hostname,
+        http_status: report.http_status,
+        title: report.title,
+        description: report.description,
+        headings: report.headings,
+        text: report.text,
+        same_host_links: report.links,
+        focus,
+        warning: "Read-only static-page inspection. JavaScript, forms, clicks, downloads, popups, cross-host requests, and cross-host redirects are blocked. DNS preflight is supplemental; execution is gated on separate verified egress controls."
+      };
     };
+    const timeoutPromise = new Promise((_, reject) => {
+      timeoutHandle = setTimeout(() => {
+        timedOut = true;
+        if (puppeteerBrowser) puppeteerBrowser.close().catch(() => {});
+        reject(new Error("Forge Browser reached its 12-second session window."));
+      }, FORGE_BROWSER_MAX_RUN_MS);
+    });
+    const result = await Promise.race([browserTask(), timeoutPromise]);
+    clearTimeout(timeoutHandle);
+    status = "completed";
+    return result;
   } catch (error) {
     status = "failed";
     throw error;
   } finally {
+    if (timeoutHandle) clearTimeout(timeoutHandle);
     const duration = Math.max(0, Date.now() - startedAt);
     if (puppeteerBrowser) await puppeteerBrowser.close().catch(() => {});
     if (lockAcquired) {
