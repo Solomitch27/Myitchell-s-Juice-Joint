@@ -267,6 +267,41 @@ test("cross-provider peer review is opt-in, read-only, and uses each specialist 
   }
 });
 
+
+test("provider connection test uses the assigned model without exposing tools or credentials", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  runtime.OPENAI_API_KEY = "private-openai-test-key";
+  let payloadSeen = null;
+  globalThis.fetch = async (url, options = {}) => {
+    assert.equal(String(url), "https://api.openai.com/v1/responses");
+    payloadSeen = JSON.parse(options.body);
+    assert.equal(payloadSeen.model, "gpt-6.3-astra");
+    assert.equal(Object.hasOwn(payloadSeen, "tools"), false);
+    return new Response(JSON.stringify({
+      output_text: "READY — provider connection succeeded.",
+      usage: { input_tokens: 18, output_tokens: 9 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/ai/providers/test", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ agent_id: "architect" })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.reachable, true);
+    assert.equal(body.provider, "openai");
+    assert.equal(body.model, "gpt-6.3-astra");
+    assert.match(body.reply, /READY/i);
+    assert.equal(runtime.CC_DB.aiUsage.length, 1);
+    assert.equal(JSON.stringify(body).includes("private-openai-test-key"), false);
+    assert.ok(payloadSeen);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
