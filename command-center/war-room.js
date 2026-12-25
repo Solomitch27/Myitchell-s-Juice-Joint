@@ -461,7 +461,9 @@
       agentSelect.value=item.assigned_agent||"";
       const save=node("button","btn","Save");save.type="button";
       save.addEventListener("click",async()=>{save.disabled=true;try{await api("/api/case-items/"+item.id,{method:"PATCH",body:JSON.stringify({status:statusSelect.value,assigned_agent:agentSelect.value})});await loadCaseBoard();await loadActivity();}catch(error){caseMessage(error.message);save.disabled=false;}});
-      controls.append(statusSelect,agentSelect,save);card.append(controls);
+      const delegate=node("button","btn","Send to task board");delegate.type="button";delegate.disabled=!item.assigned_agent;
+      delegate.addEventListener("click",async()=>{const agentId=agentSelect.value;if(!agentId)return caseMessage("Assign a specialist before creating a task.");delegate.disabled=true;try{await api("/api/tasks",{method:"POST",body:JSON.stringify({agent_id:agentId,title:"Case: "+item.title,details:"Investigation: "+activeCaseData.case.title+"\\nItem type: "+item.item_type+"\\nCurrent status: "+statusSelect.value+"\\nFindings: "+item.body+"\\nSource: "+(item.source_url||"Not supplied")+"\\nReview the attached evidence in the Case Board and update the owner with findings."})});caseMessage("Task delegated to "+(agents[agentId]?.name||agentId)+". It is now on the War Room task board.");await Promise.all([loadTasks(),loadActivity()]);}catch(error){caseMessage(error.message);}finally{delegate.disabled=false;}});
+      controls.append(statusSelect,agentSelect,save,delegate);card.append(controls);
       const files=attachedByItem.get(item.id)||[];
       if(files.length){
         const fileList=node("div","case-attachment-list");
