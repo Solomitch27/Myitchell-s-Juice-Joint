@@ -83,6 +83,25 @@ test("JSON parser enforces its byte limit while streaming chunked requests", asy
   assert.match((await response.json()).error, /too large/i);
 });
 
+
+test("provider routing is per specialist and never exposes server credentials", async () => {
+  const runtime = env();
+  runtime.ANTHROPIC_API_KEY = "server-only-anthropic-secret";
+  const saved = await worker.fetch(request("/api/ai/routing/architect", {
+    method: "PATCH", headers: ownerHeaders,
+    body: JSON.stringify({ provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 250000 })
+  }), runtime);
+  assert.equal(saved.status, 200);
+  const route = await saved.json();
+  assert.equal(route.route.provider, "anthropic");
+  assert.equal(runtime.CC_DB.aiRouting.get("architect").model, "claude-sonnet-5-6");
+  const response = await worker.fetch(request("/api/ai/routing", { headers: ownerHeaders }), runtime);
+  const config = await response.json();
+  assert.equal(config.routing.find(item => item.agent_id === "architect").provider, "anthropic");
+  assert.equal(config.providers.find(item => item.id === "anthropic").configured, true);
+  assert.equal(JSON.stringify(config).includes("server-only-anthropic-secret"), false);
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
