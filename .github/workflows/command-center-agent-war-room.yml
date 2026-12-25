@@ -114,8 +114,8 @@ jobs:
                 projectFiles.push({id,file_name:name,category:route.request().headers()['x-file-category']||'artwork',notes:route.request().headers()['x-file-notes']||'',mime_type:route.request().headers()['content-type']||'image/png',size_bytes:route.request().postDataBuffer().length,created_at:new Date().toISOString()});
                 return route.fulfill(api({ok:true,id,file_name:name},201));
               }
-              if (url.pathname === '/api/files/1/preview') return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
-              if (url.pathname === '/api/files/1/download') return route.fulfill({status:200,contentType:'application/octet-stream',headers:{'content-disposition':"attachment; filename*=UTF-8''Original%20lounge%20art.png"},body:'mock-file'});
+              if (/^\/api\/files\/\d+\/preview$/.test(url.pathname)) return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
+              if (/^\/api\/files\/\d+\/download$/.test(url.pathname)) return route.fulfill({status:200,contentType:'application/octet-stream',headers:{'content-disposition':"attachment; filename*=UTF-8''Mock%20file.png"},body:'mock-file'});
               if (url.pathname === '/api/files/1' && method === 'PATCH') return route.fulfill(api({ok:true}));
               if (url.pathname === '/api/files/1' && method === 'DELETE') { projectFiles=[]; return route.fulfill(api({ok:true})); }
               if (url.pathname === '/api/cases' && method === 'GET') return route.fulfill(api({cases:cases.map(item=>({...item,item_count:caseItems.filter(x=>x.case_id===item.id).length}))}));
