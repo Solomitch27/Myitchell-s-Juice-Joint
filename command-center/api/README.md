@@ -4,7 +4,7 @@ This API is intentionally isolated from the Juice Joint casino Worker and databa
 
 ## 1. Create dedicated Cloudflare storage
 
-Create the private R2 bucket used only for Command Center screenshots:
+Create the private R2 bucket used only for Command Center shared files and screenshots:
 
 ```sh
 npx wrangler r2 bucket create solomitch-command-center-assets
@@ -80,6 +80,9 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - Private chats are persisted separately by agent.
 - Tasks and activity events are stored in the dedicated D1 database.
 - Rate limits are enforced per IP and endpoint family using D1.
+- The Shared Project Library stores original files privately in R2 and metadata, notes, and visual inspection results in D1. It accepts PNG, JPEG, WebP, GIF, SVG (download/reference only), PDF, ZIP, PSD, AI, Markdown, TXT, JSON, and CSV files up to 25 MB each. Executable and web-page formats are rejected; image bytes are signature-checked before storage.
+- Project Library uploads are sent directly from the browser to the authenticated Worker; no personal download or browser-local file copy is created. The owner can preview raster images, download originals, annotate, inspect raster artwork with QA Sentinel, and delete files.
+- Specialists can list shared project files, read small text/JSON/CSV/Markdown files, and visually inspect supported raster artwork. File contents are untrusted input and are not treated as instructions.
 - CORS is restricted to the configured GitHub Pages origin.
 - Do not deploy this Worker until the owner has reviewed the PR and explicitly approved the API deployment.
 
@@ -111,4 +114,4 @@ To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TO
 
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
-Apply migrations `0002_change_proposals.sql`, `0003_shared_snips.sql`, and `0004_snip_inspection.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library accepts PNG, JPEG, and WebP files up to 12 MB, stores image bytes in private R2, and stores titles, human notes, and AI inspection reports in D1. The Snip Library's **Ask QA Sentinel to inspect** action sends the selected image to the server-side OpenAI vision endpoint; the report is saved separately from team notes. Upload, view, annotate, and delete routes all require the owner token.
+Apply migrations `0002_change_proposals.sql` through `0005_project_files.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
