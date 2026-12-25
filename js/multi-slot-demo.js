@@ -37,6 +37,10 @@
   const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,15000,20000,25000];
   const $=s=>document.querySelector(s);
   const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  function maxWinFor(id){
+    if(id==="couch-lock")return Number(window.COUCH_LOCK_MATH?.WIN_CAP)||1000;
+    return ({"solos-stash":500,"christmas-heist":1000})[id]||10000;
+  }
   function pick(cfg){
     if(cfg.id==="solos-stash"){
       if(Math.random()<.045)return "wild";
@@ -130,8 +134,8 @@
     const rows=active.symbols.map(sym=>'<div class="jj-pay-row"><span class="jj-pay-symbol">'+sym.toUpperCase()+'</span><b>'+(sym==="wild"?"EXPANDING WILD":Number(active.pay[sym]||0)+"× BET")+'</b></div>').join("");
     const rule=active.cluster?"Clusters of 5+ identical symbols connected horizontally or vertically pay. Diagonal contacts do not connect. Winning clusters are removed, symbols above fall, and new symbols enter from the top. Cascades stop when no winning cluster remains or the 20-tumble limit is reached.":active.id==="christmas-heist"?"Three or more matching symbols anywhere pay. Four or more Gift symbols trigger the Hold & Win feature: gifts lock in, three respins are awarded, and every new gift resets the respin counter.":active.id==="solos-stash"?"Three or more matching symbols anywhere pay. A WILD symbol expands to fill its entire reel and substitutes for the most frequent paying symbol on the board.":"Three or more matching symbols anywhere on the board pay. Each symbol pays its listed multiplier per matching symbol, capped at five symbols per type.";
     const tiers=active.cluster?'<div class="jj-pay-tier"><b>CLUSTER SIZE MULTIPLIER</b><span>'+active.tiers.map(t=>t[0]+'+ = '+t[1]+'×').join('　•　')+'</span><small>Final cluster award = symbol base value × cluster-size multiplier × bet.</small></div>':"";
-    const maxByGame={"couch-lock":"1,000×","solos-stash":"500×","christmas-heist":"1,000×"};
-    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
+    const maxWin=maxWinFor(active.id);
+    panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+maxWin.toLocaleString("en-US")+'× wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
     const index=active.symbols.indexOf(id);
@@ -288,7 +292,7 @@
     if(!w||w.getBalance()<wager){say("Not enough demo credits. Reset to continue.");return;}
     busy=true;wagered+=wager;sync();playSound("spin");w.balance-=wager;w.record("BET",-wager,active.title+" spin"+(ante?" + ante":""));w.notify();
     let board=active.id==="couch-lock"?null:cells(active),total=0,round=0,allHits=[],bonusPlayed=false,replaySteps=[],expandedWildUsed=false;
-    const finishRound=()=>{const maxByGame={"couch-lock":1000,"solos-stash":500,"christmas-heist":1000};total=Math.min(total,wager*(maxByGame[active.id]||25000));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
+    const finishRound=()=>{total=Math.min(total,wager*maxWinFor(active.id));const resolution=active.cluster?round+" CASCADE"+(round===1?"":"S"):(active.id==="christmas-heist"&&bonusPlayed?"HOLD & WIN":"BASE GAME");if(total>0){if(total/wager>=50){const steps=replaySteps.length?replaySteps:[{board:board.slice(),hits:allHits.slice(),nextBoard:board.slice(),win:total}];w.recordReplay({gameId:active.id,game:active.title,wager,win:total,multiplier:total/wager,rounds:round,finalBoard:board.slice(),hitCells:allHits.slice(),steps:steps.slice(0,20)});}playSound("win");w.creditWin(total,active.title+" total win");won+=total;bestWin=Math.max(bestWin,total);const multiple=total/wager;say((multiple>=100?"ABSOLUTE HEATER! ":multiple>=20?"THAT’S A JUICY HIT! ":"NICE HIT! ")+money(total)+" • "+resolution+" • NET "+money(total-wager));}else say("NO WIN • "+(active.cluster?round+" CASCADES":"BASE GAME")+" • NEXT ONE COULD BE THE ONE.");draw(board,allHits);if(expandedWildUsed)say($("#jj-multi-message").textContent+" • EXPANDING WILD ACTIVATED");spins++;w.notify();busy=false;sync();if(typeof onComplete==="function")onComplete();};
     const settle=()=>{
       const groups=active.cluster?clusters(board,active):[];
       if(!active.cluster){
@@ -334,7 +338,7 @@
             finishRound();return;
           }
           const event=outcome.cascades[step];
-          shownTotal=Math.min(shownTotal+event.win,wager*25000);
+          shownTotal=Math.min(shownTotal+event.win,wager*(outcome.capMultiplier||maxWinFor(active.id)));
           draw(event.board,event.hits);
           playSound("cascade");
           say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(shownTotal));
