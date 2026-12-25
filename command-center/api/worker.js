@@ -430,6 +430,24 @@ async function getAllAiRoutes(env) {
 function providerReady(env, provider) {
   return !!AI_PROVIDERS[provider] && !!env[AI_PROVIDERS[provider].envKey];
 }
+async function forgeBrowserStatus(env) {
+  const day = new Date().toISOString().slice(0,10);
+  const usage = await env.CC_DB.prepare("SELECT COALESCE(SUM(duration_ms),0) AS total FROM cc_browser_runs WHERE created_at >= ?")
+    .bind(day + "T00:00:00.000Z").first();
+  const lock = await env.CC_DB.prepare("SELECT locked_until FROM cc_browser_run_locks WHERE lock_key='global'").first();
+  const usedMs = Math.max(0, Number(usage?.total) || 0);
+  return {
+    enabled: isForgeBrowserEnabled(env),
+    implementation: "forge-owned-read-only",
+    today_ms: usedMs,
+    daily_limit_ms: 60000,
+    remaining_ms: Math.max(0, 60000 - usedMs),
+    active_session: Number(lock?.locked_until) > Date.now(),
+    reason: isForgeBrowserEnabled(env)
+      ? "Owner enable flag, browser binding, and egress verification gate are present."
+      : "Disabled until the Browser Run binding, owner enable flag, and independently verified egress protection are all present."
+  };
+}
 function providerStatus(env) {
   return Object.entries(AI_PROVIDERS).map(([id, provider]) => ({
     id,
@@ -854,11 +872,7 @@ async function handle(request, env) {
     return response({
       providers: providerStatus(env),
       routing: await getAllAiRoutes(env),
-      browser: {
-        enabled: isForgeBrowserEnabled(env),
-        implementation: "forge-owned-read-only",
-        reason: isForgeBrowserEnabled(env) ? "Owner enable flag, browser binding, and egress verification gate are present." : "Disabled until the Browser Run binding, owner enable flag, and independently verified egress protection are all present."
-      }
+      browser: await forgeBrowserStatus(env)
     });
   }
   const aiRoute = url.pathname.match(/^\/api\/ai\/routing\/(architect|builder|sentinel)$/);
