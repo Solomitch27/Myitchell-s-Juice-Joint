@@ -378,3 +378,31 @@ test("Project Library preflight allows the metadata headers used by browser uplo
   assert.equal(response.status, 204);
   assert.match(response.headers.get("access-control-allow-headers"), /X-File-Name/i);
 });
+
+test("Project Library validates Illustrator signatures and structured text payloads", async () => {
+  const runtime = env();
+  const stored = new Map();
+  runtime.CC_ASSETS = {
+    async put(key, value, options) { stored.set(key, { bytes: new Uint8Array(value), options }); },
+    async delete(key) { stored.delete(key); }
+  };
+  const upload = (fileName, mime, body) => worker.fetch(request("/api/files", {
+    method: "POST",
+    headers: { ...ownerHeaders, "Content-Type": mime, "X-File-Name": fileName },
+    body
+  }), runtime);
+
+  const invalidAi = await upload("fake.ai", "application/pdf", "%PDFX not a valid PDF header");
+  assert.equal(invalidAi.status, 415);
+  const validAi = await upload("illustrator.ai", "application/pdf", "%PDF-1.7 Illustrator-compatible artwork");
+  assert.equal(validAi.status, 201);
+
+  const invalidJson = await upload("broken.json", "application/json", "{not-json");
+  assert.equal(invalidJson.status, 415);
+  const validJson = await upload("valid.json", "application/json", JSON.stringify({ project: "Forge 27" }));
+  assert.equal(validJson.status, 201);
+
+  const invalidUtf8 = await upload("bad.txt", "text/plain", new Uint8Array([0xc3, 0x28]));
+  assert.equal(invalidUtf8.status, 415);
+  assert.equal(stored.size, 2);
+});
