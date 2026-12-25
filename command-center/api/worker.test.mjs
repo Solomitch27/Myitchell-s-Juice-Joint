@@ -134,6 +134,48 @@ test("Anthropic adapter uses native Messages tool schemas and records usage", as
   }
 });
 
+
+test("Gemini adapter translates Forge tools to function declarations and returns tool results", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  runtime.GEMINI_API_KEY = "gemini-test-key";
+  runtime.CC_DB.aiRouting.set("builder", { agent_id: "builder", provider: "gemini", model: "gemini-4-hydrogen", monthly_token_limit: 0 });
+  let calls = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    calls += 1;
+    assert.ok(String(url).endsWith("/models/gemini-4-hydrogen:generateContent"));
+    assert.equal(options.headers["x-goog-api-key"], "gemini-test-key");
+    const payload = JSON.parse(options.body);
+    assert.ok(payload.tools[0].functionDeclarations.some(tool => tool.name === "list_shared_snips"));
+    if (calls === 1) {
+      return new Response(JSON.stringify({
+        candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "list_shared_snips", args: {} } }] } }],
+        usageMetadata: { promptTokenCount: 40, candidatesTokenCount: 8 }
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }
+    assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
+    return new Response(JSON.stringify({
+      candidates: [{ content: { role: "model", parts: [{ text: "Gemini received the Forge tool result." }] } }],
+      usageMetadata: { promptTokenCount: 60, candidatesTokenCount: 15 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/tasks", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ agent_id: "builder", title: "Gemini tool-loop test", details: "Use the screenshot library tool." })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.match(body.result, /received the Forge tool result/i);
+    assert.equal(calls, 2);
+    assert.equal(runtime.CC_DB.aiUsage[0].provider, "gemini");
+    assert.equal(runtime.CC_DB.aiUsage[0].input_tokens, 100);
+    assert.equal(runtime.CC_DB.aiUsage[0].output_tokens, 23);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
