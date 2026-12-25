@@ -433,7 +433,7 @@ function geminiSchema(schema) {
   const result = {};
   for (const [key, value] of Object.entries(schema)) {
     if (key === "additionalProperties" || key === "strict") continue;
-    result[key] = geminiSchema(value);
+    result[key] = key === "type" && typeof value === "string" ? value.toUpperCase() : geminiSchema(value);
   }
   return result;
 }
@@ -508,7 +508,7 @@ async function callAnthropic(env, route, instructions, input, agentId) {
   for (let round = 0; round < 4; round++) {
     const result = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "Content-Type": "application/json" },
+      headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21", "Content-Type": "application/json" },
       body: JSON.stringify({
         model: route.model,
         max_tokens: 1400,
