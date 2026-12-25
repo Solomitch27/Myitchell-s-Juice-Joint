@@ -51,7 +51,8 @@ These files were found in the user's Library but are not present under the corre
 
 ### General lounge/stream assets
 - `Neon Cosmic Gamer Avatar.png` (3,094,354 bytes)
-- `Neon Cosmic Streamer Avatar.png` (3,297,975 bytes)
+- `Neon Cosmic Streamer Avatar.png` (3,294,975 bytes)
+- `Neon Galaxy Gamer Avatar.png` (3,021,714 bytes)
 - `Luxury Cannabis Icons Collection.png` (3,021,624 bytes)
 - `Neon Cannabis Icon Collection.png` (2,089,410 bytes)
 
