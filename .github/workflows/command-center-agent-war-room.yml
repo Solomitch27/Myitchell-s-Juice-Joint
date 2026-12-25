@@ -168,8 +168,9 @@ jobs:
               await page.locator('#warMemoryBody').fill('Never modify casino Workers, D1, or balances.');
               await page.locator('#warMemorySave').click();
               await page.waitForFunction(() => document.querySelector('#warMemoryList')?.innerText.includes('Never modify casino Workers'));
-              await page.locator('#warMemoryList .war-memory-action.danger').click();
               page.once('dialog', dialog => dialog.accept());
+              await page.locator('#warMemoryList .war-memory-action.danger').click();
+              await page.waitForFunction(() => document.querySelector('#warMemoryList')?.innerText.includes('No shared memory yet'));
 
               if (!(await page.locator('#warRoomFeed').innerText()).includes('Systems Architect')) throw new Error('Shared war-room feed did not render agent messages');
               await page.locator('#warPrompt').fill('Review the current mobile navigation and identify risks.');
