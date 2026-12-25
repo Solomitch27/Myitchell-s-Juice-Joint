@@ -81,7 +81,7 @@ jobs:
             });
           ')"
           if [ -z "$DB_ID" ]; then
-            CREATE_OUTPUT="$(wrangler d1 create solomitch-command-center --location wnam)"
+            CREATE_OUTPUT="$(wrangler d1 create solomitch-command-center --location wnam --binding CC_DB --update-config=false)"
             DB_ID="$(printf '%s' "$CREATE_OUTPUT" | node -e '
               let s=""; process.stdin.on("data",d=>s+=d).on("end",()=>{
                 const m=s.match(/"database_id"\s*:\s*"([0-9a-f-]{36})"/i);
