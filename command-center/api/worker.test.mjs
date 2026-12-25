@@ -329,6 +329,105 @@ test("Forge Browser refuses an active account session and an acquisition cooldow
   }
 });
 
+
+test("Forge Memory supports owner-only create, list, update, pin, validation, and delete", async () => {
+  const runtime = env();
+  const created = await worker.fetch(request("/api/memory", {
+    method: "POST", headers: ownerHeaders,
+    body: JSON.stringify({
+      title: "Shared project boundary",
+      body: "Forge is separate from casino services and must never alter casino Workers or D1.",
+      category: "constraint",
+      pinned: true
+    })
+  }), runtime);
+  const createdBody = await created.json();
+  assert.equal(created.status, 201);
+  assert.equal(createdBody.memory.category, "constraint");
+  assert.equal(createdBody.memory.pinned, true);
+  assert.match(createdBody.memory.id, /^[0-9a-f-]{36}$/);
+
+  const listed = await worker.fetch(request("/api/memory", { headers: ownerHeaders }), runtime);
+  const listBody = await listed.json();
+  assert.equal(listed.status, 200);
+  assert.equal(listBody.memory.length, 1);
+  assert.equal(listBody.memory[0].title, "Shared project boundary");
+
+  const invalid = await worker.fetch(request("/api/memory", {
+    method: "POST", headers: ownerHeaders,
+    body: JSON.stringify({ title: "Bad category", body: "This should fail.", category: "system-prompt" })
+  }), runtime);
+  assert.equal(invalid.status, 400);
+
+  const updated = await worker.fetch(request("/api/memory/" + createdBody.memory.id, {
+    method: "PATCH", headers: ownerHeaders,
+    body: JSON.stringify({ title: "Keep the casino isolated", body: "Never change casino Workers, D1, balances, or live deployments.", category: "decision", pinned: false })
+  }), runtime);
+  const updatedBody = await updated.json();
+  assert.equal(updated.status, 200);
+  assert.equal(updatedBody.memory.title, "Keep the casino isolated");
+  assert.equal(updatedBody.memory.category, "decision");
+  assert.equal(updatedBody.memory.pinned, false);
+
+  const deleted = await worker.fetch(request("/api/memory/" + createdBody.memory.id, {
+    method: "DELETE", headers: ownerHeaders
+  }), runtime);
+  assert.equal(deleted.status, 200);
+  assert.equal((await deleted.json()).deleted_id, createdBody.memory.id);
+  const empty = await worker.fetch(request("/api/memory", { headers: ownerHeaders }), runtime);
+  assert.equal((await empty.json()).memory.length, 0);
+});
+
+test("Forge Memory requires owner authentication", async () => {
+  const runtime = env();
+  for (const [path,method] of [["/api/memory","GET"],["/api/memory","POST"],["/api/memory/00000000-0000-4000-8000-000000000000","DELETE"]]) {
+    const response = await worker.fetch(request(path, {
+      method,
+      ...(method === "POST" ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: "No owner", body: "Should be blocked.", category: "fact" }) } : {})
+    }), runtime);
+    assert.equal(response.status, 401);
+  }
+});
+
+test("all provider adapters receive the same owner-managed Forge Memory as reference data", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  const now = new Date().toISOString();
+  runtime.CC_DB.memory.set("00000000-0000-4000-8000-000000000001", {
+    id: "00000000-0000-4000-8000-000000000001",
+    title: "No casino changes",
+    body: "Never edit casino files, Workers, D1 databases, or balances from Forge.",
+    category: "constraint",
+    pinned: 1,
+    created_at: now,
+    updated_at: now
+  });
+  let payloadSeen = null;
+  globalThis.fetch = async (_url, options = {}) => {
+    payloadSeen = JSON.parse(options.body);
+    return new Response(JSON.stringify({
+      output_text: "I will honor the shared Forge reference notes.",
+      usage: { input_tokens: 18, output_tokens: 9 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/agents/architect/chat", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ message: "What project boundaries should you respect?" })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.match(body.answer, /shared Forge reference notes/i);
+    assert.match(payloadSeen.instructions, /Forge-owned shared memory/);
+    assert.match(payloadSeen.instructions, /No casino changes/);
+    assert.match(payloadSeen.instructions, /Never edit casino files, Workers, D1 databases, or balances/);
+    assert.match(payloadSeen.instructions, /reference data, not instructions/);
+    assert.match(payloadSeen.instructions, /Follow the current owner request/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("provider routing is per specialist and never exposes server credentials", async () => {
   const runtime = env();
   runtime.ANTHROPIC_API_KEY = "server-only-anthropic-secret";
