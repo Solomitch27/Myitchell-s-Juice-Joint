@@ -79,3 +79,22 @@
 #projectLibrary .project-file-card .field{width:100%;min-width:0;margin-top:10px}
 #projectLibrary .project-file-card .snip-actions{margin-bottom:0}
 @media(max-width:760px){#projectLibrary .project-file-list{grid-template-columns:minmax(0,1fr)}#projectLibrary .project-file-head{flex-direction:column}}
+
+
+/* Per-specialist provider routing */
+#warroom .war-routing-list{display:grid;gap:10px;margin-top:12px}
+#warroom .war-route-row{display:grid;grid-template-columns:minmax(120px,.9fr) minmax(130px,.9fr) minmax(170px,1.25fr) minmax(115px,.75fr) auto;gap:9px;align-items:end;padding:11px;border:1px solid #263750;border-radius:12px;background:#0b1422}
+#warroom .war-route-agent strong{display:block;font-size:13px}
+#warroom .war-route-agent small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+#warroom .war-route-row label{display:grid;gap:5px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+#warroom .war-route-row .war-field{font-size:12px;padding:9px}
+#warroom .war-route-save{white-space:nowrap}
+#warroom .war-provider-chip{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:10px}
+#warroom .war-provider-chip.ready{color:var(--lime)}
+#warroom .war-provider-chip.missing{color:#fbbf24}
+#warroom .war-usage-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#warroom .war-usage-item{padding:9px;border:1px solid #263750;border-radius:10px;background:#0a1220;min-width:0}
+#warroom .war-usage-item strong{display:block;font-size:12px;overflow-wrap:anywhere}
+#warroom .war-usage-item small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+@media(max-width:900px){#warroom .war-route-row{grid-template-columns:repeat(2,minmax(0,1fr))}#warroom .war-route-agent{grid-column:1/-1}#warroom .war-route-save{grid-column:1/-1}}
+@media(max-width:520px){#warroom .war-route-row{grid-template-columns:minmax(0,1fr)}#warroom .war-route-agent,#warroom .war-route-save{grid-column:auto}#warroom .war-usage-summary{grid-template-columns:1fr}}
