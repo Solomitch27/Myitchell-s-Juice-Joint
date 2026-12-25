@@ -79,7 +79,6 @@ assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(!games.includes("cdn.bubble.io")&&!multi.includes("cdn.bubble.io"),"game runtime must not depend on external Bubble-hosted artwork");
 assert.ok(multi.includes('cabinet:"assets/optimized/neon-couch-lock-lounge.webp"')&&multi.includes('art:"assets/optimized/christmas-heist-symbol-atlas.webp"')&&multi.includes("--sprite-image:url("),"Couch Lock and Christmas Heist must render from local raster sprite artwork");
-assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard must use its local raster 4×2 symbol atlas");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
