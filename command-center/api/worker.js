@@ -329,6 +329,7 @@ async function runAgentTool(env, name, args, trustedAgentId = "owner") {
     const items = await env.CC_DB.prepare(
       "SELECT id,item_type,title,body,source_url,source_title,status,assigned_agent,created_at,updated_at FROM cc_case_items WHERE case_id=? AND (assigned_agent=? OR assigned_agent='') ORDER BY created_at DESC LIMIT 200"
     ).bind(caseId, trustedAgentId).all();
+    if (!(items.results || []).length) throw new Error("No items in this investigation are assigned to this specialist or left unassigned.");
     const links = await env.CC_DB.prepare(
       "SELECT l.id,l.from_item_id,l.to_item_id,l.relationship,l.created_at FROM cc_case_links l JOIN cc_case_items a ON a.id=l.from_item_id JOIN cc_case_items b ON b.id=l.to_item_id WHERE l.case_id=? AND (a.assigned_agent=? OR a.assigned_agent='') AND (b.assigned_agent=? OR b.assigned_agent='') ORDER BY l.created_at DESC LIMIT 300"
     ).bind(caseId, trustedAgentId, trustedAgentId).all();
