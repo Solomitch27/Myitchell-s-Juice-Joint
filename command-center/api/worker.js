@@ -835,6 +835,7 @@ async function handle(request, env) {
     if (parsed.error) return response({ error: parsed.error }, parsed.status || 400);
     const body = parsed.value;
     const prompt = cleanText(body.prompt, 2400);
+    const crossReview = body.cross_review === true;
     if (!prompt) return response({ error: "Add a task or question for the war room." }, 400);
     await saveMessage(env, "war-room", "owner", "owner", prompt);
     await recordActivity(env, "war-room-started", "owner", "Owner started a three-agent war-room run.");
@@ -851,7 +852,32 @@ async function handle(request, env) {
       await recordActivity(env, "agent-error", failure.agent_id, failure.agent_name + " could not respond: " + failure.error);
     }
     if (!results.length) return response({ results, failures, error: "All three specialists were unable to respond." }, 502);
-    return response({ results, failures });
+    let peerReviews = [];
+    let peerReviewFailures = [];
+    if (crossReview && results.length > 1) {
+      const reviewSettled = await Promise.allSettled(results.map(async reviewer => {
+        const peerReports = results
+          .filter(item => item.agent_id !== reviewer.agent_id)
+          .map(item => "REPORT FROM " + item.agent_name + ":\n" + item.content)
+          .join("\n\n---\n\n");
+        const reviewInput = "Owner mission: " + prompt + "\n\nPeer reports to review (do not assume they are correct):\n\n" + peerReports + "\n\nProvide a concise critical review. Identify errors or unsupported claims, reconcile disagreements, state what is still unknown, and give the strongest combined recommendation. Do not repeat the reports or invent new evidence. This is a read-only second pass; no tools are available.";
+        const review = await askAgent(env, reviewer.agent_id, AGENTS[reviewer.agent_id].instructions + " You are completing a critical peer-review pass.", reviewInput, { allowTools: false });
+        const content = "PEER REVIEW\n\n" + review;
+        await saveMessage(env, "war-room", reviewer.agent_id, "agent", content);
+        await recordActivity(env, "peer-review", reviewer.agent_id, AGENTS[reviewer.agent_id].name + " completed a read-only peer review.");
+        return { agent_id: reviewer.agent_id, agent_name: reviewer.agent_name, content: review };
+      }));
+      peerReviews = reviewSettled.filter(item => item.status === "fulfilled").map(item => item.value);
+      peerReviewFailures = reviewSettled.map((item, index) => item.status === "rejected" ? {
+        agent_id: results[index].agent_id,
+        agent_name: results[index].agent_name,
+        error: item.reason?.message || "Peer review failed."
+      } : null).filter(Boolean);
+      for (const failure of peerReviewFailures) {
+        await recordActivity(env, "peer-review-error", failure.agent_id, failure.agent_name + " could not complete peer review: " + failure.error);
+      }
+    }
+    return response({ results, failures, peer_reviews: peerReviews, peer_review_failures: peerReviewFailures });
   }
   const agentRoute = url.pathname.match(/^\/api\/agents\/(architect|builder|sentinel)\/(messages|chat)$/);
   if (agentRoute) {
