@@ -44,7 +44,37 @@ test("round resolver returns a replayable event sequence and enforces win cap", 
   assert.equal(result.finalBoard.length, 49);
   assert.equal(result.cascades.length, 1);
   assert.equal(result.cascades[0].groups[0].size, 49);
-  assert.equal(result.totalWin, 25000);
-  assert.equal(result.capMultiplier, 25000);
+  assert.equal(result.totalWin, 1000);
+  assert.equal(result.capMultiplier, 1000);
   assert.equal(result.cascades[0].nextBoard.length, 49);
+});
+
+
+test("round cap matches the published 1,000× maximum and clamps accumulated cascades", () => {
+  const capConfig = {...config, tiers: [[5, 20000]]};
+  const result = math.createRound(capConfig, 2, {rng: () => 0});
+  assert.equal(math.WIN_CAP, 1000);
+  assert.equal(result.totalWin, 2000);
+  assert.equal(result.capMultiplier, 1000);
+});
+
+test("empty and non-winning boards produce no cascade events", () => {
+  const board = Array.from({length:49}, (_,i) => ["leaf","bud","bong","papers"][(i%7 + Math.floor(i/7))%4]);
+  assert.deepEqual(math.findClusters(board, config), []);
+});
+
+test("cluster groups partition every qualifying connected component without duplicate cells", () => {
+  const board = Array(49).fill("leaf");
+  for (let i=0;i<7;i++) board[i]="bud";
+  const groups = math.findClusters(board, config);
+  assert.equal(groups.length, 2);
+  const cells = groups.flatMap(group => group.cells);
+  assert.equal(new Set(cells).size, cells.length);
+  assert.deepEqual(groups.map(group=>group.size).sort((a,b)=>a-b), [7,42]);
+});
+
+test("round resolver rejects missing symbols, invalid wagers and malformed configuration", () => {
+  assert.throws(() => math.createRound(null, 1), /valid symbol configuration/);
+  assert.throws(() => math.createRound(config, 0), /Wager must be positive/);
+  assert.throws(() => math.createRound({...config,symbols:[]}, 1), /valid symbol configuration/);
 });

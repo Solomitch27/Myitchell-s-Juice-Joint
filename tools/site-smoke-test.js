@@ -5,6 +5,18 @@ const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
 const css=read("css/style.css"),index=read("index.html");
+const soloSymbols=read("assets/symbols/solos-stash.svg"),soloCabinet=read("assets/games/solos-stash.svg"),soloCover=read("assets/covers/solos-stash-cover.svg");
+const soloEngine=read("js/solo-stash-engine.js");
+const snowballEngine=read("js/snowball-blitz-engine.js");
+const snowballArt=read("assets/symbols/snowball-blitz.svg");
+const linkedStylesheets=[...index.matchAll(/<link\b[^>]*href=["']([^"']+\.css)(?:\?[^"']*)?["'][^>]*>/gi)].map(match=>match[1]);
+for(const stylesheet of linkedStylesheets){
+  assert.ok(!read(stylesheet).includes("\\n"),"stylesheet contains a literal escaped newline sequence: "+stylesheet);
+}
+assert.ok(!linkedStylesheets.includes("css/lounge-atmosphere-lock.css"),"redundant atmosphere lock must not be loaded; later environment rules are authoritative");
+assert.ok(!linkedStylesheets.includes("css/lounge-background-correction.css"),"redundant background correction must not be loaded; footer geometry belongs to the final environment stylesheet");
+const finalEnvironmentCss=read("css/lounge-final-lock.css");
+assert.ok(finalEnvironmentCss.includes("min-height:88px")&&finalEnvironmentCss.includes("padding:22px 18px")&&finalEnvironmentCss.includes("#jj-footer p{margin:4px 0"),"final environment stylesheet must own footer geometry and text spacing");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
 for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
@@ -12,13 +24,13 @@ for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snow
   assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
   if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
 }
-assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
-assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
-assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
-assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
-assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
+assert.ok(fs.existsSync("assets/symbols/bio-hazard-symbol-atlas.webp"),"new Bio Hazard 12-symbol 4×3 atlas must exist");
+assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the custom sprite atlas");
+assert.ok(demo.includes("testTube:1")&&demo.includes("gasMaskFilter:5")&&demo.includes("containmentCore:9")&&demo.includes("scatter:11"),"Bio Hazard sprite map must cover all 12 custom atlas symbols");
+assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)*50"),"Bio Hazard atlas coordinates must use four columns and three rows");
+assert.ok(css.includes("background-size:400% 300%"),"Bio Hazard sprites must use the new 4×3 atlas geometry");
 assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
-assert.ok(css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("bio-hazard-symbol-atlas.webp")&&!css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use only the new custom art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
@@ -49,9 +61,37 @@ assert.ok(css.includes(".jj-cage-reload")&&css.includes(".jj-cage-reload-button"
 assert.ok(index.includes("js/app.js?"),"Cage cashier assets must bypass stale caches");
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
-assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
+assert.ok(demo.includes("animateCascades(result.baseSteps,result.board"),"Bio Hazard paid spins must replay their recorded cascade frames and final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
+assert.ok(index.includes("js/solo-stash-engine.js")&&index.indexOf("js/solo-stash-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Solo's Stash math engine must load before the multi-slot UI");
+assert.ok(index.includes("js/snowball-blitz-engine.js")&&index.indexOf("js/snowball-blitz-engine.js")<index.indexOf("js/multi-slot-demo.js"),"Snowball Blitz math engine must load before the shared slot UI");
+assert.ok(snowballEngine.includes("function evaluateBoard")&&snowballEngine.includes("function simulate")&&snowballEngine.includes("RETRIGGER_SPINS"),"Snowball Blitz must use a separately tested engine with deterministic simulation and retriggers");
+assert.ok(multi.includes("window.SNOWBALL_BLITZ_ENGINE.evaluateBoard")&&multi.includes("snowball-blitz")&&multi.includes("snowflake"),"Snowball Blitz UI must use its tested math engine and scatter feature");
+assert.ok(multi.includes("snowball-blitz-enchanted-ice-slot-frame-1-.webp")&&css.includes(".jj-multi-window[data-game=\"snowball-blitz\"] .jj-couch-cabinet-art"),"Snowball Blitz must use the supplied enchanted-ice cabinet artwork");
+assert.ok(fs.existsSync("assets/optimized/snowball-blitz-frostbound-fortune.webp"),"Snowball Blitz original Frostbound Fortune art must remain in the release assets");
+assert.ok(snowballArt.includes('id="snowflake"')&&snowballArt.includes('id="blizzard"')&&snowballArt.includes('id="snowball"'),"Snowball Blitz must use custom winter symbol artwork");
+assert.ok(games.includes('id: "snowball-blitz"')&&games.includes("rows: 3,\n    cols: 5")&&games.includes('status: "live"'),"Snowball Blitz must be registered as a live 5x3 game after verification");
+assert.ok(fs.existsSync("tools/snowball-blitz-engine.test.js")&&fs.existsSync("tools/snowball-blitz-visual-check.cjs"),"Snowball Blitz engine and browser QA tests must exist");
+assert.ok(soloEngine.includes("function evaluateBoard")&&soloEngine.includes("function simulate"),"Solo's Stash must use its tested math engine");
+assert.ok(soloEngine.includes("papers:.235")&&soloEngine.includes("scatter:.015"),"Solo's Stash must use calibrated weighted symbol probabilities");
+assert.ok(multi.includes("window.SOLO_STASH_ENGINE.evaluateBoard(board,wager)"),"Solo's Stash UI must resolve wins through the math engine");
+assert.ok(multi.includes("freeSpinWager=wager")&&multi.includes("isFreeSpin&&freeSpinWager>0?freeSpinWager"),"Solo's Stash Free Spins must retain the triggering wager");
+assert.ok(multi.includes("featureLocked")&&multi.includes("#jj-multi-ante"),"Solo's Stash must lock bet and ante controls during Free Spins");
+assert.ok(multi.includes("Free Spins are already running. Auto spins can resume after the feature.")&&multi.includes("[data-auto]"),"Solo's Stash must prevent auto-spin from interrupting Free Spins");
+assert.ok(multi.includes("freeSpinsRemaining>0&&!isFreeSpin")&&multi.includes("freeSpinsRemaining===0)spin()"),"Solo's Stash must guard direct and keyboard spins during Free Spins");
+assert.ok(multi.includes('["solos-stash","snowball-blitz"].includes(active?.id)&&freeSpinsRemaining>0')&&multi.includes("LET THE CURRENT SPIN OR FREE SPINS FEATURE FINISH BEFORE LEAVING."),"Solo's Stash and Snowball Blitz must keep their cabinets open until Free Spins settle");
+
+const soloSymbolIds=["papers","grinder","ashtray","lighter","seal","bud","bullion","safe","reserve","wild","scatter"];
+for(const id of soloSymbolIds)assert.ok(soloSymbols.includes('<symbol id="'+id+'"'),"Solo's Stash custom symbol must exist: "+id);
+assert.ok(!soloSymbols.includes('id="crown"')&&!soloSymbols.includes('id="seven"')&&!soloSymbols.includes('id="dice"'),"Solo's Stash must not fall back to generic casino filler symbols");
+assert.ok(multi.includes('freeSpinsAward:10')&&multi.includes('retriggerAward:5'),"Solo's Stash Scatter must award and retrigger Free Spins");
+assert.ok(multi.includes('freeSpinsRemaining+=awarded'),"Solo's Stash must bank Scatter Free Spins");
+assert.ok(multi.includes('if(!isFreeSpin){wagered+=wager;w.balance-=wager;'),"Solo's Stash Free Spins must not deduct another wager");
+assert.ok(multi.includes('"solos-stash":500'),"Solo's Stash maximum win cap must remain 500x");
+assert.ok(games.includes('assets/covers/solos-stash-cover.svg?v=reserve-cover1'),"Solo's Stash lobby card must use the square emerald reserve cover");
+assert.ok(soloCabinet.includes('viewBox="0 0 1200 650"')&&soloCabinet.includes('id="glass"')&&soloCabinet.includes('width="796"'),"Solo's Stash cabinet must provide a clean framed reel window and emerald reserve accents");
+assert.ok(soloCover.includes("SOLO'S STASH")&&soloCover.includes("PRIVATE RESERVE"),"Solo's Stash cover artwork must identify the private reserve");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
 assert.ok(/\.jj-multi-window\[data-game="couch-lock"\] \.jj-multi-reels\{[^}]*aspect-ratio:1;/.test(css),"Couch Lock 7x7 reel grid must be square");
@@ -254,7 +294,7 @@ console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce 
 
 assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
 const block1Css=read("css/lounge-block1-responsive-type.css");
-assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
+assert.ok(/css\/lounge-block1-responsive-type\.css\?v=[^"]+/.test(index),"Block 1 responsive repair must load with a cache-busting version after every existing stylesheet");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
 assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important")&&block1Css.includes("nth-child(3)"),"featured and full game grids must use two columns on compact screens with a centered third feature");
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");

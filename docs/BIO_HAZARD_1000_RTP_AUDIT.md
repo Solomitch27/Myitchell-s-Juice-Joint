@@ -1,6 +1,6 @@
-# Bio Hazard 1000 — RTP and Feature Audit
+# Project Zero — RTP and Feature Audit
 
-**Status:** the calibrated 6×5 engine is connected to the live Bio Hazard 1000 demo cabinet. The cabinet uses the local original symbol atlas, the supplied Dr. Toxin portrait, responsive reel cells, a sticky bonus multiplier display, and the 100× Free Spins purchase flow. Virtual credits only; this is not a certified casino product.
+**Status:** the calibrated 6×5 engine is connected to the live Project Zero demo cabinet. The cabinet uses the local original symbol atlas, the supplied Dr. Toxin portrait, responsive reel cells, a sticky bonus multiplier display, and the 100× Free Spins purchase flow. Virtual credits only; this is not a certified casino product.
 
 ## Reproduction
 
@@ -70,7 +70,7 @@ The engine deliberately keeps separate return scales for the base game, naturall
 
 - `js/bio-hazard-engine.js` contains the seedable game engine, sticky multiplier settlement, and simulation API.
 - `js/demo-slot.js` connects the engine to the shared wallet, cabinet, bet/ante/turbo controls, autoplay, Bonus Buy, sticky multiplier bank, and SAVE TO HUNT queue control. Bet and win events feed the lounge activity ledger; Bonus Buy cost counts toward session wager and NET.
-- `assets/symbols/bio-hazard-art-atlas.svg` is the 768×384, 4×2 sprite atlas built from the eight original Bio Hazard symbol paths (Hazard, Flask, DNA, Barrel, Mask, Injector, Orb and Bio Scatter); A/K/Q/J/10 remain metallic low-pay lettering. The supplied Dr. Toxin portrait remains unchanged.
+- `assets/symbols/bio-hazard-art-atlas.svg` is the 768×384, 4×2 sprite atlas built from the eight original Project Zero symbol paths (Hazard, Flask, DNA, Barrel, Mask, Injector, Orb and Bio Scatter); A/K/Q/J/10 remain metallic low-pay lettering. The supplied Dr. Toxin portrait remains unchanged.
 - `tools/bio-hazard-engine.test.js` covers 6×5 scatter-pay rules, sticky accumulation, non-winning multiplier rejection, caps, and feature resets.
 - `tools/bio-hazard-rtp-audit.cpp` is the high-volume reference simulator.
 - `.github/workflows/bio-hazard-visual-check.yml` checks desktop and mobile rendering, 30 square reel cells, full five-row board visibility, original symbol atlas and Dr. Toxin portrait loading, one paid spin, and the 100× Bonus Buy flow.

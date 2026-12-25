@@ -1,0 +1,148 @@
+name: AI Control Room pull request scope guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["AI Control Room task intake and routing"]
+    types: [completed]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: ai-control-room-pr-guard-${{ github.event.pull_request.number || github.event.workflow_run.id }}
+  cancel-in-progress: true
+
+jobs:
+  enforce-task-scope:
+    name: Enforce exact task file allowlist
+    if: github.event_name == 'workflow_run' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'ai-control-room/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Validate runner pull requests
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        with:
+          script: |
+            const isWorkflowRun = context.eventName === "workflow_run";
+            let candidates = [];
+            if (isWorkflowRun) {
+              const prs = await github.paginate(github.rest.pulls.list, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: "open",
+                per_page: 100
+              });
+              candidates = prs.filter(pr =>
+                pr.head.repo && pr.head.repo.full_name === context.payload.repository.full_name &&
+                pr.head.ref.startsWith("ai-control-room/")
+              );
+            } else {
+              candidates = [context.payload.pull_request];
+            }
+
+            for (const pr of candidates) {
+              const branch = pr.head.ref;
+              const idMatch = branch.match(/JJ-\d{8}-\d{3}/i);
+              const workerMatch = branch.match(/-(claude|codex)$/);
+              let failure = "";
+              let allowedPaths = [];
+              let taskIssueNumber = null;
+
+              if (!idMatch) {
+                failure = "The task branch does not contain a valid Control Room task ID.";
+              } else {
+                const taskId = idMatch[0].toUpperCase();
+                const query = `repo:${context.repo.owner}/${context.repo.repo} is:issue "${taskId}" in:body`;
+                const { data } = await github.rest.search.issuesAndPullRequests({ q: query, per_page: 100 });
+                const matches = data.items.filter(item => item.body && item.body.includes("Task ID: " + taskId));
+                if (data.total_count > 100 || matches.length !== 1) {
+                  failure = "The task ID could not be resolved to exactly one issue.";
+                } else {
+                  const taskIssue = matches[0];
+                  taskIssueNumber = taskIssue.number;
+                  const markerCount = (taskIssue.body.match(/<!-- AI_CONTROL_ROOM_TASK -->/g) || []).length;
+                  const marker = taskIssue.body.match(/<!-- AI_CONTROL_ROOM_TASK -->([\s\S]*?)<!-- \/AI_CONTROL_ROOM_TASK -->/);
+                  if (taskIssue.user.login !== "Solomitch27" || !marker || markerCount !== 1 || !workerMatch) {
+                    failure = "The source task issue is not owner-authored or has invalid metadata.";
+                  } else {
+                    const fields = new Map();
+                    for (const line of marker[1].split(/\r?\n/)) {
+                      const field = line.match(/^\s*([A-Za-z ]+):\s*(.*?)\s*$/);
+                      if (field) fields.set(field[1].trim(), field[2].trim());
+                    }
+                    const sourceId = fields.get("Task ID");
+                    const sourceBase = fields.get("Base Ref");
+                    const sourceWorker = fields.get("Worker");
+                    allowedPaths = (fields.get("Allowed Paths") || "").split(";").map(value => value.trim()).filter(Boolean);
+                    if (sourceId !== taskId || sourceWorker !== workerMatch[1] || !sourceBase || !sourceBase.startsWith("feature/") ||
+                        sourceBase !== pr.base.ref || allowedPaths.length === 0 || allowedPaths.length > 50 ||
+                        new Set(allowedPaths).size !== allowedPaths.length ||
+                        allowedPaths.some(value => value.length > 240 || value.startsWith("/") || value.includes("..") || value.includes("\\") ||
+                          value === ".git" || value.startsWith(".git/") || value.split("/").some(part => !part || part === "." || part === ".."))) {
+                      failure = "Task metadata does not match the PR base branch or contains an invalid file allowlist.";
+                    }
+                  }
+                }
+              }
+
+              if (!failure) {
+                const files = await github.paginate(github.rest.pulls.listFiles, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: pr.number,
+                  per_page: 100
+                });
+                const allowed = new Set(allowedPaths);
+                const unexpected = files.map(file => file.filename).filter(name => !allowed.has(name));
+                if (unexpected.length) failure = "The PR changes files outside the task allowlist: " + unexpected.length + " unexpected path(s).";
+              }
+
+              if (failure) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  body: "AI Control Room scope guard rejected this pull request. " + failure + " The PR has been closed; create a new task with the correct allowlist."
+                });
+                await github.rest.pulls.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: pr.number,
+                  state: "closed"
+                });
+                if (taskIssueNumber) {
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: taskIssueNumber,
+                    body: "AI Control Room blocked task PR #" + pr.number + " because its scope guard rejected the proposed files. " + failure + " No merge or deployment occurred."
+                  });
+                }
+                core.setFailed("PR #" + pr.number + ": " + failure);
+              } else {
+                const comments = await github.paginate(github.rest.issues.listComments, {
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: pr.number,
+                  per_page: 100
+                });
+                const alreadyPassed = comments.some(comment =>
+                  comment.user && comment.user.login === "github-actions[bot]" &&
+                  comment.body && comment.body.includes("AI Control Room scope guard passed")
+                );
+                if (!alreadyPassed) {
+                  await github.rest.issues.createComment({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: pr.number,
+                    body: "AI Control Room scope guard passed. Every changed file matches the exact task allowlist. This is still a proposal and requires user review; nothing was merged or deployed."
+                  });
+                }
+                core.notice("PR #" + pr.number + " is within its exact task allowlist.");
+              }
+            }
+            if (candidates.length === 0) core.notice("No open AI Control Room pull requests require a scope check.");

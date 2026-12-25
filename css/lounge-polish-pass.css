@@ -62,20 +62,21 @@
 }
 #jj-mobile-nav .jj-mobile-tab .jj-mobile-emblem{
  display:block!important;flex:0 0 44px!important;width:44px!important;height:44px!important;
- background-image:url("../assets/optimized/luxury-casino-icon-grid.webp")!important;
- background-size:300% 300%!important;background-repeat:no-repeat!important;
+ background-image:url("../assets/optimized/opulent-gold-and-purple-casino-icons.webp")!important;
+ background-size:271.5px 90.5px!important;background-repeat:no-repeat!important;
  filter:drop-shadow(0 2px 4px #000b);
 }
-#jj-mobile-nav .emblem-lobby{background-position:0 0!important}
-#jj-mobile-nav .emblem-cage{background-position:0 50%!important}
-#jj-mobile-nav .emblem-lounge{background-position:0 100%!important}
-#jj-mobile-nav .emblem-hits{background-position:50% 100%!important}
-#jj-mobile-nav .emblem-activity{background-position:100% 100%!important}
+#jj-mobile-nav .emblem-lobby{background-position:-1.25px -27.75px!important}
+#jj-mobile-nav .emblem-cage{background-position:-47.875px -29.25px!important}
+#jj-mobile-nav .emblem-lounge{background-position:-91.875px -26.75px!important}
+#jj-mobile-nav .emblem-hits{background-position:-138.25px -28px!important}
+#jj-mobile-nav .emblem-activity{background-position:-183.375px -31.875px!important}
+#jj-mobile-nav .emblem-profile{background-position:-245px -1.62px!important}
 #jj-mobile-nav .jj-mobile-tab{overflow:visible!important;min-width:0!important}
 /* Keep the desktop rail spacious and the phone drawer readable. */
 @media(min-width:1051px){
- #jj-app{grid-template-columns:200px minmax(0,1fr) 300px!important}
- #jj-chat-panel{width:300px!important;padding:14px!important;gap:12px!important}
+ #jj-app{grid-template-columns:200px minmax(0,1fr) 260px!important}
+ #jj-chat-panel{width:260px!important;padding:14px!important;gap:12px!important}
 }
 #jj-chat-panel{
  min-width:0!important;overflow:hidden!important;

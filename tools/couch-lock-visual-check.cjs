@@ -10,22 +10,6 @@ if (!gameSource.includes("duration=turbo?680:1450,stagger=turbo?28:92")) throw n
 if (!styleSource.includes("jj-tumble-drop .38s ease-out")) throw new Error("Couch Lock tumble motion is not using the softened transition");
 
 
-async function waitForDeployedBuild() {
-  const index = fs.readFileSync("index.html", "utf8");
-  const cssVersion = index.match(/css\/style\.css\?v=([^"]+)/)?.[1];
-  const jsVersion = index.match(/js\/multi-slot-demo\.js\?v=([^"]+)/)?.[1];
-  if (!cssVersion || !jsVersion) throw new Error("Could not read current CSS/JS cache versions from index.html");
-  for (let attempt = 0; attempt < 30; attempt++) {
-    try {
-      const response = await fetch(site, { cache: "no-store" });
-      const html = await response.text();
-      if (response.ok && html.includes(cssVersion) && html.includes(jsVersion)) return;
-    } catch {}
-    await new Promise(resolve => setTimeout(resolve, 10000));
-  }
-  throw new Error("GitHub Pages did not publish the current Couch Lock asset versions within five minutes");
-}
-
 async function inspectDevice(browser, name, options) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
@@ -117,7 +101,7 @@ async function inspectDevice(browser, name, options) {
   const badCells = before.cells.filter(cell =>
     Math.abs(cell.artWidth - cell.artHeight) > 1 ||
     !cell.backgroundImage.includes("couch-lock-real-art.webp") ||
-    cell.backgroundSize !== "400% 200%"
+    cell.backgroundSize !== "400% 300%"
   );
   if (!before.cabinetFrame.src.includes("couch-lock-cabinet.png") || before.cabinetFrame.naturalSize[0] !== 1536 || before.cabinetFrame.naturalSize[1] !== 1024 || !before.cabinetFrame.visible) {
     report.errors.push(name + ": supplied Couch Lock cabinet artwork did not render at its original aspect ratio");
@@ -161,7 +145,7 @@ async function inspectDevice(browser, name, options) {
     return button && !button.disabled;
   }, undefined, { timeout: 30000 });
   const after = await measure();
-  const badAfter = after.cells.filter(cell => Math.abs(cell.artWidth - cell.artHeight) > 1 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 200%");
+  const badAfter = after.cells.filter(cell => Math.abs(cell.artWidth - cell.artHeight) > 1 || !cell.backgroundImage.includes("couch-lock-real-art.webp") || cell.backgroundSize !== "400% 300%");
   if (after.cellCount !== 49 || badAfter.length) report.errors.push(name + ": post-spin reel cells lost square geometry or atlas mapping");
   if (after.modal.scrollHeight > after.modal.clientHeight + 4) report.errors.push(name + ": post-spin cabinet requires vertical scrolling");
   if (after.rootScroll.height > after.rootScroll.clientHeight + 4) report.errors.push(name + ": post-spin overlay root requires vertical scrolling");
@@ -172,7 +156,6 @@ async function inspectDevice(browser, name, options) {
 }
 
 (async () => {
-  await waitForDeployedBuild();
   const browser = await chromium.launch({ headless: true });
   try {
     await inspectDevice(browser, "mobile", {

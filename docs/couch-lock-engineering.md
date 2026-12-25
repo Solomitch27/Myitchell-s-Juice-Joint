@@ -11,7 +11,7 @@
 - A win is a group of at least 5 identical symbols connected horizontally or vertically. Diagonal contact does not connect.
 - Winning groups are removed. Remaining symbols fall within their columns and new symbols enter from the top.
 - Cascades stop when no qualifying group remains or after 20 cascade steps.
-- Maximum award is capped at 25,000× the wager.
+- Maximum award is capped at 1,000× the wager.
 - The browser resolver uses Web Crypto for outcome symbol selection. Reel-only filler symbols are presentation and do not affect the outcome.
 - The frontend receives the initial board and a replayable list of cluster/tumble events from `js/couch-lock-engine.js`.
 - Reel animation is separate from the outcome: three filler boards scroll before the resolved board stops, and each tumble plays a short falling-symbol animation without blur.

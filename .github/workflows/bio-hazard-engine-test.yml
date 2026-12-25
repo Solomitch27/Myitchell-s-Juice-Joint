@@ -1,0 +1,43 @@
+name: Bio Hazard engine tests
+
+on:
+  push:
+    branches:
+      - "feature/ai-control-room-foundation"
+    paths:
+      - "js/bio-hazard-engine.js"
+      - "js/demo-slot.js"
+      - "css/style.css"
+      - "tools/bio-hazard-engine.test.js"
+      - "tools/bio-hazard-rtp-audit.js"
+      - ".github/workflows/bio-hazard-engine-test.yml"
+  pull_request:
+    paths:
+      - "js/bio-hazard-engine.js"
+      - "js/demo-slot.js"
+      - "css/style.css"
+      - "tools/bio-hazard-engine.test.js"
+      - "tools/bio-hazard-rtp-audit.js"
+      - ".github/workflows/bio-hazard-engine-test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bio-hazard-engine:
+    name: Bio Hazard engine regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Run Bio Hazard engine tests
+        run: node --test tools/bio-hazard-engine.test.js
+      - name: Check browser slot script syntax
+        run: node --check js/demo-slot.js
+      - name: Run seeded RTP audit
+        run: node tools/bio-hazard-rtp-audit.js

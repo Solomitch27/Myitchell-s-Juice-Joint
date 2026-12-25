@@ -1,0 +1,71 @@
+name: Solo's Stash engine tests
+on:
+  push:
+    branches:
+      - "feature/ai-control-room-foundation"
+    paths:
+      - "js/solo-stash-engine.js"
+      - "js/multi-slot-demo.js"
+      - "js/games.js"
+      - "index.html"
+      - "tools/solo-stash-engine.test.js"
+      - "tools/solo-stash-rtp-audit.js"
+      - "tools/solo-stash-playability-check.cjs"
+      - "tools/site-smoke-test.js"
+      - ".github/workflows/solo-stash-engine-test.yml"
+  pull_request:
+    paths:
+      - "js/solo-stash-engine.js"
+      - "js/multi-slot-demo.js"
+      - "js/games.js"
+      - "index.html"
+      - "tools/solo-stash-engine.test.js"
+      - "tools/solo-stash-rtp-audit.js"
+      - "tools/solo-stash-playability-check.cjs"
+      - "tools/site-smoke-test.js"
+      - ".github/workflows/solo-stash-engine-test.yml"
+permissions:
+  contents: read
+jobs:
+  solo-stash:
+    name: Solo's Stash math and UI regression checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Set up Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "22"
+      - name: Run deterministic math tests and seeded one-million-spin RTP audit
+        run: node --test tools/solo-stash-engine.test.js
+      - name: Print seeded RTP audit summary
+        run: node tools/solo-stash-rtp-audit.js
+      - name: Check Solo's Stash browser scripts
+        run: |
+          node --check js/solo-stash-engine.js
+          node --check js/multi-slot-demo.js
+          node --check js/games.js
+          node --check tools/site-smoke-test.js
+      - name: Run full repository smoke checks
+        run: node tools/site-smoke-test.js
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve branch build and run desktop/mobile game checks
+        run: |
+          nohup python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/solo-stash-http.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          SITE_URL=http://127.0.0.1:4173/ node tools/solo-stash-playability-check.cjs
+      - name: Upload Solo's Stash browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-stash-browser-qa-${{ github.sha }}
+          path: artifacts/
+          retention-days: 7

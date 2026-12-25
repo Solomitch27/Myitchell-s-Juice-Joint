@@ -1,12 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650"><defs>
-<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1b4"/><stop offset=".45" stop-color="#e2ae50"/><stop offset="1" stop-color="#70401a"/></linearGradient>
-<linearGradient id="gemGrad" x2="0" y2="1"><stop stop-color="#c8f6ff"/><stop offset=".5" stop-color="#38a8c2"/><stop offset="1" stop-color="#163b66"/></linearGradient>
-<symbol id="crown" viewBox="0 0 100 100"><path d="m13 35 22 18 15-34 15 34 22-18-9 50H22Z" fill="url(#gold)" stroke="#ffe8a2" stroke-width="4"/><circle cx="13" cy="29" r="7" fill="#e34e4e"/><circle cx="50" cy="14" r="7" fill="#64d9ff"/><circle cx="87" cy="29" r="7" fill="#e34e4e"/></symbol>
-<symbol id="vault" viewBox="0 0 100 100"><rect x="15" y="13" width="70" height="74" rx="10" fill="#4c3421" stroke="#d9a653" stroke-width="5"/><circle cx="50" cy="50" r="25" fill="#17202a" stroke="url(#gold)" stroke-width="6"/><circle cx="50" cy="50" r="7" fill="#e6bb69"/><path d="M50 25v10m0 30v10M25 50h10m30 0h10" stroke="#eac879" stroke-width="5"/></symbol>
-<symbol id="gem" viewBox="0 0 100 100"><path d="m50 9 30 23-12 48-18 12-18-12-12-48Z" fill="url(#gemGrad)" stroke="#c9f7ff" stroke-width="4"/><path d="M50 9v83M20 32h60M32 80l18-48 18 48" fill="none" stroke="#e2fbff" stroke-width="3"/></symbol>
-<symbol id="money" viewBox="0 0 100 100"><rect x="13" y="23" width="74" height="55" rx="7" fill="#2f784c" stroke="#b7e0a1" stroke-width="4"/><rect x="20" y="30" width="60" height="41" rx="4" fill="#17462e" stroke="#d5b65c" stroke-width="3"/><circle cx="50" cy="50" r="15" fill="url(#gold)"/><path d="M50 38v24m-7-17h11q8 0 0 7h-9q-8 0 0 7h12" fill="none" stroke="#65401a" stroke-width="3"/></symbol>
-<symbol id="headphones" viewBox="0 0 100 100"><path d="M20 56V45a30 30 0 0 1 60 0v11" fill="none" stroke="url(#gold)" stroke-width="11"/><rect x="12" y="49" width="22" height="36" rx="8" fill="#252b35" stroke="#e8c477" stroke-width="4"/><rect x="66" y="49" width="22" height="36" rx="8" fill="#252b35" stroke="#e8c477" stroke-width="4"/><path d="M34 66h32" stroke="#a9d5dc" stroke-width="4"/></symbol>
-<symbol id="key" viewBox="0 0 100 100"><circle cx="31" cy="35" r="19" fill="none" stroke="url(#gold)" stroke-width="10"/><path d="M45 48 83 86m-15-23 12-12m-1 25 12-12" fill="none" stroke="#e8c36d" stroke-width="10" stroke-linecap="round"/></symbol>
-<symbol id="seven" viewBox="0 0 100 100"><path d="M20 17h62v15L48 85H27l35-51H20Z" fill="#d9474d" stroke="#ffd7a2" stroke-width="4"/><path d="M20 17h62" stroke="#fff1c6" stroke-width="6"/></symbol>
-<symbol id="dice" viewBox="0 0 100 100"><rect x="15" y="15" width="70" height="70" rx="13" fill="#efe6d4" stroke="#c49a55" stroke-width="5"/><g fill="#a13b32"><circle cx="34" cy="34" r="7"/><circle cx="66" cy="34" r="7"/><circle cx="50" cy="50" r="7"/><circle cx="34" cy="66" r="7"/><circle cx="66" cy="66" r="7"/></g></symbol>
-<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#160d08"/><stop offset=".52" stop-color="#492817"/><stop offset="1" stop-color="#08080c"/></linearGradient><radialGradient id="halo"><stop stop-color="#e5a64c" stop-opacity=".5"/><stop offset="1" stop-color="#e5a64c" stop-opacity="0"/></radialGradient><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff0bd"/><stop offset=".22" stop-color="#d9a653"/><stop offset=".55" stop-color="#3a261b"/><stop offset=".82" stop-color="#d9a653"/><stop offset="1" stop-color="#171014"/></linearGradient><filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter></defs><rect width="1200" height="650" fill="url(#bg)"/><ellipse cx="600" cy="360" rx="520" ry="300" fill="url(#halo)"/><path d="M28 28H1172V622H28Z" fill="none" stroke="url(#metal)" stroke-width="15"/><path d="M48 48H1152V602H48Z" fill="none" stroke="#d9a653" stroke-width="2" opacity=".85"/><path d="M70 70H1130V580H70Z" fill="none" stroke="#fff0c0" stroke-opacity=".18" stroke-width="1"/><g fill="#d9a653" opacity=".85"><circle cx="60" cy="60" r="7"/><circle cx="1140" cy="60" r="7"/><circle cx="60" cy="590" r="7"/><circle cx="1140" cy="590" r="7"/></g><text x="600" y="125" text-anchor="middle" fill="#fff0c6" font-family="Georgia,serif" font-size="22" letter-spacing="9">PRIVATE RESERVE COLLECTION</text><text x="600" y="195" text-anchor="middle" fill="#fff2d1" stroke="#170e0a" stroke-width="5" paint-order="stroke" font-family="Georgia,serif" font-weight="bold" font-size="66" letter-spacing="3">SOLO'S STASH</text><path d="M230 220H970" stroke="url(#metal)" stroke-width="4"/><g><g transform="translate(205 300)"><circle r="104.39999999999999" fill="#e5a64c" opacity=".13"/><circle r="98.60000000000001" fill="#080b0b" stroke="#d9a653" stroke-width="5"/><circle r="88.45" fill="none" stroke="#fff0c0" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 9"/><g transform="translate(-72.5 -72.5) scale(1.45)"><use href="#crown"/></g></g><g transform="translate(402 315)"><circle r="104.39999999999999" fill="#e5a64c" opacity=".13"/><circle r="98.60000000000001" fill="#080b0b" stroke="#d9a653" stroke-width="5"/><circle r="88.45" fill="none" stroke="#fff0c0" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 9"/><g transform="translate(-72.5 -72.5) scale(1.45)"><use href="#vault"/></g></g><g transform="translate(600 300)"><circle r="128.16" fill="#e5a64c" opacity=".13"/><circle r="121.04" fill="#080b0b" stroke="#d9a653" stroke-width="5"/><circle r="108.58" fill="none" stroke="#fff0c0" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 9"/><g transform="translate(-89 -89) scale(1.78)"><use href="#gem"/></g></g><g transform="translate(798 315)"><circle r="104.39999999999999" fill="#e5a64c" opacity=".13"/><circle r="98.60000000000001" fill="#080b0b" stroke="#d9a653" stroke-width="5"/><circle r="88.45" fill="none" stroke="#fff0c0" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 9"/><g transform="translate(-72.5 -72.5) scale(1.45)"><use href="#key"/></g></g><g transform="translate(995 300)"><circle r="104.39999999999999" fill="#e5a64c" opacity=".13"/><circle r="98.60000000000001" fill="#080b0b" stroke="#d9a653" stroke-width="5"/><circle r="88.45" fill="none" stroke="#fff0c0" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 9"/><g transform="translate(-72.5 -72.5) scale(1.45)"><use href="#seven"/></g></g></g><text x="600" y="535" text-anchor="middle" fill="#f3d7a2" font-family="Georgia,serif" font-size="24" letter-spacing="5">THE VAULT • EXPANDING WILDS</text><path d="M360 555H840" stroke="#d9a653" stroke-width="2" opacity=".7"/><text x="600" y="585" text-anchor="middle" fill="#c9b18e" font-family="Arial,sans-serif" font-size="12" letter-spacing="7">MYITCHELL'S JUICE JOINT • ORIGINAL GAME</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 650">
+<defs>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff2c8"/><stop offset=".42" stop-color="#d8aa5d"/><stop offset="1" stop-color="#70451f"/></linearGradient>
+ <linearGradient id="walnut" x2="1" y2="1"><stop stop-color="#5a3821"/><stop offset=".45" stop-color="#25170f"/><stop offset="1" stop-color="#0b0807"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#35b47b" stop-opacity=".85"/><stop offset=".48" stop-color="#0b5036" stop-opacity=".95"/><stop offset="1" stop-color="#041c13"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#1b9c65" stop-opacity=".42"/><stop offset="1" stop-color="#07100b" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<rect width="1200" height="650" fill="#08090b"/>
+<rect x="20" y="20" width="1160" height="610" rx="30" fill="url(#walnut)" stroke="url(#gold)" stroke-width="18"/>
+<rect x="45" y="45" width="1110" height="560" rx="20" fill="none" stroke="#f2d69a" stroke-opacity=".28" stroke-width="3"/>
+<ellipse cx="600" cy="365" rx="470" ry="270" fill="url(#glow)" filter="url(#soft)"/>
+<rect x="340" y="78" width="520" height="86" rx="14" fill="url(#walnut)" stroke="url(#gold)" stroke-width="8"/>
+<rect x="360" y="94" width="480" height="54" rx="8" fill="#10100d" stroke="#c99b55" stroke-opacity=".6" stroke-width="2"/>
+<path d="M385 121h430" stroke="#d6ac69" stroke-opacity=".22" stroke-width="2"/>
+<g transform="translate(600 121)" fill="none" stroke="url(#gold)" stroke-width="4"><path d="M-34 0h68M0-22v44"/><circle r="15"/></g>
+<rect x="202" y="194" width="796" height="350" rx="25" fill="#080c09" stroke="url(#gold)" stroke-width="17"/>
+<rect x="224" y="216" width="752" height="306" rx="13" fill="#07150e" stroke="#d9b36f" stroke-width="4"/>
+<rect x="238" y="230" width="724" height="278" rx="8" fill="url(#glow)" opacity=".5"/>
+<g fill="none" stroke="#d5a75f" stroke-width="4" opacity=".75">
+ <path d="M265 250h670M265 492h670"/>
+ <path d="M260 245v-12m680 12v-12M260 495v12m680-12v12"/>
+</g>
+<g transform="translate(105 310)">
+ <path d="M-38 0h76l-7 150q-31 20-62 0Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="-34" y="-22" width="68" height="29" rx="6" fill="url(#gold)" stroke="#fff0c2" stroke-width="3"/>
+ <path d="M-27 44h54v58h-54Z" fill="#081a12" stroke="#d5a75f" stroke-width="3"/>
+ <path d="M-18 64q18-30 36 0q-18 34-36 0" fill="#2d9b65" stroke="#d8c17e" stroke-width="2"/>
+ <path d="M-44 158h88" stroke="#d5a75f" stroke-width="5"/>
+ <circle cy="176" r="7" fill="#e5c27b"/>
+</g>
+<g transform="translate(1095 310)">
+ <path d="M-38 0h76l-7 150q-31 20-62 0Z" fill="url(#glass)" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="-34" y="-22" width="68" height="29" rx="6" fill="url(#gold)" stroke="#fff0c2" stroke-width="3"/>
+ <path d="M-27 44h54v58h-54Z" fill="#081a12" stroke="#d5a75f" stroke-width="3"/>
+ <path d="M-18 64q18-30 36 0q-18 34-36 0" fill="#2d9b65" stroke="#d8c17e" stroke-width="2"/>
+ <path d="M-44 158h88" stroke="#d5a75f" stroke-width="5"/>
+ <circle cy="176" r="7" fill="#e5c27b"/>
+</g>
+<g fill="url(#gold)" opacity=".9">
+ <circle cx="92" cy="100" r="8"/><circle cx="1108" cy="100" r="8"/>
+ <circle cx="92" cy="560" r="8"/><circle cx="1108" cy="560" r="8"/>
+</g>
+<path d="M70 205v280M1130 205v280" stroke="#b98542" stroke-opacity=".45" stroke-width="5"/>
+<path d="M88 215v260M1112 215v260" stroke="#f1d28d" stroke-opacity=".15" stroke-width="2"/>
+</svg>

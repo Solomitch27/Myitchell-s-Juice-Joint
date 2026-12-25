@@ -1,0 +1,57 @@
+name: Christmas Heist engine verification
+on:
+  push:
+    branches: [feature/ai-control-room-foundation]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: christmas-heist-engine-verification
+  cancel-in-progress: true
+jobs:
+  christmas-heist-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax-check Christmas Heist engine, UI and tests
+        run: |
+          node --check js/christmas-heist-engine.js
+          node --check js/multi-slot-demo.js
+          node --check tools/christmas-heist-engine.test.js
+          node --check tools/christmas-heist-rtp-audit.js
+      - name: Run deterministic Hold & Win engine tests
+        run: node --test tools/christmas-heist-engine.test.js
+      - name: Run seeded one-million-round Christmas Heist RTP audit
+        run: node tools/christmas-heist-rtp-audit.js
+      - name: Run repository regression checks
+        run: node tools/site-smoke-test.js
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve the development branch locally
+        run: |
+          python3 -m http.server 8000 > /tmp/christmas-heist-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/christmas-heist-http.log
+          exit 1
+      - name: Test Christmas Heist on mobile and desktop, including Hold & Win
+        run: node tools/christmas-heist-visual-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:8000/
+      - name: Upload browser screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: christmas-heist-visual-qa-${{ github.sha }}
+          path: artifacts/
+          retention-days: 7

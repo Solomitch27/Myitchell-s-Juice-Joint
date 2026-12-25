@@ -4,30 +4,29 @@
 (function () {
   "use strict";
   const CONFIG = {
-    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 15000,
+    cols: 6, rows: 5, minMatch: 8, maxCascades: 12, maxWin: 10000,
     scatterChance: 0.02300914692247, wildChance: 0.012, multiplierChance: 0.001,
     weights: {
-      barrel: .135, mask: .135, flask: .135, specimen: .135, injector: .135,
-      A: .057798170615506, K: .057798170615506, Q: .057798170615506,
-      J: .057798170615506, "10": .057798170615506
+      radioactiveBarrel:.16875, hazmatSuit:.16875, mutantSkull:.16875, containmentCore:.16875,
+      testTube:.057798170615506, petriDish:.057798170615506, hazardTape:.057798170615506,
+      syringe:.057798170615506, gasMaskFilter:.057798170615506
     },
     pay: {
-      barrel:[0,0,0,0,0,0,0,0,.14,.25,.42,.7,1.1,1.7,2.6,4,6,9,13,18,25,34,45,60,80,110,150,200,275,375,500],
-      mask:[0,0,0,0,0,0,0,0,.12,.22,.36,.6,.95,1.45,2.2,3.4,5.1,7.6,11,15,21,28,37,49,65,88,120,160,220,300,400],
-      flask:[0,0,0,0,0,0,0,0,.10,.19,.31,.52,.82,1.25,1.9,2.9,4.4,6.5,9.5,13,18,24,32,42,56,75,100,135,180,245,325],
-      specimen:[0,0,0,0,0,0,0,0,.09,.17,.28,.46,.73,1.1,1.7,2.6,3.9,5.8,8.5,12,16,22,29,38,50,67,90,120,160,215,285],
-      injector:[0,0,0,0,0,0,0,0,.08,.15,.25,.41,.65,.98,1.5,2.3,3.5,5.2,7.6,10.5,14.5,19.5,26,34,45,60,80,105,140,185,245],
-      A:[0,0,0,0,0,0,0,0,.035,.06,.10,.16,.25,.38,.58,.88,1.3,1.9,2.8,3.9,5.3,7.2,9.5,12.5,16.5,22,29,38,50,66,88],
-      K:[0,0,0,0,0,0,0,0,.03,.055,.09,.145,.23,.35,.53,.8,1.2,1.75,2.55,3.55,4.85,6.55,8.7,11.5,15.2,20.2,26.5,35,46,61,81],
-      Q:[0,0,0,0,0,0,0,0,.026,.048,.08,.13,.205,.31,.47,.71,1.06,1.55,2.25,3.15,4.3,5.8,7.7,10.2,13.4,17.8,23.5,31,41,54,72],
-      J:[0,0,0,0,0,0,0,0,.022,.041,.068,.11,.175,.265,.4,.6,.9,1.32,1.92,2.68,3.65,4.95,6.55,8.65,11.4,15.1,20,26.5,35,46,61],
-      "10":[0,0,0,0,0,0,0,0,.018,.034,.056,.09,.145,.22,.33,.5,.75,1.1,1.6,2.25,3.05,4.15,5.5,7.25,9.55,12.7,16.8,22.2,29.2,38.5,51]
+            radioactiveBarrel:[0,0,0,0,0,0,0,0,0.11262,0.20825,0.34425,0.57163,0.90312,1.377,2.10375,3.23,4.86625,7.24625,10.54,14.55625,20.08125,27.09375,35.9125,47.3875,62.9,85,114.75,153,207.1875,280.5,372.9375],
+      hazmatSuit:[0,0,0,0,0,0,0,0,0.12587,0.23275,0.38475,0.63888,1.00937,1.539,2.35125,3.61,5.43875,8.09875,11.78,16.26875,22.44375,30.28125,40.1375,52.9625,70.3,95,128.25,171,231.5625,313.5,416.8125],
+      mutantSkull:[0,0,0,0,0,0,0,0,0.13912,0.25725,0.42525,0.70613,1.11563,1.701,2.59875,3.99,6.01125,8.95125,13.02,17.98125,24.80625,33.46875,44.3625,58.5375,77.7,105,141.75,189,255.9375,346.5,460.6875],
+      containmentCore:[0,0,0,0,0,0,0,0,0.15237,0.28175,0.46575,0.77338,1.22187,1.863,2.84625,4.37,6.58375,9.80375,14.26,19.69375,27.16875,36.65625,48.5875,64.1125,85.1,115,155.25,207,280.3125,379.5,504.5625],
+      testTube:[0,0,0,0,0,0,0,0,0.035,0.06,0.1,0.16,0.25,0.38,0.58,0.88,1.3,1.9,2.8,3.9,5.3,7.2,9.5,12.5,16.5,22,29,38,50,66,88],
+      petriDish:[0,0,0,0,0,0,0,0,0.03,0.055,0.09,0.145,0.23,0.35,0.53,0.8,1.2,1.75,2.55,3.55,4.85,6.55,8.7,11.5,15.2,20.2,26.5,35,46,61,81],
+      hazardTape:[0,0,0,0,0,0,0,0,0.026,0.048,0.08,0.13,0.205,0.31,0.47,0.71,1.06,1.55,2.25,3.15,4.3,5.8,7.7,10.2,13.4,17.8,23.5,31,41,54,72],
+      syringe:[0,0,0,0,0,0,0,0,0.022,0.041,0.068,0.11,0.175,0.265,0.4,0.6,0.9,1.32,1.92,2.68,3.65,4.95,6.55,8.65,11.4,15.1,20,26.5,35,46,61],
+      gasMaskFilter:[0,0,0,0,0,0,0,0,0.018,0.034,0.056,0.09,0.145,0.22,0.33,0.5,0.75,1.1,1.6,2.25,3.05,4.15,5.5,7.25,9.55,12.7,16.8,22.2,29.2,38.5,51]
     },
     multiplierTiers:[
       {weight:68,min:2,max:5},{weight:21.5,min:8,max:15},{weight:7.5,min:25,max:50},
       {weight:2.4,min:100,max:250},{weight:.6,min:500,max:1000}
     ],
-    baseScale:5.9055, bonusScale:23.725, bonusBuyScale:33.30,
+    baseScale:1.28, bonusScale:4.4, bonusBuyScale:5.29,
     scatterAwards:{4:3,5:5,6:100}, freeSpins:15, retriggerSpins:5
   };
   const SYMBOLS = Object.entries(CONFIG.weights).map(([id,weight])=>({id,weight}))
@@ -53,10 +52,12 @@
   }
   function countScatters(board){let n=0;for(const row of board)for(const t of row)if(t.id==="scatter")n++;return n;}
   function tumble(rng,bet,scale,cap){
-    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),baseTotal=0,cascades=0,hit=false,multiplierSum=0,allWins=[];
+    let board=makeBoard(rng),initialBoard=board.map(row=>row.slice()),baseTotal=0,cascades=0,hit=false,multiplierSum=0,allWins=[],steps=[];
     while(cascades<CONFIG.maxCascades){
       const result=evaluate(board,bet,scale);
       if(!result.wins.length||result.payout<=0)break;
+      const stepBoard=board.map(row=>row.map(tile=>({...tile})));
+      const stepWins=result.wins.map(([x,y])=>[x,y]);
       hit=true;cascades++;baseTotal+=result.payout;
       const removed=new Set(result.wins.map(([x,y])=>x+","+y));
       for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++){
@@ -64,9 +65,10 @@
       }
       allWins.push(...result.wins);
       for(let y=0;y<CONFIG.rows;y++)for(let x=0;x<CONFIG.cols;x++)if(removed.has(x+","+y))board[y][x]=makeTile(rng);
+      steps.push({board:stepBoard,wins:stepWins,nextBoard:board.map(row=>row.map(tile=>({...tile})))});
       if(baseTotal*Math.max(1,multiplierSum)>=cap)break;
     }
-    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),baseWin:baseTotal,cascades,hit,multiplierSum,board,initialBoard,allWins};
+    return {total:Math.min(baseTotal*Math.max(1,multiplierSum),cap),baseWin:baseTotal,cascades,hit,multiplierSum,board,initialBoard,allWins,steps};
   }
   function settleFreeSpin(tumbleResult,stickyMultiplier=0,cap=Infinity){
     const collected=tumbleResult.hit?Math.max(0,Number(tumbleResult.multiplierSum)||0):0;
@@ -88,18 +90,24 @@
     }
     return {payout,hitSpins,retriggers,cascades,spinsPlayed,stickyMultiplier,multiplierCollected,board:lastBoard};
   }
-  function paidSpin(rng,bet=1,ante=false){
-    const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,CONFIG.maxWin*bet),scatters=countScatters(base.initialBoard);
+  function paidSpin(rng,bet=1,ante=false,maxWin=CONFIG.maxWin){
+    const cap=Math.max(0,Number(maxWin)||0)*bet;
+    const wager=bet*(ante?1.25:1),base=tumble(rng,wager,CONFIG.baseScale,cap),scatters=countScatters(base.initialBoard);
     let scatterAward=0,bonus={payout:0,hitSpins:0,retriggers:0,cascades:0,spinsPlayed:0};
-    if(scatters>=4){scatterAward=wager*(CONFIG.scatterAwards[Math.min(scatters,6)]||CONFIG.scatterAwards[6]);bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,CONFIG.maxWin*bet-base.total-scatterAward),CONFIG.bonusScale);}
-    return {wager,base:base.total,scatterAward,bonus,return:Math.min(base.total+scatterAward+bonus.payout,CONFIG.maxWin*bet),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard};
+    if(scatters>=4){
+      const scatterValue=wager*(CONFIG.scatterAwards[Math.min(scatters,6)]||CONFIG.scatterAwards[6]);
+      scatterAward=Math.min(scatterValue,Math.max(0,cap-base.total));
+      bonus=playFreeSpins(rng,wager,CONFIG.freeSpins,Math.max(0,cap-base.total-scatterAward),CONFIG.bonusScale);
+    }
+    const returned=base.total+scatterAward+bonus.payout;
+    return {wager,base:base.total,scatterAward,bonus,return:Math.min(returned,cap),hit:base.hit||scatterAward>0,scatters,board:base.board,initialBoard:base.initialBoard,baseSteps:base.steps};
   }
-  function simulate({spins=100000,seed=20261220,bet=1,ante=false}={}){
-    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,hits=0,features=0,freeSpins=0,cascades=0,maxWin=0,stickyMultiplierTotal=0;
-    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;maxWin=Math.max(maxWin,r.return);}
-    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn:base+scatter+bonus,rtp:(base+scatter+bonus)/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin};
+  function simulate({spins=100000,seed=20261220,bet=1,ante=false,maxWin=CONFIG.maxWin}={}){
+    const rng=mulberry32(seed);let wagered=0,base=0,scatter=0,bonus=0,totalReturn=0,hits=0,features=0,freeSpins=0,cascades=0,largestWin=0,stickyMultiplierTotal=0;
+    for(let i=0;i<spins;i++){const r=paidSpin(rng,bet,ante,maxWin);wagered+=r.wager;base+=r.base;scatter+=r.scatterAward;bonus+=r.bonus.payout;totalReturn+=r.return;if(r.hit)hits++;if(r.scatters>=4)features++;freeSpins+=r.bonus.spinsPlayed;cascades+=r.bonus.cascades;stickyMultiplierTotal+=r.bonus.stickyMultiplier||0;largestWin=Math.max(largestWin,r.return);}
+    return {spins,seed,wagered,baseReturn:base,scatterReturn:scatter,bonusReturn:bonus,totalReturn,rtp:totalReturn/wagered,baseRtp:base/wagered,scatterRtp:scatter/wagered,bonusRtp:bonus/wagered,hitFrequency:hits/spins,featureFrequency:features/spins,freeSpins,cascades,averageStickyMultiplier:features?stickyMultiplierTotal/features:0,maxWin:largestWin};
   }
-  function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.8:1)}={}){
+  function simulateBonusBuy({features=100000,seed=20261223,bet=1,costMultiplier=100,scale=CONFIG.bonusBuyScale*(costMultiplier===250?2.7626:costMultiplier/100)}={}){
     const rng=mulberry32(seed);let wagered=features*costMultiplier*bet,returned=0,spins=0,hits=0,retriggers=0,maxWin=0,stickyMultiplierTotal=0;
     for(let i=0;i<features;i++){const b=playFreeSpins(rng,bet,CONFIG.freeSpins,CONFIG.maxWin*bet,scale);returned+=b.payout;spins+=b.spinsPlayed;hits+=b.hitSpins;retriggers+=b.retriggers;stickyMultiplierTotal+=b.stickyMultiplier||0;maxWin=Math.max(maxWin,b.payout);}
     return {features,spins,hitSpins:hits,retriggers,wagered,returned,rtp:returned/wagered,costMultiplier,scale,averageReturnPerFeature:returned/features,averageStickyMultiplier:stickyMultiplierTotal/features,maxWin};

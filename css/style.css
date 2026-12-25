@@ -1309,7 +1309,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 #jj-multi-cabinet .jj-multi-head{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#17141a,#100e13);}
 .jj-multi-head small{color:#c8a77a;letter-spacing:2px;font-weight:800}.jj-multi-head h2{margin:5px 0;color:#fff4e5;font:900 clamp(24px,4vw,42px) Georgia,serif;letter-spacing:1px}.jj-multi-head p{margin:0;color:#c3a98d;font-size:11px;letter-spacing:2px}
 .jj-multi-close{border:1px solid #98714a;background:#241c20;color:#fff;padding:10px 14px;border-radius:8px}
-.jj-multi-wallet{display:flex;justify-content:space-between;padding:12px 20px;color:#bda98e;background:#0e0d11}.jj-multi-wallet strong{color:#f1bd73;font-size:20px}
+.jj-multi-wallet{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between;padding:12px 20px;color:#bda98e;background:#0e0d11}.jj-multi-wallet strong{color:#f1bd73;font-size:20px}
+.jj-multi-wallet #jj-multi-free-spins{margin-left:auto;padding:5px 11px;border:1px solid #10b981;border-radius:999px;background:#073522;color:#b7f8d5;font-size:11px;font-weight:900;letter-spacing:.08em}.jj-multi-wallet #jj-multi-free-spins[hidden]{display:none}
 .jj-multi-reel-wrap{margin:18px;padding:clamp(10px,2vw,22px);border:2px solid var(--game-accent,#bd8a4b);border-radius:14px;background:linear-gradient(145deg,#25202a,#09090c);box-shadow:inset 0 0 35px #000}
 .jj-multi-reels{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:7px}
 .jj-multi-cell{aspect-ratio:1;display:grid;place-items:center;min-width:0;border:1px solid color-mix(in srgb,var(--game-accent,#bd8a4b),transparent 45%);border-radius:8px;background:radial-gradient(circle at 50% 35%,#49404a,#17141a 70%);font-size:clamp(19px,4vw,48px);text-shadow:0 4px 12px #000;box-shadow:inset 0 1px #ffffff18}
@@ -1484,9 +1485,11 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-bj-hand label{display:flex;justify-content:center;gap:10px;color:#e5d7bd;font-size:11px;font-weight:900;letter-spacing:2px}
 .jj-bj-hand label b{color:#f4c47b}
 .jj-bj-cards{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:98px;padding:12px}
-.jj-bj-card{display:grid;place-items:center;width:66px;height:94px;border:1px solid #d8d0bd;border-radius:7px;background:linear-gradient(145deg,#fffdf7,#ddd6c7);box-shadow:0 5px 10px rgba(0,0,0,.3);color:#25211f;font-size:23px}
-.jj-bj-card .red{color:#b52d38}
-.jj-bj-card.back{background:repeating-linear-gradient(45deg,#5b2530,#5b2530 5px,#2a1720 5px,#2a1720 10px);border:3px solid #d2b17b;color:#f4dcae}
+.jj-bj-card{position:relative;display:grid;place-items:center;width:66px;height:94px;flex:0 0 auto;overflow:hidden;border:1px solid #d7c7a6;border-radius:8px;background:linear-gradient(145deg,#fffdf7,#e6dfcf);box-shadow:0 5px 10px rgba(0,0,0,.3),inset 0 0 0 3px rgba(183,145,82,.12);color:#171513;font-family:Georgia,serif}
+.jj-bj-card.red{color:#a72c3b}.jj-bj-card.black{color:#17221d}
+.jj-bj-corner{position:absolute;display:grid;gap:0;justify-items:center;line-height:.9;font-weight:900;font-size:15px}.jj-bj-corner i{font-style:normal;font-size:13px}.jj-bj-corner.top{top:6px;left:7px}.jj-bj-corner.bottom{right:7px;bottom:6px;transform:rotate(180deg)}
+.jj-bj-card-pip{font-size:36px;line-height:1;text-shadow:0 1px 0 #fff8}.jj-bj-card.ace{border:2px solid #b99351;background:radial-gradient(circle at center,#fffdf5 0 42%,#f0e6d0 43% 100%);box-shadow:0 5px 12px #0005,inset 0 0 0 3px #b9935144,inset 0 0 0 6px #fff8}.jj-bj-card.ace:after{content:"MJJ";position:absolute;bottom:7px;left:0;right:0;text-align:center;font:900 7px Georgia,serif;letter-spacing:2px;color:#9a7843;opacity:.8}.jj-bj-card.ace .jj-bj-card-pip{font-size:45px;color:inherit}
+.jj-bj-card.back{border:3px solid #d2b17b;background:repeating-linear-gradient(45deg,#0b3528 0 5px,#10271f 5px 10px);color:#f4dcae;box-shadow:inset 0 0 0 3px #d2b17b,0 5px 10px #0005}.jj-bj-card-back-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #e0c17b;border-radius:50%;font:900 10px Georgia,serif;letter-spacing:1px;color:#f1d18a;box-shadow:0 0 0 4px #d2b17b22,0 0 18px #d2b17b44}
 .jj-bj-message{min-height:42px;display:grid;place-items:center;text-align:center;color:#f4d09a;font-family:Georgia,serif;font-size:16px}
 .jj-bj-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:16px}
 .jj-bj-controls button{min-width:48px}
@@ -1585,6 +1588,10 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 .jj-multi-window[data-game="couch-lock"]{--game-accent:#9acb69;--game-glow:#183d25;background:radial-gradient(ellipse at 50% 0%,#28512b,#0b0d0c 65%)}
 .jj-multi-window[data-game="solos-stash"]{--game-accent:#e7b75f;--game-glow:#4b2d15;background:radial-gradient(ellipse at 50% 0%,#53371b,#100d0b 65%)}
 .jj-multi-window[data-game="christmas-heist"]{--game-accent:#e75c4f;--game-glow:#4c1721;background:radial-gradient(ellipse at 50% 0%,#571e29,#100a10 65%)}
+.jj-multi-window[data-game="snowball-blitz"]{--game-accent:#8bdcf7;--game-glow:#173d5a;background:radial-gradient(ellipse at 50% 0%,#1b4266,#080c14 68%)}
+#jj-multi-cabinet .jj-multi-window[data-game="snowball-blitz"] .jj-couch-cabinet-art{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;opacity:.22}
+#jj-multi-cabinet .jj-multi-window[data-game="snowball-blitz"] .jj-couch-cabinet-art[hidden]{display:none!important}
+
 @media(max-width:650px){
  #jj-multi-cabinet{padding:3px}
  .jj-multi-window{max-height:99vh;padding:10px;border-radius:11px}
@@ -2244,7 +2251,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* COUCH LOCK — original 3D PNG sprite atlas */
-#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
+#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
 #jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-art{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
@@ -2478,6 +2485,10 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-reel-cell{flex:1 1 0;width:100%;min-height:0;aspect-ratio:auto;animation:none!important;background-color:#050a08;background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center;background-repeat:no-repeat;border:1px solid #688b45;border-radius:8px;box-shadow:inset 0 0 12px #000b,0 2px 6px #0009}
 #jj-demo-reels .jj-reel-cell .jj-multiplier-value{z-index:2}
 #jj-demo-reels .jj-reel-cell.hit{animation:none!important;filter:none!important;transform:none!important}
+#jj-demo-reels .jj-reel-cell.jj-cascade-hit{animation:jj-bio-cascade-flash 250ms ease-in-out both!important}
+#jj-demo-reels.jj-cascade-drop .jj-reel-cell{animation:jj-bio-cascade-drop 200ms ease-out both!important}
+@keyframes jj-bio-cascade-flash{0%,100%{filter:brightness(1);transform:scale(1)}45%{filter:brightness(2.1) drop-shadow(0 0 12px #a7ff54);transform:scale(.94)}}
+@keyframes jj-bio-cascade-drop{from{opacity:.25;transform:translateY(-10%)}to{opacity:1;transform:translateY(0)}}
 .jj-cabinet-window{position:relative;isolation:isolate}
 .jj-cabinet-window>*{position:relative;z-index:1}
 @media(max-width:650px){
@@ -2511,7 +2522,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Bio Hazard symbol art: local toxic SVG icons plus clear metallic low-pay marks */
 #jj-demo-reels .jj-reel-cell{background-image:radial-gradient(ellipse at 50% 30%,#1b3b20 0%,#071009 74%);background-size:auto;background-position:center}
-#jj-demo-reels .jj-bio-sprite{display:block;width:100%;height:100%;background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28)}
+
 
 
 /* Shared metal cabinet chassis for the other multi-slot games */
@@ -2846,7 +2857,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-multi-cell .jj-multi-symbol-art{
   display:block;width:auto;height:100%;max-width:100%;aspect-ratio:1;
-  margin:auto;background-repeat:no-repeat;background-size:400% 200%;
+  margin:auto;background-repeat:no-repeat;background-size:400% 300%;
   background-position:var(--sprite-x) var(--sprite-y);
   filter:drop-shadow(0 2px 3px #000d) drop-shadow(0 0 4px #6df05a44);
 }
@@ -3088,8 +3099,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
-  background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
+  background-image:url("../assets/symbols/bio-hazard-symbol-atlas.webp?v=20261223");
+  background-size:400% 300%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }
 #jj-demo-reels .jj-bio-letter{
@@ -3099,11 +3110,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
   -webkit-text-stroke:1px #f3e8c9;
   text-shadow:0 3px 2px #000,0 0 10px currentColor,0 0 18px #000;
 }
-#jj-demo-reels .jj-bio-letter.pay-a{color:#e2e8e0}
-#jj-demo-reels .jj-bio-letter.pay-k{color:#e6c477}
-#jj-demo-reels .jj-bio-letter.pay-q{color:#9ce36b}
-#jj-demo-reels .jj-bio-letter.pay-j{color:#bca1ee}
-#jj-demo-reels .jj-bio-letter.pay-10{color:#a8c7d2;font-size:clamp(19px,3.3vw,40px)}
+
 #jj-demo-cabinet .jj-reel-cell{aspect-ratio:1;min-height:0;box-sizing:border-box;padding:0}
 
 
@@ -4350,4 +4357,134 @@ body{background:radial-gradient(ellipse at 50% -10%,#30201c 0,#171318 38%,#0c0b0
 }
 @media(prefers-reduced-motion:reduce){
  #jj-app *{scroll-behavior:auto!important}
+}
+
+
+/* SOLO'S STASH — emerald reserve cabinet integration */
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;opacity:.14}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art[hidden]{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-screen-mask,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-side-markings{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap{position:relative;z-index:2;margin:18px;padding:clamp(10px,2vw,22px);border:3px solid #c99d57;border-radius:13px;background:linear-gradient(145deg,#071b13dc,#050907e8);box-shadow:inset 0 0 32px #000,0 0 18px #10b98130}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reels{position:relative;z-index:2;gap:6px}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell{background:linear-gradient(145deg,#1c3428,#080e0b 75%);border-color:#a77d43;box-shadow:inset 0 1px #fff2,0 2px 7px #000b}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-head,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-reel-wrap,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-controls,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-foot,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-note{position:relative;z-index:2}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap{background:linear-gradient(145deg,#071b13ed,#050907f2);border-color:#b88a48;box-shadow:inset 0 0 34px #000,0 0 18px #10b98125}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell{background:linear-gradient(145deg,#24382d,#0b110e 70%);border-color:#98713f}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-spin{background:linear-gradient(180deg,#f5d48e,#b87b32 58%,#573315);border-color:#ffdf9a;color:#1a1008}
+@media(max-width:650px){#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-cabinet-art{opacity:.25}#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]>.jj-multi-head{padding-top:2px}}
+
+
+/* SOLO'S STASH — coherent cabinet layout and compact responsive controls. */
+/* Hidden auto-spin choices must remain hidden despite the shared grid layout rule. */
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-auto-row[hidden]{display:none!important}
+
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]{
+  position:relative;isolation:isolate;width:min(1020px,100%);max-height:96dvh;
+  overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 0,#123322,#0b0c0b 58%,#09080a);
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-wallet,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-message,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-foot,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-note,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-auto-row,
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] #jj-multi-pay-panel{
+  position:relative;z-index:2;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head{
+  background:linear-gradient(120deg,#0c1b13f5,#17120df5);border-color:#a87a3f;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-wallet{
+  background:#080f0cf2;border-bottom:1px solid #b18a50;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap{
+  margin:10px auto 6px;width:min(560px,calc(100% - 32px));padding:8px;
+  border:2px solid #b88b4c;border-radius:15px;
+  background:linear-gradient(145deg,#071b13f2,#050907f5);
+  box-shadow:inset 0 0 30px #000,0 0 20px #10b98120;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reels{gap:6px}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell{
+  border-color:#a87a3f;background:radial-gradient(circle at 50% 30%,#244431,#09120d 76%);
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell svg{
+  display:block;width:82%;height:82%;overflow:visible;filter:drop-shadow(0 3px 5px #000b);
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-message{
+  min-height:28px;padding:5px 12px;color:#e8c98d;line-height:1.35;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-couch-quick-tools{display:none!important}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls{
+  display:grid;grid-template-columns:52px minmax(90px,1fr) 52px repeat(3,minmax(75px,.8fr)) minmax(130px,1.4fr);
+  align-items:stretch;gap:8px;padding:10px 16px 14px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls button{
+  min-width:0;min-height:44px;padding:9px 10px;font-size:12px;letter-spacing:.3px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls #jj-multi-spin{
+  min-width:130px;font-size:17px;letter-spacing:1.5px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-foot{
+  justify-content:center;gap:12px 22px;padding:12px 14px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-auto-row:not([hidden]){
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 16px 12px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-auto-row button{
+  min-height:36px;border:1px solid #87613c;border-radius:7px;background:#1a1715;color:#f3d39a;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] #jj-multi-pay-panel{
+  margin:10px 16px;padding:14px;border:1px solid #765a35;border-radius:10px;background:#090f0bf2;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-pay-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-pay-row{
+  display:flex;justify-content:space-between;gap:10px;padding:7px 9px;border-bottom:1px solid #ffffff16;
+}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-pay-symbol{color:#e4c58a;font-size:11px;font-weight:800}
+#jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-pay-row b{color:#aee5c5;font-size:10px;text-align:right}
+@media(max-width:760px){
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"]{width:100%;max-height:calc(100dvh - 6px);padding:0;border-radius:11px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head{padding:9px 11px;gap:8px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head h2{font-size:23px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head small{font-size:8px;letter-spacing:1.4px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-head p{font-size:9px;letter-spacing:1.1px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-close{white-space:nowrap;padding:8px 10px;font-size:10px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-wallet{padding:8px 11px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-wallet strong{font-size:16px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reel-wrap{
+    width:calc(100% - 22px);margin:9px auto 4px;padding:6px;border-radius:10px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-reels{gap:3px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-cell{border-radius:5px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-message{
+    min-height:24px;padding:4px 9px;font-size:11px;line-height:1.25;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls{
+    grid-template-columns:48px minmax(65px,1fr) 48px repeat(3,minmax(0,1fr));
+    gap:5px;padding:7px 9px 9px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls button{
+    min-height:40px;padding:7px 5px;font-size:10px;line-height:1.1;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls #jj-multi-spin{
+    grid-column:1/-1;min-height:48px;font-size:17px;
+  }
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls #jj-multi-max{grid-column:1}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls #jj-multi-paytable{grid-column:2/5}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-controls #jj-auto-stop{grid-column:5/7}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-foot{gap:7px 12px;padding:8px 7px;font-size:8px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-multi-note{margin:4px 8px 8px;font-size:8px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-auto-row:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr));margin:0 9px 9px}
+  #jj-multi-cabinet .jj-multi-window[data-game="solos-stash"] .jj-pay-grid{grid-template-columns:1fr}
 }

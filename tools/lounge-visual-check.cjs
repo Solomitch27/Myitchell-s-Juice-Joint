@@ -59,6 +59,7 @@ async function inspect(browser, name, viewport, mobile) {
     const grid = getComputedStyle($("#jj-featured-games"));
     const columns = grid.gridTemplateColumns.split(" ").filter(Boolean).length;
     return {
+      app:{display:getComputedStyle($("#jj-app")).display,rect:rect("#jj-app")},
       viewport:{width:innerWidth,height:innerHeight,documentWidth:document.documentElement.scrollWidth},
       header:rect("#jj-header"),main:rect("#jj-main"),hero:rect("#jj-lounge-banner"),
       cards:document.querySelectorAll("#jj-featured-games .jj-game-card").length,
@@ -87,6 +88,8 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.floorSimulation.players !== 12 || !String(before.floorSimulation.count).includes("100") || before.floorSimulation.label !== "FLOOR ACTIVITY") report.errors.push(name + ": the 100-character house floor simulation is missing or mislabeled.");
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
+  if (tabletLandscape && before.app.display !== "grid") report.errors.push(name + ": tablet landscape must preserve the three-rail grid, found "+before.app.display+".");
+  if (tabletLandscape && !(before.sidebar.rect.x < before.main.rect.x && before.main.rect.x < before.chat.rect.x)) report.errors.push(name + ": tablet landscape sidebar, floor and chat must remain in left-to-right rail order.");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
