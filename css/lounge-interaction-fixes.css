@@ -19,7 +19,7 @@
 }
 .jj-mobile-emblem{
   display:block!important;flex:0 0 46px;width:46px;height:60px;
-  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");
+  background-image:url("../assets/optimized/opulent-gold-and-purple-casino-icons.webp");
   background-repeat:no-repeat;background-size:271.5px 90.5px;
   filter:drop-shadow(0 2px 4px #000b);
 }
@@ -38,7 +38,7 @@
 }
 #jj-profile-button .jj-profile-crest{
   position:absolute;inset:-5px;z-index:-1;display:block;
-  background-image:url("../Opulent%20Gold%20and%20Purple%20Casino%20Icons.png");background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-245px -1.62px;
+  background-image:url("../assets/optimized/opulent-gold-and-purple-casino-icons.webp");background-repeat:no-repeat;background-size:293.22px 97.74px;background-position:-245px -1.62px;
   filter:drop-shadow(0 2px 5px #000c);
 }
 #jj-profile-button .jj-profile-initial{

@@ -2,11 +2,14 @@ name: Optimize original lounge artwork
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
     paths:
       - "*.png"
       - "*.jpg"
       - "*.jpeg"
+      - "tools/convert-chip-emblems.cjs"
+      - "tools/optimize-artwork.cjs"
+      - ".github/workflows/optimize-artwork.yml"
 permissions:
   contents: write
 concurrency:
@@ -22,12 +25,14 @@ jobs:
           node-version: 22
       - run: npm install --no-save sharp
       - run: node tools/optimize-artwork.cjs
+      - name: Convert dedicated chip emblems to WebP
+        run: node tools/convert-chip-emblems.cjs
       - name: Commit optimized WebP assets
         run: |
-          if [[ -n "$(git status --porcelain assets/optimized)" ]]; then
+          if [[ -n "$(git status --porcelain assets/optimized assets/chips assets/lobby)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets/optimized
+            git add assets/optimized assets/chips/*.webp assets/lobby
             git commit -m "Add optimized WebP lounge artwork"
             git push
           else

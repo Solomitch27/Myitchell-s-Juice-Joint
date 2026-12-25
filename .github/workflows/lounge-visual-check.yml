@@ -2,7 +2,7 @@ name: Midnight Lounge responsive visual QA
 
 on:
   push:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
   workflow_dispatch:
 
 permissions:
@@ -29,10 +29,19 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Check deployed mobile and desktop lounge
+      - name: Serve the checked-out revision locally
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/lounge-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8080/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/lounge-preview.log
+          exit 1
+      - name: Check this revision at desktop, tablet, and mobile sizes
         run: node tools/lounge-visual-check.cjs
         env:
-          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+          SITE_URL: http://127.0.0.1:8080/
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

@@ -9,7 +9,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]");}catch{return[];}};
 let current="casino",pendingVaultTransfer=null,featuredMode="house";
 function profileData(){try{return JSON.parse(localStorage.getItem("jj_local_profile")||"null");}catch{return null;}}
-function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();const initial=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+initial+'</span>';b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
+function profileButton(){const b=$("#jj-profile-button");if(!b)return;const p=profileData();const initial=p&&p.username?p.username.charAt(0).toUpperCase():"S";b.innerHTML='<span class="jj-profile-crest" aria-hidden="true"></span><span class="jj-profile-initial" aria-hidden="true">'+initial+'</span>';b.setAttribute("aria-label","Profile "+initial);b.title=p&&p.username?"Open local profile for "+p.username:"Create your local profile";}
 function escapeText(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function hashLocalPin(pin,salt){const bytes=new TextEncoder().encode(pin),joined=new Uint8Array(salt.length+bytes.length);joined.set(salt);joined.set(bytes,salt.length);const digest=await crypto.subtle.digest('SHA-256',joined);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}
 function profilePage(){
@@ -71,7 +71,7 @@ function card(g,index){
   const fav=read("jj_favorite_games").includes(g.id),queue=read("jj_bonus_hunt").includes(g.id);
   const featured=Number.isInteger(index)&&index<6;
   const artLoading=featured?"eager":"lazy",artPriority=featured&&index<2?"high":"auto";
-  return '<article class="jj-game-card" data-game="'+g.id+'" tabindex="0" role="button" aria-label="Launch '+g.name+'" '+(g.status==="live"?'data-launch="'+g.id+'"':'')+'><div class="jj-game-art" data-game-title="'+g.name+'"><img src="'+g.image+'" alt="'+g.name+' artwork" width="720" height="450" loading="'+artLoading+'" fetchpriority="'+artPriority+'" decoding="async" onerror="this.closest(\'.jj-game-art\').classList.add(\'jj-art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip" aria-label="'+g.name+' game chip"><img src="'+(g.chip||g.image)+'" alt="'+g.name+' chip" width="200" height="200" loading="eager" fetchpriority="low" decoding="async"></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
+  return '<article class="jj-game-card" data-game="'+g.id+'"><div class="jj-game-art" data-game-title="'+g.name+'"><img src="'+g.image+'" alt="'+g.name+' artwork" width="720" height="450" loading="'+artLoading+'" fetchpriority="'+artPriority+'" decoding="async" onerror="this.closest(\'.jj-game-art\').classList.add(\'jj-art-missing\')"><span class="jj-game-status">'+(g.status==="live"?"DEMO PLAYABLE":"COMING SOON")+'</span><span class="jj-game-chip"><img src="'+(g.chip||g.image)+'" alt="'+g.name+' chip" width="200" height="200" loading="eager" fetchpriority="low" decoding="async"></span><span class="jj-art-caption">ORIGINAL GAME ART</span></div><div class="jj-game-info"><h3>'+g.name+'</h3><span class="jj-game-type">'+g.type+'</span><p class="jj-game-description">'+g.description+'</p><div class="jj-card-actions"><button class="jj-game-button" data-launch="'+g.id+'" '+(g.status==="live"?"":"disabled")+'>'+(g.status==="live"?"ENTER GAME":"COMING SOON")+'</button><button class="jj-icon-action" data-favorite="'+g.id+'" aria-label="Toggle favorite" aria-pressed="'+fav+'">'+(fav?"★":"☆")+'</button><button class="jj-icon-action '+(queue?"queued":"")+'" data-queue="'+g.id+'" aria-label="Toggle Bonus Hunt queue" aria-pressed="'+queue+'">✦</button></div></div></article>';
 }
 function renderCasino(){
  const order=["couch-lock","solos-stash","christmas-heist","bio-hazard-1000","snowball-blitz","midnight-blackjack"];
@@ -88,6 +88,7 @@ function renderCasino(){
  }
  if(featured)featured.innerHTML=picks.map((g,i)=>card(g,i)).join("");
  if(lobby)lobby.innerHTML=sorted.map((g,i)=>card(g,i+6)).join("");
+
  document.querySelectorAll("[data-featured-mode]").forEach(b=>{
   const active=b.dataset.featuredMode===featuredMode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
  });
@@ -105,7 +106,7 @@ function renderNav(){
 function renderMobileNav(){
  let bar=$("#jj-mobile-nav");
  if(!bar){bar=document.createElement("nav");bar.id="jj-mobile-nav";bar.setAttribute("aria-label","Main navigation");$("#jj-app")?.appendChild(bar);}
- const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"]];
+ const items=[["casino","lobby","LOBBY"],["cage","cage","CAGE"],["lounge","lounge","LOUNGE"],["recent-hits","hits","HITS"],["pitboss","activity","ACTIVITY"],["profile","profile","PROFILE"]];
  bar.innerHTML=items.map(([target,mark,label])=>'<button type="button" '+(target==="lounge"?'data-drawer="chat"':'data-section="'+target+'"')+' class="jj-mobile-tab '+(current===target?"active":"")+'" aria-label="'+(target==="lounge"?"Open lounge chat":label)+'" aria-expanded="'+(target==="lounge"?"false":"")+'" aria-current="'+(current===target?"page":"false")+'"><span class="jj-mobile-emblem emblem-'+mark+'" aria-hidden="true"></span><small>'+label+'</small></button>').join("");
 }
 function page(title,kicker,body){
@@ -278,23 +279,23 @@ function compactHomeFeatures(){
  const wagered=wallet?.getTotalWagered?.()||0,tiers=[{name:"SILVER",next:100000},{name:"GOLD",next:250000},{name:"PLATINUM",next:1000000},{name:"OBSIDIAN",next:Infinity}];
  let tier=tiers.findIndex(x=>wagered<x.next);if(tier<0)tier=tiers.length-1;
  const prior=tier?tiers[tier-1].next:0,goal=tiers[tier].next,progress=Number.isFinite(goal)?Math.max(0,Math.min(100,(wagered-prior)/(goal-prior)*100)):100;
- return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · LOCAL DEMO '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><div class="jj-compact-progress"><i style="width:'+progress.toFixed(1)+'%"></i></div><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
+ return '<section class="jj-compact-feature-row" aria-label="Lounge shortcuts"><article class="jj-compact-feature jj-compact-wallet"><span>YOUR JUICE JOINT WALLET</span><strong id="jj-compact-wallet-balance">'+money(wallet?.getBalance?.()||0)+'</strong><div><button type="button" data-section="cage">DEPOSIT / CAGE</button><button type="button" data-section="vault">VAULT</button><button type="button" data-section="pitboss">HISTORY</button></div></article><article class="jj-compact-feature"><span>VIP CLUB · LOCAL DEMO '+tiers[tier].name+'</span><strong>'+money(wagered)+' XP</strong><progress class="jj-compact-progress" aria-label="VIP progress" max="100" value="'+progress.toFixed(1)+'">'+progress.toFixed(1)+'%</progress><button type="button" data-section="vip">VIEW VIP →</button></article><article class="jj-compact-feature"><span>SPORTSBOOK</span><strong>THE SPORTS DESK</strong><p>Sportsbook preview · virtual credits only.</p><button type="button" data-section="sports">BET NOW →</button></article></section>';
 }
 function setDrawer(name,open){
  const mobile=window.matchMedia("(max-width:900px)").matches;
- const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),button=$('[data-drawer="'+name+'"]');
+ const el=$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel"),buttons=document.querySelectorAll('[data-drawer="'+name+'"]');
  if(!el)return;
  if(open){const other=$(name==="sidebar"?"#jj-chat-panel":"#jj-sidebar");other?.classList.remove("jj-drawer-open");other?.setAttribute("aria-hidden",String(mobile));if(other)other.inert=mobile;}
- el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(mobile&&!open));el.inert=mobile&&!open;if(button)button.setAttribute("aria-expanded",String(open));
+ el.classList.toggle("jj-drawer-open",open);el.setAttribute("aria-hidden",String(mobile&&!open));el.inert=mobile&&!open;buttons.forEach(button=>button.setAttribute("aria-expanded",String(open)));
  let backdrop=$("#jj-drawer-backdrop");
- if(!backdrop){backdrop=document.createElement("button");backdrop.type="button";backdrop.id="jj-drawer-backdrop";backdrop.setAttribute("aria-label","Close navigation panel");backdrop.hidden=true;backdrop.addEventListener("click",()=>{setDrawer("sidebar",false);setDrawer("chat",false);});document.body.appendChild(backdrop);}
+ if(!backdrop){backdrop=document.createElement("div");backdrop.id="jj-drawer-backdrop";backdrop.setAttribute("aria-hidden","true");backdrop.hidden=true;backdrop.addEventListener("click",()=>{setDrawer("sidebar",false);setDrawer("chat",false);});document.body.appendChild(backdrop);}
  const anyOpen=mobile&&!!document.querySelector("#jj-sidebar.jj-drawer-open,#jj-chat-panel.jj-drawer-open");backdrop.hidden=!anyOpen;
 }
 function navigate(target){
  setDrawer("sidebar",false);setDrawer("chat",false);
  current=target;renderNav();
  if(target==="casino"){
-  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><h1>WELCOME TO THE <em>MIDNIGHT LOUNGE</em></h1><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THREE SPOTS · ROTATING FLOOR PICKS</span><h1>FEATURED ON THE FLOOR</h1></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div class="jj-featured-modes" role="group" aria-label="Featured game selection"><button type="button" data-featured-mode="house" class="active" aria-pressed="true">HOUSE PICKS</button><button type="button" data-featured-mode="recent" aria-pressed="false">RECENTLY PLAYED</button><button type="button" data-featured-mode="newest" aria-pressed="false">NEWEST</button></div><div id="jj-featured-games" class="jj-featured-grid"></div></section><section class="jj-content-section jj-full-floor"><div class="jj-floor-heading"><div><span>THE COMPLETE COLLECTION</span><h2>EXPLORE THE CASINO</h2></div><span class="jj-floor-count">'+games.length+' GAMES</span></div><div id="jj-casino-lobby" class="jj-game-grid" aria-live="polite"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
+  const main=$("#jj-main");main.innerHTML='<section id="jj-lounge-banner" aria-label="Welcome to the Midnight Lounge"><h1 class="jj-hero-heading">THE MIDNIGHT LOUNGE</h1><div class="jj-hero-copy"><span class="jj-hero-eyebrow">✦ MYITCHELL’S JUICE JOINT PRESENTS</span><p>Your seat is waiting. Find your favorite games, settle in, and enjoy the floor.</p><div class="jj-hero-actions"><a class="jj-hero-cta" href="#jj-featured-games">EXPLORE THE FLOOR <b>→</b></a><button type="button" class="jj-hero-secondary" data-section="cage">VISIT THE CAGE</button></div></div><div class="jj-hero-stamp"><span>THE</span><strong>JOINT</strong><small>EST. 2026 · VIRTUAL CREDITS</small></div></section><section class="jj-lobby-tools" aria-label="Browse casino games"><div class="jj-lobby-search"><span>⌕</span><input id="jj-game-search" type="search" placeholder="Find a game on the floor..." aria-label="Find a game"></div><div class="jj-category-tabs"><button type="button" data-filter="All" class="active">ALL GAMES</button><button type="button" data-filter="Slots">SLOTS</button><button type="button" data-filter="Table Games">TABLE GAMES</button><button type="button" data-filter="Favorites">FAVORITES</button><button type="button" data-filter="Recently Played">RECENT</button></div></section><section class="jj-content-section jj-featured-floor"><div class="jj-floor-heading"><div><span>THREE SPOTS · ROTATING FLOOR PICKS</span><h2>FEATURED ON THE FLOOR</h2></div><button type="button" class="jj-view-all" data-view-all>SHOW ALL <b>→</b></button></div><div class="jj-featured-modes" role="group" aria-label="Featured game selection"><button type="button" data-featured-mode="house" class="active" aria-pressed="true">HOUSE PICKS</button><button type="button" data-featured-mode="recent" aria-pressed="false">RECENTLY PLAYED</button><button type="button" data-featured-mode="newest" aria-pressed="false">NEWEST</button></div><div id="jj-featured-games" class="jj-featured-grid"></div></section><section class="jj-content-section jj-full-floor"><div class="jj-floor-heading"><div><span>THE COMPLETE COLLECTION</span><h2>EXPLORE THE CASINO</h2></div><span class="jj-floor-count">'+games.length+' GAMES</span></div><div id="jj-casino-lobby" class="jj-game-grid" aria-live="polite"></div></section>'+compactHomeFeatures()+'<section class="jj-lounge-signoff"><span>✦ THE MIDNIGHT LOUNGE</span><strong>GOOD TIMES. GREAT GAMES. YOUR JOINT.</strong><p>Virtual credits only · No cash value</p></section>';
   renderCasino();applyFilters();
  }else if(target==="vault")vaultPage();
  else if(target==="bonus-hunt")promotionsPage();
@@ -309,13 +310,7 @@ function navigate(target){
 }
 function bind(){
  document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);return;}
-  if((e.key==="Enter"||e.key===" ")&&e.target.matches(".jj-game-card[role='button'][data-launch]")){
-   e.preventDefault();const id=e.target.dataset.launch;
-   if(e.target.querySelector(".jj-game-button:disabled"))return;
-   store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));
-   document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));
-  }
+  if(e.key==="Escape"){setDrawer("sidebar",false);setDrawer("chat",false);}
  });
  document.addEventListener("click",e=>{
   const nav=e.target.closest("[data-section]");if(nav){e.preventDefault();navigate(nav.dataset.section);return;}
@@ -375,5 +370,6 @@ function applyFilters(){
  });
 }
 function start(){setDrawer("sidebar",false);setDrawer("chat",false);renderNav();navigate("casino");updateWallet();profileButton();bind();refreshServerHits();setInterval(()=>{if(document.visibilityState==="visible"&&(current==="casino"||current==="recent-hits"))refreshServerHits();},30000);console.log("MIDNIGHT LOUNGE PLATFORM SHELL READY");}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+if(document.querySelector("#jj-main")&&document.querySelector("#jj-header"))start();
+else document.addEventListener("DOMContentLoaded",start,{once:true});
 })();

@@ -1,12 +1,14 @@
 name: All playable games launch and spin QA
 on:
   push:
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: all-games-playability
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.sha }}
   cancel-in-progress: true
 jobs:
   playable-games:
@@ -21,10 +23,23 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Serve the pull-request build locally
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/juice-joint-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/juice-joint-http.log
+          exit 1
       - name: Launch and play every live game
         run: node tools/all-games-playability-check.cjs
         env:
-          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+          SITE_URL: http://127.0.0.1:4173/
+      - name: Verify 390px mobile layout, drawers and Solo cabinet
+        run: node tools/mobile-layout-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:4173/
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,21 +4,49 @@ const assert=require("node:assert/strict");
 const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const engine=read("js/bio-hazard-engine.js"),multi=read("js/multi-slot-demo.js"),couch=read("js/couch-lock-engine.js");
-const css=read("css/style.css"),index=read("index.html");
+const css=read("css/style.css"),index=read("index.html"),responsiveShell=read("css/lounge-responsive-chat-brand-pass.css");
 assert.ok(app.includes("CREATE ACCOUNT")&&app.includes("SIGN IN")&&app.includes("jj-profile-form"),"shared Gamer Tag account form must support registration and sign-in");
 assert.ok(!app.includes('#jj-profile-save").onclick'),"profile save must have one submit handler");
-for(const id of ["couch-lock","solos-stash","christmas-heist","bio-hazard","snowball-blitz","midnight-blackjack"]){
-  assert.ok(fs.existsSync("assets/chips/"+id+".svg"),"missing dedicated lobby chip: "+id);
-  assert.ok(games.includes("assets/chips/"+id+".svg"),"game registry must use dedicated chip: "+id);
-  if(id==="couch-lock")assert.ok(games.includes("assets/chips/couch-lock.svg?v=dog3"),"Couch Lock lobby must bypass the old clover-chip cache");
+assert.ok(index.includes('id="jj-lounge-banner"')&&index.includes('Enter the Casino'),"initial HTML must contain the lobby hero shell");
+assert.ok(app.includes('<h1 class="jj-hero-heading">THE MIDNIGHT LOUNGE</h1>')&&app.includes('<h2>FEATURED ON THE FLOOR</h2>'),"the rendered lobby must contain a visible semantic hero heading and correctly nested featured heading");
+assert.ok(app.includes('renderNav();navigate("casino");'),"startup must use the single-pass casino render path");
+const rasterGameArt=[
+  ["couch-lock","assets/lobby/couch-lock.webp"],
+  ["solos-stash","assets/lobby/solos-stash.webp"],
+  ["christmas-heist","assets/lobby/christmas-heist.webp"],
+  ["bio-hazard-1000","assets/lobby/bio-hazard.webp"],
+  ["snowball-blitz","assets/lobby/snowball-blitz.webp"],
+  ["midnight-blackjack","assets/lobby/midnight-blackjack.webp"]
+];
+for(const [id,path] of rasterGameArt){
+  assert.ok(fs.existsSync(path),"missing raster lobby artwork for "+id+": "+path);
+  assert.ok(games.includes(path),"game registry must use raster artwork for "+id);
 }
-assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
+assert.ok(fs.existsSync("assets/lobby/brand-logo.webp")&&index.includes("assets/lobby/brand-logo.webp"),"header must use the compact raster brand logo");
+assert.ok(fs.existsSync("assets/optimized/luxury-casino-icon-grid.webp")&&fs.existsSync("assets/optimized/opulent-gold-and-purple-casino-icons.webp"),"raster emblem atlases must remain available for lounge navigation");
+assert.ok(fs.existsSync("assets/lobby/juice-joint-favicon.webp")&&index.includes('rel="icon" type="image/webp"'),"page must use the generated raster favicon and avoid the missing default icon request");
+const rasterChipArt=[
+  ["couch-lock","assets/lobby/chips/couch-lock.webp"],
+  ["solos-stash","assets/lobby/chips/solos-stash.webp"],
+  ["christmas-heist","assets/lobby/chips/christmas-heist.webp"],
+  ["bio-hazard-1000","assets/lobby/chips/bio-hazard.webp"],
+  ["snowball-blitz","assets/lobby/chips/snowball-blitz.webp"],
+  ["midnight-blackjack","assets/lobby/chips/midnight-blackjack.webp"]
+];
+for(const [id,path] of rasterChipArt){
+  assert.ok(fs.existsSync(path),"missing dedicated raster chip emblem for "+id+": "+path);
+  assert.ok(games.includes(path),"game registry must use its dedicated raster chip emblem for "+id);
+}
+const registryImages=[...games.matchAll(/image:\s*"([^"]+)"/g)].map(match=>match[1].split("?")[0]);
+assert.equal(registryImages.length,6,"the six-game registry must declare exactly six lobby hero images");
+assert.ok(registryImages.every(path=>/\.webp$/i.test(path)),"all six main lobby hero images must be raster WebP; no SVG artwork is allowed");
+assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 4×2 raster atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
 assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
 assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
 assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
-assert.ok(css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard CSS must use the original raster art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
@@ -88,22 +116,19 @@ assert.ok(read("js/app.js").includes("jj-cage-open-vault")&&!read("js/navigation
 assert.ok(css.includes("jj-vip-track")||read("css/style.css").includes("jj-vip-track"),"VIP progress track styles must exist");
 assert.ok(read("js/app.js").includes("THREE SPOTS · ROTATING FLOOR PICKS")&&read("js/app.js").includes("id=\"jj-casino-lobby\"")&&read("js/app.js").includes("jj-full-floor"),"home must show three rotating featured picks plus the complete six-game casino lobby");
 assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop featured lobby must use a balanced three-column grid");
-assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
-assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("couch-lock-cabinet.png"),"Couch Lock must use the supplied cabinet art as the responsive game surround");
+assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock"),"Couch Lock cabinet header must not inject a separate lobby chip into the game header");
+assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("assets/optimized/neon-couch-lock-lounge.webp"),"Couch Lock must use the supplied local raster cabinet artwork as the responsive game surround");
 assert.ok(css.includes(".jj-couch-cabinet-art")&&css.includes("object-fit:cover"),"Couch Lock must use its supplied cabinet art responsively without stretching on mobile");
 
-const cabinetArtwork=read("assets/games/couch-lock.svg");
-const dogStart=cabinetArtwork.indexOf('<symbol id="dog" viewBox="0 0 220 240">');
-const dogEnd=cabinetArtwork.indexOf("</symbol>",dogStart)+9;
-const originalDog=dogStart>=0&&dogEnd>dogStart?cabinetArtwork.slice(dogStart,dogEnd):"";
-assert.ok(originalDog,"original crowned dog must exist in the approved Couch Lock cabinet artwork");
-assert.ok(read("assets/mascots/couch-lock-bulldog.svg").includes(originalDog),"cabinet mascot must reuse the original crowned dog artwork, not a redraw");
-assert.ok(read("assets/chips/couch-lock.svg").includes(originalDog),"lobby chip must reuse the exact same crowned dog artwork as the cabinet");
-assert.ok(!multi.includes('assets/chips/couch-lock.svg?v=dog3'),"Couch Lock game header must not render the SVG dog medallion");
+assert.ok(fs.existsSync("assets/symbols/couch-lock-real-art.webp"),"Couch Lock must use its raster symbol atlas");
+assert.ok(fs.existsSync("assets/optimized/neon-couch-lock-lounge.webp"),"Couch Lock must use its optimized raster cabinet/lobby artwork");
+assert.ok(fs.existsSync("assets/games/solo-stash/cabinet.webp"),"Solo's Stash must use the extracted raster cabinet artwork");
+assert.ok(fs.existsSync("assets/games/solo-stash/symbols/wild.webp"),"Solo's Stash must use its extracted individual raster symbols");
+assert.ok(multi.includes('symbolPath:"assets/games/solo-stash/symbols/"')&&multi.includes("jj-multi-symbol-image"),"Solo's Stash must render its individual raster symbols rather than a missing atlas");
+assert.ok(css.includes(".jj-multi-symbol-image"),"raster slot symbols must have responsive cabinet styling");
 
-
-assert.ok(app.includes("WELCOME TO THE <em>MIDNIGHT LOUNGE</em>")&&app.includes("jj-category-tabs")&&app.includes('data-filter="Recently Played"'),"home lobby must restore its branded welcome hero and game discovery filters");
-assert.ok(css.includes("assets/lounge/midnight-lounge-hero.svg")&&css.includes(".jj-hero-stamp")&&css.includes(".jj-compact-wallet")&&css.includes("background:linear-gradient(145deg,#203b2d,#14241c)"),"lobby must use the approved lounge hero art, rich cards and green wallet treatment");
+assert.ok(app.includes('class="jj-hero-heading"')&&app.includes("jj-category-tabs")&&app.includes('data-filter="Recently Played"'),"home lobby must render its semantic lounge heading and game discovery filters");
+assert.ok(css.includes("assets/optimized/moody-luxurious-speakeasy-lounge.webp")&&css.includes(".jj-hero-stamp")&&css.includes(".jj-compact-wallet")&&css.includes("background:linear-gradient(145deg,#203b2d,#14241c)"),"lobby must use the approved lounge hero art, rich cards and green wallet treatment");
 assert.ok(css.includes("#jj-mobile-nav{position:fixed!important")&&css.includes("bottom:0;display:flex!important")&&css.includes("#jj-top-nav{display:flex!important"),"desktop top navigation and persistent mobile bottom navigation must be visible");
 assert.ok(css.includes("#jj-featured-games{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important")&&css.includes("#jj-featured-games .jj-game-info{display:flex!important"),"game cards must show artwork, title, details and actions instead of tiny cropped squares");
 
@@ -111,7 +136,7 @@ assert.ok(app.includes("accountRegister")&&app.includes("accountLogin")&&read("j
 assert.ok(read("backend/worker.js").includes("/events/code/claim")&&read("backend/worker.js").includes("/events/rain/claim")&&read("backend/worker.js").includes("/events/bounty/award"),"server-side stream event claims and awards must exist");
 console.log("Site smoke checks passed: shared profile, game chips, Bio Hazard atlas/bonus, Couch Lock math, animation, audio, controls, cabinet routing, and reel motion.");
 
-assert.ok(index.includes("myitchell-s-juice-joint-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"optimized lounge logo, welcome artwork and casino hero CTA must remain wired");
+assert.ok(index.includes("assets/lobby/brand-logo.webp")&&index.includes("welcome-to-the-juice-joint.webp")&&app.includes('id="jj-lounge-banner"')&&app.includes('class="jj-hero-cta"')&&app.includes("EXPLORE THE FLOOR"),"compact raster lounge logo, welcome artwork and casino hero CTA must remain wired");
 const shellCss=read("css/lounge-reference-correction.css");
 assert.ok(shellCss.includes("moody-luxurious-speakeasy-lounge.webp")&&shellCss.includes("welcome-to-the-juice-joint.webp")&&!shellCss.includes("midnight-juice-joint-casino-lounge"),"optimized speakeasy photo is the page environment; replica screenshot is reference-only");
 assert.ok(shellCss.includes("#jj-footer")&&shellCss.includes("#jj-main{background:transparent"),"footer and main must preserve one continuous lounge environment");
@@ -252,13 +277,32 @@ assert.ok(pitbossProof.includes("actual === expected")&&pitbossProof.includes("V
 assert.ok(pitbossApp.includes("separate server seed panel above can verify seed commitments")&&pitbossApp.includes("not generated or settled by that server proof"),"PitBoss must distinguish local demo session stats from server seed proof and settlement");
 console.log("PitBoss proof checks passed: authenticated HMAC test vector, nonce visibility, seed reveal verification and explicit non-settlement disclosure.");
 
-assert.ok(index.includes("css/stake-inspired-lobby-lock.css?v=20261222-layoutlock1"),"approved Stake-inspired lounge layout lock must load after all legacy styles");
+assert.ok(!index.includes("stake-inspired-lobby-lock.css"),"superseded standalone floor layout stylesheet must stay removed");
+assert.ok(responsiveShell.includes("@media (min-width:901px) and (max-width:1050px)")&&responsiveShell.includes("grid-template-columns:200px minmax(360px,1fr) 260px!important"),"tablet landscape must preserve readable 200px navigation and 260px chat rails");
+assert.ok(!css.includes("grid-template-columns:170px minmax(0,1fr);grid-template-rows:68px 1fr"),"obsolete 170px two-column tablet shell must not return");
 const block1Css=read("css/lounge-block1-responsive-type.css");
-assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261222-block1"),"Block 1 responsive repair must load after every existing stylesheet");
+assert.ok(index.includes("css/lounge-block1-responsive-type.css?v=20261223-floor-grid-consolidated1"),"consolidated responsive floor stylesheet must load in the original cascade position");
 assert.ok(block1Css.includes("flex-direction:row!important")&&block1Css.includes("width:100vw!important")&&block1Css.includes("height:74px!important"),"mobile and tablet emblem navigation must stay in one fixed horizontal row");
 assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!important")&&block1Css.includes("nth-child(3)"),"featured and full game grids must use two columns on compact screens with a centered third feature");
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
-const layoutLock=read("css/stake-inspired-lobby-lock.css");
-assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
-assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
-assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+assert.ok(block1Css.includes("#jj-featured-games{")&&block1Css.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
+assert.ok(block1Css.includes("#jj-casino-lobby{")&&block1Css.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
+assert.ok(block1Css.includes("@media(max-width:900px)")&&block1Css.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+
+function collectSourceFiles(dir){
+  return fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>{
+    if(entry.name==="node_modules"||entry.name===".git"||entry.name==="dist")return [];
+    const path=require("node:path").join(dir,entry.name);
+    if(entry.isDirectory())return collectSourceFiles(path);
+    return /\.(?:html|css|js|mjs|cjs)$/i.test(entry.name)?[path]:[];
+  });
+}
+const cssFiles=fs.readdirSync("css").filter(name=>name.endsWith(".css"));
+for(const name of cssFiles)assert.ok(!read(require("node:path").join("css",name)).includes("\\n"),"literal escaped newline remains in CSS: "+name);
+const svgPath=[".","s","v","g"].join(""),svgTag="<"+"svg",svgMime=["image/","svg","+xml"].join("");
+const sourceFiles=collectSourceFiles(".");
+for(const path of sourceFiles){
+  const source=read(path).toLowerCase();
+  assert.ok(!source.includes(svgPath)&&!source.includes(svgTag)&&!source.includes(svgMime),"SVG reference or inline SVG remains in "+path);
+}
+console.log("Raster-only source check passed across "+sourceFiles.length+" HTML/CSS/JS source files.");

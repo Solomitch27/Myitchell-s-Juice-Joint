@@ -2,7 +2,7 @@ name: Project integrity
 
 on:
   push:
-    branches: [main]
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
   pull_request:
     branches: [main]
 
@@ -35,19 +35,70 @@ jobs:
         run: node --test tools/bio-hazard-engine.test.js
       - name: Simulate Couch Lock math distribution
         run: node tools/couch-lock-rtp-audit.js 1000000
+      - name: Simulate Snowball Blitz RTP distribution
+        run: node tools/snowball-blitz-rtp-simulation.cjs
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
-      - name: Validate all SVG artwork
+      - name: Enforce raster-only runtime art and raster lobby heroes
         run: |
           python3 - <<'PY'
+          import re
+          import subprocess
           from pathlib import Path
-          from xml.etree import ElementTree
-          files = list(Path("assets").rglob("*.svg"))
-          for file in files:
-              ElementTree.parse(file)
-          print(f"Validated {len(files)} SVG assets.")
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          svg_masters = [path for path in tracked if path.lower().endswith(".svg")]
+          if svg_masters:
+              raise SystemExit("SVG files are prohibited; rasterize or remove these assets:\\n" + "\\n".join(svg_masters))
+
+          app_extensions = {".html", ".js", ".mjs", ".cjs", ".css"}
+          app_files = [
+              path for path in tracked
+              if (path == "index.html" or path.startswith(("js/", "css/", "backend/")))
+              and Path(path).suffix.lower() in app_extensions
+          ]
+          markers = (".svg", "<svg", "image/svg+xml", "data:image/svg")
+          references = []
+          for path in app_files:
+              source = Path(path).read_text(encoding="utf-8", errors="ignore").lower()
+              found = [marker for marker in markers if marker in source]
+              if found:
+                  references.append(f"{path}: {', '.join(found)}")
+          if references:
+              raise SystemExit("SVG markup or references remain in app source:\n" + "\n".join(references))
+
+          source = Path("js/games.js").read_text()
+          heroes = re.findall(r'image:\s*"([^"]+)"', source)
+          if len(heroes) != 6:
+              raise SystemExit(f"Expected six lobby hero images, found {len(heroes)}")
+          for url in heroes:
+              asset = url.split("?", 1)[0]
+              if not asset.lower().endswith(".webp"):
+                  raise SystemExit(f"Lobby hero must be raster WebP, got: {url}")
+              if not Path(asset).is_file():
+                  raise SystemExit(f"Missing lobby hero asset: {asset}")
+          print(f"Zero-SVG policy passed: {len(svg_masters)} SVG files and {len(references)} active source references.")
+          print("All six main lobby heroes are present raster WebP assets.")
           PY
+      - name: Enforce locally hosted runtime artwork
+        run: node tools/runtime-asset-audit.cjs
+      - name: Upload runtime artwork audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-asset-audit-${{ github.sha }}
+          path: artifacts/runtime-asset-audit.json
+          retention-days: 14
+      - name: Audit stylesheet cascade and duplicate selectors
+        run: node tools/css-cascade-audit.cjs
+      - name: Upload CSS cascade audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-cascade-audit-${{ github.sha }}
+          path: artifacts/css-cascade-audit.json
+          retention-days: 14
       - name: Compile RTP reference simulator
         run: g++ -O2 -std=c++17 -Wall -Wextra -pedantic tools/bio-hazard-rtp-audit.cpp -o /tmp/bio-hazard-audit
       - name: Run simulator smoke test
-        run: /tmp/bio-hazard-audit 10000000 200000 5.9055 23.725 33.30
+        run: /tmp/bio-hazard-audit 10000000 200000 6.00 24.10 34.80

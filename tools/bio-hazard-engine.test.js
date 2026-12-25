@@ -6,7 +6,20 @@ test("Bio Hazard remains a 6x5 scatter-pays game with 8-symbol wins", () => {
   assert.equal(Engine.CONFIG.cols, 6);
   assert.equal(Engine.CONFIG.rows, 5);
   assert.equal(Engine.CONFIG.minMatch, 8);
-  assert.equal(Engine.CONFIG.maxWin, 15000);
+  assert.equal(Engine.CONFIG.maxWin, 10000);
+});
+
+test("natural RTP aggregation uses the capped paid-round return", () => {
+  const previousCap = Engine.CONFIG.maxWin;
+  Engine.CONFIG.maxWin = 0.01;
+  try {
+    const result = Engine.simulate({ spins: 100, seed: 20261220 });
+    assert.ok(result.totalReturn <= result.spins * previousCap + 1e-9);
+    assert.ok(result.maxWin <= previousCap);
+    assert.equal(result.rtp, result.totalReturn / result.wagered);
+  } finally {
+    Engine.CONFIG.maxWin = previousCap;
+  }
 });
 
 test("free-spin multipliers accumulate and apply to the current and later wins", () => {
@@ -38,7 +51,7 @@ test("each new free-spin feature starts with a fresh sticky multiplier", () => {
 });
 
 test("seeded free-spin rounds expose their sticky multiplier accounting", () => {
-  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 15000, 1);
+  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 10000, 1);
   assert.equal(result.spinsPlayed >= 15, true);
   assert.equal(Number.isFinite(result.payout), true);
   assert.equal(Number.isFinite(result.stickyMultiplier), true);
@@ -51,7 +64,7 @@ test("100x and 250x bonus buys use proportionate scaling and disclose the correc
   const breach = Engine.simulateBonusBuy({ features: 100, seed: 20261223, costMultiplier: 250 });
   assert.equal(standard.wagered, 10000);
   assert.equal(breach.wagered, 25000);
-  assert.equal(breach.scale, standard.scale * 2.8);
+  assert.equal(breach.scale, standard.scale * 2.84);
   assert.equal(breach.rtp, breach.returned / breach.wagered);
   assert.equal(Number.isFinite(breach.rtp), true);
 });

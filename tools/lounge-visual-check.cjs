@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 const site = process.env.SITE_URL || "https://solomitch27.github.io/Myitchell-s-Juice-Joint/";
 fs.mkdirSync("artifacts", { recursive: true });
-const report = { site, checks: [], errors: [] };
+const report = { site, checks: [], references: [], errors: [] };
 
 async function waitForBuild() {
   const source = fs.readFileSync("index.html", "utf8");
@@ -40,6 +40,20 @@ async function inspect(browser, name, viewport, mobile) {
   await page.goto(url.toString(), { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForSelector("#jj-featured-games .jj-game-card", { timeout: 30000 });
   await page.waitForFunction(() => document.querySelectorAll("#jj-featured-games .jj-game-card").length === 3);
+  // Force all catalog cards through lazy loading so the full-page render cannot hide valid artwork below the fold.
+  const catalogArt = await page.locator("#jj-casino-lobby .jj-game-card .jj-game-art>img").evaluateAll(async images => {
+    const results=[];
+    for (const img of images) {
+      img.loading="eager";
+      img.scrollIntoView({block:"center"});
+      try { await img.decode(); } catch {}
+      results.push({src:img.currentSrc||img.src,loaded:img.complete&&img.naturalWidth>0,width:img.naturalWidth});
+    }
+    return results;
+  });
+  const brokenCatalogArt=catalogArt.filter(img=>!img.loaded);
+  if (brokenCatalogArt.length) report.errors.push(name+": "+brokenCatalogArt.length+" of "+catalogArt.length+" catalog artwork images failed to load: "+JSON.stringify(brokenCatalogArt));
+  if (catalogArt.some(img=>!img.src || new URL(img.src,site).origin!==new URL(site).origin)) report.errors.push(name+": all catalog artwork must load from local project assets.");
   // Compact layouts hide chat in a drawer; open it before testing its tabs.
   if (compact) {
     await page.locator('#jj-mobile-nav [data-drawer="chat"]').click();
@@ -88,6 +102,8 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.navEmblems.some(e=>e.width<38 || e.height<38 || !e.background.includes("luxury-casino-icon-grid.webp"))) report.errors.push(name + ": a mobile navigation emblem is clipped or missing its artwork.");
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
+  if (tabletLandscape && before.sidebar.rect.width < 195) report.errors.push(name + ": tablet-landscape navigation rail is too narrow ("+before.sidebar.rect.width+"px; minimum 195px).");
+  if (tabletLandscape && before.chat.rect.width < 255) report.errors.push(name + ": tablet-landscape chat rail is too narrow ("+before.chat.rect.width+"px; minimum 255px).");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
@@ -108,7 +124,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (compact && before.mobileNav.display !== "flex") report.errors.push(name + ": bottom navigation must render as a horizontal flex row, found "+before.mobileNav.display+".");
   if (compact && (before.mobileNav.rect.height < 64 || before.mobileNav.rect.height > 84 || Math.abs(before.mobileNav.rect.width-before.viewport.width)>2)) report.errors.push(name + ": bottom navigation must span the viewport in a compact 64–84px bar.");
   const navGeometry = await page.locator("#jj-mobile-nav .jj-mobile-tab").evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {x:r.x,width:r.width,y:r.y,height:r.height}}));
-  if (compact && (navGeometry.length!==5 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": five navigation emblems must occupy one left-to-right row.");
+  if (compact && (navGeometry.length!==6 || navGeometry.some((n,i)=>i>0 && n.x<=navGeometry[i-1].x))) report.errors.push(name + ": all six navigation destinations must occupy one left-to-right row.");
   if (compact && before.mobileNav.display === "none") report.errors.push(name + ": bottom navigation is hidden.");
   if (!compact && (before.sidebar.visibility === "hidden" || before.chat.visibility === "hidden")) report.errors.push(name + ": desktop side rails are hidden.");
   await page.screenshot({path:"artifacts/lounge-"+name+".png",fullPage:true});
@@ -141,6 +157,25 @@ async function inspect(browser, name, viewport, mobile) {
   await context.close();
 }
 
+async function captureStakeReference(browser){
+  for(const viewport of [{name:"desktop-1440",width:1440,height:900},{name:"mobile-390",width:390,height:844}]){
+    const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1,isMobile:viewport.width<600,hasTouch:viewport.width<600});
+    const page=await context.newPage();
+    const pageErrors=[];
+    page.on("pageerror",error=>pageErrors.push(error.message));
+    try{
+      const response=await page.goto("https://stake.com/",{waitUntil:"domcontentloaded",timeout:45000});
+      await page.waitForTimeout(5000);
+      await page.screenshot({path:"artifacts/stake-reference-"+viewport.name+".png",fullPage:false});
+      report.references.push({site:"https://stake.com/",viewport:{width:viewport.width,height:viewport.height},status:"captured",httpStatus:response?.status()??null,title:await page.title(),finalUrl:page.url(),pageErrors});
+    }catch(error){
+      report.references.push({site:"https://stake.com/",viewport:{width:viewport.width,height:viewport.height},status:"unavailable",error:error.message,pageErrors});
+    }finally{
+      await context.close();
+    }
+  }
+}
+
 (async()=>{
   await waitForBuild();
   const browser=await chromium.launch({headless:true});
@@ -152,6 +187,7 @@ async function inspect(browser, name, viewport, mobile) {
     await inspect(browser,"laptop-1280",{width:1280,height:800},false);
     await inspect(browser,"desktop-1440",{width:1440,height:900},false);
     await inspect(browser,"wide-1920",{width:1920,height:1080},false);
+    await captureStakeReference(browser);
   } finally { await browser.close(); }
   fs.writeFileSync("artifacts/lounge-visual-report.json",JSON.stringify(report,null,2));
   console.log(JSON.stringify({site:report.site,checks:report.checks.map(x=>({device:x.device,viewport:x.metrics.viewport,columns:x.metrics.cardColumns,cards:x.metrics.cards,filteredCards:x.filteredCards,emptyMessage:x.emptyMessage})),errors:report.errors},null,2));

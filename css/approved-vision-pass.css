@@ -9,7 +9,10 @@ body{background-color:#080709;background-image:linear-gradient(90deg,rgba(5,5,6,
 #jj-sidebar{top:86px!important;height:calc(100vh - 86px)!important;padding-top:26px!important}
 #jj-main{padding:14px clamp(14px,1.15vw,22px) 34px!important}
 #jj-lounge-banner{height:clamp(310px,23vw,390px)!important;max-height:390px!important;min-height:310px!important;margin-bottom:18px!important;border-radius:4px!important;background-position:center 48%!important}
-#jj-lounge-banner .jj-hero-copy{position:absolute!important;left:24px!important;bottom:18px!important;z-index:3!important;max-width:none!important}\n#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy h1,#jj-lounge-banner .jj-hero-copy p{display:none!important}\n#jj-lounge-banner .jj-hero-stamp{display:none!important}\n#jj-lounge-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,4,6,.08),transparent 68%);pointer-events:none}
+#jj-lounge-banner .jj-hero-copy{position:absolute!important;left:24px!important;bottom:18px!important;z-index:3!important;max-width:none!important}
+#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy h1,#jj-lounge-banner .jj-hero-copy p{display:none!important}
+#jj-lounge-banner .jj-hero-stamp{display:none!important}
+#jj-lounge-banner:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(5,4,6,.08),transparent 68%);pointer-events:none}
 #jj-featured-games{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}
 #jj-featured-games .jj-game-art{aspect-ratio:1.05/1!important;background:#0a080b!important}
 #jj-featured-games .jj-game-art>img{object-fit:cover!important;object-position:center!important}
@@ -20,12 +23,10 @@ body{background-color:#080709;background-image:linear-gradient(90deg,rgba(5,5,6,
 .jj-compact-feature-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .jj-compact-feature{min-height:150px;background-size:cover!important;background-position:center!important}
 .jj-compact-wallet{background:linear-gradient(110deg,rgba(12,34,23,.96),rgba(16,24,19,.76)),url("../assets/optimized/moody-luxurious-speakeasy-lounge.webp") center/cover!important}
-.jj-compact-feature:nth-child(2){background:linear-gradient(110deg,rgba(21,15,19,.88),rgba(21,15,19,.58)),url("../assets/optimized/myitchell-s-juice-joint-logo.webp") center/cover!important}
+.jj-compact-feature:nth-child(2){background:linear-gradient(110deg,rgba(21,15,19,.88),rgba(21,15,19,.58)),url("../assets/lobby/brand-logo.webp") center/cover!important}
 .jj-compact-feature:nth-child(3){background:linear-gradient(110deg,rgba(15,13,15,.88),rgba(15,13,15,.54)),url("../assets/optimized/welcome-to-the-juice-joint.webp") center/cover!important}
 #jj-footer{background:rgba(7,6,8,.9)!important}
 @media(max-width:1200px) and (min-width:761px){
- #jj-app{grid-template-columns:190px minmax(0,1fr)!important}
- #jj-chat-panel{display:none!important}
  #jj-header .jj-brand{flex-basis:250px;max-width:250px}
  #jj-header .jj-brand img{max-width:250px}
  #jj-featured-games{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -124,7 +125,8 @@ body{
 #jj-compact-feature-row .jj-compact-feature{background-color:rgba(17,13,16,.86)!important;background-image:linear-gradient(135deg,rgba(18,14,17,.82),rgba(8,7,9,.88))!important}
 #jj-compact-feature-row .jj-compact-wallet{background-image:linear-gradient(110deg,rgba(10,30,20,.88),rgba(12,18,15,.76))!important}
 #jj-lounge-banner{background-image:linear-gradient(90deg,rgba(5,4,6,.10),rgba(5,4,6,.03)),url("../assets/optimized/welcome-to-the-juice-joint.webp")!important;background-size:cover!important;background-position:center 48%!important}
-#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy h1,#jj-lounge-banner .jj-hero-copy>p{display:none!important}
+#jj-lounge-banner .jj-hero-eyebrow,#jj-lounge-banner .jj-hero-copy>p{display:none!important}
+#jj-lounge-banner .jj-hero-copy h1{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 #jj-lounge-banner .jj-hero-copy{left:24px!important;bottom:18px!important}
 #jj-featured-games .jj-game-art>img{object-fit:contain!important;object-position:center!important;background:rgba(5,4,6,.3)!important}
 @media(max-width:760px){
