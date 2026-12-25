@@ -395,6 +395,14 @@
     target.classList.add("show");
   }
   function caseClearMessage() { $("caseAlert").classList.remove("show"); }
+  function filterCaseList() {
+    const query=$("caseSearch").value.trim().toLowerCase();
+    for(const button of $("caseList").querySelectorAll(".case-list-item"))button.hidden=!!query&&!button.textContent.toLowerCase().includes(query);
+  }
+  function filterCaseItems() {
+    const query=$("caseItemSearch").value.trim().toLowerCase();
+    for(const card of $("caseItems").querySelectorAll(".case-item-card"))card.hidden=!!query&&!card.textContent.toLowerCase().includes(query);
+  }
   async function loadCaseBoard() {
     const [caseResult, fileResult] = await Promise.all([api("/api/cases"), api("/api/files")]);
     caseFiles = fileResult.files || [];
@@ -413,6 +421,7 @@
       button.addEventListener("click",async()=>{activeCaseId=item.id;await loadCaseBoard();});
       list.append(button);
     }
+    filterCaseList();
     if (!activeCaseId) {
       activeCaseData = null;
       $("caseDetail").hidden = true;
@@ -490,6 +499,7 @@
       }
       target.append(card);
     }
+    filterCaseItems();
     const from=$("caseLinkFrom"),to=$("caseLinkTo");
     for(const select of [from,to]){select.replaceChildren();for(const item of items){const option=document.createElement("option");option.value=item.id;option.textContent=item.title;select.append(option);}}
     if(items.length>1)to.value=items[1].id;
@@ -643,6 +653,8 @@
   });
   $("warMemoryCancel").addEventListener("click", resetMemoryForm);
   document.querySelector('[data-view="cases"]')?.addEventListener("click",()=>{if(token)loadCaseBoard().catch(error=>caseMessage(error.message));});
+  $("caseSearch").addEventListener("input",filterCaseList);
+  $("caseItemSearch").addEventListener("input",filterCaseItems);
   $("caseCreateForm").addEventListener("submit",createCase);
   $("caseItemForm").addEventListener("submit",addCaseItem);
   $("caseEvidenceUpload").addEventListener("click",uploadCaseEvidence);
