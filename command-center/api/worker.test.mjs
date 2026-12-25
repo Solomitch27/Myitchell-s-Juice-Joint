@@ -176,6 +176,34 @@ test("Gemini adapter translates Forge tools to function declarations and returns
   }
 });
 
+
+test("provider selection rejects missing credentials and enforces monthly token budgets", async () => {
+  const runtime = env();
+  const unavailable = await worker.fetch(request("/api/ai/routing/sentinel", {
+    method: "PATCH", headers: ownerHeaders,
+    body: JSON.stringify({ provider: "gemini", model: "gemini-4-hydrogen", monthly_token_limit: 0 })
+  }), runtime);
+  assert.equal(unavailable.status, 409);
+  runtime.ANTHROPIC_API_KEY = "anthropic-test-key";
+  runtime.CC_DB.aiRouting.set("architect", { agent_id: "architect", provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 20 });
+  runtime.CC_DB.aiUsage.push({ agent_id: "architect", provider: "anthropic", model: "claude-sonnet-5-6", input_tokens: 15, output_tokens: 10 });
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("Provider should not be called after budget exhaustion."); };
+  try {
+    const response = await worker.fetch(request("/api/tasks", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ agent_id: "architect", title: "Budget test", details: "This must be blocked." })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 503);
+    assert.match(body.error, /monthly token budget reached/i);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
