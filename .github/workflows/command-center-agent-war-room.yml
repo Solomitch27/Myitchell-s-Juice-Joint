@@ -123,23 +123,23 @@ jobs:
                 const body=route.request().postDataJSON(), item={id:'case-'+nextCaseId++,title:body.title,summary:body.summary,status:'active',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
                 cases.unshift(item); return route.fulfill(api({ok:true,case:item},201));
               }
-              const caseMatch=url.pathname.match(/^\/api\\/cases\\/([^/]+)$/);
+              const caseMatch=url.pathname.match(/^\/api\/cases\/([^/]+)$/);
               if (caseMatch && method === 'GET') {
                 const item=cases.find(x=>x.id===caseMatch[1]); if(!item)return route.fulfill(api({error:'Missing case'},404));
                 const items=caseItems.filter(x=>x.case_id===item.id);
                 return route.fulfill(api({case:item,items,links:caseLinks.filter(x=>x.case_id===item.id),attachments:caseAttachments.filter(x=>items.some(i=>i.id===x.item_id))}));
               }
               if (caseMatch && method === 'PATCH') { const item=cases.find(x=>x.id===caseMatch[1]);Object.assign(item||{},route.request().postDataJSON());return route.fulfill(api({ok:true})); }
-              const caseItemsMatch=url.pathname.match(/^\/api\\/cases\\/([^/]+)\\/items$/);
+              const caseItemsMatch=url.pathname.match(/^\/api\/cases\/([^/]+)\/items$/);
               if(caseItemsMatch && method==='POST') {
                 const body=route.request().postDataJSON(),item={id:'case-item-'+nextCaseItemId++,case_id:caseItemsMatch[1],item_type:body.item_type,title:body.title,body:body.body||'',source_url:body.source_url||'',source_title:body.source_title||'',status:body.status||'unverified',assigned_agent:body.assigned_agent||'',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
                 caseItems.unshift(item);return route.fulfill(api({ok:true,item},201));
               }
-              const caseItemMatch=url.pathname.match(/^\/api\\/case-items\\/([^/]+)$/);
+              const caseItemMatch=url.pathname.match(/^\/api\/case-items\/([^/]+)$/);
               if(caseItemMatch && method==='PATCH') {const item=caseItems.find(x=>x.id===caseItemMatch[1]);Object.assign(item||{},route.request().postDataJSON());return route.fulfill(api({ok:true}));}
-              const attachMatch=url.pathname.match(/^\/api\\/case-items\\/([^/]+)\\/files$/);
+              const attachMatch=url.pathname.match(/^\/api\/case-items\/([^/]+)\/files$/);
               if(attachMatch && method==='POST') {const body=route.request().postDataJSON(),file=projectFiles.find(x=>x.id===body.file_id);if(file)caseAttachments.push({id:'attachment-'+caseAttachments.length,item_id:attachMatch[1],file_id:file.id,file_name:file.file_name,category:file.category,mime_type:file.mime_type,size_bytes:file.size_bytes,created_at:new Date().toISOString()});return route.fulfill(api({ok:true},201));}
-              const linkMatch=url.pathname.match(/^\/api\\/cases\\/([^/]+)\\/links$/);
+              const linkMatch=url.pathname.match(/^\/api\/cases\/([^/]+)\/links$/);
               if(linkMatch && method==='POST') {const body=route.request().postDataJSON();caseLinks.push({id:'link-'+caseLinks.length,case_id:linkMatch[1],from_item_id:body.from_item_id,to_item_id:body.to_item_id,relationship:body.relationship,created_at:new Date().toISOString()});return route.fulfill(api({ok:true},201));}
               if (url.pathname === '/api/session') return route.fulfill(api({ok:true,agents:[{id:'architect'},{id:'builder'},{id:'sentinel'}]}));
               if (url.pathname === '/api/war-room/messages') return route.fulfill(api({messages:warMessages}));
