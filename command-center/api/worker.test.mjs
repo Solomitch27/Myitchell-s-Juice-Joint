@@ -280,8 +280,9 @@ test("Forge Browser refuses a concurrent lock and a nearly exhausted daily time 
     /daily 60-second browser-time budget/
   );
   assert.equal(budgetLaunches, 0);
-  assert.equal(budgetRuntime.CC_DB.browserRuns.length, 1);
-  assert.equal(budgetRuntime.CC_DB.browserLock, null);
+  assert.equal(budgetRuntime.CC_DB.browserRuns.length, 2, "the blocked attempt is audited without launching a browser");
+  assert.equal(budgetRuntime.CC_DB.browserRuns[1].status, "failed");
+  assert.equal(budgetRuntime.CC_DB.browserLock, null, "pre-launch quota failures must release the global lock");
 });
 
 test("Forge Browser refuses an active account session and an acquisition cooldown", async () => {
