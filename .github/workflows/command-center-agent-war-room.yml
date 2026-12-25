@@ -253,6 +253,11 @@ jobs:
               await page.locator('#caseItems .case-item-controls button').first().click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('verified'));
               if (!(await page.locator('#caseItems a.case-source').count())) throw new Error('Case Board source citation did not render');
+              await page.locator('#caseDetailStatus').selectOption('paused');
+              await page.locator('#caseDetailsForm').locator('button[type="submit"]').click();
+              if (!(await page.locator('#caseItems .case-item-controls button').nth(1).isDisabled())) throw new Error('A paused investigation should block specialist dispatch');
+              await page.locator('#caseDetailStatus').selectOption('active');
+              await page.locator('#caseDetailsForm').locator('button[type="submit"]').click();
               page.once('dialog', dialog => dialog.accept());
               await page.locator('#caseItems .case-item-controls button').nth(1).click();
               await page.waitForFunction(() => document.querySelector('#warTasks')?.innerText.includes('Case: Compare updated lobby render'));
