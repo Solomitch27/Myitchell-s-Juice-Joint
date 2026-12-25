@@ -436,6 +436,8 @@
     $("caseEmpty").hidden = true;
     $("caseDetailTitle").textContent = data.case.title;
     $("caseDetailSummary").textContent = data.case.summary || "No investigation summary yet.";
+    $("caseDetailTitleInput").value = data.case.title;
+    $("caseDetailSummaryInput").value = data.case.summary || "";
     $("caseDetailStatus").value = data.case.status;
     $("caseDetailCount").textContent = (data.items?.length || 0)+" items · "+(data.links?.length || 0)+" links";
     $("caseEvidenceStatus").textContent = "Uploads will be attached to “"+data.case.title+"” and retained in the Shared Project Library.";
@@ -564,10 +566,11 @@
     }catch(error){$("caseEvidenceStatus").textContent="Uploaded "+uploaded+" file(s); attached "+attached+". "+error.message;caseMessage(error.message);await loadCaseBoard().catch(()=>{});}
     finally{button.disabled=false;}
   }
-  async function saveCaseDetails() {
+  async function saveCaseDetails(event) {
+    event?.preventDefault();
     if(!activeCaseId)return;
     const button=$("caseSaveDetails");button.disabled=true;
-    try{await api("/api/cases/"+activeCaseId,{method:"PATCH",body:JSON.stringify({status:$("caseDetailStatus").value})});await loadCaseBoard();await loadActivity();}
+    try{await api("/api/cases/"+activeCaseId,{method:"PATCH",body:JSON.stringify({title:$("caseDetailTitleInput").value.trim(),summary:$("caseDetailSummaryInput").value.trim(),status:$("caseDetailStatus").value})});await loadCaseBoard();await loadActivity();caseMessage("Investigation details saved.");}
     catch(error){caseMessage(error.message);}finally{button.disabled=false;}
   }
   async function connectCaseItems(event) {
@@ -667,7 +670,7 @@
   $("caseCreateForm").addEventListener("submit",createCase);
   $("caseItemForm").addEventListener("submit",addCaseItem);
   $("caseEvidenceUpload").addEventListener("click",uploadCaseEvidence);
-  $("caseSaveDetails").addEventListener("click",saveCaseDetails);
+  $("caseDetailsForm").addEventListener("submit",saveCaseDetails);
   $("caseLinkForm").addEventListener("submit",connectCaseItems);
   $("caseRefresh").addEventListener("click",()=>loadCaseBoard().catch(error=>caseMessage(error.message)));
   $("warConnect").addEventListener("click", connect);
