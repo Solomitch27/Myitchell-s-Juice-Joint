@@ -227,8 +227,8 @@
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
     if(cabinetFrame){
-      cabinetFrame.hidden=id!=="couch-lock"||!active.cabinet;
-      if(id==="couch-lock"&&active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
+      cabinetFrame.hidden=!active.cabinet;
+      if(active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
     }
 
     win.dataset.game=id;
