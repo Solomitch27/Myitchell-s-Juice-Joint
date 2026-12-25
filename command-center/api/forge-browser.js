@@ -154,9 +154,25 @@ export async function resolvePublicHostname(hostname, fetcher = fetch) {
   const answers = [];
   for (const type of ["A", "AAAA"]) {
     const endpoint = DNS_JSON + "?name=" + encodeURIComponent(hostname) + "&type=" + type;
-    const response = await fetcher(endpoint, { headers: { Accept: "application/dns-json" } });
+    let response;
+    try {
+      response = await fetcher(endpoint, {
+        method: "GET",
+        redirect: "error",
+        headers: { Accept: "application/dns-json" },
+        signal: AbortSignal.timeout(3000)
+      });
+    } catch {
+      throw new Error("The public DNS safety check timed out or attempted a redirect; browser access is blocked.");
+    }
     if (!response.ok) throw new Error("The public DNS safety check failed; browser access is blocked.");
-    const data = await response.json();
+    const contentType = String(response.headers?.get("content-type") || "").toLowerCase();
+    if (!contentType.includes("application/dns-json") && !contentType.includes("application/json")) {
+      throw new Error("The public DNS safety check returned an unexpected response; browser access is blocked.");
+    }
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("The public DNS safety check returned invalid data; browser access is blocked."); }
     if (data.Status !== 0) throw new Error("The target hostname did not resolve cleanly; browser access is blocked.");
     for (const answer of data.Answer || []) {
       if (answer.type === 1 || answer.type === 28) answers.push({ type: answer.type, address: answer.data });
