@@ -7,6 +7,11 @@ class MockStatement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.values = []; }
   bind(...values) { this.values = values; return this; }
   async first() {
+    if (this.sql.includes("SELECT COUNT(*) AS total FROM cc_case_items WHERE case_id=? AND id IN (?,?)")) {
+      const rows=[this.db.caseItems.get(this.values[1]),this.db.caseItems.get(this.values[2])].filter(row=>row&&row.case_id===this.values[0]);
+      return {total:rows.length};
+    }
+    if (this.sql.includes("FROM cc_cases WHERE id=?")) return this.db.cases.get(this.values[0]) || null;
     if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
     if (this.sql.includes("FROM cc_case_items WHERE id=?")) return this.db.caseItems.get(this.values[0]) || null;
@@ -22,6 +27,10 @@ class MockStatement {
     return null;
   }
   async all() {
+    if (this.sql.includes("FROM cc_cases c LEFT JOIN cc_case_items")) return {results:[...this.db.cases.values()].map(row=>({...row,item_count:[...this.db.caseItems.values()].filter(item=>item.case_id===row.id).length}))};
+    if (this.sql.includes("FROM cc_case_items WHERE case_id=?")) return {results:[...this.db.caseItems.values()].filter(row=>row.case_id===this.values[0]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))};
+    if (this.sql.includes("FROM cc_case_links WHERE case_id=?")) return {results:[...this.db.caseLinks.values()].filter(row=>row.case_id===this.values[0])};
+    if (this.sql.includes("FROM cc_case_item_files a JOIN cc_files")) return {results:[]};
     if (this.sql.includes("FROM cc_ai_routing")) return { results: [...this.db.aiRouting.values()] };
     if (this.sql.includes("FROM cc_ai_usage")) return { results: [] };
     if (this.sql.includes("FROM cc_memory")) return { results: [...this.db.memory.values()].sort((a,b) => Number(b.pinned)-Number(a.pinned) || String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, Number(this.values[0]) || 120) };
@@ -29,6 +38,13 @@ class MockStatement {
   }
   async run() {
     this.db.calls.push({ sql: this.sql, values: this.values });
+    const now=new Date().toISOString();
+    if (this.sql.startsWith("INSERT INTO cc_cases")) this.db.cases.set(this.values[0],{id:this.values[0],title:this.values[1],summary:this.values[2],status:"active",created_at:now,updated_at:now});
+    if (this.sql.startsWith("UPDATE cc_cases SET title=")) { const row=this.db.cases.get(this.values[3]); if(row)Object.assign(row,{title:this.values[0],summary:this.values[1],status:this.values[2],updated_at:now}); }
+    if (this.sql.startsWith("UPDATE cc_cases SET updated_at=")) { const row=this.db.cases.get(this.values[0]); if(row)row.updated_at=now; }
+    if (this.sql.startsWith("INSERT INTO cc_case_items")) this.db.caseItems.set(this.values[0],{id:this.values[0],case_id:this.values[1],item_type:this.values[2],title:this.values[3],body:this.values[4],source_url:this.values[5],source_title:this.values[6],status:this.values[7],assigned_agent:this.values[8],created_at:now,updated_at:now});
+    if (this.sql.startsWith("UPDATE cc_case_items SET")) { const row=this.db.caseItems.get(this.values[6]); if(row)Object.assign(row,{title:this.values[0],body:this.values[1],source_url:this.values[2],source_title:this.values[3],status:this.values[4],assigned_agent:this.values[5],updated_at:now}); }
+    if (this.sql.startsWith("INSERT INTO cc_case_links")) this.db.caseLinks.set(this.values[0],{id:this.values[0],case_id:this.values[1],from_item_id:this.values[2],to_item_id:this.values[3],relationship:this.values[4],created_at:now});
     if (this.sql.startsWith("INSERT INTO cc_rate_limits")) this.db.limits.set(this.values[0], { hits: 1, reset_at: this.values[1] });
     if (this.sql.startsWith("INSERT INTO cc_ai_routing")) this.db.aiRouting.set(this.values[0], { agent_id: this.values[0], provider: this.values[1], model: this.values[2], monthly_token_limit: this.values[3] });
     if (this.sql.startsWith("INSERT INTO cc_ai_usage")) this.db.aiUsage.push({ agent_id: this.values[0], provider: this.values[1], model: this.values[2], input_tokens: this.values[3], output_tokens: this.values[4] });
@@ -65,7 +81,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.memory = new Map(); this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; this.caseItems = new Map(); this.caseAttachments = new Map(); }
+  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.memory = new Map(); this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; this.caseItems = new Map(); this.caseAttachments = new Map(); this.cases = new Map(); this.caseLinks = new Map(); }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -1187,6 +1203,42 @@ test("Case Board requires owner auth and validates investigation creation", asyn
   assert.equal(body.case.title,"Render review");
   assert.ok(body.case.id);
   assert.ok(runtime.CC_DB.calls.some(call=>call.sql.startsWith("INSERT INTO cc_cases")));
+});
+
+test("Case Board completes the investigation, evidence, verification, and relationship workflow", async () => {
+  const runtime=env();
+  const created=await worker.fetch(request("/api/cases",{method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Interface investigation",summary:"Track design and QA evidence."})}),runtime);
+  assert.equal(created.status,201);
+  const createdBody=await created.json();
+  const caseId=createdBody.case.id;
+  const first=await worker.fetch(request("/api/cases/"+caseId+"/items",{method:"POST",headers:ownerHeaders,body:JSON.stringify({
+    title:"Approved lobby reference",item_type:"evidence",body:"Source reference for visual comparison.",source_url:"https://example.com/reference",source_title:"Design reference",assigned_agent:"sentinel"
+  })}),runtime);
+  assert.equal(first.status,201);
+  const firstBody=await first.json();
+  const second=await worker.fetch(request("/api/cases/"+caseId+"/items",{method:"POST",headers:ownerHeaders,body:JSON.stringify({
+    title:"Mobile navigation review",item_type:"action",body:"Check keyboard and touch behavior.",assigned_agent:"builder"
+  })}),runtime);
+  assert.equal(second.status,201);
+  const secondBody=await second.json();
+  const patched=await worker.fetch(request("/api/case-items/"+firstBody.item.id,{method:"PATCH",headers:ownerHeaders,body:JSON.stringify({status:"verified",assigned_agent:"builder"})}),runtime);
+  assert.equal(patched.status,200);
+  const linked=await worker.fetch(request("/api/cases/"+caseId+"/links",{method:"POST",headers:ownerHeaders,body:JSON.stringify({
+    from_item_id:firstBody.item.id,to_item_id:secondBody.item.id,relationship:"supports"
+  })}),runtime);
+  assert.equal(linked.status,201);
+  const read=await worker.fetch(request("/api/cases/"+caseId,{headers:ownerHeaders}),runtime);
+  assert.equal(read.status,200);
+  const data=await read.json();
+  assert.equal(data.case.title,"Interface investigation");
+  assert.equal(data.items.length,2);
+  assert.equal(data.items.find(item=>item.id===firstBody.item.id).status,"verified");
+  assert.equal(data.items.find(item=>item.id===firstBody.item.id).assigned_agent,"builder");
+  assert.equal(data.links.length,1);
+  assert.equal(data.links[0].relationship,"supports");
+  const list=await worker.fetch(request("/api/cases",{headers:ownerHeaders}),runtime);
+  assert.equal((await list.json()).cases[0].item_count,2);
+  assert.ok(runtime.CC_DB.calls.some(call=>call.sql.startsWith("INSERT INTO cc_case_links")));
 });
 
 test("Case Board rejects invalid item types and non-HTTPS source citations", async () => {
