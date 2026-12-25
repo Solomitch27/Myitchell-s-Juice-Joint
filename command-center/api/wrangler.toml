@@ -2,6 +2,9 @@ name = "solomitch-command-center-api"
 main = "worker.js"
 compatibility_date = "2026-12-24"
 
+[browser]
+binding = "FORGE_BROWSER"
+
 [[d1_databases]]
 binding = "CC_DB"
 database_name = "solomitch-command-center"
@@ -11,6 +14,7 @@ migrations_dir = "migrations"
 [vars]
 ALLOWED_ORIGIN = "https://solomitch27.github.io"
 OPENAI_MODEL = "gpt-6.3-astra"
+FORGE_BROWSER_ENABLED = "false"
 
 [[r2_buckets]]
 binding = "CC_ASSETS"
