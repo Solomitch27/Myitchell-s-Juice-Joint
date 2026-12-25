@@ -9,6 +9,9 @@ class MockStatement {
   async first() {
     if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
+    if (this.sql.includes("FROM cc_case_items WHERE id=?")) return this.db.caseItems.get(this.values[0]) || null;
+    if (this.sql.includes("FROM cc_case_item_files WHERE item_id=? AND file_id=?")) return [...this.db.caseAttachments.values()].find(row => row.item_id === this.values[0] && row.file_id === this.values[1]) || null;
+    if (this.sql.includes("FROM cc_case_item_files WHERE id=?")) return this.db.caseAttachments.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_files WHERE id=?")) return this.db.projectFileRow || null;
     if (this.sql.includes("FROM cc_ai_routing WHERE agent_id=?")) return this.db.aiRouting.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_ai_usage") && this.sql.includes("SUM(input_tokens + output_tokens)")) return { total: this.db.aiUsage.filter(row => row.agent_id === this.values[0]).reduce((sum, row) => sum + row.input_tokens + row.output_tokens, 0) };
@@ -48,6 +51,8 @@ class MockStatement {
       if (row) Object.assign(row, { title: this.values[0], body: this.values[1], category: this.values[2], pinned: this.values[3], updated_at: new Date().toISOString() });
     }
     if (this.sql.startsWith("DELETE FROM cc_memory")) this.db.memory.delete(this.values[0]);
+    if (this.sql.startsWith("INSERT INTO cc_case_item_files")) this.db.caseAttachments.set(this.values[0], { id:this.values[0], item_id:this.values[1], file_id:this.values[2] });
+    if (this.sql.startsWith("DELETE FROM cc_case_item_files")) this.db.caseAttachments.delete(this.values[0]);
     if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: this.db.lastId + 1, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
     if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
     if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
@@ -60,7 +65,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.memory = new Map(); this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
+  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.memory = new Map(); this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; this.caseItems = new Map(); this.caseAttachments = new Map(); }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -1198,6 +1203,28 @@ test("Case Board rejects invalid item types and non-HTTPS source citations", asy
     assert.equal(unsafeSource.status,400,source_url);
     assert.match((await unsafeSource.json()).error,/public HTTPS hostname/i);
   }
+});
+
+test("Case Board can attach and detach a private Project Library file without deleting the original", async () => {
+  const runtime=env();
+  const itemId="00000000-0000-4000-8000-000000000011";
+  runtime.CC_DB.caseItems.set(itemId,{id:itemId,case_id:"00000000-0000-4000-8000-000000000012",title:"Lobby render evidence"});
+  runtime.CC_DB.projectFileRow={id:7,file_name:"Lobby render.png"};
+  const attached=await worker.fetch(request("/api/case-items/"+itemId+"/files",{
+    method:"POST",headers:ownerHeaders,body:JSON.stringify({file_id:7})
+  }),runtime);
+  assert.equal(attached.status,201);
+  assert.equal(runtime.CC_DB.caseAttachments.size,1);
+  const link=[...runtime.CC_DB.caseAttachments.values()][0];
+  const detached=await worker.fetch(request("/api/case-items/"+itemId+"/files/7",{
+    method:"DELETE",headers:ownerHeaders
+  }),runtime);
+  assert.equal(detached.status,200);
+  assert.equal(runtime.CC_DB.caseAttachments.size,0);
+  assert.equal(runtime.CC_DB.projectFileRow.file_name,"Lobby render.png");
+  assert.equal(runtime.CC_DB.calls.some(call=>call.sql.startsWith("DELETE FROM cc_files")),false);
+  assert.ok(runtime.CC_DB.calls.some(call=>call.sql.startsWith("INSERT INTO cc_case_item_files")));
+  assert.ok(runtime.CC_DB.calls.some(call=>call.sql.startsWith("DELETE FROM cc_case_item_files")));
 });
 
 test("Case Board file attachments reject invalid IDs before database writes", async () => {
