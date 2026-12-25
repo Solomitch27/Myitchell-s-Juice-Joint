@@ -490,6 +490,7 @@
     }
     const from=$("caseLinkFrom"),to=$("caseLinkTo");
     for(const select of [from,to]){select.replaceChildren();for(const item of items){const option=document.createElement("option");option.value=item.id;option.textContent=item.title;select.append(option);}}
+    if(items.length>1)to.value=items[1].id;
     if(items.length<2){$("caseLinkForm").querySelector("button").disabled=true;}else{$("caseLinkForm").querySelector("button").disabled=false;}
   }
   function renderCaseLinks(links,items) {
