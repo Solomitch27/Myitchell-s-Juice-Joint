@@ -426,7 +426,7 @@
       await refreshAll();
       window.dispatchEvent(new Event("scc-api-connected"));
       setStatus("CONNECTED · FORGE AI GATEWAY", true);
-      $("warConnectionHelp").textContent = "Connected to Forge. Provider API keys remain server-side. OpenAI exposes hosted web search and code execution; Claude and Gemini receive the shared Forge function tools. The in-house browser engine is not enabled yet. " + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but commits require a GitHub Contents-write token.") + (health.projectLibraryStorageConfigured && health.databaseConfigured ? " Private Project Library storage is configured." : " Shared Project Library storage is not fully configured.") + " The owner token stays in this tab session only.";
+      $("warConnectionHelp").textContent = "Connected to Forge. Provider API keys remain server-side. Forge Memory is owner-managed in Forge D1 and shared across specialists. OpenAI exposes hosted web search and code execution; Claude and Gemini receive the shared Forge function tools. Forge Browser is implemented but stays disabled pending independent network-egress verification. " + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but commits require a GitHub Contents-write token.") + (health.projectLibraryStorageConfigured && health.databaseConfigured ? " Private Project Library storage is configured." : " Shared Project Library storage is not fully configured.") + " The owner token stays in this tab session only.";
       $("warOwnerToken").value = "";
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => refreshAll().catch(error => setStatus(error.message)), 25000);
