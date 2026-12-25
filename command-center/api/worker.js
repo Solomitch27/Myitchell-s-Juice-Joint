@@ -164,10 +164,6 @@ const AGENT_TOOLS = [
     type: "function", name: "inspect_project_image", description: "Inspect a raster image already in the private shared Project Library. Use for uploaded artwork or visual references when the owner asks for an asset review. Returns image-grounded findings.",
     strict: true, parameters: { type: "object", properties: { id: { type: "integer" }, focus: { type: "string" } }, required: ["id", "focus"], additionalProperties: false }
   },
-  {
-    type: "function", name: "browser_research", description: "Use the TinyFish real-browser agent to inspect a public HTTPS website and report what it sees. This is a real browser session. Keep it read-only: do not log in, submit forms, purchase, post, delete, change account settings, deploy, commit, or publish. Use only when live page inspection is needed.",
-    strict: true, parameters: { type: "object", properties: { url: { type: "string" }, goal: { type: "string" } }, required: ["url", "goal"], additionalProperties: false }
-  }
 ];
 function configuredRepository(env) {
   const repo = cleanText(env.GITHUB_REPOSITORY || "Solomitch27/Myitchell-s-Juice-Joint", 120);
@@ -367,22 +363,7 @@ async function runAgentTool(env, name, args) {
     return { proposal_id: created.meta?.last_row_id, title, path, branch, status: "pending-owner-approval" };
   }
   if (name === "browser_research") {
-    if (!env.TINYFISH_API_KEY) throw new Error("TinyFish browser access is not configured. Add TINYFISH_API_KEY as a Cloudflare Worker secret.");
-    const url = safePublicHttpsUrl(args.url);
-    const goal = cleanText(args.goal, 1200);
-    if (!goal) throw new Error("Describe what the browser should inspect.");
-    const result = await fetch("https://agent.tinyfish.ai/v1/automation/run", {
-      method: "POST",
-      headers: { "X-API-Key": env.TINYFISH_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        url, goal: goal + " IMPORTANT: read-only inspection only. Do not log in, submit forms, purchase, post, delete, change account settings, deploy, commit, or publish.",
-        browser_profile: "lite", proxy_config: { enabled: true, type: "tinyfish", country_code: "US" },
-        agent_config: { max_duration_seconds: 90 }
-      })
-    });
-    const data = await result.json().catch(() => ({}));
-    if (!result.ok) throw new Error(data.error?.message || data.message || "TinyFish browser run failed (" + result.status + ").");
-    return { run_id: data.run_id, status: data.status, result: data.result || null, error: data.error || null };
+    throw new Error("Remote browser research is disabled until Forge 27 has verified network-egress protections. The in-house browser capability is not yet enabled.");
   }
   throw new Error("Requested agent tool is not available.");
 }
@@ -477,7 +458,7 @@ async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
   if (url.pathname === "/api/health" && request.method === "GET") {
-    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: !!env.TINYFISH_API_KEY, githubWriteConfigured: !!env.GITHUB_TOKEN, screenshotStorageConfigured: !!env.CC_ASSETS, projectLibraryStorageConfigured: !!env.CC_ASSETS });
+    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: !!env.GITHUB_TOKEN, screenshotStorageConfigured: !!env.CC_ASSETS, projectLibraryStorageConfigured: !!env.CC_ASSETS });
   }
   if (!url.pathname.startsWith("/api/")) return response({ error: "Not found" }, 404);
   if (!(await requireOwner(request, env))) return response({ error: "Owner authentication required." }, 401);
