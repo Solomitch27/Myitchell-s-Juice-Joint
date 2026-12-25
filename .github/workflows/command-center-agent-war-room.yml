@@ -261,12 +261,6 @@ jobs:
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('Lobby render.png'));
               await page.locator('#caseItems .case-attachment button').filter({hasText:'Preview'}).click();
               await page.locator('#caseItems .case-attachment-preview').waitFor({state:'visible'});
-              await page.locator('#caseItems .case-attachment button').filter({hasText:'Detach'}).click();
-              await page.waitForFunction(() => !document.querySelector('#caseItems .case-attachment-list'));
-              await page.locator('[data-view="assets"]').click();
-              await page.locator('#projectFileRefresh').click();
-              await page.waitForFunction(() => document.querySelector('#projectFileList')?.innerText.includes('Lobby render.png'));
-              await page.locator('[data-view="cases"]').click();
               await page.locator('#caseLinkType').selectOption('supports');
               await page.locator('#caseLinkForm button').click();
               await page.waitForFunction(() => document.querySelector('#caseLinks')?.innerText.includes('supports'));
@@ -282,6 +276,15 @@ jobs:
               await page.screenshot({path:'artifacts/command-center-case-board-mobile.png',fullPage:true});
               const caseOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
               if (caseOverflow) throw new Error('Case Board mobile viewport has horizontal overflow');
+              await page.locator('[data-view="assets"]').click();
+              await page.locator('#projectFileRefresh').click();
+              await page.waitForFunction(() => document.querySelector('#projectFileList')?.innerText.includes('Lobby render.png'));
+              await page.locator('[data-view="cases"]').click();
+              await page.locator('#caseItems .case-attachment button').filter({hasText:'Detach'}).click();
+              await page.waitForFunction(() => !document.querySelector('#caseItems .case-attachment-list'));
+              await page.locator('[data-view="assets"]').click();
+              await page.locator('#projectFileRefresh').click();
+              await page.waitForFunction(() => document.querySelector('#projectFileList')?.innerText.includes('Lobby render.png'));
               await page.locator('[data-view="warroom"]').click();
               await page.screenshot({path:'artifacts/command-center-war-room-mobile.png',fullPage:true});
               const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
