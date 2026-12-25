@@ -138,3 +138,53 @@
 #warroom .war-memory-action.danger{border-color:#68404a;color:#ffb5bd}
 #warroom .war-memory-toolbar .war-help{margin:0}
 @media(max-width:600px){#warroom .war-memory-fields{grid-template-columns:1fr}#warroom .war-memory-actions{align-items:flex-start;flex-direction:column}#warroom .war-memory-buttons{width:100%}#warroom .war-memory-buttons .btn{flex:1}}
+
+
+/* Forge Case Board / Investigation Room */
+.case-layout{display:grid;grid-template-columns:minmax(230px,.72fr) minmax(0,2fr);gap:14px;margin-top:14px;align-items:start}
+.case-sidebar,.case-main{min-width:0}
+.case-create-form{display:grid;gap:8px;padding:12px;border:1px solid #2d405b;border-radius:12px;background:#0a1321;margin-bottom:12px}
+.case-create-form .war-input{min-height:62px}
+.case-list{display:grid;gap:8px}
+.case-list-item{display:grid;gap:5px;width:100%;min-width:0;text-align:left;padding:11px;border:1px solid #263750;border-radius:11px;background:#0b1422;color:var(--txt);cursor:pointer}
+.case-list-item.active{border-color:var(--cyan);background:#102638;box-shadow:inset 3px 0 var(--cyan)}
+.case-list-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.case-list-top strong{overflow-wrap:anywhere}
+.case-list-top small,.case-list-meta{font-size:10px;color:var(--muted)}
+.case-detail-head h2{margin:4px 0 0;font-size:20px;overflow-wrap:anywhere}
+.case-case-controls{display:flex;align-items:end;gap:10px;max-width:520px;margin:12px 0 18px}
+.case-case-controls label{flex:1}
+.case-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px;padding-bottom:8px;border-bottom:1px solid #263750}
+.case-section-head h3{font-size:14px;margin:0}
+.case-item-form{display:grid;gap:10px;padding:13px;border:1px solid #2d405b;border-radius:12px;background:#0a1321}
+.case-item-form label,.case-upload-panel label,.case-link-form label{display:grid;gap:6px}
+.case-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.case-item-form .war-input{min-height:70px}
+.case-upload-panel{display:grid;gap:10px;padding:13px;border:1px solid #2d405b;border-radius:12px;background:#0a1321}
+.case-upload-panel .war-help{margin:0}
+.case-items{display:grid;gap:10px}
+.case-item-card{min-width:0;padding:13px;border:1px solid #2b3d56;border-radius:13px;background:linear-gradient(145deg,#0e1929,#0a1220)}
+.case-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.case-item-head h4{font-size:14px;margin:4px 0 0;overflow-wrap:anywhere}
+.case-item-type{font-size:9px;letter-spacing:.12em;color:var(--cyan);font-weight:800}
+.case-item-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e2f2;margin:9px 0;font-size:12px}
+.case-item-meta{font-size:10px;color:var(--muted);margin:8px 0}
+.case-source,.case-source-label{display:inline-block;font-size:11px;color:var(--cyan);overflow-wrap:anywhere;margin:0 0 9px}
+.case-item-controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;align-items:center;margin-top:8px}
+.case-item-controls .war-field,.case-attach-existing .war-field{font-size:11px;padding:8px}
+.case-attachment-list{display:grid;gap:6px;margin-top:10px;padding:10px;border-radius:9px;background:#080f1b}
+.case-attachment-list>strong{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.case-attachment{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;overflow-wrap:anywhere}
+.case-attachment span{min-width:0;overflow-wrap:anywhere}
+.case-attachment .btn,.case-attach-existing .btn{font-size:10px;padding:6px 9px;flex:none}
+.case-attach-existing{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px}
+.case-link-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.case-links{display:grid;gap:7px;margin-top:10px}
+.case-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px;border:1px solid #263750;border-radius:10px;background:#0b1422;font-size:11px}
+.case-link-row strong{overflow-wrap:anywhere}
+.case-link-row small{color:var(--muted);font-size:9px}
+.case-link-type{color:var(--violet);font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+#cases .war-alert{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid #765d2e;background:#241c11;color:#f8d78f}
+#cases .war-alert.show{display:block}
+@media(max-width:900px){.case-layout{grid-template-columns:minmax(0,1fr)}.case-sidebar{order:0}.case-main{order:1}.case-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.case-form-grid{grid-template-columns:minmax(0,1fr)}.case-case-controls{align-items:stretch;flex-direction:column}.case-list{grid-template-columns:minmax(0,1fr)}.case-item-controls{grid-template-columns:minmax(0,1fr)}.case-link-form{grid-template-columns:minmax(0,1fr)}.case-link-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.case-link-row small{grid-column:1/-1}.case-attachment{align-items:flex-start;flex-wrap:wrap}.case-attach-existing{grid-template-columns:minmax(0,1fr)}}
