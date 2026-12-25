@@ -192,3 +192,5 @@
 
 .case-link-type{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:4px 7px;border:1px solid #463d68;border-radius:99px;background:#17142a}
 .case-link-type:before,.case-link-type:after{content:"";display:block;width:clamp(10px,2vw,28px);height:1px;background:linear-gradient(90deg,#49d9f5,#aa8cff);box-shadow:0 0 7px #49d9f544}
+
+.case-search{margin:0 0 10px;font-size:12px}
