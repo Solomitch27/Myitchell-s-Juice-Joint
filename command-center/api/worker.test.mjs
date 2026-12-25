@@ -451,7 +451,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
       runtime.CC_DB.aiRouting.set(provider.agent, {
         agent_id: provider.agent,
         provider: provider.id,
-        model: provider.id === "anthropic" ? "claude-sonnet-5-6" : "gemini-3.8-flash",
+        model: provider.id === "anthropic" ? "claude-sonnet-5-6" : "gemini-4-hydrogen",
         monthly_token_limit: 0
       });
       let sawMemory = false;
