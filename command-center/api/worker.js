@@ -1,3 +1,5 @@
+import { isForgeBrowserEnabled, runForgeBrowserResearch } from "./forge-browser.js";
+
 /**
  * Solomitch's Command Center API
  * Deploy separately from the casino Worker. Bind a dedicated D1 database as CC_DB.
@@ -165,6 +167,24 @@ const AGENT_TOOLS = [
     strict: true, parameters: { type: "object", properties: { id: { type: "integer" }, focus: { type: "string" } }, required: ["id", "focus"], additionalProperties: false }
   },
 ];
+const FORGE_BROWSER_TOOL = {
+  type: "function",
+  name: "forge_browser_research",
+  description: "Use Forge's in-house read-only browser to inspect one public HTTPS page. It reads a static page on the exact requested hostname and returns title, headings, text, and same-host links. It does not run JavaScript, click, submit forms, sign in, download, purchase, or change anything.",
+  strict: true,
+  parameters: {
+    type: "object",
+    properties: {
+      url: { type: "string", description: "A public HTTPS URL on the default port." },
+      focus: { type: "string", description: "What evidence or page details to focus on." }
+    },
+    required: ["url", "focus"],
+    additionalProperties: false
+  }
+};
+function agentTools(env) {
+  return isForgeBrowserEnabled(env) ? [...AGENT_TOOLS, FORGE_BROWSER_TOOL] : AGENT_TOOLS;
+}
 function configuredRepository(env) {
   const repo = cleanText(env.GITHUB_REPOSITORY || "Solomitch27/Myitchell-s-Juice-Joint", 120);
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) throw new Error("Configured GitHub repository is invalid.");
