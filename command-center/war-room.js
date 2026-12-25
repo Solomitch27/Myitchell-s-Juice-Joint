@@ -389,6 +389,7 @@
   let activeCaseId = null;
   let activeCaseData = null;
   let caseFiles = [];
+  let casePreviewUrls = [];
   function caseMessage(message) {
     const target = $("caseAlert");
     target.textContent = message;
@@ -442,6 +443,7 @@
     renderCaseLinks(data.links || [],data.items || []);
   }
   function renderCaseItems(items,attachments) {
+    casePreviewUrls.forEach(url=>URL.revokeObjectURL(url));casePreviewUrls=[];
     const target=$("caseItems"); target.replaceChildren();
     const attachedByItem=new Map();
     for(const file of attachments){if(!attachedByItem.has(file.item_id))attachedByItem.set(file.item_id,[]);attachedByItem.get(file.item_id).push(file);}
@@ -484,7 +486,16 @@
           download.addEventListener("click",async()=>{download.disabled=true;try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/download",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve this private file.");const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.file_name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(error){caseMessage(error.message);}finally{download.disabled=false;}});
           const detach=node("button","btn","Detach");detach.type="button";
           detach.addEventListener("click",async()=>{detach.disabled=true;try{await api("/api/case-items/"+item.id+"/files/"+file.file_id,{method:"DELETE"});await loadCaseBoard();}catch(error){caseMessage(error.message);detach.disabled=false;}});
-          row.append(download,detach);fileList.append(row);
+          row.append(download);
+          if(["image/png","image/jpeg","image/webp","image/gif"].includes(file.mime_type)){
+            const preview=node("button","btn","Preview");preview.type="button";
+            const image=node("img","case-attachment-preview");image.alt="Evidence preview: "+file.file_name;image.hidden=true;
+            preview.addEventListener("click",async()=>{preview.disabled=true;preview.textContent="Loading…";try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/preview",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve the private evidence preview.");const objectUrl=URL.createObjectURL(await response.blob());casePreviewUrls.push(objectUrl);image.src=objectUrl;image.hidden=false;preview.textContent="Reload preview";}catch(error){caseMessage(error.message);preview.textContent="Preview";}finally{preview.disabled=false;}});
+            row.append(preview);fileList.append(row,image);
+          } else fileList.append(row);
+          const detach=node("button","btn","Detach");detach.type="button";
+          detach.addEventListener("click",async()=>{detach.disabled=true;try{await api("/api/case-items/"+item.id+"/files/"+file.file_id,{method:"DELETE"});await loadCaseBoard();}catch(error){caseMessage(error.message);detach.disabled=false;}});
+          row.append(detach);
         }
         card.append(fileList);
       }
