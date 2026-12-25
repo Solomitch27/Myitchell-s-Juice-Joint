@@ -556,7 +556,7 @@
     catch(error){caseMessage(error.message);}finally{button.disabled=false;}
   }
   async function refreshAll() {
-    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting(), loadMemory(), loadCaseBoard()]);
+    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting(), loadMemory()]);
   }
   function renderAgents() {
     const target = $("warAgents");
@@ -593,6 +593,7 @@
       writeEnabled = !!health.githubWriteConfigured;
       await api("/api/session");
       await refreshAll();
+      if(document.getElementById("cases")?.classList.contains("active")) await loadCaseBoard();
       window.dispatchEvent(new Event("scc-api-connected"));
       setStatus("CONNECTED · FORGE AI GATEWAY", true);
       $("warConnectionHelp").textContent = "Connected to Forge. Provider API keys remain server-side. Forge Memory is owner-managed in Forge D1 and shared across specialists. OpenAI exposes hosted web search and code execution; Claude and Gemini receive the shared Forge function tools. Forge Browser is implemented but stays disabled pending independent network-egress verification. " + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but commits require a GitHub Contents-write token.") + (health.projectLibraryStorageConfigured && health.databaseConfigured ? " Private Project Library storage is configured." : " Shared Project Library storage is not fully configured.") + " The owner token stays in this tab session only.";
@@ -639,6 +640,7 @@
     }
   });
   $("warMemoryCancel").addEventListener("click", resetMemoryForm);
+  document.querySelector('[data-view="cases"]')?.addEventListener("click",()=>{if(token)loadCaseBoard().catch(error=>caseMessage(error.message));});
   $("caseCreateForm").addEventListener("submit",createCase);
   $("caseItemForm").addEventListener("submit",addCaseItem);
   $("caseEvidenceUpload").addEventListener("click",uploadCaseEvidence);
