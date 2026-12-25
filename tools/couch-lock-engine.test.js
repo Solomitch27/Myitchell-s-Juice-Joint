@@ -38,13 +38,14 @@ test("tumble preserves surviving symbol order and fills every vacancy", () => {
 });
 
 test("round resolver returns a replayable event sequence and enforces win cap", () => {
+  assert.equal(math.WIN_CAP, 1000);
   const capConfig = {...config, tiers: [[5, 20000]]};
   const result = math.createRound(capConfig, 1, {rng: () => 0});
   assert.equal(result.initialBoard.length, 49);
   assert.equal(result.finalBoard.length, 49);
   assert.equal(result.cascades.length, 1);
   assert.equal(result.cascades[0].groups[0].size, 49);
-  assert.equal(result.totalWin, 25000);
-  assert.equal(result.capMultiplier, 25000);
+  assert.equal(result.totalWin, 1000);
+  assert.equal(result.capMultiplier, 1000);
   assert.equal(result.cascades[0].nextBoard.length, 49);
 });
