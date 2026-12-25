@@ -11,3 +11,7 @@ migrations_dir = "migrations"
 [vars]
 ALLOWED_ORIGIN = "https://solomitch27.github.io"
 OPENAI_MODEL = "gpt-6.3-astra"
+
+[[r2_buckets]]
+binding = "CC_ASSETS"
+bucket_name = "solomitch-command-center-assets"
