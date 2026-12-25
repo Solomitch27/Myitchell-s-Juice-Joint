@@ -1,0 +1,59 @@
+/* The Dice table owns its presentation and never changes the lobby cascade. */
+#jj-dice[hidden] { display: none !important; }
+#jj-dice { position: fixed; inset: 0; z-index: 20000; display: grid; place-items: center; color: #f4e4c9; font-family: system-ui, sans-serif; }
+#jj-dice *, #jj-dice *::before, #jj-dice *::after { box-sizing: border-box; }
+#jj-dice .jj-dice-shade { position: absolute; inset: 0; background: #050409d9; }
+#jj-dice .jj-dice-dialog { position: relative; width: min(1080px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; padding: clamp(14px, 2.5vw, 28px); border: 1px solid #826336; border-radius: 18px; background: linear-gradient(145deg, #1a161c, #0d0c10 55%, #16101b); box-shadow: 0 22px 75px #000c; }
+#jj-dice .jj-dice-header, #jj-dice .jj-dice-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#jj-dice .jj-dice-header { margin-bottom: 14px; flex-wrap: wrap; }
+#jj-dice small, #jj-dice .jj-dice-stats span { color: #d3ad70; font-size: .69rem; font-weight: 700; letter-spacing: .14em; }
+#jj-dice h2, #jj-dice h3 { margin: 0; font-family: Georgia, serif; color: #f4d59b; line-height: 1.15; }
+#jj-dice h2 { font-size: clamp(1.7rem, 4vw, 3rem); }
+#jj-dice h3 { font-size: 1.25rem; margin-bottom: 10px; }
+#jj-dice .jj-dice-stage { position: relative; width: 100%; aspect-ratio: 2.35; border: 1px solid #77542b; border-radius: 12px; overflow: hidden; background: #100d10 url("../assets/games/dice/dice-table-felt.jpg") center 55% / 100% auto no-repeat; }
+#jj-dice .jj-dice-die { position: absolute; width: 13.16%; height: auto; filter: drop-shadow(0 5px 4px #000b); transform-origin: 50% 65%; }
+#jj-dice .jj-dice-die.one { left: 40.91%; top: 34%; }
+#jj-dice .jj-dice-die.two { left: 54.4%; top: 39%; }
+#jj-dice .rolling .one { animation: jj-dice-tumble .8s cubic-bezier(.18,.65,.36,1); }
+#jj-dice .rolling .two { animation: jj-dice-tumble .8s cubic-bezier(.18,.65,.36,1) reverse; }
+@keyframes jj-dice-tumble {
+  0% { transform: translate(0,0) rotate(0); }
+  24% { transform: translate(-65%, -58%) rotate(-135deg) scale(1.06); }
+  52% { transform: translate(18%, -30%) rotate(-285deg); }
+  76% { transform: translate(-10%, -8%) rotate(-350deg); }
+  100% { transform: translate(0,0) rotate(-360deg); }
+}
+#jj-dice .jj-dice-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+#jj-dice .jj-dice-stats > div { display: grid; gap: 3px; padding: 10px 12px; background: #050506; border: 1px solid #5f492c; border-radius: 8px; min-width: 0; }
+#jj-dice .jj-dice-stats strong { color: #ffe1a9; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-size: clamp(.9rem, 2vw, 1.25rem); }
+#jj-dice .jj-dice-message { min-height: 1.5em; color: #f1ce91; margin: 12px 0; }
+#jj-dice .jj-dice-work { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#jj-dice .jj-dice-work > section, #jj-dice .jj-dice-history { border: 1px solid #473a31; background: #121015; border-radius: 10px; padding: 15px; min-width: 0; }
+#jj-dice label { display: block; color: #e1cda9; font-size: .85rem; margin: 8px 0 4px; }
+#jj-dice button, #jj-dice input, #jj-dice select { font: inherit; color: #f6e4c5; border: 1px solid #705535; border-radius: 7px; background: #1b161a; min-height: 42px; padding: 8px 12px; }
+#jj-dice input, #jj-dice select { width: 100%; background: #09090c; }
+#jj-dice button { cursor: pointer; font-weight: 650; }
+#jj-dice button:hover:not(:disabled) { border-color: #e5b468; background: #32251c; }
+#jj-dice button:disabled { opacity: .48; cursor: not-allowed; }
+#jj-dice :focus-visible { outline: 2px solid #ffc572; outline-offset: 2px; }
+#jj-dice #jj-dice-add, #jj-dice .jj-dice-roll { width: 100%; margin-top: 10px; }
+#jj-dice .jj-dice-roll { background: #b37b32; color: #110c08; border-color: #e4b66c; }
+#jj-dice .jj-dice-note { color: #b9ac9d; font-size: .8rem; line-height: 1.45; }
+#jj-dice .jj-dice-ticket, #jj-dice .jj-dice-history ol { list-style: none; padding: 0; margin: 0 0 10px; }
+#jj-dice .jj-dice-ticket li { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; }
+#jj-dice .jj-dice-ticket button { min-height: 34px; font-size: .8rem; }
+#jj-dice .jj-dice-history { margin-top: 12px; }
+#jj-dice .jj-dice-history ol { display: flex; flex-wrap: wrap; gap: 6px; }
+#jj-dice .jj-dice-history li { border: 1px solid #50402d; background: #0a090b; border-radius: 6px; padding: 6px 9px; font-size: .8rem; }
+@media (max-width: 640px) {
+  #jj-dice .jj-dice-stage { aspect-ratio: 1672 / 941; background-size: 100% 100%; background-position: center; }
+  #jj-dice .jj-dice-die.one { top: 39%; }
+  #jj-dice .jj-dice-die.two { top: 42.8%; }
+  #jj-dice .jj-dice-dialog { width: calc(100% - 12px); max-height: calc(100dvh - 12px); padding: 12px; border-radius: 12px; }
+  #jj-dice .jj-dice-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #jj-dice .jj-dice-work { grid-template-columns: 1fr; }
+  #jj-dice .jj-dice-header { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #jj-dice .rolling .jj-dice-die { animation: none; }
+}

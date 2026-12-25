@@ -3,6 +3,17 @@
 */
 window.JJ_GAMES = [
   {
+    id: "juice-joint-dice",
+    name: "Juice Joint Dice",
+    category: "Table Games",
+    type: "Two Dice · 97% Target RTP",
+    status: "live",
+    demo: true,
+    image: "assets/games/dice/dice-cover.jpg",
+    chip: "assets/games/dice/dice-chip.png",
+    description: "A private gold-trimmed dice table with low, high, exact totals and doubles."
+  },
+  {
     id: "couch-lock",
     name: "Couch Lock",
     category: "Slots",
