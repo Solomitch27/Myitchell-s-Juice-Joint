@@ -48,6 +48,8 @@ async function waitForBuild(){
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   const bioCap=await page.evaluate(()=>({engine:window.BioHazardEngine?.CONFIG?.maxWin,label:document.querySelector(".jj-hazard-top")?.textContent||""}));
+   if(bioCap.engine!==10000||!bioCap.label.includes("10,000× MAX"))report.errors.push(id+": engine and visible cabinet must agree on the 10,000× max win");
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-demo-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
@@ -81,7 +83,7 @@ async function waitForBuild(){
    if(!closeBlocked)report.errors.push(id+": cabinet close was not locked during an active spin");
    await page.waitForFunction(()=>Number(document.querySelector("#jj-multi-spins")?.textContent||0)>=1&&!document.querySelector("#jj-multi-spin")?.disabled,undefined,{timeout:35000});
    if(id==="christmas-heist")await page.evaluate(()=>{Math.random=window.__jjQARandom;delete window.__jjQARandom;});
-   const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered()}));
+   const first=await page.evaluate(()=>({cells:document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length,spins:Number(document.querySelector("#jj-multi-spins").textContent),wagered:document.querySelector("#jj-multi-wagered").textContent,balance:window.JJ_WALLET.getBalance(),transactions:window.JJ_WALLET.getTransactions().length,totalWagered:window.JJ_WALLET.getTotalWagered(),couchCap:window.COUCH_LOCK_MATH?.WIN_CAP}));
    if(id==="christmas-heist"&&!holdTriggered)report.errors.push(id+": deterministic Gift trigger did not open Hold & Win");
    if(first.spins!==1||first.cells!==expected||first.totalWagered<=beforeWagered)report.errors.push(id+": first spin did not settle, wager ledger did not increase, or board geometry is wrong");
    if(id==="solos-stash"){
@@ -105,6 +107,7 @@ async function waitForBuild(){
    let paytable=await page.locator("#jj-multi-pay-panel").isVisible();
    if(!paytable){await page.locator("#jj-multi-paytable").click();paytable=await page.locator("#jj-multi-pay-panel").isVisible();}
    if(!paytable)report.errors.push(id+": paytable did not open");
+   if(id==="couch-lock"&&(!first.couchCap||first.couchCap!==1000||!(await page.locator("#jj-multi-pay-panel").textContent()).includes("1,000× wager")))report.errors.push(id+": engine cap and displayed paytable maximum must both be 1,000×");
    const closeState=await page.evaluate(()=>{const root=document.querySelector("#jj-multi-cabinet"),button=root?.querySelector("[data-multi-close]"),style=button?getComputedStyle(button):null,rect=button?.getBoundingClientRect();return {rootHidden:!!root?.hidden,buttonExists:!!button,buttonDisplay:style?.display,buttonVisibility:style?.visibility,buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,windowHidden:root?getComputedStyle(root.querySelector(".jj-multi-window")).display:null};});
    await page.screenshot({path:"artifacts/close-state-"+id+".png",fullPage:false});
    if(id==="couch-lock"){
