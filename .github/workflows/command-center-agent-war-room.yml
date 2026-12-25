@@ -240,6 +240,8 @@ jobs:
               await page.locator('#caseItems .case-item-controls button').first().click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('verified'));
               if (!(await page.locator('#caseItems a.case-source').count())) throw new Error('Case Board source citation did not render');
+              await page.locator('#caseItems .case-item-controls button').nth(1).click();
+              await page.waitForFunction(() => document.querySelector('#warTasks')?.innerText.includes('Case: Compare current lobby render'));
               await page.locator('#caseEvidenceFiles').setInputFiles({name:'Lobby render.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
               await page.locator('#caseEvidenceUpload').click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('Lobby render.png'));
@@ -269,7 +271,7 @@ jobs:
               const roster = await page.locator('#warAgents .war-agent').count();
               if (roster !== 3) throw new Error('Expected exactly three specialist agents; got '+roster);
               if (errors.length) throw new Error('Browser errors: '+errors.join(' | '));
-              console.log(JSON.stringify({result:'PASS',views:13,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',sharedProjectLibrary:'PASS',caseBoard:'PASS',caseEvidenceUpload:'PASS',caseLinks:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png','artifacts/command-center-case-board-desktop.png','artifacts/command-center-case-board-mobile.png']},null,2));
+              console.log(JSON.stringify({result:'PASS',views:13,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',sharedProjectLibrary:'PASS',caseBoard:'PASS',caseAssignment:'PASS',caseEvidenceUpload:'PASS',caseLinks:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png','artifacts/command-center-case-board-desktop.png','artifacts/command-center-case-board-mobile.png']},null,2));
             } finally {
               await browser.close();
               server.close();
