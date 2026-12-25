@@ -1,7 +1,7 @@
 /**
  * Solomitch's Command Center API
  * Deploy separately from the casino Worker. Bind a dedicated D1 database as CC_DB.
- * Secrets: OPENAI_API_KEY, CC_OWNER_TOKEN. Vars: ALLOWED_ORIGIN, OPENAI_MODEL.
+ * Secrets: provider API keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, GEMINI_API_KEY), CC_OWNER_TOKEN. Vars: ALLOWED_ORIGIN, OPENAI_MODEL.
  */
 const AGENTS = {
   architect: {
