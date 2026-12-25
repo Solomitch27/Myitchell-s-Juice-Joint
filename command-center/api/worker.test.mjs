@@ -41,7 +41,7 @@ test("health is public and reports configuration without exposing secrets", asyn
   const response = await worker.fetch(request("/api/health"), env());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false, screenshotStorageConfigured: false });
+  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false, screenshotStorageConfigured: false, projectLibraryStorageConfigured: false });
   assert.equal(JSON.stringify(body).includes("test-key"), false);
 });
 
