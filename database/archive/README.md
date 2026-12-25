@@ -1,0 +1,3 @@
+# Database maintenance archive
+
+The SQL files in this directory are historical repair/migration snapshots recovered from the project Library. They are preserved for audit and recovery reference only. Do not run them against production. In particular, `mjj-lounge-d1-repair.sql` is explicitly a one-time repair script that renames legacy tables and must not be rerun after successful completion. Review it against the current schema and migrations before any use.
