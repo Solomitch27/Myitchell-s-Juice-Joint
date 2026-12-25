@@ -60,10 +60,14 @@
       <div id="caseDetail" class="war-card" hidden>
         <div class="war-head case-detail-head"><div><div class="eyebrow">Selected investigation</div><h2 id="caseDetailTitle">Select a case</h2></div><span class="tag" id="caseDetailCount">0 items</span></div>
         <p class="muted" id="caseDetailSummary"></p>
-        <div class="case-case-controls">
-          <label class="eyebrow" for="caseDetailStatus">Case status<select class="war-field" id="caseDetailStatus"><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option></select></label>
-          <button class="btn" id="caseSaveDetails" type="button">Save case details</button>
-        </div>
+        <form id="caseDetailsForm" class="case-details-form">
+          <div class="case-form-grid">
+            <label class="eyebrow" for="caseDetailTitleInput">Investigation title<input class="war-field" id="caseDetailTitleInput" maxlength="160" required></label>
+            <label class="eyebrow" for="caseDetailStatus">Case status<select class="war-field" id="caseDetailStatus"><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option></select></label>
+          </div>
+          <label class="eyebrow" for="caseDetailSummaryInput">Investigation summary<textarea class="war-input" id="caseDetailSummaryInput" maxlength="2000" rows="2" placeholder="What are we trying to establish?"></textarea></label>
+          <button class="btn" id="caseSaveDetails" type="submit">Save investigation details</button>
+        </form>
         <div class="case-section-head"><h3>Add an investigation item</h3><span class="eyebrow">SOURCE-AWARE RECORD</span></div>
         <form id="caseItemForm" class="case-item-form">
           <div class="case-form-grid">
