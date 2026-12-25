@@ -197,6 +197,7 @@
       writeEnabled = !!health.githubWriteConfigured;
       await api("/api/session");
       await refreshAll();
+      window.dispatchEvent(new Event("scc-api-connected"));
       setStatus("CONNECTED · GITHUB + WEB + CODE" + (health.browserAutomationConfigured ? " + BROWSER" : ""), true);
       $("warConnectionHelp").textContent = "Connected. GitHub repository reads, OpenAI web search, and hosted code execution are enabled. " + (health.browserAutomationConfigured ? "TinyFish live browser is configured. " : "TinyFish live browser is optional and not configured yet. ") + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but committing them requires a GitHub token with Contents write access.") + " Owner token is held in this tab's sessionStorage only.";
       $("warOwnerToken").value = "";
