@@ -16,7 +16,7 @@ async function waitForBuild(){
  await waitForBuild();
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
- const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console: "+m.text());});
+ const errors=[],pageErrors=[];page.on("pageerror",e=>{pageErrors.push(e.message);errors.push("pageerror: "+e.message);});page.on("console",m=>{if(m.type()==="error"&&!m.text().includes("Failed to load resource"))errors.push("console: "+m.text());});page.on("response",r=>{if(r.status()>=400)errors.push("http "+r.status()+": "+r.url());});page.on("requestfailed",r=>errors.push("request failed: "+r.url()+" "+(r.failure()?.errorText||"")));
  await page.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
  const ageAccept=page.locator("[data-jj-age-accept]");
  if(await ageAccept.count())await ageAccept.click();
@@ -32,7 +32,7 @@ async function waitForBuild(){
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
  for(const id of liveGames){
-  const startErrors=errors.length;
+  const startErrors=errors.length,startPageErrors=pageErrors.length;
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
   const cabinetSelector=id==="midnight-blackjack"?"#jj-blackjack":id==="bio-hazard-1000"?"#jj-demo-cabinet":"#jj-multi-cabinet";
   await page.waitForFunction(selector=>{const root=document.querySelector(selector);return root&&!root.hidden&&root.querySelector("[data-jj-sound-toggle]");},cabinetSelector,{timeout:10000});
@@ -149,7 +149,7 @@ async function waitForBuild(){
     }
     if(!wildObserved)report.errors.push(id+": expanding wild did not activate in 13 sample spins");
     await page.locator("#jj-multi-max").click();
-    if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
+    if(pageErrors.length>startPageErrors)report.errors.push(id+": MAX BET flow caused a JavaScript page error: "+pageErrors.slice(startPageErrors).join(" | "));
    }else{
     await page.locator("#jj-multi-paytable").click();
    }
