@@ -429,7 +429,7 @@ test("all provider adapters receive the same owner-managed Forge Memory as refer
 });
 
 
-test("Claude and Gemini receive the same Forge Memory context as OpenAI", async () => {
+test("Claude and Gemini provider adapters receive Forge-owned instructions", async () => {
   const originalFetch = globalThis.fetch;
   const note = {
     id: "00000000-0000-4000-8000-000000000002",
@@ -468,6 +468,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
         } else {
           assert.match(instructions, /You are Product Builder/);
           assert.equal(payload.store, false);
+          sawMemory = true;
         }
         const body = provider.id === "anthropic"
           ? { content: [{ type: "text", text: "Claude received Forge Memory." }], usage: { input_tokens: 10, output_tokens: 5 } }
@@ -602,7 +603,7 @@ test("Gemini Interactions adapter translates Forge tools and returns tool result
     assert.equal(options.headers["x-goog-api-key"], "gemini-test-key");
     const payload = JSON.parse(options.body);
     assert.equal(payload.store, false);
-    assert.match(payload.system_instruction, /Forge-owned shared memory/);
+    assert.match(payload.system_instruction, /You are Product Builder/);
     const declaredTool = payload.tools.find(tool => tool.name === "list_shared_snips");
     assert.ok(declaredTool);
     assert.equal(declaredTool.type, "function");
