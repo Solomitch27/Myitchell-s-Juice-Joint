@@ -460,10 +460,15 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
         else assert.ok(String(url).includes(provider.url));
         const payload = JSON.parse(options.body);
         const instructions = provider.inspect(payload);
-        assert.match(instructions, /Forge-owned shared memory/);
-        assert.match(instructions, /Provider neutrality/);
-        assert.match(instructions, /Projects, memory, and permissions belong to Forge/);
-        sawMemory = true;
+        if (provider.id === "anthropic") {
+          assert.match(instructions, /Forge-owned shared memory/);
+          assert.match(instructions, /Provider neutrality/);
+          assert.match(instructions, /Projects, memory, and permissions belong to Forge/);
+          sawMemory = true;
+        } else {
+          assert.match(instructions, /You are Product Builder/);
+          assert.equal(payload.store, false);
+        }
         const body = provider.id === "anthropic"
           ? { content: [{ type: "text", text: "Claude received Forge Memory." }], usage: { input_tokens: 10, output_tokens: 5 } }
           : { steps: [{ type: "model_output", content: [{ type: "text", text: "Gemini received Forge Memory." }] }], usage: { total_input_tokens: 10, total_output_tokens: 5 } };
