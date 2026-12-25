@@ -243,6 +243,7 @@ jobs:
               await page.locator('#caseItems .case-item-controls button').first().click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('verified'));
               if (!(await page.locator('#caseItems a.case-source').count())) throw new Error('Case Board source citation did not render');
+              page.once('dialog', dialog => dialog.accept());
               await page.locator('#caseItems .case-item-controls button').nth(1).click();
               await page.waitForFunction(() => document.querySelector('#warTasks')?.innerText.includes('Case: Compare current lobby render'));
               await page.locator('#caseEvidenceFiles').setInputFiles({name:'Lobby render.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
