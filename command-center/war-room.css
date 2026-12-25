@@ -115,3 +115,26 @@
 
 
 #warroom .war-browser-status{margin-top:8px;padding:9px 11px;border:1px solid #35445b;border-radius:10px;background:#0a1220;color:#f5d48a;font-size:11px;line-height:1.5}
+
+
+/* Shared owner-controlled Forge Memory */
+#warroom .war-memory-form{display:grid;gap:10px;padding:12px;border:1px solid #2d405b;border-radius:12px;background:#0a1321}
+#warroom .war-memory-form label{display:grid;gap:6px}
+#warroom .war-memory-form .war-input{min-height:42px;padding:10px;font-size:13px}
+#warroom .war-memory-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,.7fr);gap:10px}
+#warroom .war-memory-fields select{min-height:42px}
+#warroom .war-memory-actions,#warroom .war-memory-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#warroom .war-memory-pin{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);cursor:pointer}
+#warroom .war-memory-pin input{accent-color:var(--cyan);width:16px;height:16px}
+#warroom .war-memory-buttons,#warroom .war-memory-item-actions{display:flex;gap:7px;flex-wrap:wrap}
+#warroom .war-memory-toolbar{margin:12px 0 9px;color:var(--muted);font-size:11px}
+#warroom .war-memory-list{display:grid;gap:8px}
+#warroom .war-memory-item{border:1px solid #263750;border-radius:12px;background:#0b1422;padding:11px;min-width:0}
+#warroom .war-memory-item-head{display:grid;gap:5px}
+#warroom .war-memory-item-head strong{font-size:13px;color:var(--txt);overflow-wrap:anywhere}
+#warroom .war-memory-meta{font-size:10px;color:var(--muted);letter-spacing:.04em}
+#warroom .war-memory-item-body{margin:8px 0 10px;color:#d8e2f0;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#warroom .war-memory-action{font-size:11px;padding:7px 10px}
+#warroom .war-memory-action.danger{border-color:#68404a;color:#ffb5bd}
+#warroom .war-memory-toolbar .war-help{margin:0}
+@media(max-width:600px){#warroom .war-memory-fields{grid-template-columns:1fr}#warroom .war-memory-actions{align-items:flex-start;flex-direction:column}#warroom .war-memory-buttons{width:100%}#warroom .war-memory-buttons .btn{flex:1}}
