@@ -53,6 +53,8 @@ jobs:
           let privateMessages = [];
           let tasks = [{id:7,agent_id:'builder',title:'Mobile QA',details:'Check 390px layout',result:'',status:'queued',created_at:new Date().toISOString()}];
           let projectFiles = [];
+          let forgeMemory = [];
+          let nextMemoryId = 1;
           (async () => {
             await new Promise(resolve => server.listen(4173,'127.0.0.1',resolve));
             const browser = await chromium.launch({ headless:true });
@@ -76,6 +78,24 @@ jobs:
               const url = new URL(route.request().url());
               const method = route.request().method();
               if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,anthropicConfigured:false,geminiConfigured:false,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
+              if (url.pathname === '/api/memory' && method === 'GET') return route.fulfill(api({memory:forgeMemory}));
+              if (url.pathname === '/api/memory' && method === 'POST') {
+                const body = route.request().postDataJSON();
+                const entry = {id:'00000000-0000-4000-8000-'+String(nextMemoryId++).padStart(12,'0'),title:body.title,body:body.body,category:body.category,pinned:!!body.pinned,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+                forgeMemory.unshift(entry);
+                return route.fulfill(api({ok:true,memory:entry},201));
+              }
+              const memoryMatch = url.pathname.match(/^\\/api\\/memory\\/([0-9a-f-]{36})$/i);
+              if (memoryMatch && method === 'PATCH') {
+                const entry = forgeMemory.find(item => item.id === memoryMatch[1]);
+                if (!entry) return route.fulfill(api({error:'Missing memory'},404));
+                Object.assign(entry,route.request().postDataJSON(),{updated_at:new Date().toISOString()});
+                return route.fulfill(api({ok:true,memory:entry}));
+              }
+              if (memoryMatch && method === 'DELETE') {
+                forgeMemory = forgeMemory.filter(item => item.id !== memoryMatch[1]);
+                return route.fulfill(api({ok:true,deleted_id:memoryMatch[1]}));
+              }
               if (url.pathname === '/api/ai/routing' && method === 'GET') return route.fulfill(api({providers:[{id:'openai',label:'OpenAI',configured:true},{id:'anthropic',label:'Anthropic Claude',configured:false},{id:'gemini',label:'Google Gemini',configured:false}],routing:[{agent_id:'architect',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'builder',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'sentinel',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0}],browser:{enabled:false,implementation:'forge-owned-read-only',today_ms:0,daily_limit_ms:60000,remaining_ms:60000,active_session:false,reason:'Disabled pending independent egress verification.'}}));
               if (url.pathname === '/api/ai/usage' && method === 'GET') return route.fulfill(api({month:'2026-12',usage:[]}));
               if (url.pathname === '/api/ai/providers/test' && method === 'POST') return route.fulfill(api({ok:true,agent_id:route.request().postDataJSON().agent_id,provider:'openai',model:'gpt-6.3-astra',reachable:true,reply:'READY — mock provider responded.'}));
@@ -137,6 +157,20 @@ jobs:
               await page.locator('#warRoutingList .war-route-test').first().click();
               await page.waitForFunction(() => document.querySelector('#warProviderStatus')?.innerText.includes('reachable'));
               await page.waitForFunction(() => document.querySelector('#warRoomFeed')?.innerText.includes('Systems Architect'));
+              await page.locator('#warMemoryTitle').fill('Shared Forge constraint');
+              await page.locator('#warMemoryCategory').selectOption('constraint');
+              await page.locator('#warMemoryBody').fill('Never modify the casino Worker or D1 database.');
+              await page.locator('#warMemoryPinned').check();
+              await page.locator('#warMemorySave').click();
+              await page.waitForFunction(() => document.querySelector('#warMemoryList')?.innerText.includes('Shared Forge constraint'));
+              if (!(await page.locator('#warMemoryList').innerText()).includes('Never modify the casino Worker')) throw new Error('Forge Memory note did not render after save');
+              await page.locator('#warMemoryList .war-memory-action').nth(1).click();
+              await page.locator('#warMemoryBody').fill('Never modify casino Workers, D1, or balances.');
+              await page.locator('#warMemorySave').click();
+              await page.waitForFunction(() => document.querySelector('#warMemoryList')?.innerText.includes('Never modify casino Workers'));
+              await page.locator('#warMemoryList .war-memory-action.danger').click();
+              page.once('dialog', dialog => dialog.accept());
+
               if (!(await page.locator('#warRoomFeed').innerText()).includes('Systems Architect')) throw new Error('Shared war-room feed did not render agent messages');
               await page.locator('#warPrompt').fill('Review the current mobile navigation and identify risks.');
               await page.locator('#warRun').click();
