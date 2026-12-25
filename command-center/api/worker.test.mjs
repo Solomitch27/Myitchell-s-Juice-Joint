@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { isForgeBrowserEnabled, validateForgeBrowserTarget, resolvePublicHostname, runForgeBrowserResearch } from "./forge-browser.js";
 
 class MockStatement {
   constructor(db, sql) { this.db = db; this.sql = sql; this.values = []; }
@@ -83,6 +84,66 @@ test("JSON parser enforces its byte limit while streaming chunked requests", asy
   assert.match((await response.json()).error, /too large/i);
 });
 
+
+
+test("Forge Browser is disabled unless its binding, explicit enable flag, and egress gate are all present", async () => {
+  assert.equal(isForgeBrowserEnabled({ FORGE_BROWSER_ENABLED: "true", FORGE_BROWSER: {} }), false);
+  assert.equal(isForgeBrowserEnabled({ FORGE_BROWSER_ENABLED: "true", FORGE_BROWSER_EGRESS_GUARD: "verified" }), false);
+  assert.equal(isForgeBrowserEnabled({ FORGE_BROWSER: {}, FORGE_BROWSER_EGRESS_GUARD: "verified" }), false);
+  assert.equal(isForgeBrowserEnabled({ FORGE_BROWSER: {}, FORGE_BROWSER_ENABLED: "true", FORGE_BROWSER_EGRESS_GUARD: "verified" }), true);
+  await assert.rejects(
+    runForgeBrowserResearch({ FORGE_BROWSER: {} }, { url: "https://www.cloudflare.com", focus: "test" }, "architect"),
+    /Forge Browser is disabled/
+  );
+});
+
+test("Forge Browser URL policy permits public HTTPS hosts and blocks local, IP, credential, and nonstandard-port targets", () => {
+  const target = validateForgeBrowserTarget("https://developers.cloudflare.com/browser-run/?source=forge#top");
+  assert.equal(target.hostname, "developers.cloudflare.com");
+  assert.equal(target.url, "https://developers.cloudflare.com/browser-run/?source=forge");
+  for (const url of [
+    "http://developers.cloudflare.com",
+    "https://localhost",
+    "https://service.localhost",
+    "https://database.internal",
+    "https://printer.local",
+    "https://127.0.0.1",
+    "https://10.0.0.12",
+    "https://[::1]",
+    "https://user:pass@github.com",
+    "https://github.com:8443",
+    "https://metadata.google.internal"
+  ]) {
+    assert.throws(() => validateForgeBrowserTarget(url), undefined, url);
+  }
+});
+
+test("Forge Browser DNS preflight accepts only public A and AAAA answers", async () => {
+  const fakeFetch = async endpoint => {
+    const type = new URL(endpoint).searchParams.get("type");
+    const answer = type === "A"
+      ? [{ type: 1, data: "104.16.132.229" }]
+      : [{ type: 28, data: "2606:4700:4700::1111" }];
+    return new Response(JSON.stringify({ Status: 0, Answer: answer }), { status: 200 });
+  };
+  const results = await resolvePublicHostname("developers.cloudflare.com", fakeFetch);
+  assert.equal(results.length, 2);
+  const privateFetch = async endpoint => {
+    const type = new URL(endpoint).searchParams.get("type");
+    return new Response(JSON.stringify({
+      Status: 0,
+      Answer: type === "A" ? [{ type: 1, data: "10.12.0.4" }] : []
+    }), { status: 200 });
+  };
+  await assert.rejects(resolvePublicHostname("rebound.example.net", privateFetch), /private, reserved, or non-public/);
+  const mappedFetch = async endpoint => new Response(JSON.stringify({
+    Status: 0,
+    Answer: new URL(endpoint).searchParams.get("type") === "AAAA"
+      ? [{ type: 28, data: "fd12::1" }]
+      : [{ type: 1, data: "104.16.132.229" }]
+  }), { status: 200 });
+  await assert.rejects(resolvePublicHostname("ipv6-private.example.net", mappedFetch), /private, reserved, or non-public/);
+});
 
 test("provider routing is per specialist and never exposes server credentials", async () => {
   const runtime = env();
