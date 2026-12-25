@@ -50,6 +50,7 @@ assert.ok(index.includes("js/app.js?"),"Cage cashier assets must bypass stale ca
 assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics"),"PitBoss session panel must have responsive styling");
 assert.ok(engine.includes("maxWin: 10000")&&engine.includes("baseScale:5.97, bonusScale:24.35, bonusBuyScale:34.75")&&demo.includes("10,000× MAX"),"Bio Hazard engine, calibration and visible win ceiling must agree at 10,000×");
 assert.ok(rtpReference.includes("MAX_WIN=10000.0")&&rtpReference.includes("TARGET_RTP=.965")&&rtpReference.includes("buy*2.84"),"Bio Hazard reference simulator must use the same cap and calibrated 96.5% buy models");
+assert.ok(demo.includes("multiplier===250?2.84:1"),"Bio-Breach gameplay must use the same 250x scale as its reference simulator");
 assert.ok(couch.includes("WIN_CAP=1000")&&multi.includes("maxWinFor")&&multi.includes("outcome.capMultiplier||maxWinFor(active.id)"),"Couch Lock engine, cascade replay and credited payout must share the 1,000× cap");
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
