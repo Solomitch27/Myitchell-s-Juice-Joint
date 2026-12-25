@@ -462,7 +462,7 @@ async function runProviderTool(env, call, agentId) {
     return { ok: false, error: error?.message || "Tool failed." };
   }
 }
-async function callOpenAI(env, route, instructions, input, agentId) {
+async function callOpenAI(env, route, instructions, input, agentId, allowTools = true) {
   let conversation = normalizedMessages(input);
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
   for (let round = 0; round < 5; round++) {
@@ -473,9 +473,11 @@ async function callOpenAI(env, route, instructions, input, agentId) {
         model: route.model,
         instructions,
         input: conversation,
-        tools: [...AGENT_TOOLS, { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
-        tool_choice: toolCallsUsed >= AI_TOOL_LIMIT ? "none" : "auto",
-        max_tool_calls: AI_TOOL_LIMIT,
+        ...(allowTools ? {
+          tools: [...AGENT_TOOLS, { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
+          tool_choice: toolCallsUsed >= AI_TOOL_LIMIT ? "none" : "auto",
+          max_tool_calls: AI_TOOL_LIMIT
+        } : {}),
         max_output_tokens: 1400,
         store: false
       })
@@ -502,7 +504,7 @@ async function callOpenAI(env, route, instructions, input, agentId) {
   if (!text) throw new Error("The OpenAI service returned no final text.");
   return { text: text.slice(0, 10000), inputTokens, outputTokens };
 }
-async function callAnthropic(env, route, instructions, input, agentId) {
+async function callAnthropic(env, route, instructions, input, agentId, allowTools = true) {
   const messages = normalizedMessages(input).map(item => ({ role: item.role, content: item.content }));
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
   for (let round = 0; round < 4; round++) {
@@ -514,7 +516,7 @@ async function callAnthropic(env, route, instructions, input, agentId) {
         max_tokens: 1400,
         system: instructions + "\n\nYou have Forge tools. You may request them, but the Forge server—not the model—executes each call. Never claim a tool succeeded until its result confirms that. No hosted browser, web-search, or code-execution service is available in this provider route.",
         messages,
-        tools: toolCallsUsed >= AI_TOOL_LIMIT ? [] : providerTools()
+        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: providerTools() } : {})
       })
     });
     data = await result.json().catch(() => ({}));
@@ -540,7 +542,7 @@ async function callAnthropic(env, route, instructions, input, agentId) {
   if (!text) throw new Error("Anthropic returned no final text.");
   return { text: text.slice(0, 10000), inputTokens, outputTokens };
 }
-async function callGemini(env, route, instructions, input, agentId) {
+async function callGemini(env, route, instructions, input, agentId, allowTools = true) {
   const contents = normalizedMessages(input).map(item => ({
     role: item.role === "assistant" ? "model" : "user",
     parts: [{ text: item.content }]
@@ -554,7 +556,7 @@ async function callGemini(env, route, instructions, input, agentId) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions + "\n\nYou have Forge tools. The Forge server executes function calls. Never claim a tool succeeded until its result confirms that. This route does not include a hosted browser, Google Search grounding, or code execution tool." }] },
         contents,
-        tools: toolCallsUsed >= AI_TOOL_LIMIT ? [] : [{ functionDeclarations: geminiFunctionDeclarations() }],
+        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: [{ functionDeclarations: geminiFunctionDeclarations() }] } : {}),
         generationConfig: { maxOutputTokens: 1400 }
       })
     });
