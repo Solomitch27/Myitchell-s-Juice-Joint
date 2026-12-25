@@ -380,9 +380,16 @@
     button.disabled = true;
     button.textContent = crossReview ? "Three agents + peer review working…" : "Three agents working…";
     try {
-      await api("/api/war-room/run", { method: "POST", body: JSON.stringify({ prompt, cross_review: crossReview }) });
+      const result = await api("/api/war-room/run", { method: "POST", body: JSON.stringify({ prompt, cross_review: crossReview }) });
       $("warPrompt").value = "";
       await refreshAll();
+      if (crossReview && result.peer_review_failures?.length) {
+        alert("Peer review completed with " + result.peer_review_failures.length + " specialist failure(s): " + result.peer_review_failures.map(item => item.agent_name).join(", ") + ".");
+      } else if (crossReview && !result.peer_reviews?.length) {
+        alert("Peer review could not run because fewer than two specialists responded.");
+      } else if (crossReview) {
+        alert("Read-only peer review completed: " + result.peer_reviews.length + " specialists reviewed their teammates' reports.");
+      }
     } catch (error) { alert(error.message); }
     finally { button.disabled = false; button.textContent = "Dispatch to all 3 agents"; }
   });
