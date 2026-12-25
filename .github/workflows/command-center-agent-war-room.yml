@@ -146,6 +146,7 @@ jobs:
               if (!(await page.locator('#projectFileList').innerText()).includes('artwork')) throw new Error('Shared Project Library did not show the uploaded asset category');
               if (!(await page.locator('#projectFileList img.project-file-preview').count())) throw new Error('Shared Project Library did not render the private raster preview');
               await page.locator('#projectFileList button').filter({hasText:'Save notes'}).click();
+              await page.locator('[data-view="warroom"]').click();
               await page.screenshot({path:'artifacts/command-center-war-room-desktop.png',fullPage:true});
               await page.setViewportSize({width:390,height:844});
               await page.screenshot({path:'artifacts/command-center-war-room-mobile.png',fullPage:true});
