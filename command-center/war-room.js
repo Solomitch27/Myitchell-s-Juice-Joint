@@ -15,6 +15,7 @@
   let token = sessionStorage.getItem("scc-war-token") || "";
   let writeEnabled = false;
   const providerTestStatus = {};
+  const dirtyRoutes = new Set();
   let refreshTimer = null;
   const safeDate = (value) => value ? new Date(value).toLocaleString() : "just now";
   function node(tag, className, text) {
@@ -180,6 +181,10 @@
       status.append(document.createTextNode("   "));
     }
     const target = $("warRoutingList");
+    if (dirtyRoutes.size) {
+      await loadUsage();
+      return;
+    }
     target.replaceChildren();
     for (const route of routes) {
       const agent = agents[route.agent_id];
@@ -226,15 +231,15 @@
       row.append(budgetLabel);
 
       const actions = node("div", "war-route-actions");
-      let routeDirty = false;
       providerSelect.addEventListener("change", () => {
         modelInput.placeholder = providerDefaults[providerSelect.value] || "Provider model ID";
         modelInput.value = providerDefaults[providerSelect.value] || "";
-        routeDirty = true;
+        dirtyRoutes.add(route.agent_id);
         test.disabled = true;
         test.title = "Save the new provider assignment before testing it.";
       });
-      modelInput.addEventListener("input", () => { routeDirty = true; test.disabled = true; test.title = "Save the updated model ID before testing it."; });
+      modelInput.addEventListener("input", () => { dirtyRoutes.add(route.agent_id); test.disabled = true; test.title = "Save the updated model ID before testing it."; });
+      budgetInput.addEventListener("input", () => { dirtyRoutes.add(route.agent_id); test.disabled = true; test.title = "Save route settings before testing the saved assignment."; });
       const save = node("button", "btn primary war-route-save", "Save route");
       save.type = "button";
       save.addEventListener("click", async () => {
@@ -249,6 +254,7 @@
               monthly_token_limit: Number(budgetInput.value)
             })
           });
+          dirtyRoutes.delete(route.agent_id);
           await loadRouting();
         } catch (error) {
           alert(error.message);
@@ -258,7 +264,7 @@
       });
       const test = node("button", "btn war-route-test", "Test connection");
       test.type = "button";
-      test.disabled = !providers.find(provider => provider.id === route.provider)?.configured || routeDirty;
+      test.disabled = !providers.find(provider => provider.id === route.provider)?.configured || dirtyRoutes.has(route.agent_id);
       test.addEventListener("click", async () => {
         test.disabled = true;
         test.textContent = "Testing…";
