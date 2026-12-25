@@ -14,6 +14,7 @@
   let apiBase = sessionStorage.getItem("scc-war-api") || "";
   let token = sessionStorage.getItem("scc-war-token") || "";
   let writeEnabled = false;
+  const providerTestStatus = {};
   let refreshTimer = null;
   const safeDate = (value) => value ? new Date(value).toLocaleString() : "just now";
   function node(tag, className, text) {
@@ -171,8 +172,10 @@
     const status = $("warProviderStatus");
     status.replaceChildren();
     for (const provider of providers) {
+      const test = providerTestStatus[provider.id];
+      const state = test === "reachable" ? " · reachable" : test === "failed" ? " · test failed" : provider.configured ? " · key configured · not tested" : " · key missing";
       const chip = node("span", "war-provider-chip " + (provider.configured ? "ready" : "missing"),
-        (provider.configured ? "● " : "○ ") + provider.label + (provider.configured ? " · ready" : " · server key missing"));
+        (provider.configured ? "● " : "○ ") + provider.label + state);
       status.append(chip);
       status.append(document.createTextNode("   "));
     }
@@ -222,9 +225,12 @@
       budgetLabel.append(budgetInput);
       row.append(budgetLabel);
 
+      const actions = node("div", "war-route-actions");
       providerSelect.addEventListener("change", () => {
         modelInput.placeholder = providerDefaults[providerSelect.value] || "Provider model ID";
         modelInput.value = providerDefaults[providerSelect.value] || "";
+        const selected = providers.find(provider => provider.id === providerSelect.value);
+        test.disabled = !selected?.configured;
       });
       const save = node("button", "btn primary war-route-save", "Save route");
       save.type = "button";
@@ -247,7 +253,28 @@
           save.textContent = "Save route";
         }
       });
-      row.append(save);
+      const test = node("button", "btn war-route-test", "Test connection");
+      test.type = "button";
+      test.disabled = !providers.find(provider => provider.id === route.provider)?.configured;
+      test.addEventListener("click", async () => {
+        test.disabled = true;
+        test.textContent = "Testing…";
+        try {
+          const result = await api("/api/ai/providers/test", {
+            method: "POST",
+            body: JSON.stringify({ agent_id: route.agent_id })
+          });
+          providerTestStatus[result.provider] = "reachable";
+          await loadRouting();
+          alert((agents[result.agent_id]?.name || result.agent_id) + " provider responded: " + result.provider + " · " + result.model + ". " + result.reply);
+        } catch (error) {
+          providerTestStatus[providerSelect.value] = "failed";
+          await loadRouting().catch(() => {});
+          alert(error.message);
+        }
+      });
+      actions.append(save, test);
+      row.append(actions);
       target.append(row);
     }
     await loadUsage();
