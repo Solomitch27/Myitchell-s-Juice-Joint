@@ -283,7 +283,7 @@ function validProjectFile(bytes, ext) {
     if (ext === "zip") return b[0]===80 && b[1]===75 && [3,5,7].includes(b[2]) && [4,6,8].includes(b[3]);
     if (ext === "psd") return String.fromCharCode(...b.slice(0,4))==="8BPS";
   }
-  if (ext === "svg") return /^\\s*(?:<\\?xml[^>]*>\\s*)?<svg[\\s>]/i.test(new TextDecoder().decode(bytes.subarray(0,2048)));
+  if (ext === "svg") return /^\s*(?:<\?xml[^>]*>\s*)?<svg[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0,2048)));
   if (["md","txt","json","csv","ai"].includes(ext)) return true;
   return false;
 }
