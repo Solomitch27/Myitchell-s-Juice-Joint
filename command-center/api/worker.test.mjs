@@ -102,6 +102,38 @@ test("provider routing is per specialist and never exposes server credentials", 
   assert.equal(JSON.stringify(config).includes("server-only-anthropic-secret"), false);
 });
 
+
+test("Anthropic adapter uses native Messages tool schemas and records usage", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  runtime.ANTHROPIC_API_KEY = "anthropic-test-key";
+  runtime.CC_DB.aiRouting.set("architect", { agent_id: "architect", provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 0 });
+  globalThis.fetch = async (url, options = {}) => {
+    assert.equal(String(url), "https://api.anthropic.com/v1/messages");
+    assert.equal(options.headers["x-api-key"], "anthropic-test-key");
+    const payload = JSON.parse(options.body);
+    assert.equal(payload.model, "claude-sonnet-5-6");
+    assert.ok(payload.tools.some(tool => tool.name === "github_read_file" && tool.input_schema.type === "object"));
+    return new Response(JSON.stringify({
+      content: [{ type: "text", text: "Claude handled this through the Forge provider gateway." }],
+      usage: { input_tokens: 81, output_tokens: 24 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/tasks", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ agent_id: "architect", title: "Provider adapter test", details: "Confirm Claude routing." })
+    }), runtime);
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.match(body.result, /Forge provider gateway/i);
+    assert.equal(runtime.CC_DB.aiUsage[0].provider, "anthropic");
+    assert.equal(runtime.CC_DB.aiUsage[0].input_tokens, 81);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("war-room dispatch preserves successful specialist responses", async () => {
   const originalFetch = globalThis.fetch;
   let calls = 0;
