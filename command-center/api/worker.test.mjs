@@ -358,6 +358,19 @@ test("Project Library accepts a valid SVG document signature", async () => {
   assert.equal(stored.size, 1);
 });
 
+test("CORS does not grant an unapproved origin access to API responses", async () => {
+  const response = await worker.fetch(new Request("https://worker.test/api/health", {
+    headers: { Origin: "https://attacker.example" }
+  }), env());
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
+
+test("CORS permits only the configured application origin", async () => {
+  const response = await worker.fetch(request("/api/health"), env());
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://solomitch27.github.io");
+});
+
 test("Project Library preflight allows the metadata headers used by browser uploads", async () => {
   const response = await worker.fetch(request("/api/files", {
     method: "OPTIONS", headers: { Origin: "https://solomitch27.github.io", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-file-name,x-file-category,x-file-notes" }
