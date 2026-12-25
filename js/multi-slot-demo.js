@@ -18,7 +18,8 @@
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
-      art:"assets/symbols/solos-stash.svg",
+      art:"assets/optimized/solo-stash-symbol-atlas.webp",spriteAtlas:true,spriteCols:3,spriteRows:3,
+      spriteIndices:{crown:0,vault:1,gem:2,money:3,headphones:4,key:5,seven:6,dice:7,wild:8},
       symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
       pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3,wild:0},
       min:3, cluster:false, description:"Three or more matching symbols anywhere pay. A gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol on the board."
@@ -138,8 +139,8 @@
   function symbolMarkup(id){
     const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
     const cols=active.spriteCols||4,rows=active.spriteRows||2;
-    if(active.spriteAtlas)return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url('+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
-    return '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
+    if(!active.spriteAtlas||!active.art||!active.art.endsWith(".webp"))throw new Error("Every multi-slot cabinet requires a local raster symbol atlas");
+    return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url('+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
