@@ -12,6 +12,8 @@ class MockStatement {
     if (this.sql.includes("FROM cc_files WHERE id=?")) return this.db.projectFileRow || null;
     if (this.sql.includes("FROM cc_ai_routing WHERE agent_id=?")) return this.db.aiRouting.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_ai_usage") && this.sql.includes("SUM(input_tokens + output_tokens)")) return { total: this.db.aiUsage.filter(row => row.agent_id === this.values[0]).reduce((sum, row) => sum + row.input_tokens + row.output_tokens, 0) };
+    if (this.sql.includes("FROM cc_browser_runs") && this.sql.includes("SUM(duration_ms)")) return { total: this.db.browserRuns.filter(row => row.created_at >= this.values[0]).reduce((sum, row) => sum + row.duration_ms, 0) };
+    if (this.sql.includes("FROM cc_browser_run_locks")) return this.db.browserLock;
     return null;
   }
   async all() {
@@ -24,6 +26,16 @@ class MockStatement {
     if (this.sql.startsWith("INSERT INTO cc_rate_limits")) this.db.limits.set(this.values[0], { hits: 1, reset_at: this.values[1] });
     if (this.sql.startsWith("INSERT INTO cc_ai_routing")) this.db.aiRouting.set(this.values[0], { agent_id: this.values[0], provider: this.values[1], model: this.values[2], monthly_token_limit: this.values[3] });
     if (this.sql.startsWith("INSERT INTO cc_ai_usage")) this.db.aiUsage.push({ agent_id: this.values[0], provider: this.values[1], model: this.values[2], input_tokens: this.values[3], output_tokens: this.values[4] });
+    let changes = 1;
+    if (this.sql.startsWith("INSERT INTO cc_browser_run_locks")) {
+      if (this.db.browserLock && this.db.browserLock.locked_until >= this.values[2]) changes = 0;
+      else this.db.browserLock = { lock_key: "global", lock_token: this.values[0], locked_until: this.values[1] };
+    }
+    if (this.sql.startsWith("DELETE FROM cc_browser_run_locks")) {
+      if (this.db.browserLock?.lock_token === this.values[0]) this.db.browserLock = null;
+      else changes = 0;
+    }
+    if (this.sql.startsWith("INSERT INTO cc_browser_runs")) this.db.browserRuns.push({ agent_id: this.values[0], hostname: this.values[1], status: this.values[2], duration_ms: this.values[3], summary: this.values[4], created_at: new Date().toISOString() });
     if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: this.db.lastId + 1, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
     if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
     if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
@@ -32,11 +44,11 @@ class MockStatement {
       const row = this.db.limits.get(this.values[0]);
       if (row) row.hits += 1;
     }
-    return { meta: { last_row_id: ++this.db.lastId, changes: 1 } };
+    return { meta: { last_row_id: ++this.db.lastId, changes } };
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
+  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.browserRuns = []; this.browserLock = null; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -143,6 +155,87 @@ test("Forge Browser DNS preflight accepts only public A and AAAA answers", async
       : [{ type: 1, data: "104.16.132.229" }]
   }), { status: 200 });
   await assert.rejects(resolvePublicHostname("ipv6-private.example.net", mappedFetch), /private, reserved, or non-public/);
+});
+
+
+test("Forge Browser runs a same-host static inspection, blocks other requests, closes, and audits", async () => {
+  const runtime = env();
+  runtime.FORGE_BROWSER_ENABLED = "true";
+  runtime.FORGE_BROWSER_EGRESS_GUARD = "verified";
+  runtime.FORGE_BROWSER = {};
+  const events = {};
+  const continued = [], aborted = [];
+  let browserClosed = false, javascriptEnabled = true, interceptionEnabled = false, launchOptions = null;
+  const page = {
+    setDefaultNavigationTimeout() {},
+    setDefaultTimeout() {},
+    async setJavaScriptEnabled(value) { javascriptEnabled = value; },
+    async setRequestInterception(value) { interceptionEnabled = value; },
+    on(name, handler) { events[name] = handler; },
+    async goto(url) { this.currentUrl = url; return { status: () => 200 }; },
+    url() { return this.currentUrl; },
+    async evaluate() {
+      return JSON.stringify({
+        title: "Forge test page",
+        description: "A safe static page",
+        headings: ["Overview"],
+        text: "Read-only page content.",
+        links: [
+          { text: "same host", href: "https://public.example.com/docs" },
+          { text: "external", href: "https://other.example.net/private" }
+        ]
+      });
+    }
+  };
+  const browser = {
+    async newPage() { return page; },
+    async close() { browserClosed = true; }
+  };
+  const adapters = {
+    async resolvePublicHostname(hostname) { assert.equal(hostname, "public.example.com"); return []; },
+    async loadPuppeteer() {
+      return { default: {
+        async limits() { return { activeSessions: [], allowedBrowserAcquisitions: 1, timeUntilNextAllowedBrowserAcquisition: 0 }; },
+        async launch(binding, options) {
+          assert.equal(binding, runtime.FORGE_BROWSER);
+          launchOptions = options;
+          return browser;
+        }
+      } };
+    }
+  };
+  const report = await runForgeBrowserResearch(runtime, {
+    url: "https://public.example.com/research",
+    focus: "Check the overview"
+  }, "architect", adapters);
+  assert.equal(report.status, "completed");
+  assert.equal(report.title, "Forge test page");
+  assert.equal(report.http_status, 200);
+  assert.equal(report.same_host_links.length, 1);
+  assert.equal(report.same_host_links[0].text, "same host");
+  assert.equal(javascriptEnabled, false);
+  assert.equal(interceptionEnabled, true);
+  assert.equal(launchOptions.guardrails.allowedDomains[0], "public.example.com");
+  assert.equal(browserClosed, true);
+  const makeRequest = (url, resourceType) => ({
+    url: () => url,
+    resourceType: () => resourceType,
+    async continue() { continued.push(url); },
+    async abort(reason) { aborted.push({ url, reason }); }
+  });
+  await events.request(makeRequest("https://public.example.com/docs", "document"));
+  await events.request(makeRequest("https://public.example.com/app.js", "script"));
+  await events.request(makeRequest("https://other.example.net/image.png", "image"));
+  assert.deepEqual(continued, ["https://public.example.com/docs"]);
+  assert.equal(aborted.length, 2);
+  assert.ok(aborted.every(item => item.reason === "blockedbyclient"));
+  assert.equal(runtime.CC_DB.browserRuns.length, 1);
+  assert.equal(runtime.CC_DB.browserRuns[0].hostname, "public.example.com");
+  assert.equal(runtime.CC_DB.browserRuns[0].status, "completed");
+  assert.equal(runtime.CC_DB.browserLock, null);
+  assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("INSERT INTO cc_browser_runs")));
+  assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("DELETE FROM cc_browser_run_locks")));
+  assert.equal(JSON.stringify(runtime.CC_DB.browserRuns).includes("/research"), false);
 });
 
 test("provider routing is per specialist and never exposes server credentials", async () => {
