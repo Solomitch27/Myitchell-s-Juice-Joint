@@ -194,3 +194,7 @@
 .case-link-type:before,.case-link-type:after{content:"";display:block;width:clamp(10px,2vw,28px);height:1px;background:linear-gradient(90deg,#49d9f5,#aa8cff);box-shadow:0 0 7px #49d9f544}
 
 .case-search{margin:0 0 10px;font-size:12px}
+
+
+.case-attachment-preview{display:block;max-width:100%;max-height:280px;object-fit:contain;margin:8px 0 2px;border:1px solid #263750;border-radius:9px;background:#050914}
+.case-attachment-preview[hidden]{display:none}
