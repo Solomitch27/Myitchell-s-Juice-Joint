@@ -66,3 +66,16 @@
 #warroom .war-proposal pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#070d16;border:1px solid #263750;border-radius:9px;padding:10px;font:11px/1.5 ui-monospace,monospace;color:#d5e4f5}
 #warroom .war-proposal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #warroom .war-proposal a{color:var(--cyan)}
+
+/* Shared private Project Library */
+#projectLibrary .project-file-upload{display:grid;gap:8px;max-width:760px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0b1422}
+#projectLibrary .project-file-upload .field{width:100%;min-width:0}
+#projectLibrary .project-file-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+#projectLibrary .project-file-card{min-width:0;padding:13px;border:1px solid #263750;border-radius:13px;background:#0b1422}
+#projectLibrary .project-file-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;overflow-wrap:anywhere}
+#projectLibrary .project-file-head small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+#projectLibrary .project-file-preview{display:block;width:100%;max-height:340px;object-fit:contain;margin:12px 0;border-radius:9px;background:#050914}
+#projectLibrary .project-file-kind{padding:22px 10px;margin:10px 0;border:1px dashed #34445c;border-radius:10px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+#projectLibrary .project-file-card .field{width:100%;min-width:0;margin-top:10px}
+#projectLibrary .project-file-card .snip-actions{margin-bottom:0}
+@media(max-width:760px){#projectLibrary .project-file-list{grid-template-columns:minmax(0,1fr)}#projectLibrary .project-file-head{flex-direction:column}}
