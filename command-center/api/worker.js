@@ -925,7 +925,8 @@ async function handle(request, env) {
     const caseRow = await env.CC_DB.prepare("SELECT id,title,summary,status,created_at,updated_at FROM cc_cases WHERE id=?").bind(caseRoute[1]).first();
     if (!caseRow) return response({error:"Case not found."},404);
     const links = await env.CC_DB.prepare("SELECT id,from_item_id,to_item_id,relationship,created_at FROM cc_case_links WHERE case_id=? ORDER BY created_at DESC LIMIT 500").bind(caseRoute[1]).all();
-    return response({case:caseRow,items:itemRows.results||[],links:links.results||[]});
+    const attachments = await env.CC_DB.prepare("SELECT a.id,a.item_id,a.file_id,f.file_name,f.category,f.mime_type,f.size_bytes,f.created_at FROM cc_case_item_files a JOIN cc_files f ON f.id=a.file_id JOIN cc_case_items i ON i.id=a.item_id WHERE i.case_id=? ORDER BY a.created_at DESC LIMIT 500").bind(caseRoute[1]).all();
+    return response({case:caseRow,items:itemRows.results||[],links:links.results||[],attachments:attachments.results||[]});
   }
   if (caseRoute && request.method === "PATCH") {
     if (!(await rateLimit(request, env, "case-write", 20))) return response({ error: "Case Board edit limit reached. Wait a minute and try again." }, 429);
@@ -992,6 +993,34 @@ async function handle(request, env) {
     catch{return response({error:"That relationship already exists or could not be saved."},409);}
     await recordActivity(env,"case-link-created","owner","Connected two Case Board items ("+relationship+").");
     return response({ok:true,id},201);
+  }
+  const caseItemFilesRoute=url.pathname.match(/^\/api\/case-items\/([0-9a-f-]{36})\/files$/i);
+  if(caseItemFilesRoute && request.method==="POST"){
+    if(!(await rateLimit(request,env,"case-file-link",30)))return response({error:"Case attachment limit reached."},429);
+    const parsed=await readJsonBody(request,2000);if(parsed.error)return response({error:parsed.error},400);
+    const fileId=Number(parsed.value.file_id);
+    if(!Number.isSafeInteger(fileId)||fileId<1)return response({error:"Choose a valid Project Library file."},400);
+    const item=await env.CC_DB.prepare("SELECT id,case_id,title FROM cc_case_items WHERE id=?").bind(caseItemFilesRoute[1]).first();
+    if(!item)return response({error:"Case Board item not found."},404);
+    const file=await env.CC_DB.prepare("SELECT id,file_name FROM cc_files WHERE id=?").bind(fileId).first();
+    if(!file)return response({error:"Project Library file not found."},404);
+    const id=crypto.randomUUID();
+    try{await env.CC_DB.prepare("INSERT INTO cc_case_item_files(id,item_id,file_id) VALUES(?,?,?)").bind(id,item.id,fileId).run();}
+    catch{return response({error:"That file is already attached to this item or could not be linked."},409);}
+    await env.CC_DB.prepare("UPDATE cc_cases SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(item.case_id).run();
+    await recordActivity(env,"case-file-attached","owner","Attached "+file.file_name+" to Case Board item: "+item.title);
+    return response({ok:true,id,file_id:fileId,file_name:file.file_name},201);
+  }
+  const caseItemFileDeleteRoute=url.pathname.match(/^\/api\/case-items\/([0-9a-f-]{36})\/files\/(\d+)$/i);
+  if(caseItemFileDeleteRoute && request.method==="DELETE"){
+    if(!(await rateLimit(request,env,"case-file-link",30)))return response({error:"Case attachment limit reached."},429);
+    const item=await env.CC_DB.prepare("SELECT id,case_id,title FROM cc_case_items WHERE id=?").bind(caseItemFileDeleteRoute[1]).first();
+    if(!item)return response({error:"Case Board item not found."},404);
+    const link=await env.CC_DB.prepare("SELECT id FROM cc_case_item_files WHERE item_id=? AND file_id=?").bind(item.id,Number(caseItemFileDeleteRoute[2])).first();
+    if(!link)return response({error:"Attachment not found."},404);
+    await env.CC_DB.prepare("DELETE FROM cc_case_item_files WHERE id=?").bind(link.id).run();
+    await recordActivity(env,"case-file-detached","owner","Removed a Project Library attachment from: "+item.title);
+    return response({ok:true});
   }
   if (url.pathname === "/api/memory" && request.method === "GET") {
     return response({ memory: await listForgeMemory(env) });
