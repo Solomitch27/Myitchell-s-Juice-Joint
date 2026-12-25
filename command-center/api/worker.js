@@ -797,6 +797,33 @@ async function handle(request, env) {
       return response({ok:true});
     }
   }
+  if (url.pathname === "/api/ai/providers/test" && request.method === "POST") {
+    if (!(await rateLimit(request, env, "ai-provider-test", 4))) return response({ error: "Provider test limit reached. Wait a minute before testing again." }, 429);
+    const parsed = await readJsonBody(request, 2000);
+    if (parsed.error) return response({ error: parsed.error }, 400);
+    const agentId = cleanText(parsed.value.agent_id, 24);
+    if (!AGENTS[agentId]) return response({ error: "Choose a valid specialist to test." }, 400);
+    try {
+      const route = await getAiRoute(env, agentId);
+      const reply = await askAgent(
+        env,
+        agentId,
+        AGENTS[agentId].instructions + " This is an explicit provider connectivity check. Do not use tools. Reply with READY and one short sentence confirming this provider/model answered.",
+        "Provider connectivity check. Reply READY.",
+        { allowTools: false }
+      );
+      return response({
+        ok: true,
+        agent_id: agentId,
+        provider: route.provider,
+        model: route.model,
+        reachable: true,
+        reply: reply.slice(0, 180)
+      });
+    } catch (error) {
+      return response({ error: error?.message || "Provider connection test failed." }, 503);
+    }
+  }
   if (url.pathname === "/api/ai/routing" && request.method === "GET") {
     return response({ providers: providerStatus(env), routing: await getAllAiRoutes(env) });
   }
