@@ -140,7 +140,7 @@
     const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
     const cols=active.spriteCols||4,rows=active.spriteRows||2;
     if(!active.spriteAtlas||!active.art||!active.art.endsWith(".webp"))throw new Error("Every multi-slot cabinet requires a local raster symbol atlas");
-    return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url('+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
+    return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url(../'+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
