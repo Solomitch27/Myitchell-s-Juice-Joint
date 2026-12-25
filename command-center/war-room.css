@@ -105,3 +105,10 @@
 #warroom .war-cross-review input{width:17px;height:17px;flex:none;margin:2px 0 0;accent-color:var(--cyan)}
 #warroom .war-cross-review b{display:block;color:var(--txt);font-size:12px}
 #warroom .war-cross-review small{display:block;color:var(--muted);font-size:11px;line-height:1.45;margin-top:4px}
+
+
+#warroom .war-route-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#warroom .war-route-actions .btn{font-size:11px;padding:9px 11px;white-space:nowrap}
+#warroom .war-route-test{border-color:#34506a;color:#d6e5f5}
+@media(max-width:900px){#warroom .war-route-actions{grid-column:1/-1}}
+@media(max-width:520px){#warroom .war-route-actions{grid-column:auto}#warroom .war-route-actions .btn{flex:1}}
