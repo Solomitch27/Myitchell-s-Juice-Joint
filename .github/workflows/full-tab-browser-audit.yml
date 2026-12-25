@@ -1,0 +1,51 @@
+name: Full tab browser audit
+
+on:
+  push:
+    branches: [audit/full-tab-browser-coverage-2026-12-24]
+  pull_request:
+    branches: [main, recovery/couch-lock-lobby-art-main-2026-12-23]
+    paths:
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "tools/full-tab-browser-audit.cjs"
+      - ".github/workflows/full-tab-browser-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve current revision
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/site.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8080/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/site.log
+          exit 1
+      - name: Audit all destinations on desktop and mobile
+        run: node tools/full-tab-browser-audit.cjs
+        env:
+          SITE_URL: http://127.0.0.1:8080/
+      - name: Upload per-tab screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-tab-browser-audit-${{ github.sha }}
+          path: artifacts/full-tab-browser-audit/
+          retention-days: 14
