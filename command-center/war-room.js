@@ -174,9 +174,12 @@
     status.replaceChildren();
     const browserStatus = $("warBrowserStatus");
     if (browserStatus) {
+      const browserSeconds = Math.ceil((Number(data.browser?.today_ms) || 0) / 1000);
+      const browserLimit = Math.floor((Number(data.browser?.daily_limit_ms) || 60000) / 1000);
+      const browserBudget = " Daily browser-time budget: " + browserSeconds + " / " + browserLimit + " seconds used.";
       browserStatus.textContent = data.browser?.enabled
-        ? "Forge Browser: enabled for guarded, read-only static-page inspection. Cross-host navigation and interactive actions remain blocked."
-        : "Forge Browser: disabled. It will not launch browser sessions until the separate network-egress protection has been independently verified.";
+        ? "Forge Browser: enabled for guarded, read-only static-page inspection. Cross-host navigation and interactive actions remain blocked." + browserBudget
+        : "Forge Browser: disabled. It will not launch browser sessions until the separate network-egress protection has been independently verified." + browserBudget;
     }
     for (const provider of providers) {
       const test = providerTestStatus[provider.id];
