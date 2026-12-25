@@ -443,7 +443,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
   try {
     for (const provider of [
       { id: "anthropic", agent: "architect", key: "ANTHROPIC_API_KEY", url: "https://api.anthropic.com/v1/messages", inspect: payload => payload.system },
-      { id: "gemini", agent: "builder", key: "GEMINI_API_KEY", url: "generativelanguage.googleapis.com", inspect: payload => payload.systemInstruction.parts[0].text }
+      { id: "gemini", agent: "builder", key: "GEMINI_API_KEY", url: "generativelanguage.googleapis.com", inspect: payload => payload.system_instruction }
     ]) {
       const runtime = env();
       runtime[provider.key] = "provider-memory-test-key";
@@ -466,7 +466,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
         sawMemory = true;
         const body = provider.id === "anthropic"
           ? { content: [{ type: "text", text: "Claude received Forge Memory." }], usage: { input_tokens: 10, output_tokens: 5 } }
-          : { candidates: [{ content: { role: "model", parts: [{ text: "Gemini received Forge Memory." }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } };
+          : { steps: [{ type: "model_output", content: [{ type: "text", text: "Gemini received Forge Memory." }] }], usage: { total_input_tokens: 10, total_output_tokens: 5 } };
         return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
       };
       const response = await worker.fetch(request("/api/agents/" + provider.agent + "/chat", {
@@ -585,7 +585,7 @@ test("Anthropic adapter uses native Messages tool schemas and records usage", as
   }
 });
 
-test("Gemini adapter translates Forge tools to function declarations and returns tool results", async () => {
+test("Gemini Interactions adapter translates Forge tools and returns tool results", async () => {
   const originalFetch = globalThis.fetch;
   const runtime = env();
   runtime.GEMINI_API_KEY = "gemini-test-key";
@@ -593,30 +593,22 @@ test("Gemini adapter translates Forge tools to function declarations and returns
   let calls = 0;
   globalThis.fetch = async (url, options = {}) => {
     calls += 1;
-    assert.ok(String(url).endsWith("/models/gemini-helium:generateContent"));
+    assert.equal(String(url), "https://generativelanguage.googleapis.com/v1beta/interactions");
     assert.equal(options.headers["x-goog-api-key"], "gemini-test-key");
     const payload = JSON.parse(options.body);
-    const declaredTool = payload.tools[0].functionDeclarations.find(tool => tool.name === "list_shared_snips");
+    assert.equal(payload.store, false);
+    assert.match(payload.system_instruction, /Forge-owned shared memory/);
+    const declaredTool = payload.tools.find(tool => tool.name === "list_shared_snips");
     assert.ok(declaredTool);
-    assert.equal(declaredTool.parameters.type, "OBJECT");
+    assert.equal(declaredTool.type, "function");
+    assert.equal(declaredTool.parameters.type, "object");
     assert.equal(Object.hasOwn(declaredTool.parameters, "additionalProperties"), false);
-    if (calls === 1) {
-      return new Response(JSON.stringify({
-        candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "list_shared_snips", args: {} } }] } }],
-        usageMetadata: { promptTokenCount: 40, candidatesTokenCount: 8 }
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    }
-    assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
-    return new Response(JSON.stringify({
-      candidates: [{ content: { role: "model", parts: [{ text: "Gemini received the Forge tool result." }] } }],
-      usageMetadata: { promptTokenCount: 60, candidatesTokenCount: 15 }
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    if (calls === 1) return new Response(JSON.stringify({ id: "interaction-1", status: "requires_action", steps: [{ type: "function_call", id: "call-1", name: "list_shared_snips", arguments: {} }], usage: { total_input_tokens: 40, total_output_tokens: 8 } }), { status: 200, headers: { "Content-Type": "application/json" } });
+    assert.ok(payload.input.some(item => item.type === "function_result" && item.call_id === "call-1" && item.name === "list_shared_snips"));
+    return new Response(JSON.stringify({ id: "interaction-2", status: "completed", steps: [{ type: "model_output", content: [{ type: "text", text: "Gemini received the Forge tool result." }] }], output_text: "Gemini received the Forge tool result.", usage: { total_input_tokens: 60, total_output_tokens: 15 } }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
-    const response = await worker.fetch(request("/api/tasks", {
-      method: "POST", headers: ownerHeaders,
-      body: JSON.stringify({ agent_id: "builder", title: "Gemini tool-loop test", details: "Use the screenshot library tool." })
-    }), runtime);
+    const response = await worker.fetch(request("/api/tasks", { method: "POST", headers: ownerHeaders, body: JSON.stringify({ agent_id: "builder", title: "Gemini tool-loop test", details: "Use the screenshot library tool." }) }), runtime);
     const body = await response.json();
     assert.equal(response.status, 201);
     assert.match(body.result, /received the Forge tool result/i);
@@ -624,11 +616,8 @@ test("Gemini adapter translates Forge tools to function declarations and returns
     assert.equal(runtime.CC_DB.aiUsage[0].provider, "gemini");
     assert.equal(runtime.CC_DB.aiUsage[0].input_tokens, 100);
     assert.equal(runtime.CC_DB.aiUsage[0].output_tokens, 23);
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  } finally { globalThis.fetch = originalFetch; }
 });
-
 
 test("provider selection rejects missing credentials and enforces monthly token budgets", async () => {
   const runtime = env();
@@ -703,11 +692,11 @@ test("Claude and Gemini return a final answer after four allowed Forge tool call
         calls += 1;
         const payload = JSON.parse(options.body);
         if (calls <= 4) {
-          assert.ok(payload.tools?.[0]?.functionDeclarations.some(tool => tool.name === "list_shared_snips"));
+          assert.ok(payload.tools?.some(tool => tool.name === "list_shared_snips" && tool.type === "function"));
           if (calls > 1) assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
           return new Response(JSON.stringify({
-            candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "list_shared_snips", args: {} } }] } }],
-            usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 }
+            steps: [{ type: "function_call", id: "call-" + calls, name: "list_shared_snips", arguments: {} }],
+            usage: { total_input_tokens: 10, total_output_tokens: 5 }
           }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
         assert.equal(Object.hasOwn(payload, "tools"), false, "function declarations are omitted after the four-call budget");
