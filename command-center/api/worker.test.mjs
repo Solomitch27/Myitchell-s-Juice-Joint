@@ -209,7 +209,8 @@ test("remote browser research remains disabled even when TinyFish credentials ar
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
     const payload = JSON.parse(options.body);
-    assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_browser_1" && item.output.includes("restricted to public HTTPS")));
+    assert.ok(!payload.tools.some(tool => tool.name === "browser_research"));
+    assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_browser_1" && item.output.includes("not available")));
     return new Response(JSON.stringify({ output_text: "Remote browser research is disabled until network-egress protections are verified." }), {
       status: 200, headers: { "Content-Type": "application/json" }
     });
