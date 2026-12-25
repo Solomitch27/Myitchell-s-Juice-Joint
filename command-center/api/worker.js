@@ -30,7 +30,7 @@ function corsHeaders(request, env) {
   return {
     "access-control-allow-origin": origin && origin === allowed ? origin : allowed,
     "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS",
-    "access-control-allow-headers": "Authorization,Content-Type,X-Snippet-Title",
+    "access-control-allow-headers": "Authorization,Content-Type,X-Snippet-Title,X-File-Name,X-File-Category,X-File-Notes",
     "access-control-max-age": "86400",
     "vary": "Origin"
   };
@@ -78,10 +78,10 @@ async function readJsonBody(request, maxBytes = 12000) {
     return { error: "Request body must contain valid UTF-8 JSON." };
   }
 }
-async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024) {
+async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024, label = "Screenshot") {
   const declared = Number(request.headers.get("Content-Length") || 0);
-  if (declared > maxBytes) return { error: "Screenshot exceeds the 12 MB limit.", status: 413 };
-  if (!request.body) return { error: "Screenshot body is empty.", status: 400 };
+  if (declared > maxBytes) return { error: label + " exceeds the configured upload limit.", status: 413 };
+  if (!request.body) return { error: label + " body is empty.", status: 400 };
   const reader = request.body.getReader();
   const chunks = [];
   let total = 0;
@@ -97,7 +97,7 @@ async function readBinaryBody(request, maxBytes = 12 * 1024 * 1024) {
       chunks.push(value);
     }
   } catch {
-    return { error: "Screenshot body could not be read.", status: 400 };
+    return { error: label + " body could not be read.", status: 400 };
   }
   const bytes = new Uint8Array(total);
   let offset = 0;
@@ -544,14 +544,14 @@ async function handle(request, env) {
   }
   if (url.pathname === "/api/files" && request.method === "POST") {
     if (!env.CC_ASSETS) return response({ error: "Private project storage is not configured yet." },503);
-    if (!(await rateLimit(request,env,"project-file-upload",8))) return response({ error: "Upload limit reached. Wait a minute and try again." },429);
+    if (!(await rateLimit(request,env,"project-file-upload",20))) return response({ error: "Upload limit reached. Wait a minute and try again." },429);
     const fileName = safeStoredFileName(request.headers.get("X-File-Name") || "");
     const ext = (fileName.split(".").pop() || "").toLowerCase();
     const type = PROJECT_FILE_TYPES[ext];
     if (!type) return response({ error: "Unsupported file type. Accepted: PNG, JPEG, WebP, GIF, SVG, PDF, ZIP, PSD, AI, Markdown, TXT, JSON, and CSV." },415);
     const declaredMime = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
     if (![type[0],type[1],"application/octet-stream"].includes(declaredMime)) return response({ error: "File extension and declared content type do not match." },415);
-    const parsed = await readBinaryBody(request,25*1024*1024);
+    const parsed = await readBinaryBody(request,25*1024*1024,"File");
     if (parsed.error) return response({ error: "Files are limited to 25 MB. " + parsed.error }, parsed.status || 400);
     const bytes = parsed.bytes;
     if (!validProjectFile(bytes,ext)) return response({ error: "The file contents do not match the selected file type." },415);
