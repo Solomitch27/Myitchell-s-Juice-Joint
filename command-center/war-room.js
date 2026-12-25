@@ -165,7 +165,7 @@
   const providerDefaults = {
     openai: "gpt-6.3-astra",
     anthropic: "claude-sonnet-5-6",
-    gemini: "gemini-4-hydrogen"
+    gemini: "gemini-helium"
   };
   async function loadRouting() {
     const data = await api("/api/ai/routing");
