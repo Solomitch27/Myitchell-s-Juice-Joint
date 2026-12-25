@@ -293,3 +293,6 @@ const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
 assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"full six-game collection must remain a three-column desktop grid");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
+
+assert.ok(multi.includes('cabinet:"assets/optimized/solo-stash-cabinet.webp"')&&multi.includes('cabinet:"assets/optimized/neon-christmas-heist-slot-machine-1-.webp"'),"Solo Stash and Christmas Heist must use local cabinet artwork");
+assert.ok(fs.existsSync("assets/optimized/solo-stash-cabinet.webp")&&fs.existsSync("assets/optimized/neon-christmas-heist-slot-machine-1-.webp"),"Solo Stash and Christmas Heist cabinet art files must exist");

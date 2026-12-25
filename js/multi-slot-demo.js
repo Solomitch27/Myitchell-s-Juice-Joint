@@ -18,6 +18,7 @@
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
+      cabinet:"assets/optimized/solo-stash-cabinet.webp",
       art:"assets/optimized/solo-stash-symbol-atlas.webp",spriteAtlas:true,spriteCols:3,spriteRows:3,
       spriteIndices:{crown:0,vault:1,gem:2,money:3,headphones:4,key:5,seven:6,dice:7,wild:8},
       symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
@@ -27,6 +28,7 @@
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
+      cabinet:"assets/optimized/neon-christmas-heist-slot-machine-1-.webp",
       art:"assets/optimized/christmas-heist-symbol-atlas.webp",
       spriteAtlas:true,spriteCols:4,spriteRows:2,
       spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
