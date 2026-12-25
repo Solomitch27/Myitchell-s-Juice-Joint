@@ -455,7 +455,7 @@ async function runProviderTool(env, call, agentId) {
 async function callOpenAI(env, route, instructions, input, agentId) {
   let conversation = normalizedMessages(input);
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 5; round++) {
     const result = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Authorization": "Bearer " + env.OPENAI_API_KEY, "Content-Type": "application/json" },
@@ -504,7 +504,7 @@ async function callAnthropic(env, route, instructions, input, agentId) {
         max_tokens: 1400,
         system: instructions + "\n\nYou have Forge tools. You may request them, but the Forge server—not the model—executes each call. Never claim a tool succeeded until its result confirms that. No hosted browser, web-search, or code-execution service is available in this provider route.",
         messages,
-        tools: providerTools()
+        tools: toolCallsUsed >= AI_TOOL_LIMIT ? [] : providerTools()
       })
     });
     data = await result.json().catch(() => ({}));
@@ -525,7 +525,6 @@ async function callAnthropic(env, route, instructions, input, agentId) {
       }
     }
     messages.push({ role: "user", content: results });
-    if (toolCallsUsed >= AI_TOOL_LIMIT) break;
   }
   const text = (data?.content || []).filter(block => block.type === "text").map(block => block.text).join("\n");
   if (!text) throw new Error("Anthropic returned no final text.");
@@ -545,7 +544,7 @@ async function callGemini(env, route, instructions, input, agentId) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions + "\n\nYou have Forge tools. The Forge server executes function calls. Never claim a tool succeeded until its result confirms that. This route does not include a hosted browser, Google Search grounding, or code execution tool." }] },
         contents,
-        tools: [{ functionDeclarations: geminiFunctionDeclarations() }],
+        tools: toolCallsUsed >= AI_TOOL_LIMIT ? [] : [{ functionDeclarations: geminiFunctionDeclarations() }],
         generationConfig: { maxOutputTokens: 1400 }
       })
     });
@@ -567,7 +566,6 @@ async function callGemini(env, route, instructions, input, agentId) {
       functionResponseParts.push({ functionResponse: { name: call.name, response: output } });
     }
     contents.push({ role: "user", parts: functionResponseParts });
-    if (toolCallsUsed >= AI_TOOL_LIMIT) break;
   }
   const text = (data?.candidates?.[0]?.content?.parts || []).filter(part => typeof part.text === "string").map(part => part.text).join("\n");
   if (!text) throw new Error("Google Gemini returned no final text.");
