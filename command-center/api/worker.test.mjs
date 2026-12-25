@@ -428,6 +428,61 @@ test("all provider adapters receive the same owner-managed Forge Memory as refer
   }
 });
 
+
+test("Claude and Gemini receive the same Forge Memory context as OpenAI", async () => {
+  const originalFetch = globalThis.fetch;
+  const note = {
+    id: "00000000-0000-4000-8000-000000000002",
+    title: "Provider neutrality",
+    body: "Projects, memory, and permissions belong to Forge rather than a model vendor.",
+    category: "decision",
+    pinned: 1,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+  try {
+    for (const provider of [
+      { id: "anthropic", agent: "architect", key: "ANTHROPIC_API_KEY", url: "https://api.anthropic.com/v1/messages", inspect: payload => payload.system },
+      { id: "gemini", agent: "builder", key: "GEMINI_API_KEY", url: /generativelanguage\\.googleapis\\.com/, inspect: payload => payload.systemInstruction.parts[0].text }
+    ]) {
+      const runtime = env();
+      runtime[provider.key] = "provider-memory-test-key";
+      runtime.CC_DB.memory.set(note.id, note);
+      runtime.CC_DB.aiRouting.set(provider.agent, {
+        agent_id: provider.agent,
+        provider: provider.id,
+        model: provider.id === "anthropic" ? "claude-sonnet-5-6" : "gemini-4-hydrogen",
+        monthly_token_limit: 0
+      });
+      let sawMemory = false;
+      globalThis.fetch = async (url, options = {}) => {
+        if (provider.id === "anthropic") assert.equal(String(url), provider.url);
+        else assert.match(String(url), provider.url);
+        const payload = JSON.parse(options.body);
+        const instructions = provider.inspect(payload);
+        assert.match(instructions, /Forge-owned shared memory/);
+        assert.match(instructions, /Provider neutrality/);
+        assert.match(instructions, /Projects, memory, and permissions belong to Forge/);
+        sawMemory = true;
+        const body = provider.id === "anthropic"
+          ? { content: [{ type: "text", text: "Claude received Forge Memory." }], usage: { input_tokens: 10, output_tokens: 5 } }
+          : { candidates: [{ content: { role: "model", parts: [{ text: "Gemini received Forge Memory." }] } }], usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 } };
+        return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+      };
+      const response = await worker.fetch(request("/api/agents/" + provider.agent + "/chat", {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({ message: "What does Forge own independently of its providers?" })
+      }), runtime);
+      const body = await response.json();
+      assert.equal(response.status, 200);
+      assert.match(body.answer, /received Forge Memory/);
+      assert.equal(sawMemory, true);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("provider routing is per specialist and never exposes server credentials", async () => {
   const runtime = env();
   runtime.ANTHROPIC_API_KEY = "server-only-anthropic-secret";
