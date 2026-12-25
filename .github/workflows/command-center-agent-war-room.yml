@@ -228,6 +228,9 @@ jobs:
               await page.locator('#caseCreateSummary').fill('Track the latest visual references and QA findings.');
               await page.locator('#caseCreateForm button').click();
               await page.waitForFunction(() => document.querySelector('#caseDetailTitle')?.innerText.includes('Juice Joint render review'));
+              await page.locator('#caseSearch').fill('render');
+              if (await page.locator('#caseList .case-list-item:visible').count() !== 1) throw new Error('Case archive search did not filter investigations');
+              await page.locator('#caseSearch').fill('');
               await page.locator('#caseItemTitle').fill('Compare current lobby render');
               await page.locator('#caseItemBody').fill('Check composition, readability, and desktop/mobile consistency.');
               await page.locator('#caseAssignedAgent').selectOption('sentinel');
