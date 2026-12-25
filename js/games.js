@@ -14,7 +14,6 @@ window.JJ_GAMES = [
     image: "assets/lobby/couch-lock.webp?v=20261225-lobby-art1",
     imageSmall: "assets/lobby/couch-lock-320.webp?v=20261225-lobby-art1",
     chip: "assets/lobby/chips/couch-lock.webp?v=20261225-chip-art1",
-    symbols: "https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855551862x976498462760142300/couch-lock-symbol-sheet.png?_gl=1*1w8ja8d*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
     description: "A high-volatility cannabis cluster adventure with expanding wins.",
     featured: true
   },

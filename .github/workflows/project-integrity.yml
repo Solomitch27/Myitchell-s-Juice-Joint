@@ -2,7 +2,7 @@ name: Project integrity
 
 on:
   push:
-    branches: [main, recovery/raster-lobby-art-on-perf-2026-12-25]
+    branches: [main, recovery/raster-lobby-art-on-perf-2026-12-25, recovery/raster-cabinet-symbol-art-2026-12-25]
   pull_request:
     branches: [main]
 
@@ -43,6 +43,8 @@ jobs:
         run: node tools/site-smoke-test.js
       - name: Verify raster lobby art registry and responsive sources
         run: node --test tools/lobby-art-registry.test.cjs
+      - name: Reject external runtime image dependencies
+        run: node tools/runtime-asset-audit.cjs
       - name: Validate backend schema and D1 migrations
         run: python3 tools/backend-schema-check.py
       - name: Run backend fairness concurrency regression tests

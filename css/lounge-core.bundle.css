@@ -1198,7 +1198,7 @@ a {
 .jj-cabinet-window{position:relative;width:min(1120px,100%);max-height:94dvh;overflow:auto;padding:clamp(14px,2.5vw,28px);border:1px solid #527a45;border-radius:18px;background:radial-gradient(ellipse at 50% 0%,#263b2b 0,#111916 42%,#0b0e0d 100%);box-shadow:0 0 65px #37e65b22,0 25px 90px #000}
 .jj-cabinet-head{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #42603c;padding-bottom:16px}
 .jj-cabinet-title{flex:1;min-width:0}
-.jj-toxin-portrait{flex:0 0 auto;height:clamp(82px,13vw,150px);aspect-ratio:2/3;border:1px solid #6a9c4b;border-radius:10px;background-image:url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png");background-size:cover;background-position:center 35%;background-repeat:no-repeat;box-shadow:0 0 24px #65ed4b2b,inset 0 0 16px #0008}
+.jj-toxin-portrait{flex:0 0 auto;height:clamp(82px,13vw,150px);aspect-ratio:2/3;border:1px solid #6a9c4b;border-radius:10px;background-image:url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp");background-size:500% auto;background-position:0 0;background-repeat:no-repeat;box-shadow:0 0 24px #65ed4b2b,inset 0 0 16px #0008}
 .jj-cabinet-head small,.jj-cabinet-head p{color:#a4c49a;letter-spacing:2px;font-size:10px;margin:0}
 .jj-cabinet-head h2{font:900 clamp(25px,5vw,44px)/1 Georgia,serif;letter-spacing:2px;margin:8px 0;color:#e9f3dc;text-shadow:0 0 18px #59ff6b55}
 .jj-cabinet-head h2 em{color:#8ef36c;font-style:normal}
@@ -1531,6 +1531,8 @@ body{background:radial-gradient(ellipse at 50% -20%,#30202a 0,#100e12 48%,#0b0a0
 #jj-multi-cabinet[hidden]{display:none!important}
 #jj-multi-cabinet{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:clamp(5px,2vw,22px);background:radial-gradient(ellipse at 50% 12%,#56301f66,transparent 55%),rgba(3,3,6,.94);backdrop-filter:blur(8px)}
 .jj-multi-window{--game-accent:#d89b4a;--game-glow:#342015;position:relative;isolation:isolate;overflow:hidden;width:min(1050px,100%);max-height:96vh;overflow-y:auto;padding:clamp(12px,2.2vw,26px);border:2px solid var(--game-accent);border-radius:19px;background:linear-gradient(145deg,#17131a,#09090d 58%,var(--game-glow));box-shadow:0 25px 90px #000,inset 0 0 55px color-mix(in srgb,var(--game-accent) 17%,transparent),0 0 28px color-mix(in srgb,var(--game-accent) 28%,transparent)}
+.jj-multi-window:not([data-game="couch-lock"]) .jj-couch-cabinet-art{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.2;mix-blend-mode:screen;pointer-events:none;user-select:none}
+.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-head,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-wallet,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-reel-wrap,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-message,.jj-multi-window:not([data-game="couch-lock"])>.jj-bonus-stage,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-controls,.jj-multi-window:not([data-game="couch-lock"])>.jj-auto-row,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-foot,.jj-multi-window:not([data-game="couch-lock"])>.jj-multi-note{position:relative;z-index:1}
 .jj-multi-window:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.42;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--game-accent) 30%,transparent),transparent 55%),repeating-linear-gradient(125deg,transparent 0 48px,#fff 49px,transparent 50px 98px);mask-image:linear-gradient(#000,transparent 72%)}
 .jj-multi-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:4px 4px 15px;border-bottom:1px solid color-mix(in srgb,var(--game-accent) 55%,transparent)}
 .jj-multi-head small{color:var(--game-accent);font-size:9px;font-weight:900;letter-spacing:2.5px}
@@ -2009,7 +2011,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-cabinet .jj-reel-cell svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;filter:drop-shadow(0 3px 5px #000d) drop-shadow(0 0 5px #75ce4b55)}
 #jj-demo-cabinet .jj-reel-cell.wild svg{filter:drop-shadow(0 0 9px #a7ed69aa)}
 #jj-demo-cabinet .jj-reel-cell.scatter svg{filter:drop-shadow(0 0 10px #9dff59aa)}
-#jj-demo-cabinet .jj-cabinet-head{background:linear-gradient(90deg,rgba(4,10,6,.96),rgba(9,25,12,.68) 48%,rgba(4,10,6,.94)),url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png") center 34%/cover no-repeat;border-radius:10px;box-shadow:inset 0 0 55px #071008}
+#jj-demo-cabinet .jj-cabinet-head{background:linear-gradient(90deg,rgba(4,10,6,.96),rgba(9,25,12,.68) 48%,rgba(4,10,6,.94)),url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp") center 34%/cover no-repeat;border-radius:10px;box-shadow:inset 0 0 55px #071008}
 #jj-demo-cabinet .jj-cabinet-title{padding:12px 14px;text-shadow:0 2px 8px #000}
 @media(max-width:600px){#jj-demo-cabinet .jj-reel-cell{padding:1px}#jj-demo-cabinet .jj-cabinet-head{background-position:58% 32%}}
 
@@ -2035,7 +2037,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-cabinet .jj-cabinet-head{
   background:
     linear-gradient(90deg,rgba(4,10,6,.84),rgba(9,25,12,.28) 50%,rgba(4,10,6,.82)),
-    url("https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png") center 34%/cover no-repeat!important;
+    url("../assets/optimized/neon-biohazard-slot-machine-interface-1-.webp") center 34%/cover no-repeat!important;
 }
 @media(max-width:600px){
   #jj-demo-cabinet .jj-reel-cell{background-size:300% 400%!important;padding:1px}
@@ -2217,7 +2219,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 
 /* COUCH LOCK — original 3D PNG sprite atlas */
-#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:url("../assets/symbols/couch-lock-real-art.webp");background-repeat:no-repeat;background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
+#jj-multi-cabinet .jj-multi-cell .jj-multi-symbol-art{display:block;width:100%;height:100%;min-width:0;min-height:0;background-image:var(--sprite-image,url("../assets/symbols/couch-lock-real-art.webp"));background-repeat:no-repeat;background-size:var(--sprite-w,400%) var(--sprite-h,200%);background-position:var(--sprite-x) var(--sprite-y);filter:drop-shadow(0 4px 5px #000d) drop-shadow(0 0 5px #6df05a44)}
 #jj-multi-cabinet .jj-multi-cell.hit .jj-multi-symbol-art{filter:drop-shadow(0 0 9px #f6d48a) brightness(1.12)}
 
 /* COUCH LOCK cabinet finish and physical reel movement */
@@ -2768,7 +2770,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-cabinet-art{
   position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;
-  object-fit:fill;object-position:center;pointer-events:none;user-select:none;
+  object-fit:cover;object-position:center;pointer-events:none;user-select:none;
 }
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-cabinet-art[hidden]{display:none!important}
 #jj-multi-cabinet .jj-multi-window[data-game="couch-lock"] .jj-couch-screen-mask{
@@ -3056,7 +3058,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
 #jj-demo-reels .jj-bio-sprite{
   display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
+  background-image:url("../assets/symbols/bio-hazard-art-atlas.webp?v=20261225-bio-atlas1");
   background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
   background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
 }

@@ -1,5 +1,5 @@
 /* MIDNIGHT LOUNGE — ILLUSTRATED SLOT DEMOS
-   Original vector symbol art; virtual-credit prototypes only.
+   Local raster symbol atlases; virtual-credit prototypes only.
 */
 (() => {
   "use strict";
@@ -7,10 +7,10 @@
     "couch-lock": {
       title:"COUCH LOCK", subtitle:"7 × 7 CLUSTER PAY • GREENROOM SESSION",
       cols:7, rows:7, accent:"#7eae62", glow:"#1e422b",
-      cabinet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855568226x558647207150645000/couch-lock-cabinet.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk1MzYwMzMz*_ga_BFPVR2DEE2*czE3OTc4NTUwMTAkbzIxJGcxJHQxNzk3ODU1MzU5JGo2MCRsMCRoMA",
-      loungeArt:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855589995x571020624065236900/Couch%20Lock%20Neon%20Casino%20Lounge.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
-      symbolSheet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855551862x976498462760142300/couch-lock-symbol-sheet.png?_gl=1*1w8ja8d*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
-      art:"assets/symbols/couch-lock-real-art.webp", spriteAtlas:true,
+      cabinet:"assets/optimized/neon-couch-lock-lounge.webp",
+      art:"assets/symbols/couch-lock-real-art.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteIndices:{leaf:0,bud:1,bong:2,papers:3,jar:4,grinder:5,crown:6,dog:7},
       symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
       pay:{leaf:1.46,bud:1.94,bong:2.43,papers:2.92,jar:3.89,grinder:4.86,crown:5.83,dog:7.29},
       min:5, cluster:true, tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]], description:"7×7 connected cluster pays. Match five or more touching symbols to trigger cascading tumbles."
@@ -18,7 +18,9 @@
     "solos-stash": {
       title:"SOLO'S STASH", subtitle:"5 × 4 • THE MIDNIGHT STASH",
       cols:5, rows:4, accent:"#c89a4a", glow:"#48301c",
-      art:"assets/symbols/solos-stash.svg",
+      cabinet:"assets/optimized/solo-stash-cabinet.webp",
+      art:"assets/optimized/solo-stash-symbol-atlas.webp",spriteAtlas:true,spriteCols:3,spriteRows:3,
+      spriteIndices:{crown:0,vault:1,gem:2,money:3,headphones:4,key:5,seven:6,dice:7,wild:8},
       symbols:["crown","vault","gem","money","headphones","key","seven","dice","wild"],
       pay:{crown:15,vault:12,gem:10,money:8,headphones:6,key:5,seven:4,dice:3,wild:0},
       min:3, cluster:false, description:"Three or more matching symbols anywhere pay. A gold WILD expands to fill its entire reel and substitutes for the most frequent paying symbol on the board."
@@ -26,7 +28,10 @@
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
-      art:"assets/symbols/christmas-heist.svg",
+      cabinet:"assets/optimized/neon-christmas-heist-slot-machine-1-.webp",
+      art:"assets/optimized/christmas-heist-symbol-atlas.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
@@ -134,10 +139,10 @@
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
-    const index=active.symbols.indexOf(id);
-    return active.spriteAtlas
-      ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
-      : '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
+    const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
+    const cols=active.spriteCols||4,rows=active.spriteRows||2;
+    if(!active.spriteAtlas||!active.art||!active.art.endsWith(".webp"))throw new Error("Every multi-slot cabinet requires a local raster symbol atlas");
+    return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url(../'+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;
@@ -222,8 +227,8 @@
     win.style.setProperty("--game-accent",active.accent);win.style.setProperty("--game-glow",active.glow);
     const cabinetFrame=win.querySelector(".jj-couch-cabinet-art");
     if(cabinetFrame){
-      cabinetFrame.hidden=id!=="couch-lock"||!active.cabinet;
-      if(id==="couch-lock"&&active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
+      cabinetFrame.hidden=!active.cabinet;
+      if(active.cabinet&&cabinetFrame.getAttribute("src")!==active.cabinet)cabinetFrame.src=active.cabinet;
     }
 
     win.dataset.game=id;
