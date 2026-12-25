@@ -15,7 +15,7 @@ class MockStatement {
   async run() {
     this.db.calls.push({ sql: this.sql, values: this.values });
     if (this.sql.startsWith("INSERT INTO cc_rate_limits")) this.db.limits.set(this.values[0], { hits: 1, reset_at: this.values[1] });
-    if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: ++this.db.lastId, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
+    if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: this.db.lastId + 1, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
     if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
     if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
     if (this.sql.startsWith("DELETE FROM cc_files")) this.db.projectFileRow = null;
