@@ -138,6 +138,8 @@ Migrations `0009_forge_case_board.sql` and `0010_case_evidence_files.sql` add th
 - `POST /api/case-items/:itemId/files`: attach an existing private Project Library file to a case item.
 - `DELETE /api/case-items/:itemId/files/:fileId`: detach a file without deleting its original from the Project Library.
 
+Specialists also receive two read-only tools: `list_case_board` lists active investigations with work assigned to that specialist or still unassigned; `read_case_board` returns those items with source citations, timestamps, relationships, and attached-file metadata. Specialists cannot create, edit, or delete Case Board records through these tools.
+
 The Case Board UI supports creating investigations, adding and updating items, preserving HTTPS source references and timestamps, assigning Architect/Builder/QA Sentinel, tracking verification status, creating typed relationships, and uploading multiple files directly into private R2 storage. Each uploaded file becomes an evidence item and remains available in the Shared Project Library. Existing library files can also be attached to multiple relevant records. File bytes are never copied into public GitHub Pages or browser storage.
 
 All routes require the owner token, validate item types/statuses and HTTPS source URLs, enforce per-endpoint rate limits, and write activity events. Links are constrained to items in the same case. Foreign keys cascade when a case item or source file is deleted. The first relationship editor is form-based rather than drag-and-drop to keep touch and keyboard operation reliable.
