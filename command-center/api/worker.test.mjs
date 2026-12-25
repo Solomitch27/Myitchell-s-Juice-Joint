@@ -148,6 +148,8 @@ test("Forge Browser DNS preflight accepts only public A and AAAA answers", async
 test("provider routing is per specialist and never exposes server credentials", async () => {
   const runtime = env();
   runtime.ANTHROPIC_API_KEY = "server-only-anthropic-secret";
+  runtime.FORGE_BROWSER_ENABLED = "true";
+  runtime.FORGE_BROWSER = {};
   const saved = await worker.fetch(request("/api/ai/routing/architect", {
     method: "PATCH", headers: ownerHeaders,
     body: JSON.stringify({ provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 250000 })
@@ -160,9 +162,41 @@ test("provider routing is per specialist and never exposes server credentials", 
   const config = await response.json();
   assert.equal(config.routing.find(item => item.agent_id === "architect").provider, "anthropic");
   assert.equal(config.providers.find(item => item.id === "anthropic").configured, true);
+  assert.equal(config.browser.enabled, false, "browser stays disabled without the independent egress-verification secret");
   assert.equal(JSON.stringify(config).includes("server-only-anthropic-secret"), false);
 });
 
+
+
+test("Forge Browser tool is exposed only after the separate egress gate is attested", async () => {
+  const originalFetch = globalThis.fetch;
+  const runtime = env();
+  runtime.FORGE_BROWSER_ENABLED = "true";
+  runtime.FORGE_BROWSER_EGRESS_GUARD = "verified";
+  runtime.FORGE_BROWSER = {};
+  let toolsSeen = null;
+  globalThis.fetch = async (_url, options = {}) => {
+    const payload = JSON.parse(options.body);
+    toolsSeen = payload.tools;
+    return new Response(JSON.stringify({
+      output_text: "I can use the read-only Forge Browser only for approved public HTTPS research.",
+      usage: { input_tokens: 25, output_tokens: 18 }
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const response = await worker.fetch(request("/api/agents/architect/chat", {
+      method: "POST", headers: ownerHeaders,
+      body: JSON.stringify({ message: "Confirm which read-only research tools are available." })
+    }), runtime);
+    assert.equal(response.status, 200);
+    assert.ok(toolsSeen.some(tool => tool.name === "forge_browser_research"));
+    const browserTool = toolsSeen.find(tool => tool.name === "forge_browser_research");
+    assert.deepEqual(browserTool.parameters.required, ["url", "focus"]);
+    assert.equal(browserTool.parameters.additionalProperties, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("Anthropic adapter uses native Messages tool schemas and records usage", async () => {
   const originalFetch = globalThis.fetch;
@@ -409,6 +443,7 @@ test("specialists can call read-only GitHub tools and continue with tool results
     assert.equal(payload.store, false);
     assert.ok(payload.tools.some(tool => tool.type === "web_search"));
     assert.ok(payload.tools.some(tool => tool.type === "code_interpreter"));
+    assert.equal(payload.tools.some(tool => tool.name === "forge_browser_research"), false, "browser tool is not exposed while the egress gate is absent");
     if (openaiCalls === 1) {
       return new Response(JSON.stringify({
         output: [{ type: "function_call", call_id: "call_repo_1", name: "github_get_repo", arguments: "{}" }]
