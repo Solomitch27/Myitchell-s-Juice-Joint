@@ -2,7 +2,7 @@
 
 This API is intentionally isolated from the Juice Joint casino Worker and database.
 
-## 1. Create a dedicated Cloudflare D1 database
+## 1. Create dedicated Cloudflare storage\n\nCreate the private R2 bucket used only for Command Center screenshots:\n\n```sh\nnpx wrangler r2 bucket create solomitch-command-center-assets\n```\n\nDo not enable public access or attach a public custom domain. The Worker serves images only after owner-token authentication. The `CC_ASSETS` binding in `wrangler.toml` points to this bucket.\n\n## 2. Create a dedicated Cloudflare D1 database
 
 Run these commands from this directory (`command-center/api`):
 
@@ -18,7 +18,7 @@ npx wrangler d1 migrations apply solomitch-command-center --remote
 
 The database ID is an identifier, not a password, but keep this configuration dedicated to the Command Center. Never point this Worker at the casino D1 database.
 
-## 2. Configure server-side secrets
+## 3. Configure server-side secrets
 
 Create a dedicated OpenAI **project API key** for this Worker using the secure OpenAI key setup flow. Do not paste the key into ChatGPT messages, GitHub, source files, or screenshots.
 
@@ -40,7 +40,7 @@ npx wrangler secret put GITHUB_TOKEN
 
 The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. TINYFISH_API_KEY is optional and enables the live browser-agent tool; it must be a TinyFish API key and browser runs consume the TinyFish wallet. GITHUB_TOKEN is optional for public GitHub reads. To enable owner-approved commits, configure a fine-grained token with **Contents: Read and write** permission scoped only to this repository. The token stays in the Worker secret and is never sent to the browser. Without it, specialists can still inspect the public repository and draft change proposals, but the Approve button remains disabled.
 
-## 3. Deploy only the isolated API Worker
+## 4. Deploy only the isolated API Worker
 
 After the D1 binding and both secrets are configured, deploy from this directory:
 
@@ -58,7 +58,7 @@ curl https://YOUR-WORKER-URL/api/health
 
 Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigured` are all `true`. Do not share the owner token or API key in a support request.
 
-## 4. Security and behavior
+## 5. Security and behavior
 
 - The Worker requires owner-token authentication for every data and AI endpoint.
 - `/api/health` returns configuration booleans only; it never returns secrets.
@@ -74,7 +74,7 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - Do not deploy this Worker until the owner has reviewed the PR and explicitly approved the API deployment.
 
 
-## 5. Explicit isolation checklist
+## 6. Explicit isolation checklist
 
 - Worker name is `solomitch-command-center-api`; its D1 binding is `CC_DB`.
 - D1 database name is `solomitch-command-center`; its ID must be newly created for this project.
@@ -83,7 +83,7 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - No GitHub Actions workflow deploys this Worker automatically. Deployment is a deliberate local Wrangler command after review.
 - If any command shows a casino resource name or database ID, stop before confirming it.
 
-## 6. Specialist tool permissions
+## 7. Specialist tool permissions
 
 The three specialists now use real Responses API tool calling:
 
@@ -95,10 +95,10 @@ The three specialists now use real Responses API tool calling:
 The health endpoint reports readiness booleans for web search, code execution, GitHub reads, and optional TinyFish browser configuration. It never returns secret values.
 
 **Write safety:** Agents can draft pending proposals only under command-center/. The owner must explicitly approve each commit in the dashboard. Commits go only to the feature branch `feat/command-center-agent-war-room`; casino files, Wrangler configuration, workflows, merge, deployment, and publishing are blocked.
-## 7. Owner-approved code changes
+## 8. Owner-approved code changes
 
 To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TOKEN` Worker secret. Grant only **Contents: Read and write** for this repository. Do not grant Actions, Administration, Pages, or other permissions.
 
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
-Apply migration `0002_change_proposals.sql` by running the same D1 migrations command in step 1 before deploying the updated Worker.
+Apply migrations `0002_change_proposals.sql` and `0003_shared_snips.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library accepts PNG, JPEG, and WebP files up to 12 MB, stores image bytes in private R2, and stores titles/notes in D1. Upload, view, annotate, and delete routes all require the owner token.
