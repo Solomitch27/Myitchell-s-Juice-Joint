@@ -198,3 +198,13 @@
 
 .case-attachment-preview{display:block;max-width:100%;max-height:280px;object-fit:contain;margin:8px 0 2px;border:1px solid #263750;border-radius:9px;background:#050914}
 .case-attachment-preview[hidden]{display:none}
+
+
+.case-details-form{display:grid;gap:10px;margin:12px 0 18px;padding:12px;border:1px solid #2d405b;border-radius:12px;background:#0a1321}
+.case-details-form label,.case-item-editor label{display:grid;gap:6px}
+.case-item-detail-toggle{margin:8px 0 0}
+.case-item-editor{display:grid;gap:10px;margin:8px 0 12px;padding:12px;border:1px solid #35445d;border-radius:11px;background:#080f1b}
+.case-item-editor[hidden]{display:none}
+.case-item-editor .war-input{min-height:80px}
+.case-item-editor-actions{display:flex;gap:8px;flex-wrap:wrap}
+.case-item-editor-actions .btn{font-size:11px}
