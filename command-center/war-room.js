@@ -16,6 +16,7 @@
   let writeEnabled = false;
   const providerTestStatus = {};
   const dirtyRoutes = new Set();
+  let editingMemoryId = null;
   let refreshTimer = null;
   const safeDate = (value) => value ? new Date(value).toLocaleString() : "just now";
   function node(tag, className, text) {
@@ -317,8 +318,76 @@
       target.append(card);
     }
   }
+  function resetMemoryForm() {
+    editingMemoryId = null;
+    $("warMemoryForm").reset();
+    $("warMemorySave").textContent = "Save memory";
+    $("warMemoryCancel").hidden = true;
+  }
+  async function loadMemory() {
+    const data = await api("/api/memory");
+    const entries = data.memory || [];
+    $("warMemoryCount").textContent = entries.length.toLocaleString() + " / 120 notes";
+    const target = $("warMemoryList");
+    target.replaceChildren();
+    if (!entries.length) {
+      target.append(node("div", "war-empty", "No shared memory yet. Add a decision, project constraint, preference, fact, or to-do for all specialists."));
+      return;
+    }
+    for (const item of entries) {
+      const card = node("article", "war-memory-item");
+      const head = node("div", "war-memory-item-head");
+      const title = node("strong", "", item.title);
+      const metadata = node("div", "war-memory-meta",
+        item.category.toUpperCase() + (item.pinned ? " · PINNED" : "") + " · UPDATED " + safeDate(item.updated_at));
+      head.append(title, metadata);
+      card.append(head, node("p", "war-memory-item-body", item.body));
+      const actions = node("div", "war-memory-item-actions");
+      const pin = node("button", "btn war-memory-action", item.pinned ? "Unpin" : "Pin");
+      pin.type = "button";
+      pin.addEventListener("click", async () => {
+        pin.disabled = true;
+        try {
+          await api("/api/memory/" + item.id, { method: "PATCH", body: JSON.stringify({ pinned: !item.pinned }) });
+          await loadMemory();
+        } catch (error) {
+          alert(error.message);
+          pin.disabled = false;
+        }
+      });
+      const edit = node("button", "btn war-memory-action", "Edit");
+      edit.type = "button";
+      edit.addEventListener("click", () => {
+        editingMemoryId = item.id;
+        $("warMemoryTitle").value = item.title;
+        $("warMemoryBody").value = item.body;
+        $("warMemoryCategory").value = item.category;
+        $("warMemoryPinned").checked = !!item.pinned;
+        $("warMemorySave").textContent = "Update memory";
+        $("warMemoryCancel").hidden = false;
+        $("warMemoryTitle").focus();
+      });
+      const remove = node("button", "btn war-memory-action danger", "Delete");
+      remove.type = "button";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm("Delete this Forge Memory note? All specialists will stop receiving it.")) return;
+        remove.disabled = true;
+        try {
+          await api("/api/memory/" + item.id, { method: "DELETE" });
+          if (editingMemoryId === item.id) resetMemoryForm();
+          await loadMemory();
+        } catch (error) {
+          alert(error.message);
+          remove.disabled = false;
+        }
+      });
+      actions.append(pin, edit, remove);
+      card.append(actions);
+      target.append(card);
+    }
+  }
   async function refreshAll() {
-    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting()]);
+    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting(), loadMemory()]);
   }
   function renderAgents() {
     const target = $("warAgents");
@@ -370,6 +439,37 @@
   }
   $("warApiUrl").value = apiBase;
   renderAgents();
+  $("warMemoryForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearAlert();
+    const title = $("warMemoryTitle").value.trim();
+    const body = $("warMemoryBody").value.trim();
+    if (!title || !body) return;
+    const button = $("warMemorySave");
+    button.disabled = true;
+    const priorText = button.textContent;
+    button.textContent = editingMemoryId ? "Updating…" : "Saving…";
+    try {
+      const payload = {
+        title,
+        body,
+        category: $("warMemoryCategory").value,
+        pinned: $("warMemoryPinned").checked
+      };
+      await api(editingMemoryId ? "/api/memory/" + editingMemoryId : "/api/memory", {
+        method: editingMemoryId ? "PATCH" : "POST",
+        body: JSON.stringify(payload)
+      });
+      resetMemoryForm();
+      await Promise.all([loadMemory(), loadActivity()]);
+    } catch (error) {
+      alert(error.message);
+      button.textContent = priorText;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $("warMemoryCancel").addEventListener("click", resetMemoryForm);
   $("warConnect").addEventListener("click", connect);
   $("warDisconnect").addEventListener("click", () => {
     sessionStorage.removeItem("scc-war-token");
