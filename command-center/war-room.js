@@ -386,8 +386,176 @@
       target.append(card);
     }
   }
+  let activeCaseId = null;
+  let activeCaseData = null;
+  let caseFiles = [];
+  function caseMessage(message) {
+    const target = $("caseAlert");
+    target.textContent = message;
+    target.classList.add("show");
+  }
+  function caseClearMessage() { $("caseAlert").classList.remove("show"); }
+  async function loadCaseBoard() {
+    const [caseResult, fileResult] = await Promise.all([api("/api/cases"), api("/api/files")]);
+    caseFiles = fileResult.files || [];
+    const cases = caseResult.cases || [];
+    if (!activeCaseId || !cases.some(item => item.id === activeCaseId)) activeCaseId = cases[0]?.id || null;
+    const list = $("caseList");
+    list.replaceChildren();
+    if (!cases.length) list.append(node("div","war-empty","No investigations yet. Create one to start your evidence wall."));
+    for (const item of cases) {
+      const button = node("button","case-list-item" + (item.id === activeCaseId ? " active" : ""));
+      button.type = "button";
+      button.setAttribute("aria-pressed",String(item.id === activeCaseId));
+      const top = node("span","case-list-top");
+      top.append(node("strong","",item.title),node("small","",String(item.item_count || 0)+" items"));
+      button.append(top,node("span","case-list-meta",item.status.toUpperCase()+" · UPDATED "+safeDate(item.updated_at)));
+      button.addEventListener("click",async()=>{activeCaseId=item.id;await loadCaseBoard();});
+      list.append(button);
+    }
+    if (!activeCaseId) {
+      activeCaseData = null;
+      $("caseDetail").hidden = true;
+      $("caseEmpty").hidden = false;
+      $("caseEvidenceStatus").textContent = "Select a case before uploading evidence.";
+      return;
+    }
+    const data = await api("/api/cases/"+activeCaseId);
+    activeCaseData = data;
+    $("caseDetail").hidden = false;
+    $("caseEmpty").hidden = true;
+    $("caseDetailTitle").textContent = data.case.title;
+    $("caseDetailSummary").textContent = data.case.summary || "No investigation summary yet.";
+    $("caseDetailStatus").value = data.case.status;
+    $("caseDetailCount").textContent = (data.items?.length || 0)+" items · "+(data.links?.length || 0)+" links";
+    $("caseEvidenceStatus").textContent = "Uploads will be attached to “"+data.case.title+"” and retained in the Shared Project Library.";
+    renderCaseItems(data.items || [],data.attachments || []);
+    renderCaseLinks(data.links || [],data.items || []);
+  }
+  function renderCaseItems(items,attachments) {
+    const target=$("caseItems"); target.replaceChildren();
+    const attachedByItem=new Map();
+    for(const file of attachments){if(!attachedByItem.has(file.item_id))attachedByItem.set(file.item_id,[]);attachedByItem.get(file.item_id).push(file);}
+    if(!items.length)target.append(node("div","war-empty","This investigation has no records yet. Add a lead, source, hypothesis, question, decision, action, or upload evidence."));
+    for(const item of items){
+      const card=node("article","case-item-card");
+      const head=node("div","case-item-head");
+      const identity=node("div","");
+      identity.append(node("span","case-item-type",item.item_type.toUpperCase()),node("h4","",item.title));
+      const status=node("span","war-status "+(item.status==="verified"||item.status==="resolved"?"done":item.status==="disputed"?"blocked":""),item.status);
+      head.append(identity,status); card.append(head);
+      if(item.body)card.append(node("p","case-item-body",item.body));
+      const meta=node("div","case-item-meta");
+      meta.textContent="Added "+safeDate(item.created_at)+" · Updated "+safeDate(item.updated_at)+(item.assigned_agent?" · Assigned: "+(agents[item.assigned_agent]?.name||item.assigned_agent):" · Unassigned");
+      card.append(meta);
+      if(item.source_url){
+        const source=node("a","case-source",item.source_title||"Open source ↗");
+        source.href=item.source_url;source.target="_blank";source.rel="noopener noreferrer";card.append(source);
+      } else if(item.source_title) card.append(node("div","case-source-label",item.source_title));
+      const controls=node("div","case-item-controls");
+      const statusSelect=document.createElement("select");statusSelect.className="war-field";statusSelect.setAttribute("aria-label","Verification status for "+item.title);
+      for(const value of ["unverified","researching","verified","disputed","resolved"]){const option=document.createElement("option");option.value=value;option.textContent=value;statusSelect.append(option);}
+      statusSelect.value=item.status;
+      const agentSelect=document.createElement("select");agentSelect.className="war-field";agentSelect.setAttribute("aria-label","Assigned specialist for "+item.title);
+      for(const [value,label] of [["","Unassigned"],["architect","Systems Architect"],["builder","Product Builder"],["sentinel","QA Sentinel"]]){const option=document.createElement("option");option.value=value;option.textContent=label;agentSelect.append(option);}
+      agentSelect.value=item.assigned_agent||"";
+      const save=node("button","btn","Save");save.type="button";
+      save.addEventListener("click",async()=>{save.disabled=true;try{await api("/api/case-items/"+item.id,{method:"PATCH",body:JSON.stringify({status:statusSelect.value,assigned_agent:agentSelect.value})});await loadCaseBoard();await loadActivity();}catch(error){caseMessage(error.message);save.disabled=false;}});
+      controls.append(statusSelect,agentSelect,save);card.append(controls);
+      const files=attachedByItem.get(item.id)||[];
+      if(files.length){
+        const fileList=node("div","case-attachment-list");
+        fileList.append(node("strong","","Attached files"));
+        for(const file of files){
+          const row=node("div","case-attachment");
+          row.append(node("span","",file.file_name+" · "+(Number(file.size_bytes)/1024/1024).toFixed(2)+" MB"));
+          const download=node("button","btn","Download");download.type="button";
+          download.addEventListener("click",async()=>{download.disabled=true;try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/download",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve this private file.");const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.file_name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(error){caseMessage(error.message);}finally{download.disabled=false;}});
+          const detach=node("button","btn","Detach");detach.type="button";
+          detach.addEventListener("click",async()=>{detach.disabled=true;try{await api("/api/case-items/"+item.id+"/files/"+file.file_id,{method:"DELETE"});await loadCaseBoard();}catch(error){caseMessage(error.message);detach.disabled=false;}});
+          row.append(download,detach);fileList.append(row);
+        }
+        card.append(fileList);
+      }
+      if(caseFiles.length){
+        const attach=node("div","case-attach-existing");
+        const select=document.createElement("select");select.className="war-field";select.setAttribute("aria-label","Choose an existing Project Library file to attach");
+        const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Attach an existing Project Library file…";select.append(placeholder);
+        for(const file of caseFiles){const option=document.createElement("option");option.value=String(file.id);option.textContent=file.file_name;select.append(option);}
+        const add=node("button","btn","Attach");add.type="button";
+        add.addEventListener("click",async()=>{if(!select.value)return;add.disabled=true;try{await api("/api/case-items/"+item.id+"/files",{method:"POST",body:JSON.stringify({file_id:Number(select.value)})});await loadCaseBoard();await loadActivity();}catch(error){caseMessage(error.message);add.disabled=false;}});
+        attach.append(select,add);card.append(attach);
+      }
+      target.append(card);
+    }
+    const from=$("caseLinkFrom"),to=$("caseLinkTo");
+    for(const select of [from,to]){select.replaceChildren();for(const item of items){const option=document.createElement("option");option.value=item.id;option.textContent=item.title;select.append(option);}}
+    if(items.length<2){$("caseLinkForm").querySelector("button").disabled=true;}else{$("caseLinkForm").querySelector("button").disabled=false;}
+  }
+  function renderCaseLinks(links,items) {
+    const target=$("caseLinks");target.replaceChildren();
+    const names=new Map(items.map(item=>[item.id,item.title]));
+    if(!links.length){target.append(node("div","war-empty","No relationships yet. Connect two findings to show how they support, contradict, or depend on each other."));return;}
+    for(const link of links){
+      const row=node("div","case-link-row");
+      row.append(node("strong","",names.get(link.from_item_id)||"Unknown item"),node("span","case-link-type",link.relationship.replace("_"," ")),node("strong","",names.get(link.to_item_id)||"Unknown item"),node("small","",safeDate(link.created_at)));
+      target.append(row);
+    }
+  }
+  async function createCase(event) {
+    event.preventDefault();caseClearMessage();
+    const title=$("caseCreateTitle").value.trim();if(!title)return;
+    const button=$("caseCreateForm").querySelector("button");button.disabled=true;
+    try{const result=await api("/api/cases",{method:"POST",body:JSON.stringify({title,summary:$("caseCreateSummary").value.trim()})});activeCaseId=result.case.id;$("caseCreateForm").reset();await loadCaseBoard();await loadActivity();}
+    catch(error){caseMessage(error.message);}finally{button.disabled=false;}
+  }
+  async function addCaseItem(event) {
+    event.preventDefault();caseClearMessage();if(!activeCaseId)return;
+    const button=$("caseItemSubmit");button.disabled=true;
+    try{
+      await api("/api/cases/"+activeCaseId+"/items",{method:"POST",body:JSON.stringify({
+        item_type:$("caseItemType").value,title:$("caseItemTitle").value.trim(),body:$("caseItemBody").value.trim(),
+        source_title:$("caseSourceTitle").value.trim(),source_url:$("caseSourceUrl").value.trim(),
+        status:$("caseItemStatus").value,assigned_agent:$("caseAssignedAgent").value
+      })});
+      $("caseItemForm").reset();await loadCaseBoard();await loadActivity();
+    }catch(error){caseMessage(error.message);}finally{button.disabled=false;}
+  }
+  async function uploadCaseEvidence() {
+    caseClearMessage();const files=Array.from($("caseEvidenceFiles").files||[]);
+    if(!activeCaseId)return caseMessage("Create or select a case before uploading evidence.");
+    if(!files.length)return caseMessage("Choose one or more files first.");
+    const button=$("caseEvidenceUpload");button.disabled=true;let uploaded=0,attached=0;
+    try{
+      for(const file of files){
+        if(file.size>25*1024*1024)throw new Error(file.name+" exceeds the 25 MB per-file limit.");
+        $("caseEvidenceStatus").textContent="Uploading "+file.name+" ("+(uploaded+1)+"/"+files.length+") to private storage…";
+        const stored=await api("/api/files",{method:"POST",headers:{"Content-Type":file.type||"application/octet-stream","X-File-Name":file.name,"X-File-Category":$("caseEvidenceCategory").value,"X-File-Notes":$("caseEvidenceNotes").value.trim()},body:file});
+        uploaded++;
+        const item=await api("/api/cases/"+activeCaseId+"/items",{method:"POST",body:JSON.stringify({item_type:"evidence",title:file.name,body:$("caseEvidenceNotes").value.trim(),source_title:"Private Project Library · "+file.name,status:"unverified"})});
+        await api("/api/case-items/"+item.item.id+"/files",{method:"POST",body:JSON.stringify({file_id:stored.id})});
+        attached++;
+      }
+      $("caseEvidenceFiles").value="";$("caseEvidenceNotes").value="";
+      $("caseEvidenceStatus").textContent="Uploaded and attached "+attached+" evidence file"+(attached===1?"":"s")+" to this case. Originals remain in the Shared Project Library.";
+      await loadCaseBoard();await loadActivity();
+    }catch(error){$("caseEvidenceStatus").textContent="Uploaded "+uploaded+" file(s); attached "+attached+". "+error.message;caseMessage(error.message);await loadCaseBoard().catch(()=>{});}
+    finally{button.disabled=false;}
+  }
+  async function saveCaseDetails() {
+    if(!activeCaseId)return;
+    const button=$("caseSaveDetails");button.disabled=true;
+    try{await api("/api/cases/"+activeCaseId,{method:"PATCH",body:JSON.stringify({status:$("caseDetailStatus").value})});await loadCaseBoard();await loadActivity();}
+    catch(error){caseMessage(error.message);}finally{button.disabled=false;}
+  }
+  async function connectCaseItems(event) {
+    event.preventDefault();if(!activeCaseId)return;
+    const button=$("caseLinkForm").querySelector("button");button.disabled=true;
+    try{await api("/api/cases/"+activeCaseId+"/links",{method:"POST",body:JSON.stringify({from_item_id:$("caseLinkFrom").value,to_item_id:$("caseLinkTo").value,relationship:$("caseLinkType").value})});await loadCaseBoard();await loadActivity();}
+    catch(error){caseMessage(error.message);}finally{button.disabled=false;}
+  }
   async function refreshAll() {
-    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting(), loadMemory()]);
+    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting(), loadMemory(), loadCaseBoard()]);
   }
   function renderAgents() {
     const target = $("warAgents");
@@ -470,6 +638,12 @@
     }
   });
   $("warMemoryCancel").addEventListener("click", resetMemoryForm);
+  $("caseCreateForm").addEventListener("submit",createCase);
+  $("caseItemForm").addEventListener("submit",addCaseItem);
+  $("caseEvidenceUpload").addEventListener("click",uploadCaseEvidence);
+  $("caseSaveDetails").addEventListener("click",saveCaseDetails);
+  $("caseLinkForm").addEventListener("submit",connectCaseItems);
+  $("caseRefresh").addEventListener("click",()=>loadCaseBoard().catch(error=>caseMessage(error.message)));
   $("warConnect").addEventListener("click", connect);
   $("warDisconnect").addEventListener("click", () => {
     sessionStorage.removeItem("scc-war-token");
