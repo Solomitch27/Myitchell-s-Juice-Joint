@@ -1,4 +1,4 @@
-import { isForgeBrowserEnabled, runForgeBrowserResearch } from "./forge-browser.js";
+import { isForgeBrowserEnabled, runForgeBrowserResearch, validateForgeBrowserTarget } from "./forge-browser.js";
 
 /**
  * Solomitch's Command Center API
@@ -977,12 +977,12 @@ async function handle(request, env) {
     const parsed=await readJsonBody(request,9000); if(parsed.error) return response({error:parsed.error},400);
     const b=parsed.value, title=cleanText(b.title,180), body=cleanText(b.body,5000);
     const type=cleanText(b.item_type,20), status=cleanText(b.status||"unverified",20);
-    const sourceUrl=cleanText(b.source_url,2048), sourceTitle=cleanText(b.source_title,300);
+    let sourceUrl=cleanText(b.source_url,2048); const sourceTitle=cleanText(b.source_title,300);
     const assigned=cleanText(b.assigned_agent||"",16);
     if(!title || !["lead","evidence","hypothesis","question","decision","action"].includes(type)) return response({error:"Provide a title and valid Case Board item type."},400);
     if(!["unverified","researching","verified","disputed","resolved"].includes(status)) return response({error:"Invalid item status."},400);
     if(!["","architect","builder","sentinel"].includes(assigned)) return response({error:"Invalid specialist assignment."},400);
-    if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol!=="https:")throw new Error();}catch{return response({error:"Evidence source links must be valid HTTPS URLs."},400);}}
+    if(sourceUrl){try{sourceUrl=validateForgeBrowserTarget(sourceUrl).url;}catch{return response({error:"Evidence source links must use a valid public HTTPS hostname, without credentials, IP addresses, or nonstandard ports."},400);}}
     const parent=await env.CC_DB.prepare("SELECT id FROM cc_cases WHERE id=?").bind(caseItemsRoute[1]).first();
     if(!parent)return response({error:"Case not found."},404);
     const id=crypto.randomUUID();
@@ -1004,7 +1004,7 @@ async function handle(request, env) {
     const sourceUrl=Object.hasOwn(b,"source_url")?cleanText(b.source_url,2048):old.source_url;
     const sourceTitle=Object.hasOwn(b,"source_title")?cleanText(b.source_title,300):old.source_title;
     if(!title||!["unverified","researching","verified","disputed","resolved"].includes(status)||!["","architect","builder","sentinel"].includes(assigned))return response({error:"Invalid item title, status, or assignment."},400);
-    if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol!=="https:")throw new Error();}catch{return response({error:"Evidence source links must be valid HTTPS URLs."},400);}}
+    if(sourceUrl){try{sourceUrl=validateForgeBrowserTarget(sourceUrl).url;}catch{return response({error:"Evidence source links must use a valid public HTTPS hostname, without credentials, IP addresses, or nonstandard ports."},400);}}
     await env.CC_DB.prepare("UPDATE cc_case_items SET title=?,body=?,source_url=?,source_title=?,status=?,assigned_agent=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(title,body,sourceUrl,sourceTitle,status,assigned,caseItemRoute[1]).run();
     await env.CC_DB.prepare("UPDATE cc_cases SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(old.case_id).run();
     return response({ok:true});
