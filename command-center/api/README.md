@@ -30,7 +30,7 @@ The database ID is an identifier, not a password, but keep this configuration de
 
 ## 3. Configure server-side secrets
 
-Create a dedicated OpenAI **project API key** for this Worker using the secure OpenAI key setup flow. Do not paste the key into ChatGPT messages, GitHub, source files, or screenshots.
+Create one or more dedicated provider API keys for this Worker using each provider's secure key-management flow. OpenAI remains the default for all three specialists; Anthropic Claude and Google Gemini can be enabled independently. Do not paste keys into ChatGPT messages, GitHub, source files, browser storage, or screenshots.
 
 Generate a separate owner token locally (48 random bytes is recommended):
 
@@ -42,13 +42,15 @@ From `command-center/api`, enter each secret when Wrangler prompts. Do not inclu
 ```sh
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put CC_OWNER_TOKEN
-# Optional: enables real TinyFish browser sessions for the specialists
-npx wrangler secret put TINYFISH_API_KEY
+# Optional: enables Anthropic Claude routing
+npx wrangler secret put ANTHROPIC_API_KEY
+# Optional: enables Google Gemini routing
+npx wrangler secret put GEMINI_API_KEY
 # Optional: improves GitHub API rate limits for public-repository reads
 npx wrangler secret put GITHUB_TOKEN
 ```
 
-The OpenAI key and owner token must exist only as Worker secrets. Never put an OpenAI key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. TINYFISH_API_KEY is optional and enables the live browser-agent tool; it must be a TinyFish API key and browser runs consume the TinyFish wallet. GITHUB_TOKEN is optional for public GitHub reads. To enable owner-approved commits, configure a fine-grained token with **Contents: Read and write** permission scoped only to this repository. The token stays in the Worker secret and is never sent to the browser. Without it, specialists can still inspect the public repository and draft change proposals, but the Approve button remains disabled.
+Each provider key and the owner token must exist only as Worker secrets. At least one provider key is required. OpenAI is required only for specialists assigned to OpenAI and the current screenshot/image-inspection endpoint. Never put an API key in HTML, JavaScript, GitHub Pages, localStorage, a `.env` file committed to Git, or a public repository. Claude and Gemini can be configured independently. GITHUB_TOKEN is optional for public GitHub reads. To enable owner-approved commits, configure a fine-grained token with **Contents: Read and write** permission scoped only to this repository. The token stays in the Worker secret and is never sent to the browser. Without it, specialists can still inspect the public repository and draft change proposals, but the Approve button remains disabled.
 
 ## 4. Deploy only the isolated API Worker
 
@@ -72,9 +74,10 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 
 - The Worker requires owner-token authentication for every data and AI endpoint.
 - `/api/health` returns configuration booleans only; it never returns secrets.
-- OpenAI requests use the Responses API with `store: false` and a bounded function-tool loop.
-- Specialists have real hosted web search and code-interpreter tools, plus read-only GitHub repository metadata, directory listing, and file reading tools.
-- When `TINYFISH_API_KEY` is configured, specialists can launch a real TinyFish browser run for public HTTPS sites. Browser goals are constrained to read-only inspection; no login, posting, purchases, deletion, deployment, or publishing.
+- Forge owns the provider gateway and routing configuration. Each specialist has an independent provider, pinned model ID, and monthly token cap; shared chat history, project files, approval rules, and custom Forge tools remain provider-neutral.
+- OpenAI uses the Responses API with `store: false`, hosted web search, hosted code interpreter, and the shared Forge function tools. Anthropic uses the Messages API; Gemini uses `generateContent`. Both receive the same Forge-owned custom function tools through native provider-specific schemas.
+- Provider readiness is checked server-side. API keys are never returned to the browser. Usage is recorded from provider-reported input/output token counts; monthly token caps are enforced before dispatch. The dashboard does not estimate USD spend because provider pricing can change.
+- Claude and Gemini currently do not receive OpenAI hosted web search or code-interpreter tools. Forge's own browser engine is not enabled yet; remote browser automation stays unavailable until that in-house capability is built and security-tested.
 - Specialists can create pending code-change proposals, but cannot commit them automatically. The owner must review and approve each proposal in the War Room UI; commits are restricted to the dedicated Command Center feature branch and files under command-center/ only. Casino files, Wrangler configuration, workflows, merge, and deployment are blocked.
 - Three specialist responses run in parallel and are stored in the shared war-room feed.
 - Private chats are persisted separately by agent.
@@ -103,9 +106,9 @@ The three specialists now use real Responses API tool calling:
 - **Web search:** hosted by OpenAI and billed to the OpenAI API project.
 - **Code interpreter:** hosted execution environment for calculations, parsing, and code analysis; billed to the OpenAI API project.
 - **GitHub read tools:** read repository metadata, list directories, and inspect files in the configured public repository. No write scopes are required.
-- **TinyFish browser:** optional real browser automation for public HTTPS inspection. Configure `TINYFISH_API_KEY` as a Worker secret; usage draws from the separate TinyFish wallet. This is not paid for by OpenAI API credits.
+- **Provider-specific capabilities:** OpenAI includes hosted web search and code execution; Claude and Gemini currently use the shared Forge custom function tools without those hosted capabilities.
 
-The health endpoint reports readiness booleans for web search, code execution, GitHub reads, and optional TinyFish browser configuration. It never returns secret values.
+The public health endpoint reports provider readiness booleans without exposing secret values. Authenticated `/api/ai/routing` and `/api/ai/usage` endpoints expose assigned models, readiness, and monthly token totals only.
 
 **Write safety:** Agents can draft pending proposals only under command-center/. The owner must explicitly approve each commit in the dashboard. Commits go only to the feature branch `feat/command-center-agent-war-room`; casino files, Wrangler configuration, workflows, merge, deployment, and publishing are blocked.
 ## 8. Owner-approved code changes
@@ -114,7 +117,7 @@ To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TO
 
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
-Apply migrations `0002_change_proposals.sql` through `0005_project_files.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
+Apply migrations `0002_change_proposals.sql` through `0006_ai_provider_routing.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint and therefore requires `OPENAI_API_KEY`; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
 
 ## 9. Guarded GitHub Actions deployment (recommended)
 
@@ -141,6 +144,6 @@ Generate `FORGE_CC_OWNER_TOKEN` locally using a cryptographically secure random 
 
 The workflow file must first be merged into the repository's default branch before GitHub exposes its `workflow_dispatch` entry in the Actions UI. The workflow itself always checks out `feat/command-center-agent-war-room`; merging the PR does not deploy the Worker or publish the Pages site. Deployment still requires the separate manual confirmation below.
 
-To deploy: open **GitHub → Actions → Deploy Forge 27 Command Center API → Run workflow**, and enter exactly `DEPLOY_FORGE_27` in the confirmation field. The workflow checks all four secrets before provisioning anything. It creates or reuses only the exact Forge database and private R2 bucket names, writes the D1 UUID into a temporary untracked Wrangler config, applies migrations, uploads the OpenAI and owner tokens as Worker secrets, and deploys the Forge API. It does not configure TinyFish.
+To deploy: open **GitHub → Actions → Deploy Forge 27 Command Center API → Run workflow**, and enter exactly `DEPLOY_FORGE_27` in the confirmation field. The workflow checks the four required bootstrap secrets before provisioning anything. Optional Claude and Gemini keys can be added afterward as Worker secrets using Wrangler. It creates or reuses only the exact Forge database and private R2 bucket names, writes the D1 UUID into a temporary untracked Wrangler config, applies migrations, uploads the OpenAI and owner tokens as Worker secrets, and deploys the Forge API. It does not configure optional Claude or Gemini provider secrets.
 
 The workflow refuses to proceed if the Wrangler config contains casino resource names or if the expected Forge resource names/bindings have changed. It never deploys the casino Worker, changes GitHub Pages, or modifies casino D1/R2 resources. The D1 ID is not committed back into the repository; the deployment config is generated on the ephemeral GitHub runner.
