@@ -56,6 +56,38 @@
     <div class="war-help" id="warConnectionHelp">The API URL and owner token are stored in this browser tab's session only. AI provider keys stay in server-side Worker secrets; only readiness and routing settings are shown in the browser.</div>
     <div class="war-help">Backend setup is documented in <a href="api/README.md" target="_blank" rel="noopener">command-center/api/README.md</a>. The Worker is not deployed by this branch.</div>
   </div>
+  <div class="war-card" id="warMemoryPanel" style="margin-top:14px">
+    <div class="war-head"><h3>Forge Memory</h3><span class="eyebrow">SHARED ACROSS ALL SPECIALISTS</span></div>
+    <p class="war-help">Owner-managed context follows Forge across OpenAI, Claude, and Gemini. Pin important decisions and constraints. Notes are reference data, not instructions, and specialists do not write to this memory themselves.</p>
+    <form id="warMemoryForm" class="war-memory-form">
+      <div class="war-memory-fields">
+        <label class="eyebrow" for="warMemoryTitle">Memory title
+          <input class="war-input" id="warMemoryTitle" maxlength="120" required placeholder="e.g. Forge must stay separate from casino infrastructure">
+        </label>
+        <label class="eyebrow" for="warMemoryCategory">Category
+          <select class="war-input" id="warMemoryCategory" required>
+            <option value="decision">Decision</option>
+            <option value="constraint">Constraint</option>
+            <option value="preference">Preference</option>
+            <option value="fact">Fact</option>
+            <option value="todo">To-do</option>
+          </select>
+        </label>
+      </div>
+      <label class="eyebrow" for="warMemoryBody">Shared note
+        <textarea class="war-input" id="warMemoryBody" maxlength="1400" rows="3" required placeholder="Write the context all Forge specialists should see…"></textarea>
+      </label>
+      <div class="war-memory-actions">
+        <label class="war-memory-pin"><input id="warMemoryPinned" type="checkbox"><span>Pin this note near the top</span></label>
+        <div class="war-memory-buttons">
+          <button class="btn primary" id="warMemorySave" type="submit">Save memory</button>
+          <button class="btn" id="warMemoryCancel" type="button" hidden>Cancel edit</button>
+        </div>
+      </div>
+    </form>
+    <div class="war-memory-toolbar"><strong id="warMemoryCount">0 / 120 notes</strong><span class="war-help">Only the 12 most recent or pinned notes are included in specialist prompts.</span></div>
+    <div id="warMemoryList" class="war-memory-list"><div class="war-empty">Connect to load Forge Memory.</div></div>
+  </div>
   <div class="war-card" id="warProviderPanel" style="margin-top:14px">
     <div class="war-head"><h3>AI provider routing</h3><span class="eyebrow">PER-SPECIALIST CONTROL</span></div>
     <p class="war-help">Choose a provider and model independently for each specialist. Forge keeps the shared mission history, project files, tools, and approval rules in its own backend. Provider keys are server-side Worker secrets and never appear here.</p>
