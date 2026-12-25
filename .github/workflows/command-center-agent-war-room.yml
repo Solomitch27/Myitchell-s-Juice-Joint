@@ -231,14 +231,22 @@ jobs:
               await page.locator('#caseItemTitle').fill('Compare current lobby render');
               await page.locator('#caseItemBody').fill('Check composition, readability, and desktop/mobile consistency.');
               await page.locator('#caseAssignedAgent').selectOption('sentinel');
+              await page.locator('#caseSourceTitle').fill('Approved design reference');
+              await page.locator('#caseSourceUrl').fill('https://example.com/design-reference');
               await page.locator('#caseItemForm button').click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('Compare current lobby render'));
+              await page.locator('#caseItems .case-item-controls select').first().selectOption('verified');
+              await page.locator('#caseItems .case-item-controls select').nth(1).selectOption('builder');
+              await page.locator('#caseItems .case-item-controls button').first().click();
+              await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('verified'));
+              if (!(await page.locator('#caseItems a.case-source').count())) throw new Error('Case Board source citation did not render');
               await page.locator('#caseEvidenceFiles').setInputFiles({name:'Lobby render.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
               await page.locator('#caseEvidenceUpload').click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('Lobby render.png'));
               await page.locator('#caseLinkType').selectOption('supports');
               await page.locator('#caseLinkForm button').click();
               await page.waitForFunction(() => document.querySelector('#caseLinks')?.innerText.includes('supports'));
+              await page.screenshot({path:'artifacts/command-center-case-board-desktop.png',fullPage:true});
               await page.locator('[data-view="warroom"]').click();
               const modelField = page.locator('#warRoutingList .war-route-row input[type="text"]').first();
               await modelField.fill('gpt-6.3-astra-draft');
@@ -246,6 +254,11 @@ jobs:
               if (await modelField.inputValue() !== 'gpt-6.3-astra-draft') throw new Error('War Room auto-refresh discarded an unsaved provider model edit');
               await page.screenshot({path:'artifacts/command-center-war-room-desktop.png',fullPage:true});
               await page.setViewportSize({width:390,height:844});
+              await page.locator('[data-view="cases"]').click();
+              await page.screenshot({path:'artifacts/command-center-case-board-mobile.png',fullPage:true});
+              const caseOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+              if (caseOverflow) throw new Error('Case Board mobile viewport has horizontal overflow');
+              await page.locator('[data-view="warroom"]').click();
               await page.screenshot({path:'artifacts/command-center-war-room-mobile.png',fullPage:true});
               const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
               if (overflow) throw new Error('War Room mobile viewport has horizontal overflow');
@@ -256,7 +269,7 @@ jobs:
               const roster = await page.locator('#warAgents .war-agent').count();
               if (roster !== 3) throw new Error('Expected exactly three specialist agents; got '+roster);
               if (errors.length) throw new Error('Browser errors: '+errors.join(' | '));
-              console.log(JSON.stringify({result:'PASS',views:13,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',sharedProjectLibrary:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png']},null,2));
+              console.log(JSON.stringify({result:'PASS',views:13,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',sharedProjectLibrary:'PASS',caseBoard:'PASS',caseEvidenceUpload:'PASS',caseLinks:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png','artifacts/command-center-case-board-desktop.png','artifacts/command-center-case-board-mobile.png']},null,2));
             } finally {
               await browser.close();
               server.close();
