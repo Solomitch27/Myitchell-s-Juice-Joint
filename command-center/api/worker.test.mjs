@@ -35,7 +35,7 @@ test("health is public and reports configuration without exposing secrets", asyn
   const response = await worker.fetch(request("/api/health"), env());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false });
+  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false, screenshotStorageConfigured: false });
   assert.equal(JSON.stringify(body).includes("test-key"), false);
 });
 
@@ -179,4 +179,40 @@ test("agents can draft a Command Center change proposal without committing it", 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test("shared Snip Library requires configured private storage and validates image bytes", async () => {
+  const runtime = env();
+  const unavailable = await worker.fetch(request("/api/snips", {
+    method: "POST", headers: ownerHeaders, body: new Uint8Array([137,80,78,71,13,10,26,10])
+  }), runtime);
+  assert.equal(unavailable.status, 503);
+  const invalid = await worker.fetch(request("/api/snips", {
+    method: "POST", headers: { ...ownerHeaders, "Content-Type": "image/svg+xml" }, body: "<svg/>"
+  }), { ...runtime, CC_ASSETS: { put: async () => {}, delete: async () => {} } });
+  assert.equal(invalid.status, 415);
+});
+
+test("shared Snip Library stores valid PNG bytes in private R2 and metadata in D1", async () => {
+  const runtime = env();
+  const stored = new Map();
+  runtime.CC_ASSETS = {
+    async put(key, value, options) { stored.set(key, { value, options }); },
+    async delete(key) { stored.delete(key); }
+  };
+  const png = new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0]);
+  const response = await worker.fetch(request("/api/snips", {
+    method: "POST",
+    headers: { ...ownerHeaders, "Content-Type": "image/png", "X-Snippet-Title": "QA capture" },
+    body: png
+  }), runtime);
+  const body = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(body.ok, true);
+  assert.equal(body.title, "QA capture");
+  assert.equal(body.size_bytes, png.byteLength);
+  assert.equal(stored.size, 1);
+  assert.equal([...stored.values()][0].options.httpMetadata.cacheControl, "private, no-store");
+  assert.ok(runtime.CC_DB.calls.some(call => call.sql.startsWith("INSERT INTO cc_snips")));
 });
