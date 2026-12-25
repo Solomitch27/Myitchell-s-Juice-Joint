@@ -395,7 +395,7 @@ const AI_PROVIDERS = {
   gemini: {
     label: "Google Gemini",
     envKey: "GEMINI_API_KEY",
-    defaultModel: () => "gemini-3.8-flash",
+    defaultModel: () => "gemini-4-hydrogen",
     capabilities: { forgeTools: true, webSearch: false, codeExecution: false, visionReview: false }
   }
 };
