@@ -900,6 +900,99 @@ async function handle(request, env) {
       return response({ error: error?.message || "Provider connection test failed." }, 503);
     }
   }
+  // Forge Case Board: owner-authenticated cases, evidence, hypotheses, decisions, and links.
+  if (url.pathname === "/api/cases" && request.method === "GET") {
+    const rows = await env.CC_DB.prepare(
+      "SELECT c.id,c.title,c.summary,c.status,c.created_at,c.updated_at,COUNT(i.id) AS item_count FROM cc_cases c LEFT JOIN cc_case_items i ON i.case_id=c.id GROUP BY c.id ORDER BY c.updated_at DESC LIMIT 100"
+    ).all();
+    return response({ cases: rows.results || [] });
+  }
+  if (url.pathname === "/api/cases" && request.method === "POST") {
+    if (!(await rateLimit(request, env, "case-write", 20))) return response({ error: "Case Board edit limit reached. Wait a minute and try again." }, 429);
+    const parsed = await readJsonBody(request, 5000);
+    if (parsed.error) return response({ error: parsed.error }, parsed.status || 400);
+    const title = cleanText(parsed.value.title, 160);
+    const summary = cleanText(parsed.value.summary, 2000);
+    if (!title) return response({ error: "A case needs a title." }, 400);
+    const id = crypto.randomUUID();
+    await env.CC_DB.prepare("INSERT INTO cc_cases(id,title,summary) VALUES(?,?,?)").bind(id,title,summary).run();
+    await recordActivity(env,"case-created","owner","Created Case Board investigation: "+title);
+    return response({ ok:true, case:{id,title,summary,status:"active"} },201);
+  }
+  const caseRoute = url.pathname.match(/^\/api\/cases\/([0-9a-f-]{36})$/i);
+  if (caseRoute && request.method === "GET") {
+    const itemRows = await env.CC_DB.prepare("SELECT id,case_id,item_type,title,body,source_url,source_title,status,assigned_agent,created_at,updated_at FROM cc_case_items WHERE case_id=? ORDER BY created_at DESC LIMIT 300").bind(caseRoute[1]).all();
+    const caseRow = await env.CC_DB.prepare("SELECT id,title,summary,status,created_at,updated_at FROM cc_cases WHERE id=?").bind(caseRoute[1]).first();
+    if (!caseRow) return response({error:"Case not found."},404);
+    const links = await env.CC_DB.prepare("SELECT id,from_item_id,to_item_id,relationship,created_at FROM cc_case_links WHERE case_id=? ORDER BY created_at DESC LIMIT 500").bind(caseRoute[1]).all();
+    return response({case:caseRow,items:itemRows.results||[],links:links.results||[]});
+  }
+  if (caseRoute && request.method === "PATCH") {
+    if (!(await rateLimit(request, env, "case-write", 20))) return response({ error: "Case Board edit limit reached. Wait a minute and try again." }, 429);
+    const parsed=await readJsonBody(request,5000); if(parsed.error) return response({error:parsed.error},400);
+    const existing=await env.CC_DB.prepare("SELECT id,title,summary,status FROM cc_cases WHERE id=?").bind(caseRoute[1]).first();
+    if(!existing) return response({error:"Case not found."},404);
+    const title=Object.hasOwn(parsed.value,"title")?cleanText(parsed.value.title,160):existing.title;
+    const summary=Object.hasOwn(parsed.value,"summary")?cleanText(parsed.value.summary,2000):existing.summary;
+    const status=Object.hasOwn(parsed.value,"status")?cleanText(parsed.value.status,16):existing.status;
+    if(!title || !["active","paused","closed"].includes(status)) return response({error:"Provide a title and valid case status."},400);
+    await env.CC_DB.prepare("UPDATE cc_cases SET title=?,summary=?,status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(title,summary,status,caseRoute[1]).run();
+    await recordActivity(env,"case-updated","owner","Updated Case Board investigation: "+title);
+    return response({ok:true});
+  }
+  const caseItemsRoute=url.pathname.match(/^\/api\/cases\/([0-9a-f-]{36})\/items$/i);
+  if(caseItemsRoute && request.method==="POST"){
+    if(!(await rateLimit(request,env,"case-write",30))) return response({error:"Case Board edit limit reached."},429);
+    const parsed=await readJsonBody(request,9000); if(parsed.error) return response({error:parsed.error},400);
+    const b=parsed.value, title=cleanText(b.title,180), body=cleanText(b.body,5000);
+    const type=cleanText(b.item_type,20), status=cleanText(b.status||"unverified",20);
+    const sourceUrl=cleanText(b.source_url,2048), sourceTitle=cleanText(b.source_title,300);
+    const assigned=cleanText(b.assigned_agent||"",16);
+    if(!title || !["lead","evidence","hypothesis","question","decision","action"].includes(type)) return response({error:"Provide a title and valid Case Board item type."},400);
+    if(!["unverified","researching","verified","disputed","resolved"].includes(status)) return response({error:"Invalid item status."},400);
+    if(!["","architect","builder","sentinel"].includes(assigned)) return response({error:"Invalid specialist assignment."},400);
+    if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol!=="https:")throw new Error();}catch{return response({error:"Evidence source links must be valid HTTPS URLs."},400);}}
+    const parent=await env.CC_DB.prepare("SELECT id FROM cc_cases WHERE id=?").bind(caseItemsRoute[1]).first();
+    if(!parent)return response({error:"Case not found."},404);
+    const id=crypto.randomUUID();
+    await env.CC_DB.prepare("INSERT INTO cc_case_items(id,case_id,item_type,title,body,source_url,source_title,status,assigned_agent) VALUES(?,?,?,?,?,?,?,?,?)").bind(id,caseItemsRoute[1],type,title,body,sourceUrl,sourceTitle,status,assigned).run();
+    await env.CC_DB.prepare("UPDATE cc_cases SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(caseItemsRoute[1]).run();
+    await recordActivity(env,"case-item-created","owner","Added "+type+" to a Case Board investigation: "+title);
+    return response({ok:true,item:{id,case_id:caseItemsRoute[1],item_type:type,title,body,source_url:sourceUrl,source_title:sourceTitle,status,assigned_agent:assigned}},201);
+  }
+  const caseItemRoute=url.pathname.match(/^\/api\/case-items\/([0-9a-f-]{36})$/i);
+  if(caseItemRoute && request.method==="PATCH"){
+    if(!(await rateLimit(request,env,"case-write",30)))return response({error:"Case Board edit limit reached."},429);
+    const parsed=await readJsonBody(request,9000);if(parsed.error)return response({error:parsed.error},400);
+    const old=await env.CC_DB.prepare("SELECT * FROM cc_case_items WHERE id=?").bind(caseItemRoute[1]).first();
+    if(!old)return response({error:"Case Board item not found."},404);
+    const b=parsed.value, title=Object.hasOwn(b,"title")?cleanText(b.title,180):old.title;
+    const body=Object.hasOwn(b,"body")?cleanText(b.body,5000):old.body;
+    const status=Object.hasOwn(b,"status")?cleanText(b.status,20):old.status;
+    const assigned=Object.hasOwn(b,"assigned_agent")?cleanText(b.assigned_agent,16):old.assigned_agent;
+    const sourceUrl=Object.hasOwn(b,"source_url")?cleanText(b.source_url,2048):old.source_url;
+    const sourceTitle=Object.hasOwn(b,"source_title")?cleanText(b.source_title,300):old.source_title;
+    if(!title||!["unverified","researching","verified","disputed","resolved"].includes(status)||!["","architect","builder","sentinel"].includes(assigned))return response({error:"Invalid item title, status, or assignment."},400);
+    if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol!=="https:")throw new Error();}catch{return response({error:"Evidence source links must be valid HTTPS URLs."},400);}}
+    await env.CC_DB.prepare("UPDATE cc_case_items SET title=?,body=?,source_url=?,source_title=?,status=?,assigned_agent=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(title,body,sourceUrl,sourceTitle,status,assigned,caseItemRoute[1]).run();
+    await env.CC_DB.prepare("UPDATE cc_cases SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(old.case_id).run();
+    return response({ok:true});
+  }
+  const caseLinkRoute=url.pathname.match(/^\/api\/cases\/([0-9a-f-]{36})\/links$/i);
+  if(caseLinkRoute && request.method==="POST"){
+    if(!(await rateLimit(request,env,"case-write",30)))return response({error:"Case Board edit limit reached."},429);
+    const parsed=await readJsonBody(request,2000);if(parsed.error)return response({error:parsed.error},400);
+    const from=cleanText(parsed.value.from_item_id,36),to=cleanText(parsed.value.to_item_id,36);
+    const relationship=cleanText(parsed.value.relationship||"related",20);
+    if(!from||!to||from===to||!["supports","contradicts","depends_on","related"].includes(relationship))return response({error:"Choose two different items and a valid relationship."},400);
+    const rows=await env.CC_DB.prepare("SELECT COUNT(*) AS total FROM cc_case_items WHERE case_id=? AND id IN (?,?)").bind(caseLinkRoute[1],from,to).first();
+    if(Number(rows?.total)!==2)return response({error:"Both linked items must belong to this case."},400);
+    const id=crypto.randomUUID();
+    try{await env.CC_DB.prepare("INSERT INTO cc_case_links(id,case_id,from_item_id,to_item_id,relationship) VALUES(?,?,?,?,?)").bind(id,caseLinkRoute[1],from,to,relationship).run();}
+    catch{return response({error:"That relationship already exists or could not be saved."},409);}
+    await recordActivity(env,"case-link-created","owner","Connected two Case Board items ("+relationship+").");
+    return response({ok:true,id},201);
+  }
   if (url.pathname === "/api/memory" && request.method === "GET") {
     return response({ memory: await listForgeMemory(env) });
   }
