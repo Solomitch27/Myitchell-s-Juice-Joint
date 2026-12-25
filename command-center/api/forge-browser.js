@@ -113,16 +113,24 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
   const target = validateForgeBrowserTarget(args?.url);
   const focus = typeof args?.focus === "string" ? args.focus.trim().slice(0, 300) : "";
   await resolvePublicHostname(target.hostname);
-  const day = new Date().toISOString().slice(0,10);
-  const usage = await env.CC_DB.prepare(
-    "SELECT COALESCE(SUM(duration_ms),0) AS total FROM cc_browser_runs WHERE created_at >= ?"
-  ).bind(day + "T00:00:00.000Z").first();
-  const usedMs = Number(usage?.total) || 0;
-  if (usedMs >= FORGE_BROWSER_DAILY_MS_LIMIT) throw new Error("Forge Browser's daily 60-second browser-time safety budget has been reached.");
-
   const startedAt = Date.now();
+  const lockToken = crypto.randomUUID();
+  let lockAcquired = false;
   let status = "failed", report = null, puppeteerBrowser = null;
   try {
+    const lock = await env.CC_DB.prepare(
+      "INSERT INTO cc_browser_run_locks(lock_key,lock_token,locked_until) VALUES('global',?,?) ON CONFLICT(lock_key) DO UPDATE SET lock_token=excluded.lock_token,locked_until=excluded.locked_until WHERE cc_browser_run_locks.locked_until < ?"
+    ).bind(lockToken, startedAt + 30000, startedAt).run();
+    if (!Number(lock?.meta?.changes)) throw new Error("Forge Browser is already running another session. Only one browser session is allowed at a time.");
+    lockAcquired = true;
+
+    const day = new Date().toISOString().slice(0,10);
+    const usage = await env.CC_DB.prepare(
+      "SELECT COALESCE(SUM(duration_ms),0) AS total FROM cc_browser_runs WHERE created_at >= ?"
+    ).bind(day + "T00:00:00.000Z").first();
+    const usedMs = Number(usage?.total) || 0;
+    if (usedMs >= FORGE_BROWSER_DAILY_MS_LIMIT) throw new Error("Forge Browser's daily 60-second browser-time safety budget has been reached.");
+
     const module = await import("@cloudflare/puppeteer");
     const puppeteer = module.default || module;
     puppeteerBrowser = await puppeteer.launch(env.FORGE_BROWSER, {
@@ -186,21 +194,24 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
   } finally {
     const duration = Math.max(0, Date.now() - startedAt);
     if (puppeteerBrowser) await puppeteerBrowser.close().catch(() => {});
-    await env.CC_DB.prepare(
-      "INSERT INTO cc_browser_runs(agent_id,hostname,status,duration_ms,summary) VALUES(?,?,?,?,?)"
-    ).bind(
-      String(agentId || "owner").slice(0,24),
-      target.hostname,
-      status,
-      duration,
-      status === "completed" ? String(report?.title || "Page inspected").slice(0,240) : "Browser task failed"
-    ).run();
-    await env.CC_DB.prepare(
-      "INSERT INTO cc_activity(event_type,agent_id,summary) VALUES(?,?,?)"
-    ).bind(
-      status === "completed" ? "browser-research" : "browser-research-failed",
-      String(agentId || "owner").slice(0,24),
-      "Forge Browser " + status + " for " + target.hostname + " (" + duration + " ms)."
-    ).run();
+    if (lockAcquired) {
+      await env.CC_DB.prepare(
+        "INSERT INTO cc_browser_runs(agent_id,hostname,status,duration_ms,summary) VALUES(?,?,?,?,?)"
+      ).bind(
+        String(agentId || "owner").slice(0,24),
+        target.hostname,
+        status,
+        duration,
+        status === "completed" ? String(report?.title || "Page inspected").slice(0,240) : "Browser task failed"
+      ).run();
+      await env.CC_DB.prepare("DELETE FROM cc_browser_run_locks WHERE lock_key='global' AND lock_token=?").bind(lockToken).run();
+      await env.CC_DB.prepare(
+        "INSERT INTO cc_activity(event_type,agent_id,summary) VALUES(?,?,?)"
+      ).bind(
+        status === "completed" ? "browser-research" : "browser-research-failed",
+        String(agentId || "owner").slice(0,24),
+        "Forge Browser " + status + " for " + target.hostname + " (" + duration + " ms)."
+      ).run();
+    }
   }
 }
