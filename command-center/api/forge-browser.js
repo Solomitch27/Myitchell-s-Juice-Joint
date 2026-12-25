@@ -118,7 +118,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
   const lockToken = crypto.randomUUID();
   let lockAcquired = false;
   let status = "failed", report = null, puppeteerBrowser = null;
-  let timedOut = false, timeoutHandle = null, browserTaskSettled = false;
+  let timedOut = false, timeoutHandle = null, browserTaskSettled = false, browserTaskStarted = false;
   try {
     const lock = await env.CC_DB.prepare(
       "INSERT INTO cc_browser_run_locks(lock_key,lock_token,locked_until) VALUES('global',?,?) ON CONFLICT(lock_key) DO UPDATE SET lock_token=excluded.lock_token,locked_until=excluded.locked_until WHERE cc_browser_run_locks.locked_until < ?"
@@ -217,6 +217,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
         reject(new Error("Forge Browser reached its 12-second session window."));
       }, FORGE_BROWSER_MAX_RUN_MS);
     });
+    browserTaskStarted = true;
     const browserWork = browserTask().finally(() => { browserTaskSettled = true; });
     const result = await Promise.race([browserWork, timeoutPromise]);
     clearTimeout(timeoutHandle);
@@ -239,7 +240,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
         duration,
         status === "completed" ? String(report?.title || "Page inspected").slice(0,240) : "Browser task failed"
       ).run();
-      if (browserTaskSettled) {
+      if (!browserTaskStarted || browserTaskSettled) {
         await env.CC_DB.prepare("DELETE FROM cc_browser_run_locks WHERE lock_key='global' AND lock_token=?").bind(lockToken).run();
       }
       await env.CC_DB.prepare(
