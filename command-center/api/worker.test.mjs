@@ -1191,11 +1191,13 @@ test("Case Board rejects invalid item types and non-HTTPS source citations", asy
   }),runtime);
   assert.equal(invalidType.status,400);
   assert.match((await invalidType.json()).error,/valid Case Board item type/i);
-  const unsafeSource=await worker.fetch(request("/api/cases/00000000-0000-4000-8000-000000000001/items",{
-    method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Local host source",item_type:"evidence",source_url:"http://127.0.0.1/admin"})
-  }),runtime);
-  assert.equal(unsafeSource.status,400);
-  assert.match((await unsafeSource.json()).error,/HTTPS/i);
+  for (const source_url of ["http://127.0.0.1/admin","https://localhost/admin","https://127.0.0.1/admin","https://user:secret@example.com/source","https://example.com:8443/source"]) {
+    const unsafeSource=await worker.fetch(request("/api/cases/00000000-0000-4000-8000-000000000001/items",{
+      method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Unsafe source",item_type:"evidence",source_url})
+    }),runtime);
+    assert.equal(unsafeSource.status,400,source_url);
+    assert.match((await unsafeSource.json()).error,/public HTTPS hostname/i);
+  }
 });
 
 test("Case Board file attachments reject invalid IDs before database writes", async () => {
