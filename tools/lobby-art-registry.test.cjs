@@ -18,7 +18,7 @@ test("all six lobby games use tracked raster hero, responsive and chip artwork",
     for (const [kind, value] of [["hero", game.image], ["small hero", game.imageSmall], ["chip", game.chip]]) {
       assert.equal(typeof value, "string", game.id + " is missing its " + kind + " path");
       const assetPath = value.split("?")[0];
-      assert.match(assetPath, /\\.webp$/i, game.id + " " + kind + " must be raster WebP");
+      assert.match(assetPath, /\.webp$/i, game.id + " " + kind + " must be raster WebP");
       assert.ok(fs.existsSync(path.join(root, assetPath)), game.id + " " + kind + " file is missing: " + assetPath);
     }
   }
@@ -26,7 +26,7 @@ test("all six lobby games use tracked raster hero, responsive and chip artwork",
 
 test("game cards offer responsive 320w and 720w hero sources", () => {
   const app = fs.readFileSync(path.join(root, "js/app.js"), "utf8");
-  assert.match(app, /g\\.imageSmall/);
+  assert.match(app, /g\.imageSmall/);
   assert.match(app, /srcset=/);
   assert.match(app, /sizes=/);
 });
