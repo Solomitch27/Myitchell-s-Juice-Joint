@@ -146,7 +146,10 @@ test("Gemini adapter translates Forge tools to function declarations and returns
     assert.ok(String(url).endsWith("/models/gemini-4-hydrogen:generateContent"));
     assert.equal(options.headers["x-goog-api-key"], "gemini-test-key");
     const payload = JSON.parse(options.body);
-    assert.ok(payload.tools[0].functionDeclarations.some(tool => tool.name === "list_shared_snips"));
+    const declaredTool = payload.tools[0].functionDeclarations.find(tool => tool.name === "list_shared_snips");
+    assert.ok(declaredTool);
+    assert.equal(declaredTool.parameters.type, "OBJECT");
+    assert.equal(Object.hasOwn(declaredTool.parameters, "additionalProperties"), false);
     if (calls === 1) {
       return new Response(JSON.stringify({
         candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "list_shared_snips", args: {} } }] } }],
