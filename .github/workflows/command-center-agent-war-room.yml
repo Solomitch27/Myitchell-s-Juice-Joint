@@ -78,6 +78,7 @@ jobs:
               if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,anthropicConfigured:false,geminiConfigured:false,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
               if (url.pathname === '/api/ai/routing' && method === 'GET') return route.fulfill(api({providers:[{id:'openai',label:'OpenAI',configured:true},{id:'anthropic',label:'Anthropic Claude',configured:false},{id:'gemini',label:'Google Gemini',configured:false}],routing:[{agent_id:'architect',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'builder',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'sentinel',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0}]}));
               if (url.pathname === '/api/ai/usage' && method === 'GET') return route.fulfill(api({month:'2026-12',usage:[]}));
+              if (url.pathname === '/api/ai/providers/test' && method === 'POST') return route.fulfill(api({ok:true,agent_id:route.request().postDataJSON().agent_id,provider:'openai',model:'gpt-6.3-astra',reachable:true,reply:'READY — mock provider responded.'}));
               if (url.pathname.startsWith('/api/ai/routing/') && method === 'PATCH') return route.fulfill(api({ok:true,route:route.request().postDataJSON()}));
               if (url.pathname === '/api/files' && method === 'GET') return route.fulfill(api({files:projectFiles}));
               if (url.pathname === '/api/files' && method === 'POST') {
@@ -131,7 +132,9 @@ jobs:
               await page.waitForFunction(() => document.querySelector('#warConnectionStatus')?.textContent.includes('CONNECTED'));
               await page.waitForFunction(() => document.querySelectorAll('#warRoutingList .war-route-row').length === 3);
               if (await page.locator('#warCrossReview').isChecked()) throw new Error('Cross-provider peer review must be opt-in by default');
-              if ((await page.locator('#warProviderStatus').innerText()).indexOf('OpenAI') === -1) throw new Error('Provider readiness chips did not render');
+              if ((await page.locator('#warProviderStatus').innerText()).indexOf('OpenAI') === -1) throw new Error('Provider key status did not render');
+              await page.locator('#warRoutingList .war-route-test').first().click();
+              await page.waitForFunction(() => document.querySelector('#warProviderStatus')?.innerText.includes('reachable'));
               await page.waitForFunction(() => document.querySelector('#warRoomFeed')?.innerText.includes('Systems Architect'));
               if (!(await page.locator('#warRoomFeed').innerText()).includes('Systems Architect')) throw new Error('Shared war-room feed did not render agent messages');
               await page.locator('#warPrompt').fill('Review the current mobile navigation and identify risks.');
