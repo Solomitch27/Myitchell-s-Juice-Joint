@@ -299,6 +299,66 @@ async function handle(request, env) {
   if (!url.pathname.startsWith("/api/")) return response({ error: "Not found" }, 404);
   if (!(await requireOwner(request, env))) return response({ error: "Owner authentication required." }, 401);
   if (!env.CC_DB) return response({ error: "Command Center D1 database is not bound." }, 503);
+  // Shared Snipping Desk library. Images live in private R2; D1 stores searchable metadata only.
+  if (url.pathname === "/api/snips" && request.method === "GET") {
+    const rows = await env.CC_DB.prepare("SELECT id,title,notes,mime_type,size_bytes,created_at FROM cc_snips ORDER BY id DESC LIMIT 100").all();
+    return response({ snips: rows.results || [] });
+  }
+  if (url.pathname === "/api/snips" && request.method === "POST") {
+    if (!env.CC_ASSETS) return response({ error: "Private screenshot storage is not configured yet." }, 503);
+    if (!(await rateLimit(request, env, "snips-upload", 10))) return response({ error: "Screenshot upload limit reached. Wait a minute and try again." }, 429);
+    const mime = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    const allowed = new Set(["image/png", "image/jpeg", "image/webp"]);
+    if (!allowed.has(mime)) return response({ error: "Only PNG, JPEG, and WebP screenshots are accepted." }, 415);
+    const declared = Number(request.headers.get("Content-Length") || 0);
+    if (declared > 12 * 1024 * 1024) return response({ error: "Screenshot exceeds the 12 MB limit." }, 413);
+    const bytes = await request.arrayBuffer();
+    if (!bytes.byteLength || bytes.byteLength > 12 * 1024 * 1024) return response({ error: "Screenshot is empty or exceeds the 12 MB limit." }, bytes.byteLength ? 413 : 400);
+    const signature = new Uint8Array(bytes.slice(0, 12));
+    const isPng = mime === "image/png" && signature.length >= 8 && [137,80,78,71,13,10,26,10].every((v,i)=>signature[i]===v);
+    const isJpeg = mime === "image/jpeg" && signature[0] === 255 && signature[1] === 216 && signature[2] === 255;
+    const isWebp = mime === "image/webp" && String.fromCharCode(...signature.slice(0,4)) === "RIFF" && String.fromCharCode(...signature.slice(8,12)) === "WEBP";
+    if (!(isPng || isJpeg || isWebp)) return response({ error: "The uploaded file does not match its declared image format." }, 415);
+    const title = cleanText(request.headers.get("X-Snippet-Title") || "", 120) || "Team screenshot";
+    const id = crypto.randomUUID();
+    const key = "snips/" + id;
+    await env.CC_ASSETS.put(key, bytes, { httpMetadata: { contentType: mime, cacheControl: "private, no-store" } });
+    try {
+      const created = await env.CC_DB.prepare("INSERT INTO cc_snips(object_key,title,mime_type,size_bytes) VALUES(?,?,?,?)").bind(key,title,mime,bytes.byteLength).run();
+      await recordActivity(env, "snippet-uploaded", "owner", "Added a screenshot to the shared Snip Library: " + title);
+      return response({ ok: true, id: created.meta?.last_row_id, title, mime_type: mime, size_bytes: bytes.byteLength }, 201);
+    } catch (error) {
+      await env.CC_ASSETS.delete(key);
+      throw error;
+    }
+  }
+  const snipRoute = url.pathname.match(/^\/api\/snips\/(\d+)(?:\/(image))?$/);
+  if (snipRoute) {
+    const id = Number(snipRoute[1]);
+    const row = await env.CC_DB.prepare("SELECT id,object_key,title,notes,mime_type,size_bytes,created_at FROM cc_snips WHERE id=?").bind(id).first();
+    if (!row) return response({ error: "Screenshot not found." }, 404);
+    if (snipRoute[2] === "image" && request.method === "GET") {
+      if (!env.CC_ASSETS) return response({ error: "Private screenshot storage is not configured." }, 503);
+      const object = await env.CC_ASSETS.get(row.object_key);
+      if (!object) return response({ error: "Screenshot file is missing from private storage." }, 410);
+      return new Response(object.body, { status: 200, headers: { "content-type": row.mime_type, "content-length": String(row.size_bytes), "cache-control": "private, no-store", "x-content-type-options": "nosniff", "content-disposition": "inline" } });
+    }
+    if (request.method === "PATCH") {
+      const parsed = await readJsonBody(request, 3000);
+      if (parsed.error) return response({ error: parsed.error }, 400);
+      const title = cleanText(parsed.value.title, 120) || row.title;
+      const notes = cleanText(parsed.value.notes, 2000);
+      await env.CC_DB.prepare("UPDATE cc_snips SET title=?,notes=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(title,notes,id).run();
+      await recordActivity(env, "snippet-annotated", "owner", "Updated shared screenshot notes: " + title);
+      return response({ ok: true });
+    }
+    if (request.method === "DELETE") {
+      await env.CC_DB.prepare("DELETE FROM cc_snips WHERE id=?").bind(id).run();
+      if (env.CC_ASSETS) await env.CC_ASSETS.delete(row.object_key);
+      await recordActivity(env, "snippet-deleted", "owner", "Deleted a shared screenshot: " + row.title);
+      return response({ ok: true });
+    }
+  }
   if (url.pathname === "/api/session" && request.method === "GET") {
     return response({ ok: true, agents: Object.entries(AGENTS).map(([id, a]) => ({ id, name: a.name, title: a.title })) });
   }
