@@ -9,12 +9,20 @@ class MockStatement {
     if (this.sql.includes("SELECT hits, reset_at FROM cc_rate_limits")) return this.db.limits.get(this.values[0]) || null;
     if (this.sql.includes("FROM cc_snips WHERE id=?")) return this.db.snipRow || null;
     if (this.sql.includes("FROM cc_files WHERE id=?")) return this.db.projectFileRow || null;
+    if (this.sql.includes("FROM cc_ai_routing WHERE agent_id=?")) return this.db.aiRouting.get(this.values[0]) || null;
+    if (this.sql.includes("FROM cc_ai_usage") && this.sql.includes("SUM(input_tokens + output_tokens)")) return { total: this.db.aiUsage.filter(row => row.agent_id === this.values[0]).reduce((sum, row) => sum + row.input_tokens + row.output_tokens, 0) };
     return null;
   }
-  async all() { return { results: this.sql.includes("FROM cc_files") && this.db.projectFileRow ? [this.db.projectFileRow] : [] }; }
+  async all() {
+    if (this.sql.includes("FROM cc_ai_routing")) return { results: [...this.db.aiRouting.values()] };
+    if (this.sql.includes("FROM cc_ai_usage")) return { results: [] };
+    return { results: this.sql.includes("FROM cc_files") && this.db.projectFileRow ? [this.db.projectFileRow] : [] };
+  }
   async run() {
     this.db.calls.push({ sql: this.sql, values: this.values });
     if (this.sql.startsWith("INSERT INTO cc_rate_limits")) this.db.limits.set(this.values[0], { hits: 1, reset_at: this.values[1] });
+    if (this.sql.startsWith("INSERT INTO cc_ai_routing")) this.db.aiRouting.set(this.values[0], { agent_id: this.values[0], provider: this.values[1], model: this.values[2], monthly_token_limit: this.values[3] });
+    if (this.sql.startsWith("INSERT INTO cc_ai_usage")) this.db.aiUsage.push({ agent_id: this.values[0], provider: this.values[1], model: this.values[2], input_tokens: this.values[3], output_tokens: this.values[4] });
     if (this.sql.startsWith("INSERT INTO cc_files")) this.db.projectFileRow = { id: this.db.lastId + 1, object_key: this.values[0], file_name: this.values[1], category: this.values[2], notes: this.values[3], mime_type: this.values[4], size_bytes: this.values[5], inspection: "", created_at: new Date().toISOString() };
     if (this.sql.startsWith("UPDATE cc_files SET notes=") && this.db.projectFileRow) this.db.projectFileRow.notes = this.values[0];
     if (this.sql.startsWith("UPDATE cc_files SET inspection=") && this.db.projectFileRow) this.db.projectFileRow.inspection = this.values[0];
@@ -27,7 +35,7 @@ class MockStatement {
   }
 }
 class MockD1 {
-  constructor() { this.calls = []; this.limits = new Map(); this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
+  constructor() { this.calls = []; this.limits = new Map(); this.aiRouting = new Map(); this.aiUsage = []; this.lastId = 0; this.snipRow = null; this.projectFileRow = null; }
   prepare(sql) { return new MockStatement(this, sql); }
 }
 const env = () => ({ ALLOWED_ORIGIN: "https://solomitch27.github.io", CC_OWNER_TOKEN: "test-owner-token-with-at-least-32-characters", OPENAI_API_KEY: "test-key", CC_DB: new MockD1() });
@@ -41,7 +49,7 @@ test("health is public and reports configuration without exposing secrets", asyn
   const response = await worker.fetch(request("/api/health"), env());
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { ok: true, openaiConfigured: true, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false, screenshotStorageConfigured: false, projectLibraryStorageConfigured: false });
+  assert.deepEqual(body, { ok: true, openaiConfigured: true, anthropicConfigured: false, geminiConfigured: false, databaseConfigured: true, ownerAuthConfigured: true, githubReadConfigured: true, webSearchEnabled: true, codeExecutionEnabled: true, browserAutomationConfigured: false, githubWriteConfigured: false, screenshotStorageConfigured: false, projectLibraryStorageConfigured: false });
   assert.equal(JSON.stringify(body).includes("test-key"), false);
 });
 
