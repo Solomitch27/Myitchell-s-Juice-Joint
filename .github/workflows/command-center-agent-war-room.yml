@@ -6,6 +6,7 @@ on:
     paths:
       - "command-center/**"
       - ".github/workflows/command-center-agent-war-room.yml"
+      - ".github/workflows/deploy-forge-27-cloudflare.yml"
   workflow_dispatch:
 
 permissions:
