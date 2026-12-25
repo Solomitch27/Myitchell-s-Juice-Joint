@@ -371,8 +371,11 @@ async function runAgentTool(env, name, args, trustedAgentId = "owner") {
     await recordActivity(env, "change-proposed", agentId, "Agent proposed a code change for owner review: " + title);
     return { proposal_id: created.meta?.last_row_id, title, path, branch, status: "pending-owner-approval" };
   }
+  if (name === "forge_browser_research") {
+    return await runForgeBrowserResearch(env, args, trustedAgentId);
+  }
   if (name === "browser_research") {
-    throw new Error("Remote browser research is disabled until Forge 27 has verified network-egress protections. The in-house browser capability is not yet enabled.");
+    throw new Error("The legacy browser tool is disabled. Use Forge's guarded in-house browser only when its owner-approved egress gate is verified.");
   }
   throw new Error("Requested agent tool is not available.");
 }
@@ -440,8 +443,8 @@ function cleanProviderModel(value) {
   if (!/^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(model)) throw new Error("Enter a valid provider model ID (letters, numbers, dots, underscores, colons, or hyphens; 1–100 characters).");
   return model;
 }
-function providerTools() {
-  return AGENT_TOOLS.map(tool => ({
+function providerTools(env) {
+  return agentTools(env).map(tool => ({
     name: tool.name,
     description: tool.description,
     input_schema: tool.parameters
@@ -457,8 +460,8 @@ function geminiSchema(schema) {
   }
   return result;
 }
-function geminiFunctionDeclarations() {
-  return AGENT_TOOLS.map(tool => ({
+function geminiFunctionDeclarations(env) {
+  return agentTools(env).map(tool => ({
     name: tool.name,
     description: tool.description,
     parameters: geminiSchema(tool.parameters)
@@ -494,7 +497,7 @@ async function callOpenAI(env, route, instructions, input, agentId, allowTools =
         instructions,
         input: conversation,
         ...(allowTools ? {
-          tools: [...AGENT_TOOLS, { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
+          tools: [...agentTools(env), { type: "web_search", search_context_size: "medium" }, { type: "code_interpreter", container: { type: "auto" } }],
           tool_choice: toolCallsUsed >= AI_TOOL_LIMIT ? "none" : "auto",
           max_tool_calls: AI_TOOL_LIMIT
         } : {}),
@@ -536,7 +539,7 @@ async function callAnthropic(env, route, instructions, input, agentId, allowTool
         max_tokens: 1400,
         system: instructions + "\n\nYou have Forge tools. You may request them, but the Forge server—not the model—executes each call. Never claim a tool succeeded until its result confirms that. No hosted browser, web-search, or code-execution service is available in this provider route.",
         messages,
-        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: providerTools() } : {})
+        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: providerTools(env) } : {})
       })
     });
     data = await result.json().catch(() => ({}));
@@ -576,7 +579,7 @@ async function callGemini(env, route, instructions, input, agentId, allowTools =
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instructions + "\n\nYou have Forge tools. The Forge server executes function calls. Never claim a tool succeeded until its result confirms that. This route does not include a hosted browser, Google Search grounding, or code execution tool." }] },
         contents,
-        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: [{ functionDeclarations: geminiFunctionDeclarations() }] } : {}),
+        ...(allowTools && toolCallsUsed < AI_TOOL_LIMIT ? { tools: [{ functionDeclarations: geminiFunctionDeclarations(env) }] } : {}),
         generationConfig: { maxOutputTokens: 1400 }
       })
     });
@@ -672,7 +675,7 @@ async function handle(request, env) {
   const url = new URL(request.url);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
   if (url.pathname === "/api/health" && request.method === "GET") {
-    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, anthropicConfigured: !!env.ANTHROPIC_API_KEY, geminiConfigured: !!env.GEMINI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: !!env.OPENAI_API_KEY, codeExecutionEnabled: !!env.OPENAI_API_KEY, browserAutomationConfigured: false, githubWriteConfigured: !!env.GITHUB_TOKEN, screenshotStorageConfigured: !!env.CC_ASSETS, projectLibraryStorageConfigured: !!env.CC_ASSETS });
+    return response({ ok: true, openaiConfigured: !!env.OPENAI_API_KEY, anthropicConfigured: !!env.ANTHROPIC_API_KEY, geminiConfigured: !!env.GEMINI_API_KEY, databaseConfigured: !!env.CC_DB, ownerAuthConfigured: !!env.CC_OWNER_TOKEN, githubReadConfigured: true, webSearchEnabled: !!env.OPENAI_API_KEY, codeExecutionEnabled: !!env.OPENAI_API_KEY, browserAutomationConfigured: isForgeBrowserEnabled(env), githubWriteConfigured: !!env.GITHUB_TOKEN, screenshotStorageConfigured: !!env.CC_ASSETS, projectLibraryStorageConfigured: !!env.CC_ASSETS });
   }
   if (!url.pathname.startsWith("/api/")) return response({ error: "Not found" }, 404);
   if (!(await requireOwner(request, env))) return response({ error: "Owner authentication required." }, 401);
@@ -845,7 +848,15 @@ async function handle(request, env) {
     }
   }
   if (url.pathname === "/api/ai/routing" && request.method === "GET") {
-    return response({ providers: providerStatus(env), routing: await getAllAiRoutes(env) });
+    return response({
+      providers: providerStatus(env),
+      routing: await getAllAiRoutes(env),
+      browser: {
+        enabled: isForgeBrowserEnabled(env),
+        implementation: "forge-owned-read-only",
+        reason: isForgeBrowserEnabled(env) ? "Owner enable flag, browser binding, and egress verification gate are present." : "Disabled until the Browser Run binding, owner enable flag, and independently verified egress protection are all present."
+      }
+    });
   }
   const aiRoute = url.pathname.match(/^\/api\/ai\/routing\/(architect|builder|sentinel)$/);
   if (aiRoute && request.method === "PATCH") {
