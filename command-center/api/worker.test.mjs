@@ -320,6 +320,79 @@ test("provider selection rejects missing credentials and enforces monthly token 
 });
 
 
+
+test("Claude and Gemini return a final answer after four allowed Forge tool calls", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    {
+      const runtime = env();
+      runtime.ANTHROPIC_API_KEY = "anthropic-test-key";
+      runtime.CC_DB.aiRouting.set("architect", { agent_id: "architect", provider: "anthropic", model: "claude-sonnet-5-6", monthly_token_limit: 0 });
+      let calls = 0;
+      globalThis.fetch = async (_url, options = {}) => {
+        calls += 1;
+        const payload = JSON.parse(options.body);
+        if (calls <= 4) {
+          assert.ok(payload.tools.some(tool => tool.name === "list_shared_snips"));
+          if (calls > 1) assert.ok(payload.messages.some(message => message.role === "user" && Array.isArray(message.content) && message.content.some(part => part.type === "tool_result")));
+          return new Response(JSON.stringify({
+            content: [{ type: "tool_use", id: "toolu_budget_" + calls, name: "list_shared_snips", input: {} }],
+            usage: { input_tokens: 10, output_tokens: 5 }
+          }), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
+        assert.equal(Object.hasOwn(payload, "tools"), false, "tool schemas are omitted after the four-call budget");
+        assert.ok(payload.messages.some(message => message.role === "user" && Array.isArray(message.content) && message.content.some(part => part.type === "tool_result" && part.tool_use_id === "toolu_budget_4")));
+        return new Response(JSON.stringify({
+          content: [{ type: "text", text: "Claude completed after four Forge tool calls." }],
+          usage: { input_tokens: 12, output_tokens: 7 }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      };
+      const response = await worker.fetch(request("/api/tasks", {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({ agent_id: "architect", title: "Claude four-tool regression", details: "Confirm final response after tool limit." })
+      }), runtime);
+      const body = await response.json();
+      assert.equal(response.status, 201);
+      assert.match(body.result, /completed after four Forge tool calls/);
+      assert.equal(calls, 5);
+    }
+    {
+      const runtime = env();
+      runtime.GEMINI_API_KEY = "gemini-test-key";
+      runtime.CC_DB.aiRouting.set("builder", { agent_id: "builder", provider: "gemini", model: "gemini-4-hydrogen", monthly_token_limit: 0 });
+      let calls = 0;
+      globalThis.fetch = async (_url, options = {}) => {
+        calls += 1;
+        const payload = JSON.parse(options.body);
+        if (calls <= 4) {
+          assert.ok(payload.tools?.[0]?.functionDeclarations.some(tool => tool.name === "list_shared_snips"));
+          if (calls > 1) assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
+          return new Response(JSON.stringify({
+            candidates: [{ content: { role: "model", parts: [{ functionCall: { name: "list_shared_snips", args: {} } }] } }],
+            usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 5 }
+          }), { status: 200, headers: { "Content-Type": "application/json" } });
+        }
+        assert.equal(Object.hasOwn(payload, "tools"), false, "function declarations are omitted after the four-call budget");
+        assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
+        return new Response(JSON.stringify({
+          candidates: [{ content: { role: "model", parts: [{ text: "Gemini completed after four Forge tool calls." }] } }],
+          usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 7 }
+        }), { status: 200, headers: { "Content-Type": "application/json" } });
+      };
+      const response = await worker.fetch(request("/api/tasks", {
+        method: "POST", headers: ownerHeaders,
+        body: JSON.stringify({ agent_id: "builder", title: "Gemini four-tool regression", details: "Confirm final response after tool limit." })
+      }), runtime);
+      const body = await response.json();
+      assert.equal(response.status, 201);
+      assert.match(body.result, /completed after four Forge tool calls/);
+      assert.equal(calls, 5);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("cross-provider peer review is opt-in, read-only, and uses each specialist route", async () => {
   const originalFetch = globalThis.fetch;
   const runtime = env();
