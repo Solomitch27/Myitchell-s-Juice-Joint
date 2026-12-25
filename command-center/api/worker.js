@@ -212,7 +212,16 @@ async function inspectStoredSnippet(env, id, focus = "Review the screenshot for 
   return { id: row.id, title: row.title, inspection: result.slice(0,6000) };
 }
 async function runAgentTool(env, name, args) {
-  if (name === "list_shared_snips") {\n    const rows = await env.CC_DB.prepare("SELECT id,title,notes,inspection,mime_type,size_bytes,created_at FROM cc_snips ORDER BY id DESC LIMIT 30").all();\n    return rows.results || [];\n  }\n  if (name === "inspect_shared_snip") {\n    const id = Number(args.id);\n    if (!Number.isSafeInteger(id) || id < 1) throw new Error("A valid screenshot ID is required.");\n    return await inspectStoredSnippet(env, id, args.focus);\n  }\n  if (name === "github_get_repo") {
+  if (name === "list_shared_snips") {
+    const rows = await env.CC_DB.prepare("SELECT id,title,notes,inspection,mime_type,size_bytes,created_at FROM cc_snips ORDER BY id DESC LIMIT 30").all();
+    return rows.results || [];
+  }
+  if (name === "inspect_shared_snip") {
+    const id = Number(args.id);
+    if (!Number.isSafeInteger(id) || id < 1) throw new Error("A valid screenshot ID is required.");
+    return await inspectStoredSnippet(env, id, args.focus);
+  }
+  if (name === "github_get_repo") {
     const data = await githubApi(env, "");
     return { full_name: data.full_name, description: data.description, default_branch: data.default_branch, private: data.private, html_url: data.html_url, updated_at: data.updated_at };
   }
