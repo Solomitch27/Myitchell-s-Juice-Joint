@@ -451,7 +451,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
       runtime.CC_DB.aiRouting.set(provider.agent, {
         agent_id: provider.agent,
         provider: provider.id,
-        model: provider.id === "anthropic" ? "claude-sonnet-5-6" : "gemini-4-hydrogen",
+        model: provider.id === "anthropic" ? "claude-sonnet-5-6" : "gemini-helium",
         monthly_token_limit: 0
       });
       let sawMemory = false;
@@ -589,11 +589,11 @@ test("Gemini adapter translates Forge tools to function declarations and returns
   const originalFetch = globalThis.fetch;
   const runtime = env();
   runtime.GEMINI_API_KEY = "gemini-test-key";
-  runtime.CC_DB.aiRouting.set("builder", { agent_id: "builder", provider: "gemini", model: "gemini-4-hydrogen", monthly_token_limit: 0 });
+  runtime.CC_DB.aiRouting.set("builder", { agent_id: "builder", provider: "gemini", model: "gemini-helium", monthly_token_limit: 0 });
   let calls = 0;
   globalThis.fetch = async (url, options = {}) => {
     calls += 1;
-    assert.ok(String(url).endsWith("/models/gemini-4-hydrogen:generateContent"));
+    assert.ok(String(url).endsWith("/models/gemini-helium:generateContent"));
     assert.equal(options.headers["x-goog-api-key"], "gemini-test-key");
     const payload = JSON.parse(options.body);
     const declaredTool = payload.tools[0].functionDeclarations.find(tool => tool.name === "list_shared_snips");
