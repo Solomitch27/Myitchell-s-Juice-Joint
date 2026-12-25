@@ -54,7 +54,7 @@
         <textarea class="war-input" id="caseCreateSummary" maxlength="2000" rows="2" placeholder="What are we trying to establish?"></textarea>
         <button class="btn primary" type="submit">＋ Create case</button>
       </form>
-      <div id="caseList" class="case-list"><div class="war-empty">Connect the Forge API to load investigations.</div></div>
+      <input class="war-field case-search" id="caseSearch" type="search" placeholder="Search investigations…" aria-label="Search investigations"><div id="caseList" class="case-list"><div class="war-empty">Connect the Forge API to load investigations.</div></div>
     </aside>
     <div class="case-main">
       <div id="caseDetail" class="war-card" hidden>
@@ -91,7 +91,7 @@
           <div class="war-help" id="caseEvidenceStatus" role="status" aria-live="polite">Select a case before uploading evidence.</div>
         </div>
         <div class="case-section-head"><h3>Evidence wall</h3><span class="eyebrow">TIMELINE + VERIFICATION</span></div>
-        <div id="caseItems" class="case-items"><div class="war-empty">No case items loaded.</div></div>
+        <input class="war-field case-search" id="caseItemSearch" type="search" placeholder="Filter evidence wall…" aria-label="Filter case items"><div id="caseItems" class="case-items"><div class="war-empty">No case items loaded.</div></div>
         <div class="case-section-head"><h3>Connect related findings</h3><span class="eyebrow">RELATIONSHIP MAP</span></div>
         <form id="caseLinkForm" class="case-link-form">
           <label class="eyebrow" for="caseLinkFrom">From<select class="war-field" id="caseLinkFrom" required></select></label>
