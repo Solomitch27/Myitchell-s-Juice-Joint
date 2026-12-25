@@ -249,6 +249,14 @@ jobs:
               await page.locator('#caseEvidenceFiles').setInputFiles({name:'Lobby render.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
               await page.locator('#caseEvidenceUpload').click();
               await page.waitForFunction(() => document.querySelector('#caseItems')?.innerText.includes('Lobby render.png'));
+              await page.locator('#caseItems .case-attachment button').filter({hasText:'Preview'}).click();
+              await page.locator('#caseItems .case-attachment-preview').waitFor({state:'visible'});
+              await page.locator('#caseItems .case-attachment button').filter({hasText:'Detach'}).click();
+              await page.waitForFunction(() => !document.querySelector('#caseItems .case-attachment-list'));
+              await page.locator('[data-view="assets"]').click();
+              await page.locator('#projectFileRefresh').click();
+              await page.waitForFunction(() => document.querySelector('#projectFileList')?.innerText.includes('Lobby render.png'));
+              await page.locator('[data-view="cases"]').click();
               await page.locator('#caseLinkType').selectOption('supports');
               await page.locator('#caseLinkForm button').click();
               await page.waitForFunction(() => document.querySelector('#caseLinks')?.innerText.includes('supports'));
