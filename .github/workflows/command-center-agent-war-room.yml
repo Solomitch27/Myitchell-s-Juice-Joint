@@ -75,7 +75,10 @@ jobs:
             await page.route('https://war-api.test/**', route => {
               const url = new URL(route.request().url());
               const method = route.request().method();
-              if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
+              if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,anthropicConfigured:false,geminiConfigured:false,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
+              if (url.pathname === '/api/ai/routing' && method === 'GET') return route.fulfill(api({providers:[{id:'openai',label:'OpenAI',configured:true},{id:'anthropic',label:'Anthropic Claude',configured:false},{id:'gemini',label:'Google Gemini',configured:false}],routing:[{agent_id:'architect',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'builder',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0},{agent_id:'sentinel',provider:'openai',model:'gpt-6.3-astra',monthly_token_limit:0}]}));
+              if (url.pathname === '/api/ai/usage' && method === 'GET') return route.fulfill(api({month:'2026-12',usage:[]}));
+              if (url.pathname.startsWith('/api/ai/routing/') && method === 'PATCH') return route.fulfill(api({ok:true,route:route.request().postDataJSON()}));
               if (url.pathname === '/api/files' && method === 'GET') return route.fulfill(api({files:projectFiles}));
               if (url.pathname === '/api/files' && method === 'POST') {
                 const name = route.request().headers()['x-file-name'];
