@@ -2,7 +2,17 @@
 
 This API is intentionally isolated from the Juice Joint casino Worker and database.
 
-## 1. Create dedicated Cloudflare storage\n\nCreate the private R2 bucket used only for Command Center screenshots:\n\n```sh\nnpx wrangler r2 bucket create solomitch-command-center-assets\n```\n\nDo not enable public access or attach a public custom domain. The Worker serves images only after owner-token authentication. The `CC_ASSETS` binding in `wrangler.toml` points to this bucket.\n\n## 2. Create a dedicated Cloudflare D1 database
+## 1. Create dedicated Cloudflare storage
+
+Create the private R2 bucket used only for Command Center screenshots:
+
+```sh
+npx wrangler r2 bucket create solomitch-command-center-assets
+```
+
+Do not enable public access or attach a public custom domain. The Worker serves images only after owner-token authentication. The `CC_ASSETS` binding in `wrangler.toml` points to this bucket.
+
+## 2. Create a dedicated Cloudflare D1 database
 
 Run these commands from this directory (`command-center/api`):
 
