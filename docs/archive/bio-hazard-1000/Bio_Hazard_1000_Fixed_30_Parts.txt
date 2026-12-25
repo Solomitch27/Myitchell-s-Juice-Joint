@@ -1,0 +1,314 @@
+========== PART 01 OF 30 — PASTE IN ORDER ==========
+<div id="bh-launch">☣ BIO HAZARD 1000</div>
+<div id="bh-game-root">
+<style>
+#bh-game-root{display:none;position:fixed!important;inset:0!important;z-index:2147483647!important;overflow:auto;background:#050b06;color:#dfffce;font-family:Arial,sans-serif;padding:12px;box-sizing:border-box}
+#bh-game-root *{box-sizing:border-box}
+#bh-launch{position:fixed!important;right:12px!important;bottom:72px!important;z-index:2147483646!important;pointer-events:auto!important;background:linear-gradient(#caff48,#4d8c16);color:#071000;padding:13px 17px;border:2px solid #eaff9a;border-radius:30px;font-weight:1000;box-shadow:0 0 18px #8cff28;cursor:pointer}
+#bh-cabinet{max-width:850px;margin:0 auto;border:2px solid #8cff28;border-radius:16px;background:linear-gradient(145deg,#18251a,#050805 65%);box-shadow:0 0 28px #4bff2870;padding:12px}
+.bh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px solid #557d28;padding-bottom:9px}
+
+========== PART 02 OF 30 — PASTE IN ORDER ==========
+.bh-brand{font-size:clamp(19px,5vw,32px);font-weight:1000;color:#caff45;text-shadow:0 0 12px #8cff28}
+#bh-close{background:#34100e;color:#fff;border:1px solid #ff6250;border-radius:8px;padding:8px 12px;font-weight:bold}
+.bh-labart{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;background:#071008;border:1px solid #476b2b;border-radius:12px;padding:8px}
+.bh-labart img{width:34%;max-height:130px;object-fit:contain;filter:drop-shadow(0 0 8px #8cff28)}
+.bh-tag{color:#b8e88c;text-align:center;font-size:12px;font-weight:bold}
+.bh-balance{display:flex;justify-content:space-between;gap:8px;background:#020502;border:1px solid #527c2b;border-radius:9px;padding:10px;margin:10px 0;font-weight:bold}
+#bh-balance-display{color:#d6ff67;font-size:20px}
+.bh-status{text-align:center;min-height:30px;color:#d6ff67;font-weight:bold;padding:8px}
+#bh-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(5,1fr);gap:5px;padding:8px;background:#020502;border:2px solid #638b32;border-radius:12px;box-shadow:inset 0 0 18px #66ff1830}
+
+========== PART 03 OF 30 — PASTE IN ORDER ==========
+.bh-cell{aspect-ratio:1/1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(#263d24,#080e08 75%);border:1px solid #496b31;border-radius:7px;overflow:hidden}
+.bh-cell img{width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 0 5px #8cff28)}
+.bh-cell .bh-letter{font-size:clamp(17px,4vw,28px);font-weight:1000;color:#d9ff9a;text-shadow:0 0 9px #8cff28}
+.bh-mult{position:absolute;right:2px;bottom:2px;background:#eaff74;color:#102000;border-radius:5px;padding:2px 4px;font-size:10px;font-weight:1000}
+.bh-win{border:2px solid #efff70;box-shadow:0 0 15px #caff35,inset 0 0 12px #caff35}
+.bh-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.bh-btn{border:1px solid #8cbf48;border-radius:8px;background:linear-gradient(#344b29,#101b0e);color:#eaffd5;padding:11px 5px;font-weight:900;font-size:13px}
+.bh-btn:active{transform:scale(.97);filter:brightness(1.4)}
+.bh-main{background:linear-gradient(#d9ff68,#68a91c);color:#102000;border:2px solid #f0ffad;font-size:17px}
+
+========== PART 04 OF 30 — PASTE IN ORDER ==========
+.bh-readout{display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap;margin:10px 0;color:#d5f5ad;font-size:12px}
+.bh-readout span{background:#101b0e;border:1px solid #405e2b;border-radius:7px;padding:7px}
+.bh-pay{font-size:11px;line-height:1.6;color:#c5e6a3;background:#081008;border:1px solid #39572a;border-radius:8px;padding:9px;margin-top:10px}
+@media(max-width:430px){#bh-game-root{padding:6px}.bh-cell{border-radius:4px}.bh-controls{gap:5px}.bh-btn{padding:10px 2px;font-size:11px}.bh-labart{gap:5px}.bh-labart img{max-height:95px}.bh-brand{font-size:19px}}
+</style>
+<div id="bh-cabinet">
+<div class="bh-head"><div class="bh-brand">☣ BIO HAZARD 1000</div><button id="bh-close">✕ CLOSE</button></div>
+<div class="bh-labart">
+
+========== PART 05 OF 30 — PASTE IN ORDER ==========
+<img src="https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796490844427x850506778159566300/Neon%20Mad%20Scientist%20in%20the%20Lab.png" alt="Mad Scientist Lab">
+<div class="bh-tag">DR. TOXIN'S<br>RADIOACTIVE RESEARCH FACILITY<br><b>15,625 WAYS • MAX 10,000×</b></div>
+</div>
+<div class="bh-balance"><span>CREDIT BALANCE</span><span id="bh-balance-display">$10,000.00</span></div>
+<div id="bh-grid"></div>
+<div class="bh-status" id="bh-status">THE LAB IS READY — GOOD LUCK!</div>
+<div class="bh-readout">
+<span>LAST WIN: <b id="bh-last-win">$0.00</b></span>
+
+========== PART 06 OF 30 — PASTE IN ORDER ==========
+<span>FREE SPINS: <b id="bh-fs-count">0</b></span>
+<span>NET: <b id="bh-net">$0.00</b></span>
+</div>
+<div class="bh-readout">
+<span>BREACH MULTIPLIER: <b id="bh-bonus-mult">1×</b></span>
+<span>REACTOR METER: <b id="bh-bonus-meter">STABLE</b></span>
+</div>
+<div class="bh-controls">
+<button class="bh-btn" id="bh-bet-down">BET −</button>
+
+========== PART 07 OF 30 — PASTE IN ORDER ==========
+<button class="bh-btn" id="bh-bet">BET $1.00</button>
+<button class="bh-btn" id="bh-bet-up">BET +</button>
+<button class="bh-btn" id="bh-ante">ANTE: OFF</button>
+<button class="bh-btn" id="bh-turbo">TURBO: OFF</button>
+<button class="bh-btn" id="bh-info">PAYTABLE / INFO</button>
+<button class="bh-btn" id="bh-buy">BUY BONUS 100×</button>
+<button class="bh-btn" id="bh-super">BIO-BREACH 250×</button>
+<button class="bh-btn" id="bh-auto">AUTO 10</button>
+<button class="bh-btn" id="bh-stop">STOP AUTO</button>
+
+========== PART 08 OF 30 — PASTE IN ORDER ==========
+<button class="bh-btn bh-main" id="bh-spin">☢ SPIN</button>
+<button class="bh-btn" id="bh-max">MAX BET</button>
+</div>
+<div class="bh-pay" id="bh-rules" style="display:none">
+<b>LAB PAYTABLE</b><br>
+☢ WILD: 2×–1,000× multiplier<br>
+☣ 3 SCATTERS: 10 FREE SPINS<br>
+🛢 TOXIC: 5× • 😷 HAZMAT: 3.5×<br>
+
+========== PART 09 OF 30 — PASTE IN ORDER ==========
+🧪 FLASK: 2.2× • 🧬 MUTANT: 1.6×<br>
+💉 ANTIDOTE: 1.2× • A–10: 0.3×–0.6×<br>
+Bonus Buy costs 100× bet. Bio-Breach costs 250× bet.
+<button class="bh-btn" id="bh-rules-close">CLOSE RULES</button>
+</div>
+</div>
+</div>
+<script>
+
+========== PART 10 OF 30 — PASTE IN ORDER ==========
+(function(){
+"use strict";
+const root=document.getElementById("bh-game-root");
+const pill=document.getElementById("bh-launch");
+if(!root||!pill||root.dataset.ready==="yes")return;
+const $=id=>root.querySelector("#"+id);
+const money=n=>"$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+const BETS=[.2,.4,.6,1,2,5,10,20,25,50,100,250,500,1000,2500,5000,10000,25000];
+
+========== PART 11 OF 30 — PASTE IN ORDER ==========
+const MULTS=[2,3,5,8,10,15,25,50,100,250,500,1000];
+const ART={
+mask:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796492190712x863179724387114000/Neon%20Toxic%20Hazmat%20Mask.png",
+barrel:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796492182119x110782536910819970/Glowing%20Toxic%20Waste%20Barrel.png",
+wild:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1796492171147x284803056125095400/Toxic%20Mad%20Scientist%20WILD%20Emblem.png"
+};
+const SYMBOLS=[
+{id:"barrel",pay:5},{id:"mask",pay:3.5},
+{id:"flask",pay:2.2},{id:"mutant",pay:1.6},
+
+========== PART 12 OF 30 — PASTE IN ORDER ==========
+{id:"antidote",pay:1.2},{id:"A",pay:.6},
+{id:"K",pay:.5},{id:"Q",pay:.45},
+{id:"J",pay:.4},{id:"10",pay:.3}
+];
+let state={balance:10000,betIndex:3,bet:1,ante:false,turbo:false,busy:false,auto:0,free:0,mode:"",persistent:1,net:0,lastWin:0,board:[]};
+function findBalance(){
+const saved=parseFloat(localStorage.getItem("jj_shared_balance"));
+if(Number.isFinite(saved)&&saved>0)return saved;
+
+========== PART 13 OF 30 — PASTE IN ORDER ==========
+if(typeof window.__JJ_BAL==="number"&&Number.isFinite(window.__JJ_BAL)&&window.__JJ_BAL>0)return window.__JJ_BAL;
+return state.balance;
+}
+function pushBalance(n){
+state.balance=Math.max(0,round(n));
+window.__JJ_BAL=state.balance;
+localStorage.setItem("jj_shared_balance",state.balance.toFixed(2));
+$("bh-balance-display").textContent=money(state.balance);
+
+========== PART 14 OF 30 — PASTE IN ORDER ==========
+window.dispatchEvent(new CustomEvent("jj:balanceUpdate",{detail:{balance:state.balance}}));
+}
+function status(t){$("bh-status").textContent=t}
+function update(){
+state.bet=BETS[state.betIndex];
+$("bh-balance-display").textContent=money(state.balance);
+$("bh-bet").textContent="BET "+money(state.bet);
+$("bh-last-win").textContent=money(state.lastWin);
+$("bh-fs-count").textContent=state.free;
+
+========== PART 15 OF 30 — PASTE IN ORDER ==========
+$("bh-net").textContent=money(state.net);
+$("bh-bonus-mult").textContent=state.persistent+"×";
+$("bh-bonus-meter").textContent=state.mode==="breach"?"BIO-BREACH ACTIVE":"STABLE";
+}
+function randomSymbol(){
+let r=Math.random();
+if(r<(state.ante?.095:.0475))return {id:"scatter"};
+if(r<.13)return {id:"wild",mult:MULTS[Math.floor(Math.random()*MULTS.length)]};
+let s=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)];
+
+========== PART 16 OF 30 — PASTE IN ORDER ==========
+return {id:s.id};
+}
+function makeBoard(){
+return Array.from({length:6},()=>Array.from({length:5},randomSymbol));
+}
+function render(wins=[]){
+let html="",marked=new Set(wins.map(p=>p.join(",")));
+state.board.forEach((col,x)=>col.forEach((s,y)=>{
+
+========== PART 17 OF 30 — PASTE IN ORDER ==========
+let id=s.id,cls=marked.has(x+","+y)?" bh-win":"";
+let img=ART[id];
+let content=img?'<img src="'+img+'" alt="'+id+'">':
+id==="wild"?'<img src="'+ART.wild+'" alt="WILD">':
+id==="scatter"?"☣":id==="flask"?"🧪":id==="mutant"?"🧬":id==="antidote"?"💉":
+'<span class="bh-letter">'+id+'</span>';
+html+='<div class="bh-cell'+cls+'">'+content+(s.mult?'<span class="bh-mult">'+s.mult+'×</span>':'')+'</div>';
+}));
+
+========== PART 18 OF 30 — PASTE IN ORDER ==========
+$("bh-grid").innerHTML=html;
+}
+function evaluate(){
+let total=0,wins=[],scatter=0;
+state.board.forEach(c=>c.forEach(s=>{if(s.id==="scatter")scatter++}));
+SYMBOLS.forEach(sym=>{
+let ways=1,cols=[],wilds=[];
+for(let x=0;x<6;x++){
+let rows=[];
+
+========== PART 19 OF 30 — PASTE IN ORDER ==========
+state.board[x].forEach((s,y)=>{
+if(s.id===sym.id||s.id==="wild"){
+rows.push(y);
+if(s.id==="wild")wilds.push([x,y,s.mult||1]);
+}
+});
+if(!rows.length)break;
+cols.push(rows);
+ways*=rows.length;
+
+========== PART 20 OF 30 — PASTE IN ORDER ==========
+}
+if(cols.length>=3){
+let mult=wilds.reduce((a,w)=>a+w[2],0);
+if(!mult)mult=1;
+total+=state.bet*sym.pay*ways*mult;
+cols.forEach((rows,x)=>rows.forEach(y=>wins.push([x,y])));
+}
+});
+
+========== PART 21 OF 30 — PASTE IN ORDER ==========
+return {total,wins,scatter};
+}
+function beginBonus(mode,count){
+state.mode=mode;
+state.free=count;
+state.persistent=1;
+status(mode==="breach"?"☢ BIO-BREACH INITIATED!":"☣ CONTAINMENT BONUS!");
+}
+
+========== PART 22 OF 30 — PASTE IN ORDER ==========
+function endBonus(){
+if(state.free===0&&state.mode){
+state.mode="";
+state.persistent=1;
+status("BONUS COMPLETE — BACK TO THE LAB");
+}
+}
+async function spin(buy){
+if(state.busy)return;
+
+========== PART 23 OF 30 — PASTE IN ORDER ==========
+state.bet=BETS[state.betIndex];
+const freeSpin=state.free>0;
+const cost=buy==="super"?state.bet*250:buy==="buy"?state.bet*100:freeSpin?0:state.bet*(state.ante?1.25:1);
+if(state.balance<cost){status("NOT ENOUGH CREDITS");state.auto=0;return}
+state.busy=true;
+$("bh-spin").disabled=true;
+if(cost){pushBalance(state.balance-cost);state.net-=cost}
+if(buy==="buy")beginBonus("containment",10);
+if(buy==="super")beginBonus("breach",12);
+
+========== PART 24 OF 30 — PASTE IN ORDER ==========
+if(freeSpin)state.free--;
+state.board=makeBoard();
+if(state.mode==="breach")state.persistent+=state.board.flat().filter(s=>s.id==="wild").length;
+await new Promise(r=>setTimeout(r,state.turbo?80:450));
+const result=evaluate();
+const win=Math.min(result.total*(state.mode==="breach"?state.persistent:1),state.bet*10000);
+state.lastWin=round(win);
+if(win){
+
+========== PART 25 OF 30 — PASTE IN ORDER ==========
+pushBalance(state.balance+win);
+state.net+=win;
+status("☢ REACTOR SURGE! "+money(win));
+}else status("NO WIN — THE LAB IS STABLE");
+if(result.scatter>=4)beginBonus("breach",12);
+else if(result.scatter===3)beginBonus("containment",10);
+render(result.wins);
+endBonus();
+
+========== PART 26 OF 30 — PASTE IN ORDER ==========
+update();
+state.busy=false;
+$("bh-spin").disabled=false;
+if(state.auto>0&&!freeSpin)state.auto--;
+if(state.free>0||state.auto>0)state.autoTimer=setTimeout(()=>spin(),state.turbo?120:600);
+}
+$("bh-spin").onclick=()=>spin();
+$("bh-bet-down").onclick=()=>{state.betIndex=Math.max(0,state.betIndex-1);update()};
+$("bh-bet-up").onclick=()=>{state.betIndex=Math.min(BETS.length-1,state.betIndex+1);update()};
+
+========== PART 27 OF 30 — PASTE IN ORDER ==========
+$("bh-max").onclick=()=>{state.betIndex=BETS.length-1;update()};
+$("bh-ante").onclick=()=>{state.ante=!state.ante;$("bh-ante").textContent="ANTE: "+(state.ante?"ON":"OFF")};
+$("bh-turbo").onclick=()=>{state.turbo=!state.turbo;$("bh-turbo").textContent="TURBO: "+(state.turbo?"ON":"OFF")};
+$("bh-auto").onclick=()=>{state.auto=10;if(!state.busy)spin()};
+$("bh-stop").onclick=()=>{state.auto=0;clearTimeout(state.autoTimer);status("AUTO STOPPED")};
+$("bh-buy").onclick=()=>spin("buy");
+$("bh-super").onclick=()=>spin("super");
+$("bh-info").onclick=()=>$("bh-rules").style.display="block";
+$("bh-rules-close").onclick=()=>$("bh-rules").style.display="none";
+
+========== PART 28 OF 30 — PASTE IN ORDER ==========
+$("bh-close").onclick=()=>{
+state.auto=0;
+clearTimeout(state.autoTimer);
+root.style.setProperty("display","none","important");
+document.body.style.overflow="";
+};
+pill.addEventListener("click",e=>{
+e.preventDefault();
+
+========== PART 29 OF 30 — PASTE IN ORDER ==========
+e.stopPropagation();
+root.style.setProperty("display","block","important");
+document.body.style.overflow="hidden";
+});
+window.addEventListener("jj:balanceUpdate",e=>{
+if(e.detail&&typeof e.detail.balance==="number"&&Number.isFinite(e.detail.balance)){
+state.balance=e.detail.balance;
+update();
+
+========== PART 30 OF 30 — PASTE IN ORDER ==========
+}
+});
+state.balance=findBalance();
+update();
+state.board=makeBoard();
+render();
+root.dataset.ready="yes";
+})();
+</script>

@@ -1,0 +1,1000 @@
+{
+  "site": "http://127.0.0.1:8080/",
+  "checks": [
+    {
+      "device": "phone-390",
+      "metrics": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "header": {
+          "x": 0,
+          "y": -1558,
+          "width": 390,
+          "height": 60
+        },
+        "main": {
+          "x": 0,
+          "y": -1498,
+          "width": 390,
+          "height": 2934
+        },
+        "hero": {
+          "x": 10,
+          "y": -1488,
+          "width": 370,
+          "height": 205
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 315,
+            "y": -1547.5,
+            "width": 30,
+            "height": 38
+          }
+        },
+        "cardColumns": 2,
+        "featuredDisplay": "grid",
+        "featuredGrid": "180.5px 180.5px",
+        "featuredGridRect": {
+          "x": 10,
+          "y": -998.1,
+          "width": 370,
+          "height": 742.9
+        },
+        "featuredCards": [
+          {
+            "x": 10,
+            "width": 180.5,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 199.5,
+            "width": 180.5,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 104.8,
+            "width": 180.5,
+            "gridColumn": "1 / -1",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 2,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": -304.5,
+            "y": 60,
+            "width": 290,
+            "height": 784
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": 9.4,
+            "y": 60,
+            "width": 366.6,
+            "height": 784
+          }
+        },
+        "mobileNav": {
+          "display": "flex",
+          "rect": {
+            "x": 0,
+            "y": 772,
+            "width": 390,
+            "height": 72
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 43,
+            "height": 43,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "13px",
+          "gameDescription": "11px",
+          "chatText": "12px"
+        },
+        "bodyBackground": "linear-gradient(rgba(5, 4, 6, 0.18), rgba(5, 4, 6, 0.3) 48%, rgba(5, 4, 6, 0.48) 100%), url(\"http://127.0.0.1:8080/assets/optimized/moody-luxurious-speakeasy-lounge.webp\")",
+        "mainBackground": "none",
+        "gameImages": [
+          {
+            "src": "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 360,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          }
+        ]
+      },
+      "filteredCards": 1,
+      "emptyMessage": true,
+      "browserExceptions": []
+    },
+    {
+      "device": "tablet-768",
+      "metrics": {
+        "viewport": {
+          "width": 768,
+          "height": 1024,
+          "documentWidth": 768
+        },
+        "header": {
+          "x": 0,
+          "y": -1933,
+          "width": 768,
+          "height": 72
+        },
+        "main": {
+          "x": 0,
+          "y": -1861,
+          "width": 768,
+          "height": 3148
+        },
+        "hero": {
+          "x": 20,
+          "y": -1843,
+          "width": 728,
+          "height": 310
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 679,
+            "y": -1917.5,
+            "width": 36,
+            "height": 40
+          }
+        },
+        "cardColumns": 2,
+        "featuredDisplay": "grid",
+        "featuredGrid": "358px 358px",
+        "featuredGridRect": {
+          "x": 20,
+          "y": -1297.1,
+          "width": 728,
+          "height": 955.7
+        },
+        "featuredCards": [
+          {
+            "x": 20,
+            "width": 358,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 390,
+            "width": 358,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 205,
+            "width": 358,
+            "gridColumn": "1 / -1",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 2,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": -330,
+            "y": 72,
+            "width": 300,
+            "height": 952
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": 384,
+            "y": 72,
+            "width": 370,
+            "height": 952
+          }
+        },
+        "mobileNav": {
+          "display": "flex",
+          "rect": {
+            "x": 0,
+            "y": 950,
+            "width": 768,
+            "height": 74
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "13px",
+          "gameDescription": "11px",
+          "chatText": "12px"
+        },
+        "bodyBackground": "linear-gradient(rgba(5, 4, 6, 0.18), rgba(5, 4, 6, 0.3) 48%, rgba(5, 4, 6, 0.48) 100%), url(\"http://127.0.0.1:8080/assets/optimized/moody-luxurious-speakeasy-lounge.webp\")",
+        "mainBackground": "none",
+        "gameImages": [
+          {
+            "src": "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 360,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          }
+        ]
+      },
+      "filteredCards": 1,
+      "emptyMessage": true,
+      "browserExceptions": []
+    },
+    {
+      "device": "tablet-820",
+      "metrics": {
+        "viewport": {
+          "width": 820,
+          "height": 1180,
+          "documentWidth": 820
+        },
+        "header": {
+          "x": 0,
+          "y": -1825,
+          "width": 820,
+          "height": 72
+        },
+        "main": {
+          "x": 0,
+          "y": -1753,
+          "width": 820,
+          "height": 3193.2
+        },
+        "hero": {
+          "x": 20,
+          "y": -1735,
+          "width": 780,
+          "height": 310
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 731,
+            "y": -1809.5,
+            "width": 36,
+            "height": 40
+          }
+        },
+        "cardColumns": 2,
+        "featuredDisplay": "grid",
+        "featuredGrid": "384px 384px",
+        "featuredGridRect": {
+          "x": 20,
+          "y": -1189.1,
+          "width": 780,
+          "height": 1000.9
+        },
+        "featuredCards": [
+          {
+            "x": 20,
+            "width": 384,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 416,
+            "width": 384,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 218,
+            "width": 384,
+            "gridColumn": "1 / -1",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 2,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": -330,
+            "y": 72,
+            "width": 300,
+            "height": 1108
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "hidden",
+          "rect": {
+            "x": 436,
+            "y": 72,
+            "width": 370,
+            "height": 1108
+          }
+        },
+        "mobileNav": {
+          "display": "flex",
+          "rect": {
+            "x": 0,
+            "y": 1106,
+            "width": 820,
+            "height": 74
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 44,
+            "height": 44,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "13px",
+          "gameDescription": "11px",
+          "chatText": "12px"
+        },
+        "bodyBackground": "linear-gradient(rgba(5, 4, 6, 0.18), rgba(5, 4, 6, 0.3) 48%, rgba(5, 4, 6, 0.48) 100%), url(\"http://127.0.0.1:8080/assets/optimized/moody-luxurious-speakeasy-lounge.webp\")",
+        "mainBackground": "none",
+        "gameImages": [
+          {
+            "src": "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 360,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          }
+        ]
+      },
+      "filteredCards": 1,
+      "emptyMessage": true,
+      "browserExceptions": []
+    },
+    {
+      "device": "tablet-landscape-1024",
+      "metrics": {
+        "viewport": {
+          "width": 1024,
+          "height": 768,
+          "documentWidth": 1024
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1024,
+          "height": 76
+        },
+        "main": {
+          "x": 200,
+          "y": 76,
+          "width": 564,
+          "height": 3469.5
+        },
+        "hero": {
+          "x": 214,
+          "y": 94,
+          "width": 536,
+          "height": 310
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 964,
+            "y": 17.5,
+            "width": 36,
+            "height": 40
+          }
+        },
+        "cardColumns": 2,
+        "featuredDisplay": "grid",
+        "featuredGrid": "260px 260px",
+        "featuredGridRect": {
+          "x": 214,
+          "y": 689.9,
+          "width": 536,
+          "height": 927.8
+        },
+        "featuredCards": [
+          {
+            "x": 214,
+            "width": 260,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 490,
+            "width": 260,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 350.5,
+            "width": 263,
+            "gridColumn": "1 / -1",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 2,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 0,
+            "y": 76,
+            "width": 200,
+            "height": 682
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 764,
+            "y": 76,
+            "width": 260,
+            "height": 692
+          }
+        },
+        "mobileNav": {
+          "display": "none",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "15px",
+          "gameDescription": "13px",
+          "chatText": "13px"
+        },
+        "bodyBackground": "linear-gradient(rgba(5, 4, 6, 0.18), rgba(5, 4, 6, 0.3) 48%, rgba(5, 4, 6, 0.48) 100%), url(\"http://127.0.0.1:8080/assets/optimized/moody-luxurious-speakeasy-lounge.webp\")",
+        "mainBackground": "none",
+        "gameImages": [
+          {
+            "src": "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 360,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          }
+        ]
+      },
+      "filteredCards": 1,
+      "emptyMessage": true,
+      "browserExceptions": []
+    },
+    {
+      "device": "laptop-1280",
+      "metrics": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "documentWidth": 1280
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1280,
+          "height": 86
+        },
+        "main": {
+          "x": 200,
+          "y": 86,
+          "width": 820,
+          "height": 2452
+        },
+        "hero": {
+          "x": 214.7,
+          "y": 104,
+          "width": 790.6,
+          "height": 210
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 1218,
+            "y": 19.5,
+            "width": 38,
+            "height": 46
+          }
+        },
+        "cardColumns": 3,
+        "featuredDisplay": "grid",
+        "featuredGrid": "252.844px 252.859px 252.859px",
+        "featuredGridRect": {
+          "x": 214.7,
+          "y": 551.9,
+          "width": 790.6,
+          "height": 458.4
+        },
+        "featuredCards": [
+          {
+            "x": 214.7,
+            "width": 252.8,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 483.6,
+            "width": 252.9,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 752.4,
+            "width": 252.9,
+            "gridColumn": "auto",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 3,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 0,
+            "y": 86,
+            "width": 200,
+            "height": 714
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 1020,
+            "y": 86,
+            "width": 260,
+            "height": 714
+          }
+        },
+        "mobileNav": {
+          "display": "none",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "15px",
+          "gameDescription": "13px",
+          "chatText": "13px"
+        },
+        "bodyBackground": "linear-gradient(rgba(5, 4, 6, 0.18), rgba(5, 4, 6, 0.3) 48%, rgba(5, 4, 6, 0.48) 100%), url(\"http://127.0.0.1:8080/assets/optimized/moody-luxurious-speakeasy-lounge.webp\")",
+        "mainBackground": "none",
+        "gameImages": [
+          {
+            "src": "assets/lobby/couch-lock.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/solos-stash.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 360,
+            "objectFit": "contain"
+          },
+          {
+            "src": "assets/lobby/christmas-heist.webp?v=20261224-lobby-thumb1",
+            "complete": true,
+            "naturalWidth": 480,
+            "objectFit": "contain"
+          }
+        ]
+      },
+      "filteredCards": 1,
+      "emptyMessage": true,
+      "browserExceptions": []
+    },
+    {
+      "device": "desktop-1440",
+      "metrics": {
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "header": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 86
+        },
+        "main": {
+          "x": 200,
+          "y": 86,
+          "width": 980,
+          "height": 2230.9
+        },
+        "hero": {
+          "x": 216.5,
+          "y": 104,
+          "width": 946.9,
+          "height": 210
+        },
+        "cards": 3,
+        "resourceTabs": 9,
+        "profile": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 1378,
+            "y": 19.5,
+            "width": 38,
+            "height": 46
+          }
+        },
+        "cardColumns": 3,
+        "featuredDisplay": "grid",
+        "featuredGrid": "304.969px 304.969px 304.969px",
+        "featuredGridRect": {
+          "x": 216.5,
+          "y": 551.9,
+          "width": 946.9,
+          "height": 483.8
+        },
+        "featuredCards": [
+          {
+            "x": 216.5,
+            "width": 305,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 537.5,
+            "width": 305,
+            "gridColumn": "auto",
+            "display": "flex"
+          },
+          {
+            "x": 858.5,
+            "width": 305,
+            "gridColumn": "auto",
+            "display": "flex"
+          }
+        ],
+        "lobbyColumns": 3,
+        "sidebar": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 0,
+            "y": 86,
+            "width": 200,
+            "height": 814
+          }
+        },
+        "chat": {
+          "display": "flex",
+          "visibility": "visible",
+          "rect": {
+            "x": 1180,
+            "y": 86,
+            "width": 260,
+            "height": 814
+          }
+        },
+        "mobileNav": {
+          "display": "none",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          }
+        },
+        "chatComposer": {
+          "tag": "TEXTAREA",
+          "rows": 2
+        },
+        "floorSimulation": {
+          "label": "FLOOR ACTIVITY",
+          "count": "100 CHARACTERS",
+          "players": 12
+        },
+        "navEmblems": [
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          },
+          {
+            "width": 0,
+            "height": 0,
+            "background": "url(\"http://127.0.0.1:8080/assets/optimized/luxury-casino-icon-grid.webp\")"
+          }
+        ],
+        "balance": "$10,000.00",
+        "desktopTypography": {
+          "gameTitle": "15.12px",
+          "gameDescription": "13px",
