@@ -166,31 +166,52 @@ test("Forge Browser fetch uses redirect:error, accepts HTML only, and enforces t
   ), /1.5 MB inspection limit/i);
 });
 
-test("Forge Browser DNS preflight accepts only public A and AAAA answers", async () => {
-  const fakeFetch = async endpoint => {
+test("Forge Browser DNS preflight accepts only public A and AAAA answers with bounded, non-redirecting requests", async () => {
+  const observed = [];
+  const dnsResponse = body => new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "content-type": "application/dns-json" }
+  });
+  const fakeFetch = async (endpoint, options) => {
+    observed.push({ endpoint, options });
     const type = new URL(endpoint).searchParams.get("type");
     const answer = type === "A"
       ? [{ type: 1, data: "104.16.132.229" }]
       : [{ type: 28, data: "2606:4700:4700::1111" }];
-    return new Response(JSON.stringify({ Status: 0, Answer: answer }), { status: 200 });
+    return dnsResponse({ Status: 0, Answer: answer });
   };
   const results = await resolvePublicHostname("developers.cloudflare.com", fakeFetch);
   assert.equal(results.length, 2);
+  assert.equal(observed.length, 2);
+  for (const call of observed) {
+    assert.equal(call.options.method, "GET");
+    assert.equal(call.options.redirect, "error");
+    assert.ok(call.options.signal, "DNS requests must have an abort timeout");
+  }
   const privateFetch = async endpoint => {
     const type = new URL(endpoint).searchParams.get("type");
-    return new Response(JSON.stringify({
+    return dnsResponse({
       Status: 0,
       Answer: type === "A" ? [{ type: 1, data: "10.12.0.4" }] : []
-    }), { status: 200 });
+    });
   };
   await assert.rejects(resolvePublicHostname("rebound.example.net", privateFetch), /private, reserved, or non-public/);
-  const mappedFetch = async endpoint => new Response(JSON.stringify({
+  const mappedFetch = async endpoint => dnsResponse({
     Status: 0,
     Answer: new URL(endpoint).searchParams.get("type") === "AAAA"
       ? [{ type: 28, data: "fd12::1" }]
       : [{ type: 1, data: "104.16.132.229" }]
-  }), { status: 200 });
+  });
   await assert.rejects(resolvePublicHostname("ipv6-private.example.net", mappedFetch), /private, reserved, or non-public/);
+  await assert.rejects(resolvePublicHostname("redirect.example.net", async () => {
+    throw new Error("redirect blocked");
+  }), /timed out or attempted a redirect/);
+  await assert.rejects(resolvePublicHostname("wrong-type.example.net", async () =>
+    new Response("{}", { status: 200, headers: { "content-type": "text/plain" } })
+  ), /unexpected response/);
+  await assert.rejects(resolvePublicHostname("bad-json.example.net", async () =>
+    new Response("not-json", { status: 200, headers: { "content-type": "application/json" } })
+  ), /invalid data/);
 });
 
 
