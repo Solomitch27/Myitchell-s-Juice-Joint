@@ -338,6 +338,7 @@ test("Forge Browser refuses an active account session and an acquisition cooldow
         focus: "test account limit"
       }, "sentinel", {
         async resolvePublicHostname() { return []; },
+        async fetchPublicPage() { return { html: "<html><body>safe</body></html>", status: 200 }; },
         async loadPuppeteer() {
           return { default: {
             async limits() { return limits; },
