@@ -140,6 +140,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
         ? await adapters.loadPuppeteer()
         : await import("@cloudflare/puppeteer");
       const puppeteer = module.default || module;
+      if (timedOut) throw new Error("Forge Browser reached its maximum session window before browser acquisition.");
       const sessionLimits = await puppeteer.limits();
       const activeSessions = Array.isArray(sessionLimits?.activeSessions) ? sessionLimits.activeSessions : null;
       if (
