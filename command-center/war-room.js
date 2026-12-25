@@ -159,8 +159,121 @@
       target.append(card);
     }
   }
+  const providerDefaults = {
+    openai: "gpt-6.3-astra",
+    anthropic: "claude-sonnet-5-6",
+    gemini: "gemini-4-hydrogen"
+  };
+  async function loadRouting() {
+    const data = await api("/api/ai/routing");
+    const routes = data.routing || [];
+    const providers = data.providers || [];
+    const status = $("warProviderStatus");
+    status.replaceChildren();
+    for (const provider of providers) {
+      const chip = node("span", "war-provider-chip " + (provider.configured ? "ready" : "missing"),
+        (provider.configured ? "● " : "○ ") + provider.label + (provider.configured ? " · ready" : " · server key missing"));
+      status.append(chip);
+      status.append(document.createTextNode("   "));
+    }
+    const target = $("warRoutingList");
+    target.replaceChildren();
+    for (const route of routes) {
+      const agent = agents[route.agent_id];
+      const row = node("div", "war-route-row");
+      const identity = node("div", "war-route-agent");
+      identity.append(node("strong", "", agent?.name || route.agent_id), node("small", "", agent?.role || "Specialist"));
+      row.append(identity);
+
+      const providerLabel = node("label", "", "Provider");
+      const providerSelect = document.createElement("select");
+      providerSelect.className = "war-field";
+      for (const provider of providers) {
+        const option = document.createElement("option");
+        option.value = provider.id;
+        option.textContent = provider.label + (provider.configured ? "" : " · key missing");
+        option.disabled = !provider.configured;
+        providerSelect.append(option);
+      }
+      providerSelect.value = route.provider;
+      providerLabel.append(providerSelect);
+      row.append(providerLabel);
+
+      const modelLabel = node("label", "", "Model ID");
+      const modelInput = document.createElement("input");
+      modelInput.className = "war-field";
+      modelInput.type = "text";
+      modelInput.maxLength = 100;
+      modelInput.autocomplete = "off";
+      modelInput.spellcheck = false;
+      modelInput.value = route.model;
+      modelInput.placeholder = providerDefaults[route.provider] || "Provider model ID";
+      modelLabel.append(modelInput);
+      row.append(modelLabel);
+
+      const budgetLabel = node("label", "", "Monthly token cap · 0 = unlimited");
+      const budgetInput = document.createElement("input");
+      budgetInput.className = "war-field";
+      budgetInput.type = "number";
+      budgetInput.min = "0";
+      budgetInput.max = "1000000000";
+      budgetInput.step = "1000";
+      budgetInput.value = String(route.monthly_token_limit || 0);
+      budgetLabel.append(budgetInput);
+      row.append(budgetLabel);
+
+      providerSelect.addEventListener("change", () => {
+        modelInput.placeholder = providerDefaults[providerSelect.value] || "Provider model ID";
+        modelInput.value = providerDefaults[providerSelect.value] || "";
+      });
+      const save = node("button", "btn primary war-route-save", "Save route");
+      save.type = "button";
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        save.textContent = "Saving…";
+        try {
+          await api("/api/ai/routing/" + route.agent_id, {
+            method: "PATCH",
+            body: JSON.stringify({
+              provider: providerSelect.value,
+              model: modelInput.value.trim() || providerDefaults[providerSelect.value],
+              monthly_token_limit: Number(budgetInput.value)
+            })
+          });
+          await loadRouting();
+        } catch (error) {
+          alert(error.message);
+          save.disabled = false;
+          save.textContent = "Save route";
+        }
+      });
+      row.append(save);
+      target.append(row);
+    }
+    await loadUsage();
+  }
+  async function loadUsage() {
+    const data = await api("/api/ai/usage");
+    const target = $("warUsageSummary");
+    target.replaceChildren();
+    const usage = data.usage || [];
+    if (!usage.length) {
+      target.append(node("div", "war-empty", "No provider usage recorded for " + (data.month || "this month") + "."));
+      return;
+    }
+    for (const item of usage) {
+      const card = node("div", "war-usage-item");
+      const agentName = agents[item.agent_id]?.name || item.agent_id;
+      const total = (Number(item.input_tokens) || 0) + (Number(item.output_tokens) || 0);
+      card.append(
+        node("strong", "", agentName + " · " + item.provider),
+        node("small", "", Number(item.requests || 0).toLocaleString() + " requests · " + total.toLocaleString() + " tokens")
+      );
+      target.append(card);
+    }
+  }
   async function refreshAll() {
-    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals()]);
+    await Promise.all([loadWarRoom(), loadTasks(), loadActivity(), loadPrivate(), loadProposals(), loadRouting()]);
   }
   function renderAgents() {
     const target = $("warAgents");
@@ -198,8 +311,8 @@
       await api("/api/session");
       await refreshAll();
       window.dispatchEvent(new Event("scc-api-connected"));
-      setStatus("CONNECTED · GITHUB + WEB + CODE" + (health.browserAutomationConfigured ? " + BROWSER" : ""), true);
-      $("warConnectionHelp").textContent = "Connected. GitHub repository reads, OpenAI web search, and hosted code execution are enabled. " + (health.browserAutomationConfigured ? "TinyFish live browser is configured. " : "TinyFish live browser is optional and not configured yet. ") + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but committing them requires a GitHub token with Contents write access.") + (health.projectLibraryStorageConfigured && health.databaseConfigured ? " Private Shared Project Library storage is configured." : " Shared Project Library uploads need the dedicated private R2 bucket and D1 database configured.") + " Owner token is held in this tab's sessionStorage only.";
+      setStatus("CONNECTED · FORGE AI GATEWAY", true);
+      $("warConnectionHelp").textContent = "Connected to Forge. Provider API keys remain server-side. OpenAI exposes hosted web search and code execution; Claude and Gemini receive the shared Forge function tools. The in-house browser engine is not enabled yet. " + (writeEnabled ? "Owner-approved GitHub commits are enabled." : "Agents can draft proposals, but commits require a GitHub Contents-write token.") + (health.projectLibraryStorageConfigured && health.databaseConfigured ? " Private Project Library storage is configured." : " Shared Project Library storage is not fully configured.") + " The owner token stays in this tab session only.";
       $("warOwnerToken").value = "";
       if (refreshTimer) clearInterval(refreshTimer);
       refreshTimer = setInterval(() => refreshAll().catch(error => setStatus(error.message)), 25000);
