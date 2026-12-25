@@ -139,7 +139,7 @@ jobs:
               if(caseItemMatch && method==='PATCH') {const item=caseItems.find(x=>x.id===caseItemMatch[1]);Object.assign(item||{},route.request().postDataJSON());return route.fulfill(api({ok:true}));}
               const attachMatch=url.pathname.match(/^\/api\/case-items\/([^/]+)\/files$/);
               if(attachMatch && method==='POST') {const body=route.request().postDataJSON(),file=projectFiles.find(x=>x.id===body.file_id);if(file)caseAttachments.push({id:'attachment-'+caseAttachments.length,item_id:attachMatch[1],file_id:file.id,file_name:file.file_name,category:file.category,mime_type:file.mime_type,size_bytes:file.size_bytes,created_at:new Date().toISOString()});return route.fulfill(api({ok:true},201));}
-              const detachMatch=url.pathname.match(/^\\/api\\/case-items\\/([^/]+)\\/files\\/(\\d+)$/);
+              const detachMatch=url.pathname.match(/^\/api\/case-items\/([^/]+)\/files\/(\d+)$/);
               if(detachMatch && method==='DELETE') {caseAttachments=caseAttachments.filter(x=>!(x.item_id===detachMatch[1]&&x.file_id===Number(detachMatch[2])));return route.fulfill(api({ok:true}));}
               const linkMatch=url.pathname.match(/^\/api\/cases\/([^/]+)\/links$/);
               if(linkMatch && method==='POST') {const body=route.request().postDataJSON();caseLinks.push({id:'link-'+caseLinks.length,case_id:linkMatch[1],from_item_id:body.from_item_id,to_item_id:body.to_item_id,relationship:body.relationship,created_at:new Date().toISOString()});return route.fulfill(api({ok:true},201));}
