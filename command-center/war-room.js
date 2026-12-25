@@ -444,6 +444,9 @@
     renderCaseItems(data.items || [],data.attachments || []);
     renderCaseLinks(data.links || [],data.items || []);
   }
+  function editorToggleHandler(button,editor) {
+    button.addEventListener("click",()=>{editor.hidden=!editor.hidden;button.textContent=editor.hidden?"Edit details":"Close editor";if(!editor.hidden)editor.querySelector("input")?.focus();});
+  }
   function renderCaseItems(items,attachments) {
     casePreviewUrls.forEach(url=>URL.revokeObjectURL(url));casePreviewUrls=[];
     const target=$("caseItems"); target.replaceChildren();
@@ -465,6 +468,27 @@
         const source=node("a","case-source",item.source_title||"Open source ↗");
         source.href=item.source_url;source.target="_blank";source.rel="noopener noreferrer";card.append(source);
       } else if(item.source_title) card.append(node("div","case-source-label",item.source_title));
+      const detailsToggle=node("button","btn case-item-detail-toggle","Edit details");detailsToggle.type="button";
+      const editor=node("div","case-item-editor");editor.hidden=true;
+      const editTitle=document.createElement("input");editTitle.className="war-field";editTitle.maxLength=180;editTitle.value=item.title;editTitle.setAttribute("aria-label","Evidence title");
+      const editBody=document.createElement("textarea");editBody.className="war-input";editBody.maxLength=5000;editBody.rows=3;editBody.value=item.body||"";editBody.setAttribute("aria-label","Evidence findings and notes");
+      const editSourceTitle=document.createElement("input");editSourceTitle.className="war-field";editSourceTitle.maxLength=300;editSourceTitle.value=item.source_title||"";editSourceTitle.placeholder="Source title";editSourceTitle.setAttribute("aria-label","Source title");
+      const editSourceUrl=document.createElement("input");editSourceUrl.className="war-field";editSourceUrl.type="url";editSourceUrl.maxLength=2048;editSourceUrl.value=item.source_url||"";editSourceUrl.placeholder="https://…";editSourceUrl.setAttribute("aria-label","Source URL");
+      const editorActions=node("div","case-item-editor-actions");
+      const editorSave=node("button","btn primary","Save evidence details");editorSave.type="button";
+      const editorCancel=node("button","btn","Cancel");editorCancel.type="button";
+      editorToggleHandler(detailsToggle,editor);
+      editorCancel.addEventListener("click",()=>{editTitle.value=item.title;editBody.value=item.body||"";editSourceTitle.value=item.source_title||"";editSourceUrl.value=item.source_url||"";editor.hidden=true;detailsToggle.textContent="Edit details";});
+      editorSave.addEventListener("click",async()=>{if(!editTitle.value.trim())return caseMessage("An evidence item needs a title.");editorSave.disabled=true;try{await api("/api/case-items/"+item.id,{method:"PATCH",body:JSON.stringify({title:editTitle.value.trim(),body:editBody.value.trim(),source_title:editSourceTitle.value.trim(),source_url:editSourceUrl.value.trim()})});await loadCaseBoard();await loadActivity();caseMessage("Evidence details saved.");}catch(error){caseMessage(error.message);}finally{editorSave.disabled=false;}});
+      const editorTitleLabel=node("label","eyebrow","Item title");editorTitleLabel.append(editTitle);
+      const editorBodyLabel=node("label","eyebrow","Findings / notes");editorBodyLabel.append(editBody);
+      const editorSourceGrid=node("div","case-form-grid");
+      const editorSourceTitleLabel=node("label","eyebrow","Source title");editorSourceTitleLabel.append(editSourceTitle);
+      const editorSourceUrlLabel=node("label","eyebrow","Source URL");editorSourceUrlLabel.append(editSourceUrl);
+      editorSourceGrid.append(editorSourceTitleLabel,editorSourceUrlLabel);
+      editorActions.append(editorSave,editorCancel);
+      editor.append(editorTitleLabel,editorBodyLabel,editorSourceGrid,editorActions);
+      card.append(detailsToggle,editor);
       const controls=node("div","case-item-controls");
       const statusSelect=document.createElement("select");statusSelect.className="war-field";statusSelect.setAttribute("aria-label","Verification status for "+item.title);
       for(const value of ["unverified","researching","verified","disputed","resolved"]){const option=document.createElement("option");option.value=value;option.textContent=value;statusSelect.append(option);}
