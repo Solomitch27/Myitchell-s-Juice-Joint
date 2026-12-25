@@ -486,7 +486,7 @@ async function callOpenAI(env, route, instructions, input, agentId, allowTools =
     if (!result.ok) throw new Error(data.error?.message || "OpenAI request failed (" + result.status + ").");
     inputTokens += Number(data.usage?.input_tokens) || 0;
     outputTokens += Number(data.usage?.output_tokens) || 0;
-    const calls = (data.output || []).filter(item => item.type === "function_call");
+    const calls = allowTools ? (data.output || []).filter(item => item.type === "function_call") : [];
     if (!calls.length) break;
     conversation.push(...data.output);
     for (const call of calls) {
@@ -523,7 +523,7 @@ async function callAnthropic(env, route, instructions, input, agentId, allowTool
     if (!result.ok) throw new Error(data.error?.message || "Anthropic request failed (" + result.status + ").");
     inputTokens += Number(data.usage?.input_tokens) || 0;
     outputTokens += Number(data.usage?.output_tokens) || 0;
-    const calls = (data.content || []).filter(block => block.type === "tool_use");
+    const calls = allowTools ? (data.content || []).filter(block => block.type === "tool_use") : [];
     if (!calls.length) break;
     messages.push({ role: "assistant", content: data.content });
     const results = [];
@@ -566,7 +566,7 @@ async function callGemini(env, route, instructions, input, agentId, allowTools =
     outputTokens += Number(data.usageMetadata?.candidatesTokenCount) || 0;
     const candidate = data.candidates?.[0];
     const parts = candidate?.content?.parts || [];
-    const calls = parts.filter(part => part.functionCall?.name).map(part => part.functionCall);
+    const calls = allowTools ? parts.filter(part => part.functionCall?.name).map(part => part.functionCall) : [];
     if (!calls.length) break;
     contents.push(candidate.content);
     const functionResponseParts = [];
@@ -858,7 +858,7 @@ async function handle(request, env) {
       const reviewSettled = await Promise.allSettled(results.map(async reviewer => {
         const peerReports = results
           .filter(item => item.agent_id !== reviewer.agent_id)
-          .map(item => "REPORT FROM " + item.agent_name + ":\n" + item.content)
+          .map(item => "REPORT FROM " + item.agent_name + ":\n" + item.content.slice(0, 5000))
           .join("\n\n---\n\n");
         const reviewInput = "Owner mission: " + prompt + "\n\nPeer reports to review (do not assume they are correct):\n\n" + peerReports + "\n\nProvide a concise critical review. Identify errors or unsupported claims, reconcile disagreements, state what is still unknown, and give the strongest combined recommendation. Do not repeat the reports or invent new evidence. This is a read-only second pass; no tools are available.";
         const review = await askAgent(env, reviewer.agent_id, AGENTS[reviewer.agent_id].instructions + " You are completing a critical peer-review pass.", reviewInput, { allowTools: false });
