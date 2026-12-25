@@ -8,6 +8,7 @@
  */
 export const FORGE_BROWSER_MAX_RUN_MS = 12000;
 export const FORGE_BROWSER_DAILY_MS_LIMIT = 60000;
+export const FORGE_BROWSER_MAX_PAGE_BYTES = 1_500_000;
 const DNS_JSON = "https://cloudflare-dns.com/dns-query";
 
 export function isForgeBrowserEnabled(env) {
@@ -65,6 +66,66 @@ function isPublicAddress(address, type) {
   if (type === 1) return validIPv4(address);
   if (type === 28) return validIPv6(address);
   return false;
+}
+
+async function readBoundedText(response, maxBytes) {
+  const declaredLength = Number(response.headers?.get("content-length") || 0);
+  if (declaredLength > maxBytes) throw new Error("The public page is larger than Forge Browser's 1.5 MB inspection limit.");
+  if (!response.body?.getReader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > maxBytes) throw new Error("The public page is larger than Forge Browser's 1.5 MB inspection limit.");
+    return text;
+  }
+  const reader = response.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        throw new Error("The public page is larger than Forge Browser's 1.5 MB inspection limit.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock?.();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8").decode(bytes);
+}
+
+/**
+ * Fetch untrusted page content through the Workers runtime, not Chromium.
+ * Cloudflare's deployed global fetch blocks private/reserved IP destinations.
+ * Redirects are rejected so a public URL cannot redirect the fetch elsewhere.
+ */
+export async function fetchPublicForgePage(url, fetcher = fetch) {
+  let response;
+  try {
+    response = await fetcher(url, {
+      method: "GET",
+      redirect: "error",
+      headers: { Accept: "text/html,application/xhtml+xml" }
+    });
+  } catch {
+    throw new Error("The public-page fetch failed or attempted a redirect; Forge Browser blocks redirects.");
+  }
+  if (!response?.ok) throw new Error("The public page could not be fetched safely (HTTP " + Number(response?.status || 0) + ").");
+  const contentType = String(response.headers?.get("content-type") || "").toLowerCase();
+  if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) {
+    throw new Error("Forge Browser only inspects HTML pages; this target returned a different content type.");
+  }
+  const html = await readBoundedText(response, FORGE_BROWSER_MAX_PAGE_BYTES);
+  if (!html.trim()) throw new Error("The public page returned an empty HTML document.");
+  return { html, status: response.status, contentType };
 }
 
 export function validateForgeBrowserTarget(value) {
@@ -135,6 +196,8 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
       throw new Error("Forge Browser's daily 60-second browser-time budget is too low to safely start another full-length run.");
     }
 
+    const sourcePage = await (adapters.fetchPublicPage || fetchPublicForgePage)(target.url, adapters.fetch || fetch);
+
     const browserTask = async () => {
       const module = adapters.loadPuppeteer
         ? await adapters.loadPuppeteer()
@@ -153,7 +216,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
       }
       const opened = await puppeteer.launch(env.FORGE_BROWSER, {
         keep_alive: FORGE_BROWSER_MAX_RUN_MS,
-        guardrails: { allowedDomains: [target.hostname] }
+        guardrails: { allowedDomains: [] }
       });
       if (timedOut) {
         await opened.close().catch(() => {});
@@ -165,23 +228,17 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
       page.setDefaultTimeout(3000);
       await page.setJavaScriptEnabled(false);
       await page.setRequestInterception(true);
-      page.on("request", request => {
-        try {
-          const requestUrl = new URL(request.url());
-          const allowed = requestUrl.protocol === "https:" &&
-            requestUrl.hostname.toLowerCase().replace(/\.$/, "") === target.hostname &&
-            (!requestUrl.port || requestUrl.port === "443") &&
-            ["document", "stylesheet"].includes(request.resourceType());
-          if (allowed) request.continue().catch(() => {});
-          else request.abort("blockedbyclient").catch(() => {});
-        } catch {
-          request.abort("blockedbyclient").catch(() => {});
-        }
-      });
+      // Chromium has no direct network access. All remote bytes were fetched
+      // by the Worker runtime, whose egress layer blocks private/reserved IPs.
+      // Empty Browser Run guardrails provide a second deny-all HTTP/HTTPS policy.
+      page.on("request", request => request.abort("blockedbyclient").catch(() => {}));
       page.on("popup", popup => popup.close().catch(() => {}));
-      const response = await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 10000 });
-      const finalTarget = validateForgeBrowserTarget(page.url());
-      if (finalTarget.hostname !== target.hostname) throw new Error("Cross-host redirects are blocked.");
+      const escapedBase = target.url.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      const baseTag = '<base href="' + escapedBase + '">';
+      const sourceHtml = /<head\b[^>]*>/i.test(sourcePage.html)
+        ? sourcePage.html.replace(/<head\b[^>]*>/i, match => match + baseTag)
+        : '<head>' + baseTag + '</head>' + sourcePage.html;
+      await page.setContent(sourceHtml, { waitUntil: "domcontentloaded", timeout: 10000 });
       const raw = await page.evaluate(() => JSON.stringify({
         title: document.title || "",
         description: document.querySelector('meta[name="description"]')?.content || "",
@@ -191,8 +248,8 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
       }));
       report = JSON.parse(raw || "{}");
       report.url = target.url;
-      report.final_url = page.url();
-      report.http_status = response?.status() || 0;
+      report.final_url = target.url;
+      report.http_status = sourcePage.status;
       report.focus = focus;
       report.links = (report.links || []).filter(link => {
         try { return new URL(link.href).hostname.toLowerCase().replace(/\.$/,"") === target.hostname; }
@@ -208,7 +265,7 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner", adap
         text: report.text,
         same_host_links: report.links,
         focus,
-        warning: "Read-only static-page inspection. JavaScript, forms, clicks, downloads, popups, cross-host requests, and cross-host redirects are blocked. DNS preflight is supplemental; execution is gated on separate verified egress controls."
+        warning: "Read-only static-page inspection. The Worker fetches HTML with redirects disabled and Cloudflare public-IP egress protections; Chromium receives only the fetched document, has JavaScript disabled, and cannot make HTTP or HTTPS requests. Forms, clicks, downloads, popups, and redirects are not followed."
       };
     };
     const timeoutPromise = new Promise((_, reject) => {
