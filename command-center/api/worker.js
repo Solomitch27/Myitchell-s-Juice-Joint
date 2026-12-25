@@ -478,6 +478,16 @@ function geminiSchema(schema) {
   }
   return result;
 }
+function geminiInteractionSchema(schema) {
+  if (Array.isArray(schema)) return schema.map(geminiInteractionSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const result = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (key === "additionalProperties" || key === "strict") continue;
+    result[key] = geminiInteractionSchema(value);
+  }
+  return result;
+}
 function geminiFunctionDeclarations(env) {
   return agentTools(env).map(tool => ({
     name: tool.name,
@@ -588,7 +598,7 @@ async function callGemini(env, route, instructions, input, agentId, allowTools =
     ? { type: "model_output", content: [{ type: "text", text: item.content }] }
     : { type: "user_input", content: [{ type: "text", text: item.content }] });
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
-  const tools = agentTools(env).map(tool => ({ type: "function", name: tool.name, description: tool.description, parameters: tool.parameters }));
+  const tools = agentTools(env).map(tool => ({ type: "function", name: tool.name, description: tool.description, parameters: geminiInteractionSchema(tool.parameters) }));
   for (let round = 0; round < 5; round++) {
     const result = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
