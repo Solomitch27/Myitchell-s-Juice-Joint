@@ -338,6 +338,26 @@ test("Project Library rejects unapproved file types and mismatched binary signat
   assert.equal(fakePng.status, 415);
 });
 
+test("Project Library accepts a valid SVG document signature", async () => {
+  const runtime = env();
+  const stored = new Map();
+  runtime.CC_ASSETS = {
+    async put(key, value, options) { stored.set(key, { bytes: new Uint8Array(value), options }); },
+    async delete(key) { stored.delete(key); }
+  };
+  const svg = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"></svg>');
+  const response = await worker.fetch(request("/api/files", {
+    method: "POST",
+    headers: { ...ownerHeaders, "Content-Type": "image/svg+xml", "X-File-Name": "vector-reference.svg" },
+    body: svg
+  }), runtime);
+  const body = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(body.file_name, "vector-reference.svg");
+  assert.equal(body.mime_type, "image/svg+xml");
+  assert.equal(stored.size, 1);
+});
+
 test("Project Library preflight allows the metadata headers used by browser uploads", async () => {
   const response = await worker.fetch(request("/api/files", {
     method: "OPTIONS", headers: { Origin: "https://solomitch27.github.io", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type,x-file-name,x-file-category,x-file-notes" }
