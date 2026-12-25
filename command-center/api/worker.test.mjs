@@ -443,7 +443,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
   try {
     for (const provider of [
       { id: "anthropic", agent: "architect", key: "ANTHROPIC_API_KEY", url: "https://api.anthropic.com/v1/messages", inspect: payload => payload.system },
-      { id: "gemini", agent: "builder", key: "GEMINI_API_KEY", url: /generativelanguage\\.googleapis\\.com/, inspect: payload => payload.systemInstruction.parts[0].text }
+      { id: "gemini", agent: "builder", key: "GEMINI_API_KEY", url: "generativelanguage.googleapis.com", inspect: payload => payload.systemInstruction.parts[0].text }
     ]) {
       const runtime = env();
       runtime[provider.key] = "provider-memory-test-key";
@@ -457,7 +457,7 @@ test("Claude and Gemini receive the same Forge Memory context as OpenAI", async 
       let sawMemory = false;
       globalThis.fetch = async (url, options = {}) => {
         if (provider.id === "anthropic") assert.equal(String(url), provider.url);
-        else assert.match(String(url), provider.url);
+        else assert.ok(String(url).includes(provider.url));
         const payload = JSON.parse(options.body);
         const instructions = provider.inspect(payload);
         assert.match(instructions, /Forge-owned shared memory/);
