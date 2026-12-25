@@ -119,11 +119,16 @@ test("Anthropic adapter uses native Messages tool schemas and records usage", as
     assert.ok(payload.tools.some(tool => tool.name === "list_shared_snips" && tool.input_schema.type === "object"));
     if (calls === 1) {
       return new Response(JSON.stringify({
-        content: [{ type: "tool_use", id: "toolu_snips_1", name: "list_shared_snips", input: {} }],
+        content: [
+          { type: "thinking", thinking: "Selecting the relevant Forge library tool.", signature: "signed-thinking-block" },
+          { type: "tool_use", id: "toolu_snips_1", name: "list_shared_snips", input: {} }
+        ],
         usage: { input_tokens: 81, output_tokens: 20 }
       }), { status: 200, headers: { "Content-Type": "application/json" } });
     }
-    assert.ok(payload.messages.some(item => item.role === "assistant" && Array.isArray(item.content) && item.content.some(part => part.type === "tool_use" && part.id === "toolu_snips_1")));
+    const assistantTurn = payload.messages.find(item => item.role === "assistant" && Array.isArray(item.content) && item.content.some(part => part.type === "tool_use" && part.id === "toolu_snips_1"));
+    assert.ok(assistantTurn);
+    assert.ok(assistantTurn.content.some(part => part.type === "thinking" && part.signature === "signed-thinking-block"));
     assert.ok(payload.messages.some(item => item.role === "user" && Array.isArray(item.content) && item.content.some(part => part.type === "tool_result" && part.tool_use_id === "toolu_snips_1")));
     return new Response(JSON.stringify({
       content: [{ type: "text", text: "Claude handled this through the Forge provider gateway." }],
