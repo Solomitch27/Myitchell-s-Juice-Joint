@@ -170,7 +170,7 @@
 .case-item-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e2f2;margin:9px 0;font-size:12px}
 .case-item-meta{font-size:10px;color:var(--muted);margin:8px 0}
 .case-source,.case-source-label{display:inline-block;font-size:11px;color:var(--cyan);overflow-wrap:anywhere;margin:0 0 9px}
-.case-item-controls{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto;gap:8px;align-items:center;margin-top:8px}
+.case-item-controls{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.1fr) auto auto;gap:8px;align-items:center;margin-top:8px}
 .case-item-controls .war-field,.case-attach-existing .war-field{font-size:11px;padding:8px}
 .case-attachment-list{display:grid;gap:6px;margin-top:10px;padding:10px;border-radius:9px;background:#080f1b}
 .case-attachment-list>strong{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
