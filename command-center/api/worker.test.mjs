@@ -693,7 +693,7 @@ test("Claude and Gemini return a final answer after four allowed Forge tool call
         const payload = JSON.parse(options.body);
         if (calls <= 4) {
           assert.ok(payload.tools?.some(tool => tool.name === "list_shared_snips" && tool.type === "function"));
-          if (calls > 1) assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
+          if (calls > 1) assert.ok(payload.input.some(item => item.type === "function_result" && item.name === "list_shared_snips"));
           return new Response(JSON.stringify({
             steps: [{ type: "function_call", id: "call-" + calls, name: "list_shared_snips", arguments: {} }],
             usage: { total_input_tokens: 10, total_output_tokens: 5 }
@@ -702,8 +702,9 @@ test("Claude and Gemini return a final answer after four allowed Forge tool call
         assert.equal(Object.hasOwn(payload, "tools"), false, "function declarations are omitted after the four-call budget");
         assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
         return new Response(JSON.stringify({
-          candidates: [{ content: { role: "model", parts: [{ text: "Gemini completed after four Forge tool calls." }] } }],
-          usageMetadata: { promptTokenCount: 12, candidatesTokenCount: 7 }
+          steps: [{ type: "model_output", content: [{ type: "text", text: "Gemini completed after four Forge tool calls." }] }],
+          output_text: "Gemini completed after four Forge tool calls.",
+          usage: { total_input_tokens: 12, total_output_tokens: 7 }
         }), { status: 200, headers: { "Content-Type": "application/json" } });
       };
       const response = await worker.fetch(request("/api/tasks", {
