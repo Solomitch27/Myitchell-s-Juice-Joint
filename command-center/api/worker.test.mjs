@@ -705,7 +705,7 @@ test("Claude and Gemini return a final answer after four allowed Forge tool call
           }), { status: 200, headers: { "Content-Type": "application/json" } });
         }
         assert.equal(Object.hasOwn(payload, "tools"), false, "function declarations are omitted after the four-call budget");
-        assert.ok(payload.contents.some(item => item.role === "user" && item.parts.some(part => part.functionResponse?.name === "list_shared_snips")));
+        assert.ok(payload.input.some(item => item.type === "function_result" && item.name === "list_shared_snips"));
         return new Response(JSON.stringify({
           steps: [{ type: "model_output", content: [{ type: "text", text: "Gemini completed after four Forge tool calls." }] }],
           output_text: "Gemini completed after four Forge tool calls.",
