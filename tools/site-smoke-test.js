@@ -120,6 +120,7 @@ assert.ok(read("js/app.js").includes("THREE SPOTS · ROTATING FLOOR PICKS")&&rea
 assert.ok(css.includes("grid-template-columns:repeat(3,minmax(0,1fr))"),"desktop featured lobby must use a balanced three-column grid");
 assert.ok(!multi.includes("jj-couch-mascot")&&!multi.includes("assets/chips/couch-lock.svg"),"Couch Lock cabinet header must not inject the SVG bulldog chip");
 assert.ok(multi.includes("jj-couch-cabinet-art")&&multi.includes("assets/optimized/neon-couch-lock-lounge.webp"),"Couch Lock must use its local raster cabinet art as the responsive game surround");
+assert.ok(multi.includes("cabinetFrame.hidden=!active.cabinet")&&multi.includes("cabinetFrame.src=active.cabinet")&&css.includes('.jj-multi-window:not([data-game="couch-lock"]) .jj-couch-cabinet-art'),"every configured multi-slot game must display its own local cabinet artwork, not only Couch Lock");
 assert.ok(css.includes(".jj-couch-cabinet-art")&&css.includes("object-fit:cover"),"Couch Lock must use its supplied cabinet art responsively without stretching on mobile");
 
 const cabinetArtwork=read("assets/games/couch-lock.svg");
