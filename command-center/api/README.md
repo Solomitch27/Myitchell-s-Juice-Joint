@@ -20,7 +20,7 @@ Run these commands from this directory (`command-center/api`):
 npx wrangler d1 create solomitch-command-center
 ```
 
-Copy the new database's ID from the command output into the `database_id` field in `wrangler.toml`. Do not use the Juice Joint casino database ID. Then apply only this folder's migration:
+The automated Forge deployment workflow creates this database if it does not already exist, resolves its UUID into a temporary deployment-only Wrangler config, and applies only this folder's migrations. For a manual deployment, copy the new database's ID into `database_id` in `wrangler.toml`. Never use the Juice Joint casino database ID. Then apply only this folder's migration:
 
 ```sh
 npx wrangler d1 migrations apply solomitch-command-center --remote
@@ -93,7 +93,7 @@ Expected: `ok`, `openaiConfigured`, `databaseConfigured`, and `ownerAuthConfigur
 - D1 database name is `solomitch-command-center`; its ID must be newly created for this project.
 - The only allowed browser origin is `https://solomitch27.github.io`.
 - Do not add the casino Worker name, casino D1 ID, casino API tokens, or casino environment variables to this folder.
-- No GitHub Actions workflow deploys this Worker automatically. Deployment is a deliberate local Wrangler command after review.
+- The dedicated `Deploy Forge 27 Command Center API` GitHub Actions workflow is manual-only (`workflow_dispatch`) and requires the exact confirmation text `DEPLOY_FORGE_27`. It provisions only the named Forge D1/R2 resources, applies Forge migrations, sets the two required Worker secrets, and deploys only `solomitch-command-center-api`. It does not run on pushes or pull requests.
 - If any command shows a casino resource name or database ID, stop before confirming it.
 
 ## 7. Specialist tool permissions
@@ -115,3 +115,24 @@ To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TO
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
 Apply migrations `0002_change_proposals.sql` through `0005_project_files.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
+
+## 9. Guarded GitHub Actions deployment (recommended)
+
+The repository includes `.github/workflows/deploy-forge-27-cloudflare.yml`. It is manual-only and pinned to the Forge feature branch. It never runs for a push or pull request.
+
+Before running it, add these four GitHub repository Actions secrets:
+
+| Secret | Purpose |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Account-owned Cloudflare API token for the isolated deployment |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID (not a secret, but stored as a secret for consistent configuration) |
+| `FORGE_OPENAI_API_KEY` | Dedicated OpenAI project API key used by the Forge Worker |
+| `FORGE_CC_OWNER_TOKEN` | Random, high-entropy owner bearer token used by the Forge UI |
+
+Create the Cloudflare token with Developer Platform **Admin** permissions scoped to the Workers, D1, and R2 products on this account. Cloudflare requires Admin to create new resources and a new Worker; this token is therefore powerful within those three product scopes. Do not grant account-wide administration, DNS, Pages, billing, or zone permissions. If you prefer not to grant resource-creation rights, create the three Forge resources manually and use a narrower deployment token, then adapt the workflow to consume their identifiers.
+
+Generate `FORGE_CC_OWNER_TOKEN` locally using a cryptographically secure random generator (at least 48 random bytes). Never paste it into chat, commit it, or add it to a source file. Create `FORGE_OPENAI_API_KEY` as a dedicated project key through OpenAI's secure key-management flow.
+
+To deploy: open **GitHub → Actions → Deploy Forge 27 Command Center API → Run workflow**, and enter exactly `DEPLOY_FORGE_27` in the confirmation field. The workflow checks all four secrets before provisioning anything. It creates or reuses only the exact Forge database and private R2 bucket names, writes the D1 UUID into a temporary untracked Wrangler config, applies migrations, uploads the OpenAI and owner tokens as Worker secrets, and deploys the Forge API. It does not configure TinyFish.
+
+The workflow refuses to proceed if the Wrangler config contains casino resource names or if the expected Forge resource names/bindings have changed. It never deploys the casino Worker, changes GitHub Pages, or modifies casino D1/R2 resources. The D1 ID is not committed back into the repository; the deployment config is generated on the ephemeral GitHub runner.
