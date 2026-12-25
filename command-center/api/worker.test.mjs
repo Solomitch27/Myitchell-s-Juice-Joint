@@ -1170,3 +1170,40 @@ test("Project Library validates Illustrator signatures and structured text paylo
   assert.equal(invalidUtf8.status, 415);
   assert.equal(stored.size, 2);
 });
+
+
+test("Case Board requires owner auth and validates investigation creation", async () => {
+  const runtime=env();
+  const denied=await worker.fetch(request("/api/cases"),runtime);
+  assert.equal(denied.status,401);
+  const created=await worker.fetch(request("/api/cases",{method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Render review",summary:"Compare the latest approved screen renders."})}),runtime);
+  assert.equal(created.status,201);
+  const body=await created.json();
+  assert.equal(body.case.title,"Render review");
+  assert.ok(body.case.id);
+  assert.ok(runtime.CC_DB.calls.some(call=>call.sql.startsWith("INSERT INTO cc_cases")));
+});
+
+test("Case Board rejects invalid item types and non-HTTPS source citations", async () => {
+  const runtime=env();
+  const invalidType=await worker.fetch(request("/api/cases/00000000-0000-4000-8000-000000000001/items",{
+    method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Bad item",item_type:"script"})
+  }),runtime);
+  assert.equal(invalidType.status,400);
+  assert.match((await invalidType.json()).error,/valid Case Board item type/i);
+  const unsafeSource=await worker.fetch(request("/api/cases/00000000-0000-4000-8000-000000000001/items",{
+    method:"POST",headers:ownerHeaders,body:JSON.stringify({title:"Local host source",item_type:"evidence",source_url:"http://127.0.0.1/admin"})
+  }),runtime);
+  assert.equal(unsafeSource.status,400);
+  assert.match((await unsafeSource.json()).error,/HTTPS/i);
+});
+
+test("Case Board file attachments reject invalid IDs before database writes", async () => {
+  const runtime=env();
+  const response=await worker.fetch(request("/api/case-items/00000000-0000-4000-8000-000000000001/files",{
+    method:"POST",headers:ownerHeaders,body:JSON.stringify({file_id:0})
+  }),runtime);
+  assert.equal(response.status,400);
+  assert.match((await response.json()).error,/Project Library file/i);
+  assert.equal(runtime.CC_DB.calls.some(call=>call.sql.startsWith("INSERT INTO cc_case_item_files")),false);
+});
