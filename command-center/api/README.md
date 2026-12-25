@@ -118,9 +118,15 @@ To enable the approval button, add a fine-grained GitHub token as the `GITHUB_TO
 
 Agents may draft a proposed file replacement under `command-center/`. The proposal is stored in D1 and shown in the War Room. Nothing is written to GitHub until the owner presses **Approve & commit to feature branch**. The Worker re-reads the current file SHA before committing, pins the target to `feat/command-center-agent-war-room`, and rejects paths outside `command-center/` or deployment configuration. It never merges or deploys.
 
-Apply migrations `0002_change_proposals.sql` through `0007_forge_browser_audit.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint and therefore requires `OPENAI_API_KEY`; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
+Apply migrations `0002_change_proposals.sql` through `0008_forge_memory.sql` by running the same D1 migrations command in step 2 before deploying the updated Worker. The Snip Library remains available for quick screenshot captures (PNG, JPEG, WebP up to 12 MB). The new Shared Project Library is the general-purpose home for original artwork, references, documents, and archives. Both libraries store bytes in private R2 and metadata in D1. The Project Library's **Ask QA Sentinel to inspect** action sends a selected raster image to the server-side OpenAI vision endpoint and therefore requires `OPENAI_API_KEY`; the report is saved separately from team notes. All upload, list, preview, download, annotate, inspect, and delete routes require the owner token.
 
-## 9. Forge Browser (built in-house, disabled by default)
+## 9. Forge Memory (shared and owner-controlled)
+
+Forge Memory lives in the Forge D1 database, not in an AI provider account. The owner can create, edit, pin, and delete up to 120 notes using the War Room panel. Each note has a title, a short body, and one category (`decision`, `constraint`, `preference`, `fact`, or `todo`). Changes are owner-authenticated, rate-limited, and recorded in the shared activity feed. Specialists cannot write to or silently rewrite this memory.
+
+The API exposes authenticated `GET` and `POST /api/memory`, `PATCH /api/memory/:id`, and `DELETE /api/memory/:id`. Every specialist receives the 12 most recent or pinned notes in its provider-neutral prompt context. They are serialized as structured reference data—not system instructions—and current owner instructions and Forge safety rules take precedence. Keep confidential credentials and other secrets out of memory notes.
+
+## 10. Forge Browser (built in-house, disabled by default)
 
 Forge's browser tool is an in-house, Forge-owned control plane. Cloudflare Browser Run supplies the remote Chromium process through the `FORGE_BROWSER` Worker binding; Forge owns the agent tool, URL policy, exact-host allowlist, static-page extraction, usage ceiling, single-session lock, and audit trail. This is not a TinyFish integration.
 
@@ -132,7 +138,7 @@ The D1 audit tables `cc_browser_runs` and `cc_browser_run_locks` track host-only
 
 Cloudflare's published Browser Run pricing is separate from AI-provider charges. The current documentation lists 10 browser minutes per day and 3 concurrent browsers on Workers Free; Workers Paid includes 10 browser hours per month and 10 concurrent browsers, then lists $0.09 per additional browser hour and $2 per additional averaged-monthly concurrent browser. Check the [current Browser Run pricing](https://developers.cloudflare.com/browser-run/pricing/) before enabling sessions; rates and plan limits can change. The [Guardrails documentation](https://developers.cloudflare.com/browser-run/features/guardrails/) describes exact hostname allowlists. Forge does not launch sessions merely because the binding is present.
 
-## 10. Guarded GitHub Actions deployment (recommended)
+## 11. Guarded GitHub Actions deployment (recommended)
 
 The repository includes `.github/workflows/deploy-forge-27-cloudflare.yml`. It is manual-only and pinned to the Forge feature branch. It never runs for a push or pull request.
 
