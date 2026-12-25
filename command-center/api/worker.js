@@ -548,7 +548,7 @@ async function callOpenAI(env, route, instructions, input, agentId, allowTools =
 async function callAnthropic(env, route, instructions, input, agentId, allowTools = true) {
   const messages = normalizedMessages(input).map(item => ({ role: item.role, content: item.content }));
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 5; round++) {
     const result = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21", "Content-Type": "application/json" },
@@ -589,7 +589,7 @@ async function callGemini(env, route, instructions, input, agentId, allowTools =
     parts: [{ text: item.content }]
   }));
   let toolCallsUsed = 0, data = null, inputTokens = 0, outputTokens = 0;
-  for (let round = 0; round < 4; round++) {
+  for (let round = 0; round < 5; round++) {
     const query = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(route.model) + ":generateContent";
     const result = await fetch(query, {
       method: "POST",
