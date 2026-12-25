@@ -403,6 +403,13 @@ async function handle(request, env) {
     const id = Number(snipRoute[1]);
     const row = await env.CC_DB.prepare("SELECT id,object_key,title,notes,inspection,mime_type,size_bytes,created_at FROM cc_snips WHERE id=?").bind(id).first();
     if (!row) return response({ error: "Screenshot not found." }, 404);
+    if (snipRoute[2] === "inspect" && request.method === "POST") {
+      if (!(await rateLimit(request, env, "snip-inspect", 5))) return response({ error: "Visual inspection limit reached. Wait a minute and try again." }, 429);
+      const parsed = await readJsonBody(request, 2000);
+      if (parsed.error) return response({ error: parsed.error }, 400);
+      const result = await inspectStoredSnippet(env, id, cleanText(parsed.value.focus, 500));
+      return response({ ok: true, ...result });
+    }
     if (snipRoute[2] === "image" && request.method === "GET") {
       if (!env.CC_ASSETS) return response({ error: "Private screenshot storage is not configured." }, 503);
       const object = await env.CC_ASSETS.get(row.object_key);
