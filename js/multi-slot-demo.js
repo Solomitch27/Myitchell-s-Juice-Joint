@@ -7,10 +7,10 @@
     "couch-lock": {
       title:"COUCH LOCK", subtitle:"7 × 7 CLUSTER PAY • GREENROOM SESSION",
       cols:7, rows:7, accent:"#7eae62", glow:"#1e422b",
-      cabinet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855568226x558647207150645000/couch-lock-cabinet.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk1MzYwMzMz*_ga_BFPVR2DEE2*czE3OTc4NTUwMTAkbzIxJGcxJHQxNzk3ODU1MzU5JGo2MCRsMCRoMA",
-      loungeArt:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855589995x571020624065236900/Couch%20Lock%20Neon%20Casino%20Lounge.png?_gl=1*f9wdtk*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
-      symbolSheet:"https://6c8f14189280f0bfb1f1328714061819.cdn.bubble.io/f1797855551862x976498462760142300/couch-lock-symbol-sheet.png?_gl=1*1w8ja8d*_gcl_au*MTE5MTA3MzAwNC4xNzk1MzYwNDk2*_ga*MTk5NzkwNDkwOS4xNzk3ODU1MTAxJGo1OSRsMCRoMA",
-      art:"assets/symbols/couch-lock-real-art.webp", spriteAtlas:true,
+      cabinet:"assets/optimized/neon-couch-lock-lounge.webp",
+      art:"assets/symbols/couch-lock-real-art.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteIndices:{leaf:0,bud:1,bong:2,papers:3,jar:4,grinder:5,crown:6,dog:7},
       symbols:["leaf","bud","bong","papers","jar","grinder","crown","dog"],
       pay:{leaf:1.46,bud:1.94,bong:2.43,papers:2.92,jar:3.89,grinder:4.86,crown:5.83,dog:7.29},
       min:5, cluster:true, tiers:[[5,1],[6,1.4],[7,2],[8,3],[10,5],[12,8],[15,13],[20,22],[25,38],[30,65],[36,110],[49,200]], description:"7×7 connected cluster pays. Match five or more touching symbols to trigger cascading tumbles."
@@ -26,7 +26,9 @@
     "christmas-heist": {
       title:"CHRISTMAS HEIST", subtitle:"5 × 3 • NORTH POLE VAULT JOB",
       cols:5, rows:3, accent:"#c84b43", glow:"#4b2024",
-      art:"assets/symbols/christmas-heist.svg",
+      art:"assets/optimized/christmas-heist-symbol-atlas.webp",
+      spriteAtlas:true,spriteCols:4,spriteRows:2,
+      spriteIndices:{santa:0,gift:1,reindeer:2,sled:3,key:4,diamond:5,ledger:6,dynamite:7},
       symbols:["santa","gift","reindeer","sled","key","diamond","ledger","dynamite"],
       pay:{santa:15,gift:10,reindeer:8,sled:7,key:6,diamond:5,ledger:4,dynamite:3},
       min:3, cluster:false, description:"Match three or more loot symbols anywhere. Four or more Gift symbols trigger Hold & Win: gifts lock in and three respins are awarded; each new gift resets the respin counter."
@@ -134,10 +136,10 @@
     panel.innerHTML='<h3>'+active.title+' • PAYTABLE</h3><p>'+rule+'</p><div class="jj-pay-grid">'+rows+'</div>'+tiers+'<p class="jj-pay-foot">Symbol values are base multipliers. Cluster-size bonuses multiply the symbol value and wager. Maximum win per spin: '+(maxByGame[active.id]||"15,000×")+' wager. Virtual-credit prototype payouts are illustrative, not certified RTP.</p>';
   }
   function symbolMarkup(id){
-    const index=active.symbols.indexOf(id);
-    return active.spriteAtlas
-      ? '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-x:'+((index%4)*100/3)+'%;--sprite-y:'+(Math.floor(index/4)*100)+'%"></span>'
-      : '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
+    const index=active.spriteIndices?.[id]??active.symbols.indexOf(id);
+    const cols=active.spriteCols||4,rows=active.spriteRows||2;
+    if(active.spriteAtlas)return '<span class="jj-multi-symbol-art" role="img" aria-label="'+id+'" style="--sprite-image:url('+active.art+');--sprite-x:'+((index%cols)*100/Math.max(1,cols-1))+'%;--sprite-y:'+(Math.floor(index/cols)*100/Math.max(1,rows-1))+'%;--sprite-w:'+(cols*100)+'%;--sprite-h:'+(rows*100)+'%"></span>';
+    return '<svg viewBox="0 0 100 100" role="img" aria-label="'+id+'"><use href="'+active.art+'#'+id+'"></use></svg>';
   }
   function draw(list,hits=[]){
     const el=$("#jj-multi-reels");if(!el||!active)return;

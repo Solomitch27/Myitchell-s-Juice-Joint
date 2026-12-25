@@ -93,6 +93,8 @@ async function waitForBuild(){
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   const bioAtlas=await page.locator("#jj-demo-reels .jj-bio-sprite").first().evaluate(el=>getComputedStyle(el).backgroundImage);
+   if(!bioAtlas.includes("bio-hazard-art-atlas.webp"))report.errors.push(id+": Bio Hazard must render its local WebP sprite atlas");
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-demo-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
@@ -113,6 +115,10 @@ async function waitForBuild(){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
+   if(id==="couch-lock"||id==="christmas-heist"){
+    const spriteImages=await page.locator("#jj-multi-reels .jj-multi-symbol-art").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage));
+    if(!spriteImages.length||spriteImages.some(src=>!src.includes(".webp")))report.errors.push(id+": raster sprite atlas did not render for the live cabinet");
+   }
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    if(id==="christmas-heist")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.13;});
    await page.locator("#jj-multi-spin").click();

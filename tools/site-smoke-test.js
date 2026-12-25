@@ -33,13 +33,13 @@ assert.ok(["hazard","flask","dna","barrel","bio"].every(id=>bioCover.includes(`<
 assert.ok(!couchCover.includes("../symbols/couch-lock.svg#")&&["cl-leaf","cl-bud","cl-bong","cl-papers","cl-jar"].every(id=>couchCover.includes(`id="${id}"`)),"Couch Lock cabinet preview must embed its symbol art locally so it renders inside an image");
 assert.ok(["crown","vault","gem","key","seven"].every(id=>soloCover.includes(`<use href="#${id}" width="100" height="100"/>`)),"Solo's Stash cabinet preview must render its illustrated symbols");
 assert.ok(["santa","gift","reindeer","diamond","dynamite"].every(id=>christmasCover.includes(`<use href="#${id}" width="100" height="100"/>`)),"Christmas Heist cabinet preview must render its illustrated symbols");
-assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.svg"),"original Bio Hazard 4×2 atlas must exist");
+assert.ok(fs.existsSync("assets/symbols/bio-hazard-art-atlas.webp"),"original Bio Hazard 4×2 atlas must exist");
 assert.ok(demo.includes("jj-bio-sprite"),"Bio Hazard tiles must render the original sprite atlas");
 assert.ok(demo.includes('SPRITE={wild:0,flask:1,specimen:2,barrel:3,mask:4,injector:5,multiplier:6,scatter:7}'),"Bio Hazard sprite map must match the original 4×2 art");
 assert.ok(demo.includes("index%4")&&demo.includes("Math.floor(index/4)"),"Bio Hazard atlas coordinates must use four columns and two rows");
 assert.ok(css.includes("background-size:400% 200%"),"Bio Hazard sprites must use the original 4×2 atlas geometry");
 assert.ok(css.includes("#jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}"),"Bio Hazard settled reel cells must remain square");
-assert.ok(css.includes("bio-hazard-art-atlas.svg"),"Bio Hazard CSS must use the original art atlas");
+assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard CSS must use the original art atlas");
 assert.ok(css.includes("dedicated finished cabinet pass"),"Bio Hazard cabinet finishing styles must be present");
 assert.ok(demo.includes('id="jj-save-hunt"')&&demo.includes('localStorage.setItem("jj_bonus_hunt"'),"Bio Hazard must save directly into the lounge Bonus Hunt queue");
 assert.ok(app.includes("jj:bonusHuntUpdate")&&demo.includes("jj:bonusHuntUpdate"),"Bio Hazard and lobby must stay synchronized with the Bonus Hunt queue");
@@ -77,6 +77,9 @@ assert.ok(css.includes(".jj-pitboss-session")&&css.includes(".jj-pitboss-metrics
 assert.ok(demo.includes("Engine.playFreeSpins"),"Bio Hazard 100× buy must use the bonus engine");
 assert.ok(demo.includes("animateBoard(result.board"),"Bio Hazard paid spins must animate their final board");
 assert.ok(engine.includes("board:lastBoard"),"bonus engine must return its final board");
+assert.ok(!games.includes("cdn.bubble.io")&&!multi.includes("cdn.bubble.io"),"game runtime must not depend on external Bubble-hosted artwork");
+assert.ok(multi.includes('cabinet:"assets/optimized/neon-couch-lock-lounge.webp"')&&multi.includes('art:"assets/optimized/christmas-heist-symbol-atlas.webp"')&&multi.includes("--sprite-image:url("),"Couch Lock and Christmas Heist must render from local raster sprite artwork");
+assert.ok(css.includes("bio-hazard-art-atlas.webp"),"Bio Hazard must use its local raster 4×2 symbol atlas");
 assert.ok(multi.includes("jj-multi-reel-strip"),"multi-game slots must use reel strips");
 assert.ok(/\.jj-multi-reel-strip\{[^}]*height:100%/.test(css),"static reel strips must remain one screen tall");
 assert.ok(/\.jj-multi-reel-strip\.jj-column-spinning\{height:400%/.test(css),"only animated reel strips may use four-screen height");
