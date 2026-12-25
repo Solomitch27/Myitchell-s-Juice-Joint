@@ -51,6 +51,7 @@ jobs:
           let warMessages = [{id:1,role:'owner',agent_id:'owner',content:'Check the dashboard architecture.',created_at:new Date().toISOString()},{id:2,role:'agent',agent_id:'architect',content:'I recommend keeping the API isolated from the casino worker.',created_at:new Date().toISOString()}];
           let privateMessages = [];
           let tasks = [{id:7,agent_id:'builder',title:'Mobile QA',details:'Check 390px layout',result:'',status:'queued',created_at:new Date().toISOString()}];
+          let projectFiles = [];
           (async () => {
             await new Promise(resolve => server.listen(4173,'127.0.0.1',resolve));
             const browser = await chromium.launch({ headless:true });
@@ -74,6 +75,16 @@ jobs:
               const url = new URL(route.request().url());
               const method = route.request().method();
               if (url.pathname === '/api/health') return route.fulfill(api({ok:true,openaiConfigured:true,databaseConfigured:true,ownerAuthConfigured:true,githubReadConfigured:true,webSearchEnabled:true,codeExecutionEnabled:true,browserAutomationConfigured:false,githubWriteConfigured:false}));
+              if (url.pathname === '/api/files' && method === 'GET') return route.fulfill(api({files:projectFiles}));
+              if (url.pathname === '/api/files' && method === 'POST') {
+                const name = route.request().headers()['x-file-name'];
+                projectFiles = [{id:1,file_name:name,category:'artwork',notes:'',mime_type:'image/png',size_bytes:route.request().postDataBuffer().length,created_at:new Date().toISOString()}];
+                return route.fulfill(api({ok:true,id:1,file_name:name},201));
+              }
+              if (url.pathname === '/api/files/1/preview') return route.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
+              if (url.pathname === '/api/files/1/download') return route.fulfill({status:200,contentType:'application/octet-stream',headers:{'content-disposition':"attachment; filename*=UTF-8''Original%20lounge%20art.png"},body:'mock-file'});
+              if (url.pathname === '/api/files/1' && method === 'PATCH') return route.fulfill(api({ok:true}));
+              if (url.pathname === '/api/files/1' && method === 'DELETE') { projectFiles=[]; return route.fulfill(api({ok:true})); }
               if (url.pathname === '/api/session') return route.fulfill(api({ok:true,agents:[{id:'architect'},{id:'builder'},{id:'sentinel'}]}));
               if (url.pathname === '/api/war-room/messages') return route.fulfill(api({messages:warMessages}));
               if (url.pathname === '/api/war-room/run' && method === 'POST') {
@@ -127,6 +138,14 @@ jobs:
               await page.locator('#warTaskSubmit').click();
               await page.waitForFunction(() => document.querySelector('#warTaskTitle')?.value === '');
               if (!(await page.locator('#warTasks').innerText()).includes('Verify mobile controls')) throw new Error('Delegated task was not persisted to the task board');
+              await page.locator('[data-view="assets"]').click();
+              await page.locator('#projectFileInput').setInputFiles({name:'Original lounge art.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j3u8AAAAASUVORK5CYII=','base64')});
+              await page.locator('#projectFileCategory').selectOption('artwork');
+              await page.locator('#projectFileUpload').click();
+              await page.waitForFunction(() => document.querySelector('#projectFileList')?.innerText.includes('Original lounge art.png'));
+              if (!(await page.locator('#projectFileList').innerText()).includes('artwork')) throw new Error('Shared Project Library did not show the uploaded asset category');
+              if (!(await page.locator('#projectFileList img.project-file-preview').count())) throw new Error('Shared Project Library did not render the private raster preview');
+              await page.locator('#projectFileList button').filter({hasText:'Save notes'}).click();
               await page.screenshot({path:'artifacts/command-center-war-room-desktop.png',fullPage:true});
               await page.setViewportSize({width:390,height:844});
               await page.screenshot({path:'artifacts/command-center-war-room-mobile.png',fullPage:true});
@@ -139,7 +158,7 @@ jobs:
               const roster = await page.locator('#warAgents .war-agent').count();
               if (roster !== 3) throw new Error('Expected exactly three specialist agents; got '+roster);
               if (errors.length) throw new Error('Browser errors: '+errors.join(' | '));
-              console.log(JSON.stringify({result:'PASS',views:12,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png']},null,2));
+              console.log(JSON.stringify({result:'PASS',views:12,specialists:roster,sharedWarRoom:'PASS',privateChat:'PASS',taskDelegation:'PASS',sharedProjectLibrary:'PASS',mobileViewport:'390x844',horizontalOverflow:false,browserErrors:0,screenshots:['artifacts/command-center-desktop.png','artifacts/command-center-war-room-desktop.png','artifacts/command-center-war-room-mobile.png']},null,2));
             } finally {
               await browser.close();
               server.close();
