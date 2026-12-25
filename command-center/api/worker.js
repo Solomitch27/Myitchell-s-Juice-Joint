@@ -184,8 +184,10 @@ async function githubApi(env, path, accept = "application/vnd.github+json") {
 function safePublicHttpsUrl(value) {
   let url;
   try { url = new URL(value); } catch { throw new Error("Browser research requires a valid public HTTPS URL."); }
-  const host = url.hostname.toLowerCase();
-  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || !host || /^\[.*\]$/.test(host) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal") {
+  // Normalize a DNS trailing dot before checking local-only hostnames. Without
+  // this, names such as localhost. can bypass suffix checks and resolve locally.
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (url.protocol !== "https:" || url.username || url.password || (url.port && url.port !== "443") || !host || !host.includes(".") || /^\[.*\]$/.test(host) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal") {
     throw new Error("Browser research is restricted to public HTTPS websites.");
   }
   return url.toString();
