@@ -33,6 +33,6 @@ test("game cards offer responsive 320w and 720w hero sources", () => {
 
 test("lobby registry and responsive card renderer use fresh browser cache versions", () => {
   const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(index, /js\\/games\\.js\\?v=20261225-lobby-art1/);
-  assert.match(index, /js\\/app\\.js\\?v=20261225-responsive-art1/);
+  assert.ok(index.includes("js/games.js?v=20261225-lobby-art1"));
+  assert.ok(index.includes("js/app.js?v=20261225-responsive-art1"));
 });
