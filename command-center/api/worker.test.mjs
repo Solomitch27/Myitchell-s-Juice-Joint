@@ -188,7 +188,7 @@ test("agents can draft a Command Center change proposal without committing it", 
 });
 
 
-test("browser research rejects trailing-dot localhost aliases before contacting TinyFish", async () => {
+test("remote browser research remains disabled even when TinyFish credentials are present", async () => {
   const originalFetch = globalThis.fetch;
   let openaiCalls = 0;
   let tinyfishCalls = 0;
@@ -210,7 +210,7 @@ test("browser research rejects trailing-dot localhost aliases before contacting 
     }
     const payload = JSON.parse(options.body);
     assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_browser_1" && item.output.includes("restricted to public HTTPS")));
-    return new Response(JSON.stringify({ output_text: "The requested host was rejected as non-public." }), {
+    return new Response(JSON.stringify({ output_text: "Remote browser research is disabled until network-egress protections are verified." }), {
       status: 200, headers: { "Content-Type": "application/json" }
     });
   };
@@ -221,7 +221,7 @@ test("browser research rejects trailing-dot localhost aliases before contacting 
     }), runtime);
     const body = await response.json();
     assert.equal(response.status, 200);
-    assert.match(body.answer, /rejected as non-public/i);
+    assert.match(body.answer, /disabled until network-egress protections are verified/i);
     assert.equal(openaiCalls, 2);
     assert.equal(tinyfishCalls, 0);
   } finally {
