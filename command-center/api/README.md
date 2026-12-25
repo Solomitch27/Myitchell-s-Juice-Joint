@@ -133,6 +133,8 @@ Create the Cloudflare token with Developer Platform **Admin** permissions scoped
 
 Generate `FORGE_CC_OWNER_TOKEN` locally using a cryptographically secure random generator (at least 48 random bytes). Never paste it into chat, commit it, or add it to a source file. Create `FORGE_OPENAI_API_KEY` as a dedicated project key through OpenAI's secure key-management flow.
 
+The workflow file must first be merged into the repository's default branch before GitHub exposes its `workflow_dispatch` entry in the Actions UI. The workflow itself always checks out `feat/command-center-agent-war-room`; merging the PR does not deploy the Worker or publish the Pages site. Deployment still requires the separate manual confirmation below.
+
 To deploy: open **GitHub → Actions → Deploy Forge 27 Command Center API → Run workflow**, and enter exactly `DEPLOY_FORGE_27` in the confirmation field. The workflow checks all four secrets before provisioning anything. It creates or reuses only the exact Forge database and private R2 bucket names, writes the D1 UUID into a temporary untracked Wrangler config, applies migrations, uploads the OpenAI and owner tokens as Worker secrets, and deploys the Forge API. It does not configure TinyFish.
 
 The workflow refuses to proceed if the Wrangler config contains casino resource names or if the expected Forge resource names/bindings have changed. It never deploys the casino Worker, changes GitHub Pages, or modifies casino D1/R2 resources. The D1 ID is not committed back into the repository; the deployment config is generated on the ephemeral GitHub runner.
