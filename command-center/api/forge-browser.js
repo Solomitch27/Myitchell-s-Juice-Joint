@@ -1,0 +1,206 @@
+/**
+ * Forge 27 in-house browser engine.
+ *
+ * Cloudflare Browser Run supplies the remote Chromium process; Forge owns
+ * navigation policy, hostname pinning, read-only extraction, quotas, and audit.
+ * This module intentionally refuses to launch until a separate egress control
+ * has been verified and explicitly attested in a Worker secret.
+ */
+export const FORGE_BROWSER_MAX_RUN_MS = 12000;
+export const FORGE_BROWSER_DAILY_MS_LIMIT = 60000;
+const DNS_JSON = "https://cloudflare-dns.com/dns-query";
+
+export function isForgeBrowserEnabled(env) {
+  return env?.FORGE_BROWSER_ENABLED === "true" &&
+    env?.FORGE_BROWSER_EGRESS_GUARD === "verified" &&
+    !!env?.FORGE_BROWSER;
+}
+
+function validIPv4(address) {
+  const parts = String(address).split(".");
+  if (parts.length !== 4) return false;
+  const octets = parts.map(Number);
+  if (octets.some((value, index) => !/^(0|[1-9]\d{0,2})$/.test(parts[index]) || value < 0 || value > 255)) return false;
+  const [a,b] = octets;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && (b === 0 || b === 168)) return false;
+  if (a === 192 && b === 0 && octets[2] === 2) return false;
+  if (a === 192 && b === 88 && octets[2] === 99) return false;
+  if (a === 198 && (b === 18 || b === 19 || b === 51 && octets[2] === 100)) return false;
+  if (a === 203 && b === 0 && octets[2] === 113) return false;
+  if (a === 255) return false;
+  return true;
+}
+
+function parseIPv6(address) {
+  const value = String(address).toLowerCase().split("%")[0];
+  if (!value.includes(":") || value.includes(".")) return null;
+  const halves = value.split("::");
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(":") : [];
+  if ([...left, ...right].some(group => !/^[0-9a-f]{1,4}$/.test(group))) return null;
+  const missing = 8 - left.length - right.length;
+  if ((halves.length === 1 && missing !== 0) || (halves.length === 2 && missing < 1)) return null;
+  return [...left.map(x => parseInt(x,16)), ...Array(missing).fill(0), ...right.map(x => parseInt(x,16))];
+}
+
+function validIPv6(address) {
+  const groups = parseIPv6(address);
+  if (!groups) return false;
+  const first = groups[0];
+  // Only global unicast (2000::/3); blocks unspecified, loopback, link-local,
+  // unique-local, multicast, IPv4-mapped, and other special-use ranges.
+  if ((first & 0xe000) !== 0x2000) return false;
+  if (groups[0] === 0x2001 && groups[1] === 0x0db8) return false; // documentation
+  if (groups[0] === 0x2001 && groups[1] === 0) return false; // Teredo / transition
+  if (groups[0] === 0x2002) return false; // 6to4
+  return true;
+}
+
+function isPublicAddress(address, type) {
+  if (type === 1) return validIPv4(address);
+  if (type === 28) return validIPv6(address);
+  return false;
+}
+
+export function validateForgeBrowserTarget(value) {
+  let url;
+  try { url = new URL(String(value || "")); }
+  catch { throw new Error("Enter a valid public HTTPS URL."); }
+  if (url.protocol !== "https:") throw new Error("Forge Browser only supports HTTPS targets.");
+  if (url.username || url.password) throw new Error("URLs containing usernames or passwords are not allowed.");
+  if (url.port && url.port !== "443") throw new Error("Forge Browser only supports the default HTTPS port.");
+  const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (!hostname || hostname.length > 253 || hostname.startsWith("[") || hostname.includes(":")) throw new Error("IP-literal and invalid hostnames are blocked.");
+  if (!hostname.includes(".") || hostname === "localhost" || /\.(localhost|local|internal|lan|home|test|invalid|example)$/i.test(hostname)) {
+    throw new Error("Local, private, and reserved hostnames are blocked.");
+  }
+  if (/^\d+(?:\.\d+){0,3}$/.test(hostname)) throw new Error("IP-address targets are not allowed.");
+  if (!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(hostname)) {
+    throw new Error("The target hostname is invalid.");
+  }
+  url.hash = "";
+  return { url: url.toString(), hostname };
+}
+
+export async function resolvePublicHostname(hostname, fetcher = fetch) {
+  const answers = [];
+  for (const type of ["A", "AAAA"]) {
+    const endpoint = DNS_JSON + "?name=" + encodeURIComponent(hostname) + "&type=" + type;
+    const response = await fetcher(endpoint, { headers: { Accept: "application/dns-json" } });
+    if (!response.ok) throw new Error("The public DNS safety check failed; browser access is blocked.");
+    const data = await response.json();
+    if (data.Status !== 0) throw new Error("The target hostname did not resolve cleanly; browser access is blocked.");
+    for (const answer of data.Answer || []) {
+      if (answer.type === 1 || answer.type === 28) answers.push({ type: answer.type, address: answer.data });
+    }
+  }
+  if (!answers.length) throw new Error("The target hostname has no public A or AAAA address.");
+  if (answers.some(item => !isPublicAddress(item.address, item.type))) {
+    throw new Error("The target hostname resolves to a private, reserved, or non-public address; browser access is blocked.");
+  }
+  return answers;
+}
+
+export async function runForgeBrowserResearch(env, args, agentId = "owner") {
+  if (!isForgeBrowserEnabled(env)) {
+    throw new Error("Forge Browser is disabled. It requires the Browser Run binding, the owner enable flag, and independently verified network-egress protections.");
+  }
+  const target = validateForgeBrowserTarget(args?.url);
+  const focus = typeof args?.focus === "string" ? args.focus.trim().slice(0, 300) : "";
+  await resolvePublicHostname(target.hostname);
+  const day = new Date().toISOString().slice(0,10);
+  const usage = await env.CC_DB.prepare(
+    "SELECT COALESCE(SUM(duration_ms),0) AS total FROM cc_browser_runs WHERE created_at >= ?"
+  ).bind(day + "T00:00:00.000Z").first();
+  const usedMs = Number(usage?.total) || 0;
+  if (usedMs >= FORGE_BROWSER_DAILY_MS_LIMIT) throw new Error("Forge Browser's daily 60-second browser-time safety budget has been reached.");
+
+  const startedAt = Date.now();
+  let status = "failed", report = null, puppeteerBrowser = null;
+  try {
+    const module = await import("@cloudflare/puppeteer");
+    const puppeteer = module.default || module;
+    puppeteerBrowser = await puppeteer.launch(env.FORGE_BROWSER, {
+      keep_alive: FORGE_BROWSER_MAX_RUN_MS,
+      guardrails: { allowedDomains: [target.hostname] }
+    });
+    const page = await puppeteerBrowser.newPage();
+    page.setDefaultNavigationTimeout(10000);
+    page.setDefaultTimeout(3000);
+    await page.setJavaScriptEnabled(false);
+    await page.setRequestInterception(true);
+    page.on("request", request => {
+      try {
+        const requestUrl = new URL(request.url());
+        const allowed = requestUrl.protocol === "https:" &&
+          requestUrl.hostname.toLowerCase().replace(/\.$/, "") === target.hostname &&
+          (!requestUrl.port || requestUrl.port === "443") &&
+          ["document", "stylesheet"].includes(request.resourceType());
+        if (allowed) request.continue().catch(() => {});
+        else request.abort("blockedbyclient").catch(() => {});
+      } catch {
+        request.abort("blockedbyclient").catch(() => {});
+      }
+    });
+    page.on("popup", popup => popup.close().catch(() => {}));
+    const response = await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 10000 });
+    const finalTarget = validateForgeBrowserTarget(page.url());
+    if (finalTarget.hostname !== target.hostname) throw new Error("Cross-host redirects are blocked.");
+    const raw = await page.evaluate(() => JSON.stringify({
+      title: document.title || "",
+      description: document.querySelector('meta[name="description"]')?.content || "",
+      headings: Array.from(document.querySelectorAll("h1,h2,h3")).slice(0,35).map(node => (node.innerText || node.textContent || "").trim()).filter(Boolean),
+      text: (document.body?.innerText || "").replace(/\s+/g," ").trim().slice(0,10000),
+      links: Array.from(document.querySelectorAll("a[href]")).slice(0,80).map(node => ({ text: (node.innerText || node.textContent || "").trim().slice(0,160), href: node.href })).filter(item => item.text && item.href)
+    }));
+    report = JSON.parse(raw || "{}");
+    report.url = target.url;
+    report.final_url = page.url();
+    report.http_status = response?.status() || 0;
+    report.focus = focus;
+    report.links = (report.links || []).filter(link => {
+      try { return new URL(link.href).hostname.toLowerCase().replace(/\.$/,"") === target.hostname; }
+      catch { return false; }
+    }).slice(0,25);
+    status = "completed";
+    return {
+      status,
+      hostname: target.hostname,
+      http_status: report.http_status,
+      title: report.title,
+      description: report.description,
+      headings: report.headings,
+      text: report.text,
+      same_host_links: report.links,
+      focus,
+      warning: "Read-only static-page inspection. JavaScript, forms, clicks, downloads, popups, cross-host requests, and cross-host redirects are blocked. DNS preflight is supplemental; execution is gated on separate verified egress controls."
+    };
+  } catch (error) {
+    status = "failed";
+    throw error;
+  } finally {
+    const duration = Math.max(0, Date.now() - startedAt);
+    if (puppeteerBrowser) await puppeteerBrowser.close().catch(() => {});
+    await env.CC_DB.prepare(
+      "INSERT INTO cc_browser_runs(agent_id,hostname,status,duration_ms,summary) VALUES(?,?,?,?,?)"
+    ).bind(
+      String(agentId || "owner").slice(0,24),
+      target.hostname,
+      status,
+      duration,
+      status === "completed" ? String(report?.title || "Page inspected").slice(0,240) : "Browser task failed"
+    ).run();
+    await env.CC_DB.prepare(
+      "INSERT INTO cc_activity(event_type,agent_id,summary) VALUES(?,?,?)"
+    ).bind(
+      status === "completed" ? "browser-research" : "browser-research-failed",
+      String(agentId || "owner").slice(0,24),
+      "Forge Browser " + status + " for " + target.hostname + " (" + duration + " ms)."
+    ).run();
+  }
+}
