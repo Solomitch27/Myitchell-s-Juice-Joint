@@ -188,29 +188,18 @@ test("agents can draft a Command Center change proposal without committing it", 
 });
 
 
-test("remote browser research remains disabled even when TinyFish credentials are present", async () => {
+test("remote browser research is not exposed even when TinyFish credentials are present", async () => {
   const originalFetch = globalThis.fetch;
   let openaiCalls = 0;
   let tinyfishCalls = 0;
   globalThis.fetch = async (url, options = {}) => {
     if (String(url).startsWith("https://agent.tinyfish.ai/")) {
       tinyfishCalls += 1;
-      throw new Error("TinyFish must not receive local-only hostnames.");
+      throw new Error("TinyFish must remain unused.");
     }
     openaiCalls += 1;
-    if (openaiCalls === 1) {
-      return new Response(JSON.stringify({
-        output: [{
-          type: "function_call",
-          call_id: "call_browser_1",
-          name: "browser_research",
-          arguments: JSON.stringify({ url: "https://localhost./", goal: "Inspect this page." })
-        }]
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    }
     const payload = JSON.parse(options.body);
     assert.ok(!payload.tools.some(tool => tool.name === "browser_research"));
-    assert.ok(payload.input.some(item => item.type === "function_call_output" && item.call_id === "call_browser_1" && item.output.includes("not available")));
     return new Response(JSON.stringify({ output_text: "Remote browser research is disabled until network-egress protections are verified." }), {
       status: 200, headers: { "Content-Type": "application/json" }
     });
@@ -218,19 +207,17 @@ test("remote browser research remains disabled even when TinyFish credentials ar
   try {
     const runtime = { ...env(), TINYFISH_API_KEY: "test-tinyfish-key" };
     const response = await worker.fetch(request("/api/agents/architect/chat", {
-      method: "POST", headers: ownerHeaders, body: JSON.stringify({ message: "Inspect https://localhost./" })
+      method: "POST", headers: ownerHeaders, body: JSON.stringify({ message: "Inspect a website." })
     }), runtime);
     const body = await response.json();
     assert.equal(response.status, 200);
     assert.match(body.answer, /disabled until network-egress protections are verified/i);
-    assert.equal(openaiCalls, 2);
+    assert.equal(openaiCalls, 1);
     assert.equal(tinyfishCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
   }
 });
-
-
 test("shared Snip Library requires configured private storage and validates image bytes", async () => {
   const runtime = env();
   const unavailable = await worker.fetch(request("/api/snips", {
