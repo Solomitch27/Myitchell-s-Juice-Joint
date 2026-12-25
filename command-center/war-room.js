@@ -484,8 +484,6 @@
           row.append(node("span","",file.file_name+" · "+(Number(file.size_bytes)/1024/1024).toFixed(2)+" MB"));
           const download=node("button","btn","Download");download.type="button";
           download.addEventListener("click",async()=>{download.disabled=true;try{const response=await fetch(baseUrl()+"/api/files/"+file.file_id+"/download",{headers:{Authorization:"Bearer "+token},cache:"no-store"});if(!response.ok)throw new Error("Could not retrieve this private file.");const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.file_name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}catch(error){caseMessage(error.message);}finally{download.disabled=false;}});
-          const detach=node("button","btn","Detach");detach.type="button";
-          detach.addEventListener("click",async()=>{detach.disabled=true;try{await api("/api/case-items/"+item.id+"/files/"+file.file_id,{method:"DELETE"});await loadCaseBoard();}catch(error){caseMessage(error.message);detach.disabled=false;}});
           row.append(download);
           if(["image/png","image/jpeg","image/webp","image/gif"].includes(file.mime_type)){
             const preview=node("button","btn","Preview");preview.type="button";
