@@ -1,5 +1,7 @@
 name: All playable games launch and spin QA
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -21,10 +23,20 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - name: Start local source preview for pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory . > /tmp/jj-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/jj-preview.log
+          exit 1
       - name: Launch and play every live game
         run: node tools/all-games-playability-check.cjs
         env:
-          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+          SITE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173/' || 'https://solomitch27.github.io/Myitchell-s-Juice-Joint/' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

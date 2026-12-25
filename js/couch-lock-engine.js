@@ -3,7 +3,7 @@
    This is a local virtual-credit demo resolver, not a certified RGS. */
 (function(root){
   "use strict";
-  const COLS=7, ROWS=7, MAX_CASCADES=20, WIN_CAP=25000;
+  const COLS=7, ROWS=7, MAX_CASCADES=20, WIN_CAP=1000;
   function randomIndex(max,rng){
     if(rng){return Math.min(max-1,Math.floor(Math.max(0,Math.min(.999999999999,rng()))*max));}
     if(!root.crypto||!root.crypto.getRandomValues) throw new Error("Secure randomness is unavailable.");
