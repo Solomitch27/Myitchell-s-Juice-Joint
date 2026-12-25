@@ -550,7 +550,12 @@ async function handle(request, env) {
     const type = PROJECT_FILE_TYPES[ext];
     if (!type) return response({ error: "Unsupported file type. Accepted: PNG, JPEG, WebP, GIF, SVG, PDF, ZIP, PSD, AI, Markdown, TXT, JSON, and CSV." },415);
     const declaredMime = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
-    if (![type[0],type[1],"application/octet-stream"].includes(declaredMime)) return response({ error: "File extension and declared content type do not match." },415);
+    const acceptedMimeTypes = new Set([type[0],type[1],"application/octet-stream"]);
+    if (ext === "zip") acceptedMimeTypes.add("application/x-zip-compressed");
+    if (ext === "ai") { acceptedMimeTypes.add("application/pdf"); acceptedMimeTypes.add("application/illustrator"); }
+    if (ext === "psd") acceptedMimeTypes.add("application/x-photoshop");
+    if (ext === "svg") { acceptedMimeTypes.add("application/xml"); acceptedMimeTypes.add("text/xml"); }
+    if (!acceptedMimeTypes.has(declaredMime)) return response({ error: "File extension and declared content type do not match." },415);
     const parsed = await readBinaryBody(request,25*1024*1024,"File");
     if (parsed.error) return response({ error: "Files are limited to 25 MB. " + parsed.error }, parsed.status || 400);
     const bytes = parsed.bytes;
