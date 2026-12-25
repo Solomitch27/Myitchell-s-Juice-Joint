@@ -85,7 +85,7 @@ jobs:
                 forgeMemory.unshift(entry);
                 return route.fulfill(api({ok:true,memory:entry},201));
               }
-              const memoryMatch = url.pathname.match(/^\\/api\\/memory\\/([0-9a-f-]{36})$/i);
+              const memoryMatch = url.pathname.match(/^\/api\/memory\/([0-9a-f-]{36})$/i);
               if (memoryMatch && method === 'PATCH') {
                 const entry = forgeMemory.find(item => item.id === memoryMatch[1]);
                 if (!entry) return route.fulfill(api({error:'Missing memory'},404));
