@@ -106,13 +106,13 @@ export async function resolvePublicHostname(hostname, fetcher = fetch) {
   return answers;
 }
 
-export async function runForgeBrowserResearch(env, args, agentId = "owner") {
+export async function runForgeBrowserResearch(env, args, agentId = "owner", adapters = {}) {
   if (!isForgeBrowserEnabled(env)) {
     throw new Error("Forge Browser is disabled. It requires the Browser Run binding, the owner enable flag, and independently verified network-egress protections.");
   }
   const target = validateForgeBrowserTarget(args?.url);
   const focus = typeof args?.focus === "string" ? args.focus.trim().slice(0, 300) : "";
-  await resolvePublicHostname(target.hostname);
+  await (adapters.resolvePublicHostname || resolvePublicHostname)(target.hostname);
 
   const startedAt = Date.now();
   const lockToken = crypto.randomUUID();
@@ -136,7 +136,9 @@ export async function runForgeBrowserResearch(env, args, agentId = "owner") {
     }
 
     const browserTask = async () => {
-      const module = await import("@cloudflare/puppeteer");
+      const module = adapters.loadPuppeteer
+        ? await adapters.loadPuppeteer()
+        : await import("@cloudflare/puppeteer");
       const puppeteer = module.default || module;
       const sessionLimits = await puppeteer.limits();
       const activeSessions = Array.isArray(sessionLimits?.activeSessions) ? sessionLimits.activeSessions : null;
