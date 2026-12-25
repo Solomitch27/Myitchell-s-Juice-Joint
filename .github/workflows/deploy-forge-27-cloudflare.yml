@@ -50,7 +50,8 @@ jobs:
             'binding = "CC_DB"',
             'database_name = "solomitch-command-center"',
             'binding = "CC_ASSETS"',
-            'bucket_name = "solomitch-command-center-assets"'
+            'bucket_name = "solomitch-command-center-assets"',
+            'binding = "FORGE_BROWSER"'
           ];
           for (const s of required) if (!c.includes(s)) throw new Error('Forge isolation check failed: missing ' + s);
           if (/mjj-lounge-api|mjj-lounge|nyx1000_v2/i.test(c)) throw new Error('Casino resource reference found in Forge deployment config; refusing deployment.');
@@ -161,6 +162,7 @@ jobs:
             echo "- Migrations: applied from `command-center/api/migrations`"
             echo "- Casino resources: not referenced or modified"
             echo "- TinyFish: not configured or used"
+            echo "- Forge Browser: binding present, execution disabled until egress verification"
             echo ""
             echo "Open the Cloudflare Workers dashboard to copy the Worker URL into the Forge 27 War Room connection panel."
           } >> "$GITHUB_STEP_SUMMARY"
