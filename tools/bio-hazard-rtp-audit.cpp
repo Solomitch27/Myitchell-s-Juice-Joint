@@ -16,6 +16,7 @@ struct RNG {
   double next(){a+=0x6D2B79F5u;uint32_t t=a;t=(t^(t>>15))*(1u|a);t=(t+(t^(t>>7))*(61u|t))^(t);return double(t^(t>>14))/4294967296.0;}
 };
 constexpr int N=30, MAX_CASCADES=12;
+constexpr double MAX_WIN=10000.0, TARGET_RTP=.965, RTP_TOLERANCE=.025;
 constexpr double SCATTER=.02300914692247, WILD=.012, MULT=.001, HIGH=.135, LOW=.057798170615506;
 const double weights[13]={LOW,HIGH,HIGH,HIGH,HIGH,HIGH,LOW,LOW,LOW,LOW,WILD,SCATTER,MULT};
 const int PAYMAP[10]={10,0,1,2,3,4,6,7,8,9};
@@ -63,21 +64,22 @@ Bonus freeSpins(RNG& r,double bet,int count,double cap,double scale){
 }
 struct Paid{double base=0,scatter=0,bonus=0;bool hit=false;int scatters=0,stickyMultiplier=0;};
 Paid paidSpin(RNG& r,double baseScale,double bonusScale){
-  Paid p;Tum t=tumble(r,1,baseScale,15000);p.base=t.payout;p.scatters=t.scatters;p.hit=t.hit;
-  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,15000-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.stickyMultiplier=b.stickyMultiplier;p.hit=true;}
+  Paid p;Tum t=tumble(r,1,baseScale,MAX_WIN);p.base=t.payout;p.scatters=t.scatters;p.hit=t.hit;
+  if(t.scatters>=4){p.scatter=(t.scatters==4?3:t.scatters==5?5:100);Bonus b=freeSpins(r,1,15,max(0.0,MAX_WIN-p.base-p.scatter),bonusScale);p.bonus=b.payout;p.stickyMultiplier=b.stickyMultiplier;p.hit=true;}
   return p;
 }
 void natural(uint64_t n,uint32_t seed,double baseScale,double bonusScale){
   RNG r(seed);long double base=0,scatter=0,bonus=0,sticky=0;uint64_t hits=0,features=0;double maxwin=0;
   for(uint64_t i=0;i<n;i++){Paid p=paidSpin(r,baseScale,bonusScale);base+=p.base;scatter+=p.scatter;bonus+=p.bonus;if(p.hit)hits++;if(p.scatters>=4){features++;sticky+=p.stickyMultiplier;}maxwin=max(maxwin,p.base+p.scatter+p.bonus);}
-  long double total=base+scatter+bonus;
-  cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<double(total/n)<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" avgSticky="<<(features?double(sticky/features):0)<<" max="<<maxwin<<"\n";
+  long double total=base+scatter+bonus;const double rtp=double(total/n);
+  cout<<setprecision(10)<<"NATURAL seed="<<seed<<" spins="<<n<<" baseRTP="<<double(base/n)<<" scatterRTP="<<double(scatter/n)<<" bonusRTP="<<double(bonus/n)<<" totalRTP="<<rtp<<" targetRTP="<<TARGET_RTP<<" hit="<<double(hits)/n<<" feature="<<double(features)/n<<" avgSticky="<<(features?double(sticky/features):0)<<" max="<<maxwin<<"\n";
+  if(rtp<TARGET_RTP-RTP_TOLERANCE||rtp>TARGET_RTP+RTP_TOLERANCE){cerr<<"Natural RTP outside 96.5% target audit band: "<<rtp<<"\n";exit(EXIT_FAILURE);}
 }
 void buys(uint64_t n,uint32_t seed,double buyScale,double costMultiplier){
   RNG r(seed);long double ret=0,sticky=0;uint64_t spins=0,retr=0,hits=0;double mx=0;
-  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,15000,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
+  for(uint64_t i=0;i<n;i++){Bonus b=freeSpins(r,1,15,MAX_WIN,buyScale);ret+=b.payout;spins+=b.spins;retr+=b.retriggers;hits+=b.hitSpins;sticky+=b.stickyMultiplier;mx=max(mx,b.payout);}
   const double rtp=double(ret/(n*costMultiplier));
   cout<<setprecision(10)<<"BUY seed="<<seed<<" cost="<<costMultiplier<<"x features="<<n<<" RTP="<<rtp<<" avgFeatureReturn="<<double(ret/n)<<" avgSpins="<<double(spins)/n<<" retriggers="<<double(retr)/n<<" hitSpins="<<double(hits)/n<<" avgSticky="<<double(sticky/n)<<" max="<<mx<<"\n";
-  if(rtp<0.90||rtp>1.05){cerr<<"Bonus-buy RTP outside 90%-105% audit tolerance: "<<rtp<<"\n";exit(EXIT_FAILURE);}
+  if(rtp<TARGET_RTP-RTP_TOLERANCE||rtp>TARGET_RTP+RTP_TOLERANCE){cerr<<"Bonus-buy RTP outside 96.5% target audit band: "<<rtp<<"\n";exit(EXIT_FAILURE);}
 }
-int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.9055;double bonus=argc>4?stod(argv[4]):23.725;double buy=argc>5?stod(argv[5]):33.30;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy,100);buys(b,20261224,buy,100);buys(b,20261225,buy*2.8,250);buys(b,20261226,buy*2.8,250);}
+int main(int argc,char**argv){uint64_t n=argc>1?stoull(argv[1]):10000000;uint64_t b=argc>2?stoull(argv[2]):200000;double base=argc>3?stod(argv[3]):5.97;double bonus=argc>4?stod(argv[4]):24.35;double buy=argc>5?stod(argv[5]):34.75;natural(n,20261220,base,bonus);natural(n,20261221,base,bonus);buys(b,20261223,buy,100);buys(b,20261224,buy,100);buys(b,20261225,buy*2.84,250);buys(b,20261226,buy*2.84,250);}
