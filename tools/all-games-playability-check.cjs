@@ -76,7 +76,7 @@ async function waitForBuild(){
    if(!cabinetArt.loaded||cabinetArt.hidden||!cabinetArt.src.includes(expectedCabinet))report.errors.push(id+": expected local cabinet artwork "+expectedCabinet+" did not render (got "+cabinetArt.src+")");
    if(id==="couch-lock"||id==="solos-stash"||id==="christmas-heist"){
     const spriteImages=await page.locator("#jj-multi-reels .jj-multi-symbol-art").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage));
-    const spriteLoads=await page.evaluate(async images=>Promise.all(images.map(async value=>{const match=value.match(/url\(["']?(.*?)["']?\)/);if(!match)return false;try{return (await fetch(new URL(match[1],location.href))).ok;}catch{return false;}})),spriteImages);
+    const spriteLoads=await page.evaluate(async images=>Promise.all(images.map(async value=>{const match=value.match(/url\(["']?(.*?)["']?\)/);if(!match)return false;try{return (await fetch(new URL(match[1],document.querySelector('link[href*="style.css"]')?.href||location.href))).ok;}catch{return false;}})),spriteImages);
     if(!spriteImages.length||spriteImages.some(src=>!src.includes(".webp"))||spriteLoads.some(ok=>!ok))report.errors.push(id+": local raster sprite atlas did not load for the live cabinet");
    }
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
