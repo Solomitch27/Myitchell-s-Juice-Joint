@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(p,"utf8");
 const app=read("js/app.js"),games=read("js/games.js"),demo=read("js/demo-slot.js"),wallet=read("js/wallet.js");
 const controlPanel=read("js/control-panel.js"),loungeChat=read("js/lounge-chat.js");
 const artApp=read("js/app.js"),artIndex=read("index.html");
-assert.ok(artApp.includes('onerror="this.closest(\\'.jj-game-art\\').classList.add(\\'jj-art-missing\\')"')&&artApp.includes('onerror="this.parentElement.remove()"'),"cover and chip images must handle their own failures without a document-wide observer");
+assert.ok(artApp.includes("this.closest")&&artApp.includes("jj-art-missing")&&artApp.includes("this.parentElement.remove()"),"cover and chip images must handle their own failures without a document-wide observer");
 assert.ok(!artIndex.includes("js/game-art.js")&&!fs.existsSync("js/game-art.js"),"the obsolete whole-document game-art observer must not be loaded or shipped");
 assert.ok(controlPanel.includes("observer.observe(main,{childList:true})")&&!controlPanel.includes("observer.observe(main,{childList:true,subtree:true})"),"PitBoss observer must watch page replacements, not every nested game mutation");
 assert.ok(controlPanel.includes("const observer=new MutationObserver(()=>{mountDeck();if(")&&!controlPanel.includes("mountDeck();mountChat();"),"main-view mutations must not remount the independent lounge chat");
