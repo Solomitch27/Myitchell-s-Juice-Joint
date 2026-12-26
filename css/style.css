@@ -3088,12 +3088,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 /* BIO HAZARD — restore the real 4×2 atlas and square 5-row reel cells */
 #jj-demo-reels .jj-demo-reel-strip{height:100%;gap:0}
 #jj-demo-reels .jj-demo-reel-strip.jj-column-spinning{height:200%;gap:0}
-#jj-demo-reels .jj-bio-sprite{
-  display:block;width:100%;height:100%;
-  background-image:url("../assets/symbols/bio-hazard-art-atlas.svg?v=atlas8");
-  background-size:400% 200%;background-position:var(--sprite-x) var(--sprite-y);
-  background-repeat:no-repeat;filter:drop-shadow(0 0 5px #8cff28);
-}
 #jj-demo-reels .jj-bio-letter{
   display:grid;place-items:center;width:100%;height:100%;
   font-family:Georgia,"Times New Roman",serif;font-weight:1000;
