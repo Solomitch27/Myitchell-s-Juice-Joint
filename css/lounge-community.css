@@ -6,3 +6,166 @@
 .jj-house-floor-meta{display:flex;align-items:center;gap:10px;margin-top:16px}.jj-house-floor-meta strong{color:#d9bc82;font:700 25px Georgia,serif}.jj-house-floor-meta span{color:#d3c7b2;font-size:9px;font-weight:800;letter-spacing:.12em}.jj-house-floor-meta i{padding:5px 8px;border:1px solid rgba(204,157,95,.28);border-radius:20px;color:#c6a66e;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.08em}
 .jj-house-floor-actions{display:grid;justify-items:center;gap:9px;min-width:175px}.jj-house-floor-actions small{max-width:180px;color:#9d968b;font-size:9px;line-height:1.5;text-align:center}
 @media(max-width:760px){.jj-house-floor-card{grid-template-columns:1fr;padding:20px}.jj-house-floor-actions{justify-items:stretch}.jj-house-floor-actions small{max-width:none;text-align:left}}
+
+/* Casino home — simulated house-floor activity, clearly separate from live customers. */
+.jj-home-floor-activity{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(240px,.78fr);
+ gap:14px 22px;
+ align-items:start;
+ margin:0 0 24px;
+ padding:20px;
+ border:1px solid rgba(177,151,98,.38);
+ border-radius:14px;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(53,105,70,.24),transparent 52%),
+  linear-gradient(125deg,rgba(15,37,26,.97),rgba(17,23,19,.97) 58%,rgba(30,25,20,.97));
+ box-shadow:inset 0 1px rgba(230,211,165,.08),0 12px 28px rgba(0,0,0,.22);
+}
+.jj-home-floor-heading{
+ grid-column:1/-1;
+ display:flex;
+ align-items:flex-end;
+ justify-content:space-between;
+ gap:16px;
+ padding-bottom:12px;
+ border-bottom:1px solid rgba(193,164,111,.2);
+}
+.jj-home-floor-heading h2{
+ margin:4px 0 5px;
+ color:#f1e4c9;
+ font:700 clamp(20px,1.8vw,25px)/1.15 Georgia,serif;
+ letter-spacing:.035em;
+}
+.jj-home-floor-heading p{
+ margin:0;
+ color:#bdc6b6;
+ font-size:12px;
+ line-height:1.5;
+}
+.jj-home-floor-disclosure{
+ flex:0 0 auto;
+ padding:7px 10px;
+ border:1px solid rgba(204,171,107,.38);
+ border-radius:20px;
+ background:rgba(7,15,10,.42);
+ color:#ddc28b;
+ font-size:8px;
+ font-weight:900;
+ letter-spacing:.09em;
+ text-align:center;
+}
+.jj-home-floor-roster{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ min-width:0;
+}
+.jj-home-floor-player{
+ display:grid;
+ grid-template-columns:30px minmax(0,1fr);
+ align-items:center;
+ gap:8px;
+ min-width:0;
+ min-height:54px;
+ padding:7px 9px;
+ border:1px solid rgba(174,157,112,.19);
+ border-radius:9px;
+ background:linear-gradient(115deg,rgba(32,53,38,.72),rgba(15,22,18,.88));
+}
+.jj-home-floor-avatar{
+ display:grid;
+ place-items:center;
+ width:28px;
+ height:28px;
+ border:1px solid rgba(215,190,132,.55);
+ border-radius:50%;
+ background:radial-gradient(circle at 35% 25%,#49674b,#17271d 72%);
+ color:#ead7a8;
+ font:700 13px Georgia,serif;
+}
+.jj-home-floor-player-info{display:grid;gap:3px;min-width:0}
+.jj-home-floor-player-info b{
+ overflow:hidden;
+ color:#f1e7d1;
+ font-size:10px;
+ line-height:1.2;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.jj-home-floor-player-info small{
+ overflow:hidden;
+ color:#b4bda9;
+ font-size:8px;
+ line-height:1.25;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+.jj-home-floor-player-game{display:block;grid-column:2;overflow:hidden;color:#d3b97f;font-size:8px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.jj-home-floor-events-wrap{
+ min-width:0;
+ padding:12px;
+ border:1px solid rgba(190,158,101,.22);
+ border-radius:10px;
+ background:rgba(7,13,9,.34);
+}
+.jj-home-floor-events-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:8px;
+ color:#e6d5ad;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:.11em;
+}
+.jj-home-floor-events-heading small{
+ color:#9eb38f;
+ font-size:7px;
+ letter-spacing:.08em;
+}
+.jj-home-floor-events{display:grid;gap:7px}
+.jj-home-floor-event{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:4px 8px;
+ margin:0;
+ padding:8px 9px;
+ border-left:2px solid rgba(173,165,106,.65);
+ border-radius:0 7px 7px 0;
+ background:rgba(31,47,34,.52);
+ color:#c8c9b9;
+ font-size:9px;
+ line-height:1.45;
+}
+.jj-home-floor-event-name{color:#e8d4a7;font-weight:850}
+.jj-home-floor-event-time{
+ grid-column:2;
+ grid-row:1;
+ color:#99a38e;
+ font-size:8px;
+ white-space:nowrap;
+}
+.jj-home-floor-note{
+ grid-column:1/-1;
+ margin:0;
+ color:#96a18f;
+ font-size:8px;
+ line-height:1.45;
+}
+@media(max-width:1050px){
+ .jj-home-floor-activity{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}
+ .jj-home-floor-roster{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .jj-home-floor-activity{margin-bottom:18px;padding:13px;border-radius:11px}
+ .jj-home-floor-heading{align-items:flex-start;flex-direction:column;gap:9px}
+ .jj-home-floor-disclosure{align-self:flex-start}
+ .jj-home-floor-roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .jj-home-floor-player{grid-template-columns:26px minmax(0,1fr);gap:6px;min-height:49px;padding:6px}
+ .jj-home-floor-avatar{width:25px;height:25px}
+ .jj-home-floor-player-info b{font-size:9px}
+ .jj-home-floor-player-info small{font-size:7px}
+ .jj-home-floor-events-wrap{padding:10px}
+}
