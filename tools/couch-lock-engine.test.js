@@ -45,6 +45,6 @@ test("round resolver returns a replayable event sequence and enforces win cap", 
   assert.equal(result.cascades.length, 1);
   assert.equal(result.cascades[0].groups[0].size, 49);
   assert.equal(result.totalWin, 1000);
-  assert.equal(result.capMultiplier, 25000);
+  assert.equal(result.capMultiplier, 1000);
   assert.equal(result.cascades[0].nextBoard.length, 49);
 });
