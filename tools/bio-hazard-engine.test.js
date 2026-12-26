@@ -38,7 +38,7 @@ test("each new free-spin feature starts with a fresh sticky multiplier", () => {
 });
 
 test("seeded free-spin rounds expose their sticky multiplier accounting", () => {
-  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 15000, 1);
+  const result = Engine.playFreeSpins(Engine.mulberry32(20261221), 1, 15, 10000, 1);
   assert.equal(result.spinsPlayed >= 15, true);
   assert.equal(Number.isFinite(result.payout), true);
   assert.equal(Number.isFinite(result.stickyMultiplier), true);
