@@ -13,9 +13,9 @@ test("all multi-slot cabinets use local WebP cabinet and symbol artwork", () => 
   assert.ok(config.includes('cabinet:"assets/optimized/neon-couch-lock-lounge.webp"'));
   assert.ok(config.includes('cabinet:"assets/optimized/solo-stash-cabinet.webp"'));
   assert.ok(config.includes('cabinet:"assets/optimized/neon-christmas-heist-slot-machine-1-.webp"'));
-  assert.ok(config.includes('art:"assets/symbols/couch-lock-real-art.webp"'));
-  assert.ok(config.includes('art:"assets/optimized/solo-stash-symbol-atlas.webp"'));
-  assert.ok(config.includes('art:"assets/optimized/christmas-heist-symbol-atlas.webp"'));
+  assert.ok(config.includes('art:"../assets/symbols/couch-lock-real-art.webp"'));
+  assert.ok(config.includes('art:"../assets/optimized/solo-stash-symbol-atlas.webp"'));
+  assert.ok(config.includes('art:"../assets/optimized/christmas-heist-symbol-atlas.webp"'));
   assert.doesNotMatch(config, /https?:\/\//, "multi-slot runtime config must not depend on remote image URLs");
   for (const asset of [
     "assets/optimized/neon-couch-lock-lounge.webp",
