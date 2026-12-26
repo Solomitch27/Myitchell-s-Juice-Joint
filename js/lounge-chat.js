@@ -42,7 +42,7 @@
   return n;
  }
  async function refreshPresence(){
-  if(presenceBusy||!window.JJ_API?.configured)return;
+  if(document.hidden||presenceBusy||!window.JJ_API?.configured)return;
   presenceBusy=true;
   try{
    await window.JJ_API.presence();
@@ -54,7 +54,7 @@
   finally{presenceBusy=false;}
  }
  async function refresh(){
-  if(busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
+  if(document.hidden||busy||!window.JJ_API?.configured||!$("#jj-live-chat"))return;
   busy=true;
   try{
    const data=await window.JJ_API.chat();
@@ -72,7 +72,7 @@
   if(!window.JJ_API?.configured){status.textContent="LOCAL PREVIEW · shared messaging activates when the protected server is configured.";return;}
   const feed=$("#jj-live-chat");
   if(feed){const note=document.createElement("p");note.className="jj-chat-welcome";note.textContent="Connecting to the shared lounge floor…";feed.replaceChildren(note);}
-  refresh();refreshPresence();window.setInterval(refresh,6000);window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence();},30000);
+  refresh();refreshPresence();window.setInterval(()=>{if(!document.hidden)refresh();},6000);window.setInterval(()=>{if(!document.hidden)refreshPresence();},30000);
   window.addEventListener("jj:chatRefresh",refresh);
   document.addEventListener("jj:roleChange",()=>{lastSignature="";refresh();refreshPresence();});
   window.addEventListener("focus",refreshPresence);
