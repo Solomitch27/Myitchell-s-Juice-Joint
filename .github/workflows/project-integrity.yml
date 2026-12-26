@@ -39,6 +39,8 @@ jobs:
         run: node tools/site-smoke-test.js
       - name: Verify raster lobby art registry and responsive sources
         run: node --test tools/lobby-art-registry.test.cjs
+      - name: Verify local cabinet and symbol artwork
+        run: node --test tools/cabinet-art-registry.test.cjs
       - name: Validate all SVG artwork
         run: |
           python3 - <<'PY'
