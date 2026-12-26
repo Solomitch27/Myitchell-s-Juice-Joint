@@ -1,5 +1,5 @@
 /* MIDNIGHT LOUNGE — ILLUSTRATED SLOT DEMOS
-   Original vector symbol art; virtual-credit prototypes only.
+   Local raster symbol atlases; virtual-credit prototypes only.
 */
 (() => {
   "use strict";
