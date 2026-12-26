@@ -37,6 +37,8 @@ jobs:
         run: node tools/couch-lock-rtp-audit.js 1000000
       - name: Run site regression smoke tests
         run: node tools/site-smoke-test.js
+      - name: Verify raster lobby art registry and responsive sources
+        run: node --test tools/lobby-art-registry.test.cjs
       - name: Validate all SVG artwork
         run: |
           python3 - <<'PY'
