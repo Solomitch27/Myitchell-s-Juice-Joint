@@ -334,7 +334,7 @@
             finishRound();return;
           }
           const event=outcome.cascades[step];
-          shownTotal=Math.min(shownTotal+event.win,wager*25000);
+          shownTotal=Math.min(shownTotal+event.win,wager*1000);
           draw(event.board,event.hits);
           playSound("cascade");
           say("TUMBLE "+event.index+" • "+event.groups.length+" CLUSTER"+(event.groups.length===1?"":"S")+" • "+money(shownTotal));
