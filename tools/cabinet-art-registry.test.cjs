@@ -32,6 +32,7 @@ test("raster sprite URL resolves from the Pages project root", () => {
   assert.ok(multi.includes("--sprite-image:url('+active.art+')"));
   assert.ok(css.includes("background-image:var(--sprite-image"));
   assert.ok(css.includes("bio-hazard-art-atlas.webp"));
+  assert.ok(!css.includes("bio-hazard-art-atlas.svg"), "obsolete SVG atlas override must not shadow the local WebP atlas");
   assert.ok(!css.includes("Neon%20Mad%20Scientist%20in%20the%20Lab.png"));
 });
 test("local cabinet CSS and runtime cache versions are active", () => {
