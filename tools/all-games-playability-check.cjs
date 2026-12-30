@@ -23,7 +23,7 @@ async function waitForBuild(){
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
  for(const id of liveGames){
   const startErrors=errors.length,startPageErrors=pageErrors.length;
-  await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
+  await page.locator('#jj-featured-games button[data-launch="'+id+'"], #jj-casino-lobby button[data-launch="'+id+'"]').click();
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
@@ -139,8 +139,9 @@ async function waitForBuild(){
   if(errors.length>startErrors)report.errors.push(id+": browser errors: "+errors.slice(startErrors).join(" | "));
   await page.screenshot({path:"artifacts/game-audit-after-"+id+".png",fullPage:false});
  }
- const snowball=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"]').getAttribute("data-game");
- const snowStatus=await page.locator('#jj-casino-lobby [data-game="snowball-blitz"] .jj-game-status').textContent();
+ const snowballCard=page.locator('#jj-featured-games [data-game="snowball-blitz"], #jj-casino-lobby [data-game="snowball-blitz"]').first();
+ const snowball=await snowballCard.getAttribute("data-game");
+ const snowStatus=await snowballCard.locator(".jj-game-status").textContent();
  if(!/COMING SOON/i.test(snowStatus||""))report.errors.push("Snowball Blitz status is not clearly marked Coming Soon");
  report.snowball={cardFound:!!snowball,status:snowStatus};
  report.browserErrors=errors;
