@@ -77,7 +77,8 @@ assert.ok(css.includes('#jj-multi-cabinet .jj-multi-window:not([data-game="couch
 assert.ok(/css\/style\.css\?v=[^"]+/.test(index),"responsive lounge styles must bypass stale caches");
 assert.ok(index.includes("js/multi-slot-demo.js?"),"Couch Lock input and sound script must bypass stale caches");
 assert.ok(read("js/games.js").includes('id: "midnight-blackjack"')&&read("js/games.js").includes("featured: true"),"Midnight Blackjack must remain in the six-game lobby registry");
-assert.ok(read("js/app.js").includes("slice(0,3)")&&read("js/app.js").includes('"midnight-blackjack"'),"featured floor must rotate three picks while the full lobby retains all six games");
+assert.ok(read("js/app.js").includes("slice(0,3)")&&read("js/app.js").includes('"midnight-blackjack"')&&read("js/app.js").includes("const moreGames=sorted.filter(g=>!featuredIds.has(g.id))")&&read("js/app.js").includes("MORE GAMES ON THE FLOOR"),"featured floor and lower collection must present every game exactly once without repeating featured cabinets");
+assert.ok(read("css/lounge-visual-corrections.css").includes("background-position:center 24%!important")&&read("css/lounge-visual-corrections.css").includes("height:clamp(235px,16vw,270px)!important"),"desktop welcome artwork crop must retain its lettering at responsive widths");
 assert.ok(read("js/app.js").includes("VIP CLUB · LOCAL DEMO"),"homepage VIP shortcut must not imply browser-only wager progress is verified account status");
 assert.ok(read("js/app.js").includes("LOCAL DEMO PROGRESS · NOT ACCOUNT VIP")&&read("js/app.js").includes("jj-vip-verified-bets")&&read("js/app.js").includes("SETTLEMENT NOT CONNECTED"),"VIP must separate local demo progression from verified account rewards");
 assert.ok(read("js/app.js").includes("data-refresh-hit-feed")&&read("js/app.js").includes("refreshServerHits().finally"),"Recent Hits must expose a working server-feed refresh control");
