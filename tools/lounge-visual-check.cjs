@@ -99,7 +99,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
-  const expectedFeaturedColumns = viewport.width <= 1050 ? 2 : 3;
+  const expectedFeaturedColumns = viewport.width <= 1100 ? 2 : 3;
   const desktopGap = viewport.width >= 1500 ? 18 : 16;
   const expectedLobbyColumns = viewport.width <= 1050 ? 2 : Math.max(2, Math.floor((before.featuredGridRect.width + desktopGap) / (190 + desktopGap)));
   if (before.cardColumns !== expectedFeaturedColumns) report.errors.push(name + ": featured grid should use "+expectedFeaturedColumns+" columns, found "+before.cardColumns+".");
