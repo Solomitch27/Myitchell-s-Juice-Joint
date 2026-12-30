@@ -3,6 +3,8 @@ name: Midnight Lounge responsive visual QA
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,10 +31,23 @@ jobs:
         run: npm install --no-save playwright
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
-      - name: Check deployed mobile and desktop lounge
+      - name: Serve the checked-out source for browser QA
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/jj-http.log 2>&1 &
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/jj-http.log
+          exit 1
+      - name: Check checked-out mobile and desktop lounge
         run: node tools/lounge-visual-check.cjs
         env:
-          SITE_URL: https://solomitch27.github.io/Myitchell-s-Juice-Joint/
+          SITE_URL: http://127.0.0.1:4173/
+      - name: Check every playable game cabinet, local artwork and spin flow
+        run: node tools/all-games-playability-check.cjs
+        env:
+          SITE_URL: http://127.0.0.1:4173/
       - name: Upload screenshots and report
         if: always()
         uses: actions/upload-artifact@v4

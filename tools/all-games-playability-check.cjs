@@ -16,13 +16,13 @@ async function waitForBuild(){
  await waitForBuild();
  const browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
- const errors=[];page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")errors.push("console: "+m.text());});
+ const errors=[],pageErrors=[];page.on("pageerror",e=>{pageErrors.push(e.message);errors.push("pageerror: "+e.message);});page.on("console",m=>{if(m.type()==="error"&&!m.text().includes("Failed to load resource"))errors.push("console: "+m.text());});page.on("response",r=>{if(r.status()>=400)errors.push("http "+r.status()+": "+r.url());});page.on("requestfailed",r=>errors.push("request failed: "+r.url()+" "+(r.failure()?.errorText||"")));
  await page.goto(site,{waitUntil:"domcontentloaded",timeout:60000});
  await page.waitForFunction(()=>window.JJ_WALLET&&window.JJ_GAMES&&window.JJ_MULTI_DEMOS&&window.JJ_DEMO_SLOT&&window.JJ_BLACKJACK,undefined,{timeout:30000});
  await page.evaluate(()=>{localStorage.setItem("jj_demo_balance","10000");location.reload();});
  await page.waitForFunction(()=>window.JJ_WALLET?.getBalance()===10000,undefined,{timeout:15000});
  for(const id of liveGames){
-  const startErrors=errors.length;
+  const startErrors=errors.length,startPageErrors=pageErrors.length;
   await page.locator('#jj-casino-lobby button[data-launch="'+id+'"]').click();
   if(id==="midnight-blackjack"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-blackjack");return r&&!r.hidden;},undefined,{timeout:10000});
@@ -48,6 +48,8 @@ async function waitForBuild(){
   }else if(id==="bio-hazard-1000"){
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-demo-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    await page.waitForFunction(()=>document.querySelectorAll("#jj-demo-reels .jj-reel-cell").length===30,undefined,{timeout:10000});
+   const bioAtlas=await page.locator("#jj-demo-reels .jj-bio-sprite").first().evaluate(el=>getComputedStyle(el).backgroundImage);
+   if(!bioAtlas.includes("bio-hazard-art-atlas.webp"))report.errors.push(id+": Bio Hazard must render its local WebP sprite atlas");
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    await page.locator("#jj-demo-spin").click();
    await page.waitForFunction(()=>Number(document.querySelector("#jj-demo-spins")?.textContent||0)>=1&&!document.querySelector("#jj-demo-spin")?.disabled,undefined,{timeout:15000});
@@ -67,7 +69,16 @@ async function waitForBuild(){
   }else{
    await page.waitForFunction(()=>{const r=document.querySelector("#jj-multi-cabinet");return r&&!r.hidden;},undefined,{timeout:10000});
    const expected=id==="couch-lock"?49:id==="solos-stash"?20:15;
+   const expectedCabinet={"couch-lock":"neon-couch-lock-lounge.webp","solos-stash":"solo-stash-cabinet.webp","christmas-heist":"neon-christmas-heist-slot-machine-1-.webp"}[id];
    await page.waitForFunction(n=>document.querySelectorAll("#jj-multi-reels .jj-multi-cell").length===n,expected,{timeout:10000});
+   await page.waitForFunction(()=>{const img=document.querySelector("#jj-multi-cabinet .jj-couch-cabinet-art");return img&&!img.hidden&&img.complete&&img.naturalWidth>0;},undefined,{timeout:10000});
+   const cabinetArt=await page.locator("#jj-multi-cabinet .jj-couch-cabinet-art").first().evaluate(img=>({src:img.currentSrc,loaded:img.complete&&img.naturalWidth>0,hidden:img.hidden}));
+   if(!cabinetArt.loaded||cabinetArt.hidden||!cabinetArt.src.includes(expectedCabinet))report.errors.push(id+": expected local cabinet artwork "+expectedCabinet+" did not render (got "+cabinetArt.src+")");
+   if(id==="couch-lock"||id==="solos-stash"||id==="christmas-heist"){
+    const spriteImages=await page.locator("#jj-multi-reels .jj-multi-symbol-art").evaluateAll(nodes=>nodes.map(el=>getComputedStyle(el).backgroundImage));
+    const spriteLoads=await page.evaluate(async images=>Promise.all(images.map(async value=>{const match=value.match(/url\(["']?(.*?)["']?\)/);if(!match)return false;try{return (await fetch(new URL(match[1],document.querySelector('link[href*="style.css"]')?.href||location.href))).ok;}catch{return false;}})),spriteImages);
+    if(!spriteImages.length||spriteImages.some(src=>!src.includes(".webp"))||spriteLoads.some(ok=>!ok))report.errors.push(id+": local raster sprite atlas did not load for the live cabinet");
+   }
    const beforeWagered=await page.evaluate(()=>window.JJ_WALLET.getTotalWagered());
    if(id==="christmas-heist")await page.evaluate(()=>{window.__jjQARandom=Math.random;Math.random=()=>0.13;});
    await page.locator("#jj-multi-spin").click();
@@ -98,7 +109,7 @@ async function waitForBuild(){
     }
     if(!wildObserved)report.errors.push(id+": expanding wild did not activate in 13 sample spins");
     await page.locator("#jj-multi-max").click();
-    if(errors.length>startErrors)report.errors.push(id+": MAX BET control threw a browser error");
+    if(pageErrors.length>startPageErrors)report.errors.push(id+": MAX BET flow caused a JavaScript page error: "+pageErrors.slice(startPageErrors).join(" | "));
    }else{
     await page.locator("#jj-multi-paytable").click();
    }
