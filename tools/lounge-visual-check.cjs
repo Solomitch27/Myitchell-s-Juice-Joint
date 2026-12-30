@@ -74,6 +74,8 @@ async function inspect(browser, name, viewport, mobile) {
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
       chatComposer:{tag:$("#jj-chat-compose textarea")?.tagName,rows:$("#jj-chat-compose textarea")?.rows},
+      searchFields:{header:document.querySelectorAll("#jj-header input[type=search]").length,main:document.querySelectorAll("#jj-main input[type=search]").length},
+      desktopNavLinks:document.querySelectorAll("#jj-top-nav .jj-top-link").length,
       floorSimulation:{label:$("#jj-chat-tabs [data-chat-tab=ai]")?.textContent||$(".jj-chat-tabs [data-chat-tab=ai]")?.textContent,count:$("#jj-floor-roster-count")?.textContent||$(".jj-floor-roster-count")?.textContent,players:document.querySelectorAll("#jj-floor-roster .jj-floor-player").length},
       navEmblems:[...document.querySelectorAll("#jj-mobile-nav .jj-mobile-emblem")].map(el=>({width:+el.getBoundingClientRect().width.toFixed(1),height:+el.getBoundingClientRect().height.toFixed(1),background:getComputedStyle(el).backgroundImage})),
       balance:$("#jj-wallet-balance")?.textContent?.trim(),
@@ -97,9 +99,13 @@ async function inspect(browser, name, viewport, mobile) {
   if (brokenImages.length) report.errors.push(name + ": "+brokenImages.length+" featured game artwork image(s) failed to load.");
   if (before.gameImages.some(i=>i.objectFit!=="contain")) report.errors.push(name + ": game artwork should remain fully visible inside its card.");
   if (before.gameImages.some(i=>!i.src || new URL(i.src,site).origin!==new URL(site).origin)) report.errors.push(name + ": featured artwork should load from the project instead of an external image host.");
-  const expectedColumns = viewport.width <= 1050 ? 2 : 3;
-  if (before.cardColumns !== expectedColumns) report.errors.push(name + ": featured grid should use "+expectedColumns+" columns, found "+before.cardColumns+".");
-  if (before.lobbyColumns !== expectedColumns) report.errors.push(name + ": full casino lobby should use "+expectedColumns+" columns, found "+before.lobbyColumns+".");
+  const expectedFeaturedColumns = viewport.width <= 1050 ? 2 : 3;
+  const desktopGap = viewport.width >= 1500 ? 18 : 16;
+  const expectedLobbyColumns = viewport.width <= 1050 ? 2 : Math.max(2, Math.floor((before.featuredGridRect.width + desktopGap) / (190 + desktopGap)));
+  if (before.cardColumns !== expectedFeaturedColumns) report.errors.push(name + ": featured grid should use "+expectedFeaturedColumns+" columns, found "+before.cardColumns+".");
+  if (before.lobbyColumns !== expectedLobbyColumns) report.errors.push(name + ": responsive casino collection should use "+expectedLobbyColumns+" columns at this width, found "+before.lobbyColumns+".");
+  if (viewport.width > 1050 && (before.searchFields.header !== 0 || before.searchFields.main !== 1 || before.desktopNavLinks !== 2)) report.errors.push(name + ": desktop masthead should have two top-level links and one lobby search.");
+  if (viewport.width > 1050 && Math.abs(before.chat.rect.width - 270) > 2) report.errors.push(name + ": desktop chat rail should be 270px wide, found "+before.chat.rect.width+"px.");
   if ((phone && viewport.width >= 371 || tabletLandscape) && before.featuredCards.length === 3) {
     const third=before.featuredCards[2],center=before.featuredGridRect.x+before.featuredGridRect.width/2;
     if (third.gridColumn !== "1 / -1" || Math.abs(third.x+third.width/2-center)>2) report.errors.push(name + ": the third featured pick should be centered beneath the two-column row.");
