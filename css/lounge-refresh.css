@@ -19,7 +19,7 @@ button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--jj-amber)!important;outline-offset:3px}
 #jj-app{
  width:100%;max-width:1920px;min-height:100vh;margin:0 auto;
- display:grid!important;grid-template-columns:226px minmax(0,1fr) 300px!important;
+ display:grid!important;grid-template-columns:200px minmax(0,1fr) 270px!important;
  grid-template-rows:72px minmax(0,1fr) auto!important;align-items:stretch;
  background:linear-gradient(90deg,rgba(10,9,12,.97),rgba(11,10,13,.82) 18%,rgba(11,10,13,.79) 82%,rgba(10,9,12,.97));
 }
@@ -30,7 +30,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  background:rgba(13,11,14,.97)!important;border-bottom:1px solid var(--jj-line-hot)!important;
  box-shadow:0 8px 26px rgba(0,0,0,.3);backdrop-filter:blur(18px);
 }
-#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 226px;max-width:226px;min-width:0}
+#jj-header .jj-brand{display:flex;align-items:center;flex:0 0 200px;max-width:200px;min-width:0}
 #jj-header .jj-brand img{display:block;width:100%;max-width:226px;height:54px;object-fit:contain}
 #jj-header .jj-header-search{
  display:flex;align-items:center;gap:9px;flex:1 1 250px;max-width:440px;min-width:140px;height:41px;
@@ -239,8 +239,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* Wide desktop: the six original games are the visual anchor. */
 @media(min-width:1440px){
- #jj-app{grid-template-columns:238px minmax(0,1fr) 310px!important}
- #jj-header .jj-brand{flex-basis:238px;max-width:238px}
+ #jj-app{grid-template-columns:200px minmax(0,1fr) 270px!important}
+ #jj-header .jj-brand{flex-basis:200px;max-width:200px}
  #jj-header .jj-brand img{max-width:238px}
  #jj-featured-games{gap:13px!important}
  #jj-featured-games .jj-game-info{padding:12px 13px!important}
@@ -248,7 +248,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
  #jj-featured-games .jj-game-description{font-size:10px!important}
 }
 @media(max-width:1439px) and (min-width:1024px){
- #jj-app{grid-template-columns:196px minmax(0,1fr) 270px!important}
+ #jj-app{grid-template-columns:200px minmax(0,1fr) 270px!important}
  #jj-header{padding-inline:14px!important;gap:10px!important}
  #jj-header .jj-brand{flex-basis:190px;max-width:190px}
  #jj-header .jj-brand img{max-width:190px}

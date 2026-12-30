@@ -10,7 +10,7 @@
 
 /* PROMPT 024 — complete casino floor grid */
 #jj-casino-lobby.jj-game-grid{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;gap:14px!important;
  margin:0!important;padding:0!important
 }
 #jj-casino-lobby .jj-game-card{
