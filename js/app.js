@@ -93,7 +93,14 @@ function renderCasino(){
   const active=b.dataset.featuredMode===featuredMode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
  });
 }
-function renderTopNav(){const nav=$("#jj-top-nav");if(!nav)return;const items=[["casino","⌂","LOBBY"],["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"],["cage","⚄","THE CAGE"],["vip","♛","VIP CLUB"],["lounge","●","CHAT"],["bonus-hunt","✧","PROMOTIONS"]];nav.innerHTML=items.map(([target,mark,label],i)=>`<button type="button" data-section="${target}" class="jj-top-link ${(i===0&&current==="casino")||(i>1&&target===current)?"active":""}" aria-current="${(i===0&&current==="casino")||(i>1&&target===current)?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`).join("");}
+function renderTopNav(){
+ const nav=$("#jj-top-nav");if(!nav)return;
+ const items=[["casino","♠","CASINO"],["sports","♜","SPORTSBOOK"]];
+ nav.innerHTML=items.map(([target,mark,label])=>{
+  const active=target===current;
+  return `<button type="button" data-section="${target}" class="jj-top-link ${active?"active":""}" aria-current="${active?"page":"false"}"><span aria-hidden="true">${mark}</span><small>${label}</small></button>`;
+ }).join("");
+}
 function renderNav(){
  const nav=$("[data-jj-navigation]");
  if(nav){
@@ -342,9 +349,9 @@ function bind(){
   const reload=e.target.closest("[data-daily-reload]");if(reload&&!reload.disabled){const result=wallet?.claimDailyReload?.();if(result){cagePage();}else{const status=$("#jj-cage-status");if(status)status.textContent="Reloads are only claimable at a $0.00 Play Balance, up to four times per day."; }return;}
   const featuredTab=e.target.closest("[data-featured-mode]");if(featuredTab){featuredMode=featuredTab.dataset.featuredMode;renderCasino();applyFilters();return;}   const launch=e.target.closest("[data-launch]");if(launch&&!launch.disabled){const id=launch.dataset.launch;store("jj_recent_games",[id,...read("jj_recent_games").filter(x=>x!==id)].slice(0,10));document.dispatchEvent(new CustomEvent("jj:launchGame",{detail:{gameId:id}}));}
  });
- document.addEventListener("input",e=>{if(e.target.id==="jj-game-search"||e.target.id==="jj-global-search")applyFilters();});
+ document.addEventListener("input",e=>{if(e.target.id==="jj-game-search")applyFilters();});
  document.addEventListener("submit",async e=>{if(e.target.id!=="jj-chat-compose")return;e.preventDefault();const input=e.target.querySelector("textarea, input"),feed=$("#jj-live-chat"),value=input?.value.trim();if(!value||!feed)return;if(!window.JJ_API?.configured){const item=document.createElement("p"),badge=document.createElement("b");badge.className="jj-chat-user";const name=profileData()?.username||"YOU";badge.textContent=name+" · LOCAL";item.appendChild(badge);const role=window.JJ_CONTROL?.getBadge?.();if(role){const tag=document.createElement("span");tag.className="jj-role-badge "+role.cls;tag.textContent="["+role.text+"]";item.appendChild(tag);}item.appendChild(document.createTextNode(" "+value));feed.appendChild(item);feed.scrollTop=feed.scrollHeight;input.value="";const status=$("#jj-chat-status");if(status)status.textContent="Local preview only — connect the authenticated lounge server for shared chat.";return;}const send=e.target.querySelector("button");if(send)send.disabled=true;const status=$("#jj-chat-status");try{await window.JJ_API.sendChat(value);input.value="";if(status)status.textContent="Message sent to the lounge.";window.dispatchEvent(new CustomEvent("jj:chatRefresh"));}catch(err){if(status)status.textContent="Message not sent: "+(err.message||"connection error");}finally{if(send)send.disabled=false;}});
- document.addEventListener("click",e=>{if(e.target.id==="jj-drawer-backdrop"||e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));if(drawer.hasAttribute("data-open-floor-activity"))document.querySelector("[data-chat-tab=ai]")?.click();return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));if($("#jj-global-search"))$("#jj-global-search").value="";if($("#jj-game-search"))$("#jj-game-search").value="";applyFilters();return;}});
+ document.addEventListener("click",e=>{if(e.target.id==="jj-drawer-backdrop"||e.target.id==="jj-app"){setDrawer("sidebar",false);setDrawer("chat",false);return;}const drawer=e.target.closest("[data-drawer]");if(drawer){const name=drawer.dataset.drawer;setDrawer(name,!$(name==="sidebar"?"#jj-sidebar":"#jj-chat-panel").classList.contains("jj-drawer-open"));if(drawer.hasAttribute("data-open-floor-activity"))document.querySelector("[data-chat-tab=ai]")?.click();return;}const tab=e.target.closest("[data-chat-tab]");if(tab){document.querySelectorAll("[data-chat-tab]").forEach(x=>x.classList.toggle("active",x===tab));$("#jj-live-chat").hidden=tab.dataset.chatTab!=="live";$("#jj-ai-chat").hidden=tab.dataset.chatTab!=="ai";return;}const all=e.target.closest("[data-view-all]");if(all){document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter==="All"));if($("#jj-game-search"))$("#jj-game-search").value="";applyFilters();return;}});
  document.addEventListener("jj:communityRefresh",()=>{if(current==="lounge")window.JJ_COMMUNITY?.refresh?.();});
  document.addEventListener("jj:walletUpdate",()=>{updateWallet();if(current==="pitboss")activityPage();else if(current==="recent-hits")recentHitsPage();else if(current==="casino"){refreshDashboardPanels();refreshServerHits();}else if(current==="cage")cagePage();});
  document.addEventListener("jj:replayUpdate",()=>{if(current==="pitboss")activityPage();});
@@ -354,7 +361,7 @@ document.addEventListener("jj:bonusHuntUpdate",()=>{if(current==="casino"){const
  profileButton();
 }
 function applyFilters(){
- const query=(($("#jj-global-search")?.value||$("#jj-game-search")?.value)||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
+ const query=($("#jj-game-search")?.value||"").toLowerCase(),filter=$("[data-filter].active")?.dataset.filter||"All";
  const cards=[...document.querySelectorAll("#jj-featured-games .jj-game-card, #jj-casino-lobby .jj-game-card")];
  cards.forEach(c=>{
   const g=games.find(x=>x.id===c.dataset.game);if(!g)return;
