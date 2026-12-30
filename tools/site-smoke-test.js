@@ -260,5 +260,5 @@ assert.ok(block1Css.includes("grid-template-columns:repeat(2,minmax(0,1fr))!impo
 assert.ok(block1Css.includes("font-size:11px!important")&&block1Css.includes("color:#c5b9b2!important"),"game descriptions must use readable contrast and type sizing");
 const layoutLock=read("css/stake-inspired-lobby-lock.css");
 assert.ok(layoutLock.includes("#jj-featured-games{")&&layoutLock.includes("repeat(3,minmax(0,1fr))"),"featured floor must remain a deliberate three-card desktop row");
-assert.ok(layoutLock.includes("#jj-casino-lobby{")&&layoutLock.includes("repeat(auto-fit,minmax(190px,1fr))"),"full six-game collection must expand to fit desktop casino-floor width");
+assert.ok(read("css/game-art-fallbacks.css").includes("#jj-casino-lobby.jj-game-grid")&&read("css/game-art-fallbacks.css").includes("repeat(auto-fit,minmax(190px,1fr))"),"full six-game collection must expand to fit desktop casino-floor width");
 assert.ok(layoutLock.includes("@media(max-width:900px)")&&layoutLock.includes("repeat(2,minmax(0,1fr))"),"featured and full game collections must use two columns on mobile/tablet");
