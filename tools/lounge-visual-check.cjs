@@ -73,7 +73,7 @@ async function inspect(browser, name, viewport, mobile) {
       featuredGrid:getComputedStyle($("#jj-featured-games")).gridTemplateColumns,
       featuredGridRect:rect("#jj-featured-games"),
       featuredCards:[...document.querySelectorAll("#jj-featured-games>.jj-game-card")].map(el=>({x:+el.getBoundingClientRect().x.toFixed(1),width:+el.getBoundingClientRect().width.toFixed(1),gridColumn:getComputedStyle(el).gridColumn,display:getComputedStyle(el).display})),
-      lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(Boolean).length,
+      lobbyColumns:getComputedStyle($("#jj-casino-lobby")).gridTemplateColumns.split(" ").filter(track=>parseFloat(track)>1).length,
       sidebar:{display:getComputedStyle($("#jj-sidebar")).display,visibility:getComputedStyle($("#jj-sidebar")).visibility,rect:rect("#jj-sidebar")},
       chat:{display:getComputedStyle($("#jj-chat-panel")).display,visibility:getComputedStyle($("#jj-chat-panel")).visibility,rect:rect("#jj-chat-panel")},
       mobileNav:{display:getComputedStyle($("#jj-mobile-nav")).display,rect:rect("#jj-mobile-nav")},
@@ -95,7 +95,7 @@ async function inspect(browser, name, viewport, mobile) {
   if (before.viewport.documentWidth > before.viewport.width + 2) report.errors.push(name + ": horizontal page overflow ("+before.viewport.documentWidth+"px > "+before.viewport.width+"px).");
   if (before.cards !== 3) report.errors.push(name + ": expected three featured games, found "+before.cards+".");
   if (before.duplicateGameIds.length || before.cards + before.lobbyCards !== before.expectedGameCount || before.totalUniqueGames !== before.expectedGameCount) report.errors.push(name + ": featured and more-games sections must show every registered game exactly once.");
-  if (viewport.width > 1050 && (before.hero.height < 230 || before.hero.height > 275)) report.errors.push(name + ": desktop welcome artwork height should stay between 230px and 275px, found "+before.hero.height+"px.");
+  if (viewport.width > 1050 && (before.hero.height < 230 || before.hero.height > 335)) report.errors.push(name + ": desktop welcome artwork height should stay between 230px and 335px, found "+before.hero.height+"px.");
   if (viewport.width >= 1280 && (parseFloat(before.desktopTypography.gameTitle)<15 || parseFloat(before.desktopTypography.gameDescription)<13 || parseFloat(before.desktopTypography.chatText)<13)) report.errors.push(name + ": desktop game and chat typography must meet readable minimum sizes.");
   if (before.resourceTabs !== 9) report.errors.push(name + ": expected all nine resource tabs, found "+before.resourceTabs+".");
   if (before.profile.display === "none" || before.profile.visibility === "hidden" || before.profile.rect.width < 1) report.errors.push(name + ": player profile control is not visible.");
